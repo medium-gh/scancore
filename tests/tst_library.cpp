@@ -432,6 +432,25 @@ private slots:
         QCOMPARE(theirs.first().toMap().value("artists").toStringList(), (QStringList{"Ann", "Bo"}));
         QCOMPARE(theirs.first().toMap().value("duration").toDouble(), 125.0);
         QVERIFY_THROWS_EXCEPTION(Error, Playlists::fromCsv("a,b\n1,2\n"));
+        // The pages of other services.
+        const auto page = Playlists::fromSpotify(QString::fromUtf8("<html><script id=\"__NEXT_DATA__\" type=\"application/json\">{\"props\":{\"pageProps\":{\"state\":{\"data\":{\"entity\":{"
+            "\"title\":\"Mine\",\"coverArt\":{\"sources\":[{\"url\":\"https://i/s\",\"width\":64},{\"url\":\"https://i/l\",\"width\":640}]},\"trackList\":[{\"title\":\"One\",\"subtitle\":\"Ann,\u00a0Bo\",\"duration\":198840},"
+            "{\"title\":\"\"}]}}}}}}</script></html>"));
+        QCOMPARE(page.value("title").toString(), QStringLiteral("Mine"));
+        QCOMPARE(page.value("cover").toString(), QStringLiteral("https://i/l"));
+        QCOMPARE(page.value("songs").toList().size(), 1);
+        QCOMPARE(page.value("songs").toList().first().toMap().value("artists").toStringList(), (QStringList{"Ann", "Bo"}));
+        QCOMPARE(page.value("songs").toList().first().toMap().value("duration").toDouble(), 198.84);
+        const auto album = Playlists::fromAppleMusic("<script type=\"application/json\" id=\"serialized-server-data\">{\"data\":[{\"data\":{\"sections\":["
+            "{\"itemKind\":\"containerDetailHeaderLockup\",\"items\":[{\"title\":\"LP\",\"subtitleLinks\":[{\"title\":\"Ann & Bo\"}]}]},"
+            "{\"itemKind\":\"trackLockup\",\"items\":[{\"title\":\"One\",\"duration\":125000},{\"title\":\"Two\",\"artistName\":\"Cy\",\"tertiaryLinks\":[{\"title\":\"Hits\"}]}]}]}}]}</script>");
+        QCOMPARE(album.value("title").toString(), QStringLiteral("LP"));
+        QCOMPARE(album.value("songs").toList().first().toMap().value("artists").toStringList(), (QStringList{"Ann", "Bo"}));
+        QCOMPARE(album.value("songs").toList().last().toMap().value("album").toString(), QStringLiteral("Hits"));
+        QVERIFY(Playlists::fromAppleMusic("<html></html>").value("songs").toList().isEmpty());
+        const auto third = Playlists::fromDeezer(QJsonDocument::fromJson("{\"title\":\"Mix\",\"tracks\":{\"data\":[{\"title\":\"One\",\"duration\":429,\"artist\":{\"name\":\"Ann\"},"
+            "\"album\":{\"title\":\"LP\",\"cover_big\":\"https://d/c\"}}]}}").object());
+        QCOMPARE(third.value("songs").toList().first().toMap().value("cover").toString(), QStringLiteral("https://d/c"));
         const auto m3u = Playlists::fromM3u("#EXTM3U\r\n#EXTINF:200,Ann - A song\r\nD:\\music\\a song.mp3\r\nmusic/Bo - Other.mp3\r\n", "/nowhere");
         QCOMPARE(m3u.size(), 2);
         QCOMPARE(m3u.first().toMap().value("title").toString(), QStringLiteral("A song"));

@@ -70,6 +70,9 @@ class NativeBrowser : public QObject {
     // and its cookies go to SCANCORE's own requests as they arrive (a
     // clearance ends the check, see App.siteCleared).
     Q_PROPERTY(bool siteCheck READ siteCheck WRITE setSiteCheck NOTIFY siteCheckChanged)
+    // Its own cookies, gone with it. Set as it is made: a page that is
+    // already there keeps what it has.
+    Q_PROPERTY(bool offTheRecord READ offTheRecord WRITE setOffTheRecord)
 
 public:
     explicit NativeBrowser(QObject *parent = nullptr);
@@ -86,6 +89,8 @@ public:
     void setUserAgent(const QString &agent);
     bool siteCheck() const { return m_siteCheck; }
     void setSiteCheck(bool on);
+    bool offTheRecord() const { return m_options.offTheRecord; }
+    void setOffTheRecord(bool on) { m_options.offTheRecord = on; }
 
     Q_INVOKABLE void load(const QString &url);
     void load(const QUrl &url, const QJsonObject &headers);

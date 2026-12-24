@@ -18,6 +18,12 @@ namespace sc::platform {
 // into SCANCORE's cookie jar and to extensions that read the site, and
 // `done(url)` runs on the GUI thread. False when there is no such screen.
 bool openSiteCheck(const QString &url, const QString &title, const QString &doneLabel, bool browsing = false);
+// A sign-in page in Android's web view, in a window of its own: `done` gets
+// what `script` says on `home` once signed in there and the site's cookies,
+// or both empty when it was closed. Nothing else sees either. False where
+// there is no such window.
+bool openSignIn(const QString &url, const QString &home, const QString &script, const QString &title, const QString &close,
+                std::function<void(const QString &page, const QString &cookies)> done);
 void setSiteCheckDone(std::function<void(const QString &url)> done);
 
 // Battery optimisation stops the app soon after it leaves the screen

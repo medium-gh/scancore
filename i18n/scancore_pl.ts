@@ -3647,6 +3647,10 @@
             <translation>Nic</translation>
         </message>
         <message>
+            <source>Songs you play</source>
+            <translation>Odtwarzane utwory</translation>
+        </message>
+        <message>
             <source>Discord</source>
             <translation>Discord</translation>
         </message>
@@ -4239,6 +4243,10 @@
         <message>
             <source>Other</source>
             <translation>Inne</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>Muzyka</translation>
         </message>
         <message>
             <source>%1 free</source>
@@ -5833,6 +5841,14 @@
             <translation>Źródła</translation>
         </message>
         <message>
+            <source>Add to your YouTube Music history</source>
+            <translation>Dodawaj do historii YouTube Music</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>Dźwięk</translation>
+        </message>
+        <message>
             <source>Spacious</source>
             <translation>Przestronne</translation>
         </message>
@@ -6115,6 +6131,21 @@
         <message>
             <source>Font</source>
             <translation>Czcionka</translation>
+        </message>
+    </context>
+    <context>
+        <name>KeepButton</name>
+        <message>
+            <source>Remove downloads</source>
+            <translation>Usuń pobrane</translation>
+        </message>
+        <message>
+            <source>Stop downloading</source>
+            <translation>Zatrzymaj pobieranie</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>Pobierz</translation>
         </message>
     </context>
     <context>
@@ -6820,12 +6851,28 @@
             <translation>Zaskocz mnie</translation>
         </message>
         <message>
+            <source>Select all</source>
+            <translation>Zaznacz wszystko</translation>
+        </message>
+        <message>
             <source>Sort and filter</source>
             <translation>Sortuj i filtruj</translation>
         </message>
         <message>
             <source>How covers look</source>
             <translation>Wygląd okładek</translation>
+        </message>
+        <message>
+            <source>%1 in one</source>
+            <translation>%1 w jednym</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>Rozdziel</translation>
+        </message>
+        <message>
+            <source>Combine</source>
+            <translation>Połącz</translation>
         </message>
         <message>
             <source>Lists</source>
@@ -6864,10 +6911,6 @@
             <translation>Filtruj</translation>
         </message>
         <message>
-            <source>Done</source>
-            <translation>Gotowe</translation>
-        </message>
-        <message>
             <source>Select</source>
             <translation>Zaznacz</translation>
         </message>
@@ -6886,10 +6929,6 @@
         <message>
             <source>Tap series to pick them</source>
             <translation>Dotknij serii, aby je wybrać</translation>
-        </message>
-        <message>
-            <source>%1 picked</source>
-            <translation>Wybrano %1</translation>
         </message>
         <message>
             <source>Move to another source</source>
@@ -7023,30 +7062,6 @@
         <message>
             <source>Unread</source>
             <translation>Nieprzeczytane</translation>
-        </message>
-        <message>
-            <source>On hold</source>
-            <translation>Wstrzymane</translation>
-        </message>
-        <message>
-            <source>Dropped</source>
-            <translation>Porzucone</translation>
-        </message>
-        <message>
-            <source>Not started</source>
-            <translation>Nierozpoczęte</translation>
-        </message>
-        <message>
-            <source>Watched</source>
-            <translation>Obejrzano</translation>
-        </message>
-        <message>
-            <source>Up to date</source>
-            <translation>Aktualne</translation>
-        </message>
-        <message>
-            <source>%1 of %2</source>
-            <translation>%1 z %2</translation>
         </message>
         <message>
             <source>Notes</source>
@@ -7422,12 +7437,32 @@
             <source>No lyrics for this song yet.</source>
             <translation>Ta piosenka nie ma jeszcze tekstu.</translation>
         </message>
+        <message>
+            <source>Latin letters</source>
+            <translation>Litery łacińskie</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>Przetłumacz</translation>
+        </message>
     </context>
     <context>
         <name>Main</name>
         <message>
             <source>Downloaded </source>
             <translation>Pobrano </translation>
+        </message>
+        <message>
+            <source>Song downloaded</source>
+            <translation>Pobrano utwór</translation>
+        </message>
+        <message>
+            <source>%1 songs downloaded</source>
+            <translation>Pobrane utwory: %1</translation>
+        </message>
+        <message>
+            <source>%1 songs couldn't be downloaded</source>
+            <translation>Nie udało się pobrać utworów: %1</translation>
         </message>
         <message>
             <source>From %1: %2, %3</source>
@@ -7883,6 +7918,10 @@
             <translation>Usunięto z biblioteki</translation>
         </message>
         <message>
+            <source>Country</source>
+            <translation>Kraj</translation>
+        </message>
+        <message>
             <source>Nothing here</source>
             <translation>Nic tu nie ma</translation>
         </message>
@@ -8093,6 +8132,18 @@
             <translation>Szukaj we wszystkich źródłach</translation>
         </message>
         <message>
+            <source>Sign in</source>
+            <translation>Zaloguj się</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>Wyloguj</translation>
+        </message>
+        <message>
+            <source>Signed out</source>
+            <translation>Wylogowano</translation>
+        </message>
+        <message>
             <source>Music sources</source>
             <translation>Źródła muzyki</translation>
         </message>
@@ -8194,6 +8245,42 @@
         <message>
             <source>%1 is not on your sources</source>
             <translation>%1 nie ma w twoich źródłach</translation>
+        </message>
+        <message>
+            <source>Flat</source>
+            <translation>Płaski</translation>
+        </message>
+        <message>
+            <source>More bass</source>
+            <translation>Więcej basu</translation>
+        </message>
+        <message>
+            <source>More treble</source>
+            <translation>Więcej wysokich tonów</translation>
+        </message>
+        <message>
+            <source>Voice</source>
+            <translation>Głos</translation>
+        </message>
+        <message>
+            <source>Rock</source>
+            <translation>Rock</translation>
+        </message>
+        <message>
+            <source>Pop</source>
+            <translation>Pop</translation>
+        </message>
+        <message>
+            <source>Electronic</source>
+            <translation>Elektroniczna</translation>
+        </message>
+        <message>
+            <source>Acoustic</source>
+            <translation>Akustyczna</translation>
+        </message>
+        <message>
+            <source>Classical</source>
+            <translation>Klasyczna</translation>
         </message>
         <message>
             <source>%1 can't be played</source>
@@ -9356,6 +9443,10 @@
         <message>
             <source>Close</source>
             <translation>Zamknij</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>Dźwięk</translation>
         </message>
         <message>
             <source>Back to the song</source>
@@ -10528,6 +10619,10 @@
             <translation>Już w %1</translation>
         </message>
         <message>
+            <source>Its page shows the first 100 songs only</source>
+            <translation>Strona pokazuje tylko pierwsze 100 utworów</translation>
+        </message>
+        <message>
             <source>Rename playlist</source>
             <translation>Zmień nazwę playlisty</translation>
         </message>
@@ -10542,6 +10637,10 @@
         <message>
             <source>Name</source>
             <translation>Nazwa</translation>
+        </message>
+        <message>
+            <source>Name, or a playlist's link</source>
+            <translation>Nazwa lub link do playlisty</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -10570,6 +10669,14 @@
         <message>
             <source>Create</source>
             <translation>Utwórz</translation>
+        </message>
+        <message>
+            <source>Reading…</source>
+            <translation>Odczytywanie…</translation>
+        </message>
+        <message>
+            <source>Import</source>
+            <translation>Importuj</translation>
         </message>
     </context>
     <context>
@@ -12252,6 +12359,18 @@
             <translation>Rozszerzenie nie podało adresu tego utworu.</translation>
         </message>
         <message>
+            <source>That playlist is private or gone.</source>
+            <translation>Ta playlista jest prywatna lub już nie istnieje.</translation>
+        </message>
+        <message>
+            <source>The playlist could not be read (error %1).</source>
+            <translation>Nie udało się odczytać playlisty (błąd %1).</translation>
+        </message>
+        <message>
+            <source>Playlists can come from YouTube, Spotify, Apple Music and Deezer.</source>
+            <translation>Playlisty mogą pochodzić z YouTube, Spotify, Apple Music i Deezera.</translation>
+        </message>
+        <message>
             <source>Novel sources are unavailable right now. Check your connection and try again.</source>
             <translation>Źródła powieści są teraz niedostępne. Sprawdź połączenie i spróbuj ponownie.</translation>
         </message>
@@ -12372,12 +12491,48 @@
             <translation>YouTube Music nie odpowiedział.</translation>
         </message>
         <message>
+            <source>YouTube Music didn't accept the sign-in. Try again.</source>
+            <translation>YouTube Music nie przyjęło logowania. Spróbuj ponownie.</translation>
+        </message>
+        <message>
+            <source>Global</source>
+            <translation>Wszędzie</translation>
+        </message>
+        <message>
+            <source>Your mixes</source>
+            <translation>Twoje miksy</translation>
+        </message>
+        <message>
+            <source>New from your artists</source>
+            <translation>Nowości od twoich artystów</translation>
+        </message>
+        <message>
+            <source>Artists like yours</source>
+            <translation>Artyści podobni do twoich</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>Radio</translation>
+        </message>
+        <message>
+            <source>Because you played %1</source>
+            <translation>Bo słuchasz: %1</translation>
+        </message>
+        <message>
             <source>This song can't be played.</source>
             <translation>Tego utworu nie można odtworzyć.</translation>
         </message>
         <message>
+            <source>This song has no video.</source>
+            <translation>Ten utwór nie ma teledysku.</translation>
+        </message>
+        <message>
             <source>The site asked for a browser check.</source>
             <translation>Strona poprosiła o sprawdzenie przeglądarki.</translation>
+        </message>
+        <message>
+            <source>The site is down right now. Try again in a while.</source>
+            <translation>Strona chwilowo nie działa. Spróbuj ponownie za jakiś czas.</translation>
         </message>
         <message>
             <source>The site returned a web page instead of data.</source>
@@ -12554,6 +12709,34 @@
         <message>
             <source>SCANCORE cannot open %1 files.</source>
             <translation>SCANCORE nie otwiera plików %1.</translation>
+        </message>
+        <message>
+            <source>The song couldn't be saved.</source>
+            <translation>Nie udało się zapisać utworu.</translation>
+        </message>
+        <message>
+            <source>This song can only be streamed.</source>
+            <translation>Tego utworu można słuchać tylko online.</translation>
+        </message>
+        <message>
+            <source>There is no room left for the song.</source>
+            <translation>Brak miejsca na utwór.</translation>
+        </message>
+        <message>
+            <source>The song couldn't be downloaded.</source>
+            <translation>Nie udało się pobrać utworu.</translation>
+        </message>
+        <message>
+            <source>Last.fm didn't answer.</source>
+            <translation>Last.fm nie odpowiada.</translation>
+        </message>
+        <message>
+            <source>ListenBrainz didn't answer.</source>
+            <translation>ListenBrainz nie odpowiada.</translation>
+        </message>
+        <message>
+            <source>ListenBrainz doesn't know this token.</source>
+            <translation>ListenBrainz nie zna tego tokenu.</translation>
         </message>
     </context>
     <context>
@@ -14010,6 +14193,10 @@
             <translation>wideo</translation>
         </message>
         <message>
+            <source>sound</source>
+            <translation>dźwięk</translation>
+        </message>
+        <message>
             <source>play on</source>
             <translation>odtwórz na</translation>
         </message>
@@ -14699,6 +14886,45 @@
         </message>
     </context>
     <context>
+        <name>ScrobbleConnect</name>
+        <message>
+            <source>Connected as </source>
+            <translation>Połączono jako </translation>
+        </message>
+        <message>
+            <source>Waiting for you to sign in on the page that opened…</source>
+            <translation>Czekam, aż zalogujesz się na otwartej stronie…</translation>
+        </message>
+        <message>
+            <source>Connected to %1 as %2</source>
+            <translation>Połączono z %1 jako %2</translation>
+        </message>
+        <message>
+            <source>Disconnect</source>
+            <translation>Rozłącz</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Anuluj</translation>
+        </message>
+        <message>
+            <source>Open again</source>
+            <translation>Otwórz ponownie</translation>
+        </message>
+        <message>
+            <source>Connect</source>
+            <translation>Połącz</translation>
+        </message>
+        <message>
+            <source>Paste the token</source>
+            <translation>Wklej token</translation>
+        </message>
+        <message>
+            <source>Use token</source>
+            <translation>Użyj tokenu</translation>
+        </message>
+    </context>
+    <context>
         <name>SearchScope</name>
         <message>
             <source>Global</source>
@@ -14730,6 +14956,37 @@
         <message>
             <source>Close %1</source>
             <translation>Zamknij %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>Seasons</name>
+        <message>
+            <source>On hold</source>
+            <translation>Wstrzymane</translation>
+        </message>
+        <message>
+            <source>Dropped</source>
+            <translation>Porzucone</translation>
+        </message>
+        <message>
+            <source>Finished</source>
+            <translation>Ukończone</translation>
+        </message>
+        <message>
+            <source>Not started</source>
+            <translation>Nierozpoczęte</translation>
+        </message>
+        <message>
+            <source>Up to date</source>
+            <translation>Aktualne</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%1 z %2</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>Obejrzano</translation>
         </message>
     </context>
     <context>
@@ -14782,6 +15039,10 @@
             <translation>Szczegóły</translation>
         </message>
         <message>
+            <source>Separate</source>
+            <translation>Rozdziel</translation>
+        </message>
+        <message>
             <source>Open in new tab</source>
             <translation>Otwórz w nowej karcie</translation>
         </message>
@@ -14800,6 +15061,10 @@
         <message>
             <source>Lists</source>
             <translation>Listy</translation>
+        </message>
+        <message>
+            <source>Put first</source>
+            <translation>Daj na początek</translation>
         </message>
         <message>
             <source>Remove from library</source>
@@ -15345,6 +15610,25 @@
         <message>
             <source>Connected: %1 shows and films found.</source>
             <translation>Połączono: znaleziono seriale i filmy: %1.</translation>
+        </message>
+    </context>
+    <context>
+        <name>SetPage</name>
+        <message>
+            <source>Rename</source>
+            <translation>Zmień nazwę</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>Rozdziel</translation>
+        </message>
+        <message>
+            <source>Continue watching</source>
+            <translation>Oglądaj dalej</translation>
+        </message>
+        <message>
+            <source>Continue reading</source>
+            <translation>Czytaj dalej</translation>
         </message>
     </context>
     <context>
@@ -16386,6 +16670,14 @@
             <translation>Dodaj do playlisty</translation>
         </message>
         <message>
+            <source>Remove download</source>
+            <translation>Usuń pobrane</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>Pobierz</translation>
+        </message>
+        <message>
             <source>Watch the video</source>
             <translation>Obejrzyj wideo</translation>
         </message>
@@ -16803,6 +17095,49 @@
         <message>
             <source>%1 followers</source>
             <translation>Obserwujący: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>SoundSheet</name>
+        <message>
+            <source>Sound</source>
+            <translation>Dźwięk</translation>
+        </message>
+        <message>
+            <source>Speed</source>
+            <translation>Prędkość</translation>
+        </message>
+        <message>
+            <source>%1×</source>
+            <translation>%1×</translation>
+        </message>
+        <message>
+            <source>Pitch</source>
+            <translation>Wysokość dźwięku</translation>
+        </message>
+        <message>
+            <source>Equaliser</source>
+            <translation>Korektor</translation>
+        </message>
+        <message>
+            <source>Your own</source>
+            <translation>Własny</translation>
+        </message>
+        <message>
+            <source>%1 Hz</source>
+            <translation>%1 Hz</translation>
+        </message>
+        <message>
+            <source>Less voice</source>
+            <translation>Mniej wokalu</translation>
+        </message>
+        <message>
+            <source>Skip silence</source>
+            <translation>Pomijaj ciszę</translation>
+        </message>
+        <message>
+            <source>Reset</source>
+            <translation>Resetuj</translation>
         </message>
     </context>
     <context>
@@ -19148,6 +19483,10 @@
             <translation>Śledzenie</translation>
         </message>
         <message>
+            <source>Songs you play</source>
+            <translation>Odtwarzane utwory</translation>
+        </message>
+        <message>
             <source>Bring your library</source>
             <translation>Przenieś swoją bibliotekę</translation>
         </message>
@@ -19928,6 +20267,10 @@
             <translation>Ulubione</translation>
         </message>
         <message>
+            <source>%1 in one</source>
+            <translation>%1 w jednym</translation>
+        </message>
+        <message>
             <source>Ch. </source>
             <translation>Rozdz. </translation>
         </message>
@@ -20220,6 +20563,10 @@
             <translation>Playlisty</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>Pobrane</translation>
+        </message>
+        <message>
             <source>Quick picks</source>
             <translation>Szybki wybór</translation>
         </message>
@@ -20282,6 +20629,10 @@
         <message>
             <source>Nothing saved yet</source>
             <translation>Nic jeszcze nie zapisano</translation>
+        </message>
+        <message>
+            <source>No downloads yet</source>
+            <translation>Brak pobranych</translation>
         </message>
         <message>
             <source>Try again</source>
@@ -20395,6 +20746,10 @@
             <translation>Usunięto z biblioteki</translation>
         </message>
         <message>
+            <source>Country</source>
+            <translation>Kraj</translation>
+        </message>
+        <message>
             <source>Play</source>
             <translation>Odtwórz</translation>
         </message>
@@ -20413,6 +20768,18 @@
         <message>
             <source>Save to library</source>
             <translation>Zapisz w bibliotece</translation>
+        </message>
+        <message>
+            <source>Remove downloads</source>
+            <translation>Usuń pobrane</translation>
+        </message>
+        <message>
+            <source>Stop downloading</source>
+            <translation>Zatrzymaj pobieranie</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>Pobierz</translation>
         </message>
         <message>
             <source>Nothing here</source>
@@ -20466,12 +20833,56 @@
             <translation>Muzyka z</translation>
         </message>
         <message>
+            <source>Add to your YouTube Music history</source>
+            <translation>Dodawaj do historii YouTube Music</translation>
+        </message>
+        <message>
             <source>Go on with similar songs</source>
             <translation>Graj dalej podobne utwory</translation>
         </message>
         <message>
+            <source>Sound</source>
+            <translation>Dźwięk</translation>
+        </message>
+        <message>
+            <source>Speed</source>
+            <translation>Prędkość</translation>
+        </message>
+        <message>
+            <source>%1×</source>
+            <translation>%1×</translation>
+        </message>
+        <message>
+            <source>Pitch</source>
+            <translation>Wysokość dźwięku</translation>
+        </message>
+        <message>
+            <source>Equaliser</source>
+            <translation>Korektor</translation>
+        </message>
+        <message>
+            <source>Less voice</source>
+            <translation>Mniej wokalu</translation>
+        </message>
+        <message>
+            <source>Skip silence</source>
+            <translation>Pomijaj ciszę</translation>
+        </message>
+        <message>
+            <source>Even volume</source>
+            <translation>Wyrównana głośność</translation>
+        </message>
+        <message>
             <source>Off</source>
             <translation>Wył.</translation>
+        </message>
+        <message>
+            <source>Fade between songs</source>
+            <translation>Płynne przejścia między utworami</translation>
+        </message>
+        <message>
+            <source>%1 s</source>
+            <translation>%1 s</translation>
         </message>
         <message>
             <source>No folders</source>
@@ -20562,6 +20973,22 @@
         <message>
             <source>More</source>
             <translation>Więcej</translation>
+        </message>
+        <message>
+            <source>Original letters</source>
+            <translation>Oryginalne pismo</translation>
+        </message>
+        <message>
+            <source>Latin letters</source>
+            <translation>Litery łacińskie</translation>
+        </message>
+        <message>
+            <source>Original lyrics</source>
+            <translation>Oryginalny tekst</translation>
+        </message>
+        <message>
+            <source>Translate lyrics</source>
+            <translation>Przetłumacz tekst</translation>
         </message>
         <message>
             <source>Back to the song</source>
@@ -21242,6 +21669,14 @@
             <translation>Zapisz w bibliotece</translation>
         </message>
         <message>
+            <source>Remove download</source>
+            <translation>Usuń pobrane</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>Pobierz</translation>
+        </message>
+        <message>
             <source>Start radio</source>
             <translation>Włącz radio</translation>
         </message>
@@ -21270,12 +21705,24 @@
             <translation>Listy</translation>
         </message>
         <message>
+            <source>Combine</source>
+            <translation>Połącz</translation>
+        </message>
+        <message>
             <source>Exit</source>
             <translation>Wyjdź</translation>
         </message>
         <message>
             <source>Remove from favourites</source>
             <translation>Usuń z ulubionych</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>Biblioteka</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>Rozdziel</translation>
         </message>
         <message>
             <source>Add to favourites</source>
@@ -23921,6 +24368,10 @@
             <translation>Historia</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>Pobrane</translation>
+        </message>
+        <message>
             <source>1 song</source>
             <translation>1 utwór</translation>
         </message>
@@ -24025,6 +24476,17 @@
         <message>
             <source>Nothing found</source>
             <translation>Nic nie znaleziono</translation>
+        </message>
+    </context>
+    <context>
+        <name>YtmSignInPage</name>
+        <message>
+            <source>Signed in as %1</source>
+            <translation>Zalogowano jako %1</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Zamknij</translation>
         </message>
     </context>
     <context>
@@ -24471,6 +24933,13 @@
         <message>
             <source>Allow SCANCORE to install apps on the active profile, then retry.</source>
             <translation>Zezwól SCANCORE na instalowanie aplikacji w aktywnym profilu i spróbuj ponownie.</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::YtmSignIn</name>
+        <message>
+            <source>YouTube Music didn't accept the sign-in. Try again.</source>
+            <translation>YouTube Music nie przyjęło logowania. Spróbuj ponownie.</translation>
         </message>
     </context>
 </TS>

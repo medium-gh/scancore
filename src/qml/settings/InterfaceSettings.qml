@@ -322,6 +322,22 @@ SettingsPane {
             }
         }
         SettingRow {
+            visible: App.settings.musicSection === true && !!Music.ytmAccount.name
+            iconName: "history"
+            title: qsTr("Add to your YouTube Music history")
+            Toggle {
+                checked: App.settings.ytmHistory !== false
+                onToggled: App.setSetting("ytmHistory", checked)
+            }
+        }
+        SettingRow {
+            visible: App.settings.musicSection === true
+            iconName: "sliders-horizontal"
+            title: qsTr("Sound")
+            clickable: true
+            onClicked: Router.openSound()
+        }
+        SettingRow {
             visible: App.settings.musicSection === true
             iconName: "volume-2"
             title: qsTr("Even volume")

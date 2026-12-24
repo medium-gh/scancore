@@ -145,6 +145,11 @@ FocusScope {
         if (!card) return
         const item = card.entry || card.series || (card.anime ? Anime.seriesFor(card.anime) : null)
         const id = item && item.id || ""
+        if (item && item.members) {
+            ask({ kicker: qsTr("Library"), title: card.title || "", options: [{ value: "separate", label: qsTr("Separate"), icon: "layers" }],
+                  onPick: () => Library.separate(item.members.map(m => m.id)) })
+            return
+        }
         const read = !!id && !!Library.lastProgress(id).unitKey
         const saved = !!id && Library.isSaved(id)
         const shows = !item || item.media === "anime"
@@ -176,10 +181,11 @@ FocusScope {
                   cloud && song.artistId ? { value: "person", label: qsTr("Go to artist"), icon: "user-round" } : null,
                   cloud ? { value: "alike", label: qsTr("Related tracks"), icon: "radio" } : null,
                   cloud ? null : { value: "save", label: saved ? qsTr("Remove from library") : qsTr("Save to library"), icon: "heart" },
+                  !KeptSongs.can(song) ? null : KeptSongs.stateOf(song.id) ? { value: "drop", label: qsTr("Remove download"), icon: "trash" } : { value: "keep", label: qsTr("Download"), icon: "download" },
                   MusicQueue.appSources[song.source] ? { value: "radio", label: qsTr("Start radio"), icon: "radio" } : null]
                   .concat(artists.map((a, i) => ({ value: "artist" + i, label: qsTr("Go to %1").arg(a.name), icon: "user-round" })))
                   .concat([ytm && song.albumId ? { value: "album", label: qsTr("Go to album"), icon: "square-library" } : null,
-                           song.video && !cloud && !ytm && !queued ? { value: "video", label: qsTr("Watch the video"), icon: "tv" } : null])).filter(Boolean),
+                           (song.video || ytm) && !cloud && !queued ? { value: "video", label: qsTr("Watch the video"), icon: "tv" } : null])).filter(Boolean),
               onPick: (v) => {
                   if (typeof v === "number") own[v].run()
                   else if (v === "next") MusicQueue.playNext(song)
@@ -187,6 +193,8 @@ FocusScope {
                   else if (v === "person") Router.openMusicItem({ kind: "cloud", source: ":soundcloud", what: "artist", id: song.artistId, title: MusicQueue.artistsOf(song), cover: song.cover || "" })
                   else if (v === "alike") Router.openMusicItem({ kind: "cloud", source: ":soundcloud", what: "radio", id: song.id, title: song.title, cover: song.cover || "" })
                   else if (v === "save") { Music.setSaved(song, !saved); if (!saved) Router.toast(qsTr("Saved to your library"), "success") }
+                  else if (v === "keep") KeptSongs.keep([song])
+                  else if (v === "drop") KeptSongs.drop([song.id])
                   else if (v === "radio") { MusicQueue.playList([song], 0); MusicQueue.radioFrom(song, true) }
                   else if (v === "album") Router.openMusicItem({ kind: "album", title: song.album || "", cover: song.cover || "", source: ":ytm", raw: { browseId: song.albumId, kind: "album" } })
                   else if (v === "video") Router.openNowPlaying(song, true)
@@ -204,6 +212,7 @@ FocusScope {
         return [{ value: "list", label: qsTr("Lists"), icon: "library", detail: !list ? "" : named.length > 1 ? list.label + " +" + (named.length - 1) : list.label },
                 Library.isFavourite(id) ? { value: "unlike", label: qsTr("Remove from favourites"), icon: "heart" }
                                         : { value: "like", label: qsTr("Add to favourites"), icon: "heart" },
+                { value: "combine", label: qsTr("Combine"), icon: "layers" },
                 { value: "unsave", label: qsTr("Remove from library"), icon: "trash", danger: true }]
     }
     function libraryPick(item, v) {
@@ -226,6 +235,21 @@ FocusScope {
                           if (turned) Library.setOnList([item.id], turned, picked.indexOf(turned) >= 0)
                           shellSheet.picked = Array.from(Library.lists(item.id))
                       } })
+        } else if (v === "combine") {
+            // Ticked: shown with it as one.
+            const task = Library.entries(item.media, true)
+            task.finished.connect(r => {
+                const all = Array.from(r), own = all.find(e => e.id === item.id), near = Seasons.alike(item, all).slice(0, 40)
+                const on = near.filter(e => own && own.setId && e.setId === own.setId).map(e => e.id)
+                let was = on
+                ask({ kicker: item.title || "", title: qsTr("Combine"), several: true, picked: on, options: near.map(e => ({ value: e.id, label: e.title })),
+                      onPick: (picked) => {
+                          const added = picked.find(id => was.indexOf(id) < 0), left = was.find(id => picked.indexOf(id) < 0)
+                          if (added) Library.combine([item.id, added])
+                          else if (left) Library.separate([left])
+                          was = Array.from(picked)
+                      } })
+            })
         } else if (v === "like" || v === "unlike") Library.setFavourite(item.id, v === "like")
         else if (v === "unsave") Router.unsave(item)
     }

@@ -74,6 +74,12 @@ public:
     // counts.
     Q_INVOKABLE void setGain(double gain);
     Q_INVOKABLE void setEven(bool even);
+    // How songs sound here (a speaker or TV has its own say): {speed (0.5 to
+    // 2), pitch (half tones), bands (ten, in dB: 31 Hz to 16 kHz), lessVoice,
+    // skipSilence}. What is left out is as recorded.
+    Q_INVOKABLE void setSound(const QVariantMap &sound);
+    // mpv's filters for it; "" for none.
+    static QString filtersFor(const QVariantMap &sound);
     Q_INVOKABLE void play();
     Q_INVOKABLE void pause();
     Q_INVOKABLE void toggle();
@@ -126,13 +132,16 @@ private:
         double gain = 0;
     };
     explicit AudioPlayer(QObject *parent = nullptr);
-    static QString playable(const QString &url);
+    static QString playable(const QString &url, const QVariantMap &headers);
     std::shared_ptr<AudioCore> makeCore();
     void play(const Song &song, double start, bool paused);
     // The song as it starts, before its first sound.
     void begin(const Song &song, double start, bool paused);
     void open(AudioCore &core, const Song &song, double start, bool paused);
     void applyVolume(AudioCore &core);
+    void applySound(AudioCore &core);
+    // Silence in the song goes by quickly.
+    void hurry(AudioCore &core, bool on);
     void drainEvents();
     void drain(const std::shared_ptr<AudioCore> &core);
     void setError(const QString &error);
@@ -171,6 +180,9 @@ private:
     double m_volume = 100;
     bool m_muted = false;
     bool m_even = false;
+    double m_speed = 1, m_pitch = 1;
+    QString m_filters;
+    double m_toldAt = 0; // the system's controls, last
     QString m_error;
 
     double m_fade = 0;

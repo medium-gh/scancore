@@ -15,9 +15,10 @@ PageMiddle {
     property string emptyIcon: "sparkles"
     property bool compact: false
     // A page with nothing on it: a blank cover keeps it company, in place of
-    // an icon. A strip inside a page (compact) has no room for one.
+    // an icon, and a broken one when it failed. A strip inside a page
+    // (compact) has no room for one.
     property bool blank: !compact
-    readonly property bool blankShown: blank && !loading && error.length === 0 && empty
+    readonly property bool blankShown: blank && !loading && (error.length > 0 || empty)
     // What fills it, right under the title.
     property string actionText: ""
     property string actionIcon: ""
@@ -61,7 +62,7 @@ PageMiddle {
             anchors.horizontalCenter: parent.horizontalCenter
             active: root.blankShown
             visible: active
-            sourceComponent: BlankCover {}
+            sourceComponent: BlankCover { broken: root.error.length > 0 }
         }
         Rectangle {
             visible: !root.compact && !root.blankShown

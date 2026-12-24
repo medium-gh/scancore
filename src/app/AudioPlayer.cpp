@@ -9,6 +9,7 @@
 #include "Cast.h"
 #include "MediaControls.h"
 #include "core/Http.h"
+#include "core/StreamRelay.h"
 #include "MpvPlayer.h"
 #include "SoundFocus.h"
 
@@ -41,12 +42,16 @@ struct AudioCore {
     double part = 1;
     // Its song is open: it can start at once.
     bool open = false;
+    // Going through a silence, and the last one heard of (its start and end).
+    bool quick = false;
+    double quietFrom = -1, quietTo = -1;
 };
 
 namespace {
 
 constexpr uint64_t kLineUp = 100; // the reply to lineUp()
-enum Property : uint64_t { TimePos = 1, Duration, Pause, PausedForCache, IdleActive };
+enum Property : uint64_t { TimePos = 1, Duration, Pause, PausedForCache, IdleActive, Quiet };
+constexpr double kHurry = 4; // how much faster a silence goes
 
 #ifdef SCANCORE_HAVE_MPV
 void command(mpv_handle *mpv, const QStringList &args) {
@@ -168,8 +173,10 @@ std::shared_ptr<AudioCore> AudioPlayer::makeCore() {
     mpv_observe_property(mpv, Pause, "pause", MPV_FORMAT_FLAG);
     mpv_observe_property(mpv, PausedForCache, "paused-for-cache", MPV_FORMAT_FLAG);
     mpv_observe_property(mpv, IdleActive, "idle-active", MPV_FORMAT_FLAG);
+    mpv_observe_property(mpv, Quiet, "af-metadata/quiet", MPV_FORMAT_NODE);
     setFlag(mpv, "mute", m_muted);
     applyVolume(*core);
+    applySound(*core);
     // mpv's thread says there are events; they are read on this one.
     mpv_set_wakeup_callback(
         mpv,
@@ -234,8 +241,15 @@ bool AudioPlayer::available() const {
 }
 
 // Android: a file in a folder chosen there is a content:// address, which
-// mpv reads through a descriptor the system opens for it.
-QString AudioPlayer::playable(const QString &url) {
+// mpv reads through a descriptor the system opens for it. A song on
+// YouTube's servers comes through SCANCORE's relay.
+QString AudioPlayer::playable(const QString &url, const QVariantMap &headers) {
+    if (const QUrl address(url); video::StreamRelay::song(address)) {
+        Headers list;
+        for (auto it = headers.cbegin(); it != headers.cend(); ++it)
+            list.append({it.key().toLatin1(), it.value().toString().toUtf8()});
+        return video::StreamRelay::wrap(address, list).toString(QUrl::FullyEncoded);
+    }
 #ifdef Q_OS_ANDROID
     if (url.startsWith(QLatin1String("content:"))) {
         const jint fd = QJniObject::callStaticMethod<jint>("com/mediumdev/scancore/Folders", "openFd",
@@ -304,7 +318,7 @@ void AudioPlayer::open(AudioCore &core, const Song &song, double start, bool pau
     mpv_set_property_string(core.mpv, "http-header-fields", fetch.fields.constData());
     double gain = song.gain;
     mpv_set_property_async(core.mpv, 0, "volume-gain", MPV_FORMAT_DOUBLE, &gain);
-    QStringList args{QStringLiteral("loadfile"), playable(song.url), QStringLiteral("replace")};
+    QStringList args{QStringLiteral("loadfile"), playable(song.url, song.headers), QStringLiteral("replace")};
     if (start > 0) {
         args << QStringLiteral("-1") << QStringLiteral("start=%1").arg(start);
     }
@@ -348,7 +362,7 @@ void AudioPlayer::lineUp(const QString &url, const QVariantMap &headers, double 
     const auto fetch = fetchOf(headers);
     setFlag(m_core->mpv, "prefetch-playlist", fetch == fetchOf(m_song.headers));
     // Its options are its own, given as a map: no quoting of headers.
-    const auto address = playable(url).toUtf8();
+    const auto address = playable(url, headers).toUtf8();
     const auto level = QByteArray::number(gain, 'f', 2);
     const char *names[] = {"user-agent", "referrer", "http-header-fields", "volume-gain"};
     const char *values[] = {fetch.agent.constData(), fetch.referer.constData(), fetch.fields.constData(), level.constData()};
@@ -501,6 +515,79 @@ void AudioPlayer::setEven(bool even) {
 #endif
 }
 
+QString AudioPlayer::filtersFor(const QVariantMap &sound) {
+    QStringList out;
+    if (sound.value("lessVoice").toBool()) {
+        // A voice is what both sides share; the bass, shared as well, stays.
+        out.append(QStringLiteral("@voice:lavfi=[asplit[a][b];[a]lowpass=f=160[low];[b]highpass=f=160,stereotools=mlev=0.04[high];"
+                                  "[low][high]amix=inputs=2:normalize=0]"));
+    }
+    static constexpr int centres[]{31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000};
+    const auto bands = sound.value("bands").toList();
+    QStringList turned;
+    double most = 0;
+    for (qsizetype i = 0; i < std::min<qsizetype>(bands.size(), std::size(centres)); ++i) {
+        const double gain = std::clamp(bands.at(i).toDouble(), -12.0, 12.0);
+        if (std::abs(gain) < 0.05)
+            continue;
+        most = std::max(most, gain);
+        turned.append(QStringLiteral("equalizer=f=%1:t=o:w=1:g=%2").arg(centres[i]).arg(gain, 0, 'f', 1));
+    }
+    if (!turned.isEmpty()) {
+        // Room for what is turned up, and nothing past the top.
+        if (most > 0)
+            turned.prepend(QStringLiteral("volume=%1dB").arg(-most / 2, 0, 'f', 1));
+        turned.append(QStringLiteral("alimiter=limit=0.97:level=disabled"));
+        out.append(QStringLiteral("@bands:lavfi=[%1]").arg(turned.join(QLatin1Char(','))));
+    }
+    if (sound.value("skipSilence").toBool())
+        out.append(QStringLiteral("@quiet:lavfi=[silencedetect=n=-48dB:d=1]"));
+    return out.join(QLatin1Char(','));
+}
+
+void AudioPlayer::setSound(const QVariantMap &sound) {
+    const auto filters = filtersFor(sound);
+    const double speed = std::clamp(sound.value("speed", 1).toDouble(), 0.5, 2.0);
+    const double pitch = std::pow(2.0, std::clamp(sound.value("pitch", 0).toDouble(), -12.0, 12.0) / 12);
+    if (filters == m_filters && qFuzzyCompare(speed, m_speed) && qFuzzyCompare(pitch, m_pitch))
+        return;
+    m_filters = filters;
+    m_speed = speed;
+    m_pitch = pitch;
+    for (const auto &core : {m_core, m_other})
+        if (core)
+            applySound(*core);
+    updateControls();
+}
+
+void AudioPlayer::applySound(AudioCore &core) {
+#ifdef SCANCORE_HAVE_MPV
+    if (!core.mpv)
+        return;
+    const auto filters = m_filters.toUtf8();
+    const char *chain = filters.constData();
+    mpv_set_property_async(core.mpv, 0, "af", MPV_FORMAT_STRING, &chain);
+    mpv_set_property_async(core.mpv, 0, "pitch", MPV_FORMAT_DOUBLE, &m_pitch);
+    core.quick = false;
+    mpv_set_property_async(core.mpv, 0, "speed", MPV_FORMAT_DOUBLE, &m_speed);
+#else
+    Q_UNUSED(core)
+#endif
+}
+
+void AudioPlayer::hurry(AudioCore &core, bool on) {
+#ifdef SCANCORE_HAVE_MPV
+    if (!core.mpv || core.quick == on)
+        return;
+    core.quick = on;
+    double speed = on ? m_speed * kHurry : m_speed;
+    mpv_set_property_async(core.mpv, 0, "speed", MPV_FORMAT_DOUBLE, &speed);
+#else
+    Q_UNUSED(core)
+    Q_UNUSED(on)
+#endif
+}
+
 void AudioPlayer::play() {
     if (m_source.isEmpty()) {
         if (!m_loading)
@@ -574,6 +661,7 @@ void AudioPlayer::seek(double seconds) {
         return;
     if (m_fadeStep.isActive())
         quietOther();
+    hurry(*m_core, false);
     command(m_core->mpv, {QStringLiteral("seek"), QString::number(m_position), QStringLiteral("absolute")});
 #endif
     updateControls();
@@ -869,6 +957,7 @@ void AudioPlayer::drain(const std::shared_ptr<AudioCore> &core) {
         switch (event->event_id) {
         case MPV_EVENT_FILE_LOADED:
             core->open = true;
+            hurry(*core, false);
             // One as long as the last changes nothing to tell of: asked.
             if (current)
                 mpv_get_property_async(mpv, Duration, "duration", MPV_FORMAT_DOUBLE);
@@ -885,6 +974,30 @@ void AudioPlayer::drain(const std::shared_ptr<AudioCore> &core) {
             const double number = has && p->format == MPV_FORMAT_DOUBLE ? *static_cast<double *>(p->data) : 0.0;
             const bool flag = has && p->format == MPV_FORMAT_FLAG && *static_cast<int *>(p->data) != 0;
             switch (event->reply_userdata) {
+            case Quiet: {
+                // The filter names a silence when it starts and when it is over.
+                double from = core->quietFrom, to = core->quietTo;
+                if (has && p->format == MPV_FORMAT_NODE) {
+                    const auto *node = static_cast<mpv_node *>(p->data);
+                    if (node->format == MPV_FORMAT_NODE_MAP)
+                        for (int i = 0; i < node->u.list->num; ++i) {
+                            const auto &value = node->u.list->values[i];
+                            if (value.format != MPV_FORMAT_STRING)
+                                continue;
+                            const auto key = QByteArrayView(node->u.list->keys[i]);
+                            if (key == "lavfi.silence_start")
+                                from = QByteArray(value.u.string).toDouble();
+                            else if (key == "lavfi.silence_end")
+                                to = QByteArray(value.u.string).toDouble();
+                        }
+                }
+                const bool started = from != core->quietFrom, ended = to != core->quietTo;
+                core->quietFrom = from;
+                core->quietTo = to;
+                if (started || ended)
+                    hurry(*core, started && !(ended && to > from));
+                break;
+            }
             case TimePos: {
                 if (!has || m_source.isEmpty())
                     break;
@@ -893,6 +1006,11 @@ void AudioPlayer::drain(const std::shared_ptr<AudioCore> &core) {
                 if (std::abs(m_position - m_reported) >= 0.1) {
                     m_reported = m_position;
                     emit positionChanged();
+                }
+                // The system counts at the usual speed: put right now and then.
+                if (m_speed != 1 && std::abs(m_position - m_toldAt) > 4) {
+                    m_toldAt = m_position;
+                    updateControls();
                 }
                 m_wentOn = false;
                 m_heard = true;

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/Task.h"
+#include "YtMusic.h"
 
 #include <QJsonObject>
 #include <QObject>
@@ -19,6 +20,9 @@ class Music : public QObject {
     // Raised when YouTube Music's saved albums, artists and playlists, its
     // history or its recent searches change.
     Q_PROPERTY(int ytmRevision READ ytmRevision NOTIFY ytmChanged)
+    // The YouTube Music account signed in to: {name, handle, picture}, or
+    // empty. Its session stays on this device, out of backups and sync.
+    Q_PROPERTY(QVariantMap ytmAccount READ ytmAccount NOTIFY ytmAccountChanged)
 
 public:
     static Music *instance();
@@ -37,9 +41,13 @@ public:
     Q_INVOKABLE sc::Task *localSongs();
     static QStringList musicFolders();
     // A song's lyrics: {synced: [{time, text}], plain, instrumental, found}.
+    // Timed word by word a line has `words` too, and one in another script
+    // `latin` (see Lyrics.h).
     // A file of yours (its .lrc, then lyrics kept in it) is asked first,
     // followed by the source extension if available.
     Q_INVOKABLE sc::Task *lyrics(const QVariantMap &song, double duration);
+    static QVariantMap lyricsNow(const QVariantMap &song, double duration);
+    static QVariantMap lyricsAsFound(const QVariantMap &song, double duration);
 
     // Music plugins (extensions of kind "music", see docs/music-plugins.md)
     // that are installed, on and trusted: [{key, name, site}].
@@ -61,7 +69,9 @@ public:
     // {url, headers} for a plugin's song, and its loudness (dB over the
     // usual) where the source says.
     // `again`: where it played before does not any more.
+    // One that is kept here plays from here (KeptSongs).
     Q_INVOKABLE sc::Task *streamOf(const QVariantMap &song, bool again = false);
+    static QVariantMap streamNow(const QVariantMap &song, bool again);
     // A song from a source plays now (asked for ahead, it may never).
     Q_INVOKABLE void played(const QVariantMap &song);
     // What was picked to play, the latest first: a song, or the playlist,
@@ -79,9 +89,25 @@ public:
     // continuation token ('next' of an answer) asks for what follows.
     Q_INVOKABLE sc::Task *ytmHome(const QString &tab, const QString &next = {});
     Q_INVOKABLE sc::Task *ytmExplore();
+    // Home out of what was played here (signed out): {shelves}, more of them
+    // while it loads (partial).
+    Q_INVOKABLE sc::Task *ytmMine() const;
+    // The last such Home, for showing at once: {shelves, at}.
+    Q_INVOKABLE QVariantMap ytmMineKept() const;
     Q_INVOKABLE sc::Task *ytmOpen(const QVariantMap &item, const QString &next = {});
     Q_INVOKABLE sc::Task *ytmSearch(const QString &query, const QString &filter = {}, const QString &next = {});
     Q_INVOKABLE sc::Task *ytmSuggest(const QString &query);
+    QVariantMap ytmAccount() const { return m_ytmAccount; }
+    // Keeps a session once YouTube Music says whose it is (YtmSignIn).
+    sc::Task *ytmSignIn(const ytm::Session &session);
+    Q_INVOKABLE void ytmSignOut();
+    // Brings the account's likes, playlists, albums and artists here. What
+    // is saved here goes to the account as it is saved; nothing leaves
+    // either side because the other does not have it.
+    // (Every half an hour at most, unless `now`.)
+    Q_INVOKABLE void ytmPull(bool now = false);
+    // A song's video, looked for: {id, url}.
+    Q_INVOKABLE sc::Task *ytmVideo(const QVariantMap &song);
     // {songs, next}: a radio after a song ({videoId}) or of an album or
     // artist ({playlistId, params}).
     Q_INVOKABLE sc::Task *ytmRadio(const QVariantMap &from, const QString &next = {});
@@ -111,15 +137,27 @@ public:
     // "[mm:ss.xx] text" lines into [{time, text}] by time; tags and empty
     // stamps are left out, several stamps on a line repeat it.
     static QVariantList parseLrc(const QString &lrc);
+    // A playlist or album on YouTube, Spotify, Apple Music or Deezer, from
+    // its link, as one of your own: {id, title, count, cut (there are more
+    // than its page shows)}.
+    Q_INVOKABLE sc::Task *playlistFrom(const QString &link);
 
 signals:
     void libraryChanged();
     void ytmChanged();
+    void ytmAccountChanged();
 
 private:
     explicit Music(QObject *parent = nullptr);
+    // Signed in to YouTube Music: something for the account (a like, a list
+    // kept), done apart. What can't be told now is owed until it can.
+    void tellYtm(const QString &what, const QString &id, const QVariantMap &raw, bool on);
+    void payYtm();
+    bool m_paying = false;
+    qint64 m_pulledAt = 0;
     int m_libraryRevision = 0;
     int m_ytmRevision = 0;
+    QVariantMap m_ytmAccount;
     QByteArray m_cloudVerifier;
     quint64 m_cloudAttempt = 0;
     QString m_cloudUser;

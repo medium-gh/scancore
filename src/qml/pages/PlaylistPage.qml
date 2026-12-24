@@ -191,6 +191,7 @@ Item {
                             Accessible.name: tip
                             onClicked: page.arranging = !page.arranging
                         }
+                        KeepButton { anchors.verticalCenter: parent.verticalCenter; songs: page.songs }
                         IconButton {
                             id: moreButton
                             anchors.verticalCenter: parent.verticalCenter

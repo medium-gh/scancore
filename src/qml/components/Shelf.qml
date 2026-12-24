@@ -302,6 +302,13 @@ Column {
                     savedAnchor = Router.rowPlaces[shelf.placeKey]
                     delete Router.rowPlaces[shelf.placeKey]
                 }
+                // Nothing was here yet: from the start. (Filled as it is made,
+                // it is not at its margin yet, which looks like a scroll.)
+                if (!savedAnchor && !model?.length) {
+                    model = cards
+                    if (cards.length) contentX = originX - leftMargin
+                    return
+                }
                 const stride = shelf.cardWidth + spacing
                 const offset = contentX - originX + leftMargin
                 const previous = Math.max(0, Math.floor(offset / stride))

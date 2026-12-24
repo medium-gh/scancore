@@ -2,6 +2,26 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 4.1.0 — 2026-12-25
+
+The music update: sign in to YouTube Music, keep songs for offline, watch their videos and follow the lyrics word by word. And the seasons of a show can be combined into one.
+
+- **YouTube Music account.** Sign in from Music on phones, tablets and computers. Home, liked songs, playlists, albums and artists are then your own, and what you like or save here shows up there. The songs you play count for your recommendations, unless you turn that off. The session stays on your device.
+- **Without an account.** Home is built from what you play here instead of general mood playlists.
+- **Seasons in one.** Select several titles in Library and pick Combine: one tile, with its seasons inside. Each keeps its own progress, tracker and source, and Separate takes them apart again. For shows, comics and novels.
+- **Offline songs.** Keep a song, an album or a playlist on your device, with its cover. They are listed under Downloads.
+- **Videos.** One tap in the player shows a song’s video from the same moment, and another goes back. The song keeps playing until the video is ready.
+- **Lyrics.** Word by word where someone has timed them, with Japanese, Korean and other scripts spelled in Latin letters, and a translation where there is one.
+- **Sound.** Speed, pitch, a ten-band equaliser, less voice, and skipping silence.
+- **Charts.** The top songs, videos and artists of 69 places.
+- **Playlists by link.** Paste a link from YouTube, Spotify, Apple Music or Deezer when you make a playlist. Spotify gives the first 100 songs.
+- **Songs you play.** They can be sent to ListenBrainz, under Settings → Connections.
+- **Songs that would not play.** Some YouTube Music songs stopped after about a minute, or never started. They now start in about a second, and a connection that gets stuck is swapped for another.
+- **Home.** Your profile picture is in the corner, at the size it should be, and no longer twice.
+- **When something is wrong.** A page that cannot load says so with a picture of its own, and says when the site itself is down.
+- **Logos.** Trackers, Discord and GitHub show their own logos in Settings.
+- **Reports.** A report about SCANCORE closing by itself now says where in the app it happened.
+
 ## 4.0.1 — 2026-12-24
 
 Titles open even when none of your sources has them, covers in searches load faster, and you can pick the app’s icon.

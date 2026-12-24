@@ -3647,6 +3647,10 @@
             <translation>없음</translation>
         </message>
         <message>
+            <source>Songs you play</source>
+            <translation>재생한 곡</translation>
+        </message>
+        <message>
             <source>Discord</source>
             <translation>Discord</translation>
         </message>
@@ -4239,6 +4243,10 @@
         <message>
             <source>Other</source>
             <translation>기타</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>음악</translation>
         </message>
         <message>
             <source>%1 free</source>
@@ -5831,6 +5839,14 @@
             <translation>소스</translation>
         </message>
         <message>
+            <source>Add to your YouTube Music history</source>
+            <translation>YouTube Music 기록에 추가</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>사운드</translation>
+        </message>
+        <message>
             <source>Spacious</source>
             <translation>넓게</translation>
         </message>
@@ -6113,6 +6129,21 @@
         <message>
             <source>Font</source>
             <translation>글꼴</translation>
+        </message>
+    </context>
+    <context>
+        <name>KeepButton</name>
+        <message>
+            <source>Remove downloads</source>
+            <translation>다운로드 삭제</translation>
+        </message>
+        <message>
+            <source>Stop downloading</source>
+            <translation>다운로드 중지</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>다운로드</translation>
         </message>
     </context>
     <context>
@@ -6862,16 +6893,28 @@
             <translation>아무거나 추천</translation>
         </message>
         <message>
+            <source>Select all</source>
+            <translation>모두 선택</translation>
+        </message>
+        <message>
+            <source>%1 in one</source>
+            <translation>%1개를 하나로</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>분리</translation>
+        </message>
+        <message>
+            <source>Combine</source>
+            <translation>합치기</translation>
+        </message>
+        <message>
             <source>Lists</source>
             <translation>목록</translation>
         </message>
         <message>
             <source>Remove</source>
             <translation>제거</translation>
-        </message>
-        <message>
-            <source>Done</source>
-            <translation>완료</translation>
         </message>
         <message>
             <source>Select</source>
@@ -6908,10 +6951,6 @@
         <message>
             <source>Tap series to pick them</source>
             <translation>시리즈를 탭해서 고르세요</translation>
-        </message>
-        <message>
-            <source>%1 picked</source>
-            <translation>%1개 선택됨</translation>
         </message>
         <message>
             <source>Move to another source</source>
@@ -6965,30 +7004,6 @@
         <message>
             <source>Rename</source>
             <translation>이름 바꾸기</translation>
-        </message>
-        <message>
-            <source>On hold</source>
-            <translation>보류</translation>
-        </message>
-        <message>
-            <source>Dropped</source>
-            <translation>중단</translation>
-        </message>
-        <message>
-            <source>Not started</source>
-            <translation>시작 안 함</translation>
-        </message>
-        <message>
-            <source>Watched</source>
-            <translation>시청함</translation>
-        </message>
-        <message>
-            <source>Up to date</source>
-            <translation>최신 상태</translation>
-        </message>
-        <message>
-            <source>%1 of %2</source>
-            <translation>%2개 중 %1개</translation>
         </message>
         <message>
             <source>Notes</source>
@@ -7420,12 +7435,32 @@
             <source>No lyrics for this song yet.</source>
             <translation>이 노래의 가사가 아직 없습니다.</translation>
         </message>
+        <message>
+            <source>Latin letters</source>
+            <translation>로마자</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>번역</translation>
+        </message>
     </context>
     <context>
         <name>Main</name>
         <message>
             <source>Downloaded </source>
             <translation>다운로드됨 </translation>
+        </message>
+        <message>
+            <source>Song downloaded</source>
+            <translation>곡을 다운로드했습니다</translation>
+        </message>
+        <message>
+            <source>%1 songs downloaded</source>
+            <translation>%1곡을 다운로드했습니다</translation>
+        </message>
+        <message>
+            <source>%1 songs couldn't be downloaded</source>
+            <translation>%1곡을 다운로드할 수 없습니다</translation>
         </message>
         <message>
             <source>Browser check done for %1</source>
@@ -7881,6 +7916,10 @@
             <translation>라이브러리에서 제거됨</translation>
         </message>
         <message>
+            <source>Country</source>
+            <translation>국가</translation>
+        </message>
+        <message>
             <source>Nothing here</source>
             <translation>아무것도 없습니다</translation>
         </message>
@@ -8091,6 +8130,18 @@
             <translation>모든 소스에서 검색</translation>
         </message>
         <message>
+            <source>Sign in</source>
+            <translation>로그인</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>로그아웃</translation>
+        </message>
+        <message>
+            <source>Signed out</source>
+            <translation>로그아웃됨</translation>
+        </message>
+        <message>
             <source>Music sources</source>
             <translation>음악 소스</translation>
         </message>
@@ -8192,6 +8243,42 @@
         <message>
             <source>%1 is not on your sources</source>
             <translation>%1이(가) 내 소스에 없습니다</translation>
+        </message>
+        <message>
+            <source>Flat</source>
+            <translation>플랫</translation>
+        </message>
+        <message>
+            <source>More bass</source>
+            <translation>저음 강화</translation>
+        </message>
+        <message>
+            <source>More treble</source>
+            <translation>고음 강화</translation>
+        </message>
+        <message>
+            <source>Voice</source>
+            <translation>음성</translation>
+        </message>
+        <message>
+            <source>Rock</source>
+            <translation>록</translation>
+        </message>
+        <message>
+            <source>Pop</source>
+            <translation>팝</translation>
+        </message>
+        <message>
+            <source>Electronic</source>
+            <translation>일렉트로닉</translation>
+        </message>
+        <message>
+            <source>Acoustic</source>
+            <translation>어쿠스틱</translation>
+        </message>
+        <message>
+            <source>Classical</source>
+            <translation>클래식</translation>
         </message>
         <message>
             <source>%1 can't be played</source>
@@ -9354,6 +9441,10 @@
         <message>
             <source>Close</source>
             <translation>닫기</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>사운드</translation>
         </message>
         <message>
             <source>Back to the song</source>
@@ -10526,6 +10617,10 @@
             <translation>이미 %1에 있음</translation>
         </message>
         <message>
+            <source>Its page shows the first 100 songs only</source>
+            <translation>페이지에는 처음 100곡만 표시됩니다</translation>
+        </message>
+        <message>
             <source>Rename playlist</source>
             <translation>재생목록 이름 바꾸기</translation>
         </message>
@@ -10540,6 +10635,10 @@
         <message>
             <source>Name</source>
             <translation>이름</translation>
+        </message>
+        <message>
+            <source>Name, or a playlist's link</source>
+            <translation>이름 또는 재생목록 링크</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -10568,6 +10667,14 @@
         <message>
             <source>Create</source>
             <translation>만들기</translation>
+        </message>
+        <message>
+            <source>Reading…</source>
+            <translation>읽는 중…</translation>
+        </message>
+        <message>
+            <source>Import</source>
+            <translation>가져오기</translation>
         </message>
     </context>
     <context>
@@ -12250,6 +12357,18 @@
             <translation>확장 프로그램이 이 곡의 주소를 제공하지 않았습니다.</translation>
         </message>
         <message>
+            <source>That playlist is private or gone.</source>
+            <translation>비공개이거나 없어진 재생목록입니다.</translation>
+        </message>
+        <message>
+            <source>The playlist could not be read (error %1).</source>
+            <translation>재생목록을 읽을 수 없습니다(오류 %1).</translation>
+        </message>
+        <message>
+            <source>Playlists can come from YouTube, Spotify, Apple Music and Deezer.</source>
+            <translation>YouTube, Spotify, Apple Music, Deezer의 재생목록을 가져올 수 있습니다.</translation>
+        </message>
+        <message>
             <source>Novel sources are unavailable right now. Check your connection and try again.</source>
             <translation>소설 소스를 지금 사용할 수 없습니다. 연결을 확인하고 다시 시도하세요.</translation>
         </message>
@@ -12370,12 +12489,48 @@
             <translation>YouTube Music이 응답하지 않았습니다.</translation>
         </message>
         <message>
+            <source>YouTube Music didn't accept the sign-in. Try again.</source>
+            <translation>YouTube Music에서 로그인을 받아들이지 않았습니다. 다시 시도하세요.</translation>
+        </message>
+        <message>
+            <source>Global</source>
+            <translation>전체</translation>
+        </message>
+        <message>
+            <source>Your mixes</source>
+            <translation>내 믹스</translation>
+        </message>
+        <message>
+            <source>New from your artists</source>
+            <translation>내 아티스트의 신곡</translation>
+        </message>
+        <message>
+            <source>Artists like yours</source>
+            <translation>비슷한 아티스트</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>라디오</translation>
+        </message>
+        <message>
+            <source>Because you played %1</source>
+            <translation>%1 재생 기록 기반</translation>
+        </message>
+        <message>
             <source>This song can't be played.</source>
             <translation>이 곡은 재생할 수 없습니다.</translation>
         </message>
         <message>
+            <source>This song has no video.</source>
+            <translation>이 곡에는 동영상이 없습니다.</translation>
+        </message>
+        <message>
             <source>The site asked for a browser check.</source>
             <translation>사이트가 브라우저 확인을 요구했습니다.</translation>
+        </message>
+        <message>
+            <source>The site is down right now. Try again in a while.</source>
+            <translation>지금 사이트가 작동하지 않습니다. 잠시 후 다시 시도하세요.</translation>
         </message>
         <message>
             <source>The site returned a web page instead of data.</source>
@@ -12552,6 +12707,34 @@
         <message>
             <source>SCANCORE cannot open %1 files.</source>
             <translation>SCANCORE에서는 %1 파일을 열 수 없습니다.</translation>
+        </message>
+        <message>
+            <source>The song couldn't be saved.</source>
+            <translation>곡을 저장할 수 없습니다.</translation>
+        </message>
+        <message>
+            <source>This song can only be streamed.</source>
+            <translation>이 곡은 스트리밍만 가능합니다.</translation>
+        </message>
+        <message>
+            <source>There is no room left for the song.</source>
+            <translation>곡을 저장할 공간이 없습니다.</translation>
+        </message>
+        <message>
+            <source>The song couldn't be downloaded.</source>
+            <translation>곡을 다운로드할 수 없습니다.</translation>
+        </message>
+        <message>
+            <source>Last.fm didn't answer.</source>
+            <translation>Last.fm이 응답하지 않습니다.</translation>
+        </message>
+        <message>
+            <source>ListenBrainz didn't answer.</source>
+            <translation>ListenBrainz가 응답하지 않습니다.</translation>
+        </message>
+        <message>
+            <source>ListenBrainz doesn't know this token.</source>
+            <translation>ListenBrainz에서 알 수 없는 토큰입니다.</translation>
         </message>
     </context>
     <context>
@@ -14008,6 +14191,10 @@
             <translation>동영상</translation>
         </message>
         <message>
+            <source>sound</source>
+            <translation>사운드</translation>
+        </message>
+        <message>
             <source>play on</source>
             <translation>재생할 기기</translation>
         </message>
@@ -14697,6 +14884,45 @@
         </message>
     </context>
     <context>
+        <name>ScrobbleConnect</name>
+        <message>
+            <source>Connected as </source>
+            <translation>연결됨: </translation>
+        </message>
+        <message>
+            <source>Waiting for you to sign in on the page that opened…</source>
+            <translation>열린 페이지에서 로그인하기를 기다리는 중…</translation>
+        </message>
+        <message>
+            <source>Connected to %1 as %2</source>
+            <translation>%1에 %2(으)로 연결됨</translation>
+        </message>
+        <message>
+            <source>Disconnect</source>
+            <translation>연결 해제</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>취소</translation>
+        </message>
+        <message>
+            <source>Open again</source>
+            <translation>다시 열기</translation>
+        </message>
+        <message>
+            <source>Connect</source>
+            <translation>연결</translation>
+        </message>
+        <message>
+            <source>Paste the token</source>
+            <translation>토큰 붙여 넣기</translation>
+        </message>
+        <message>
+            <source>Use token</source>
+            <translation>토큰 사용</translation>
+        </message>
+    </context>
+    <context>
         <name>SearchScope</name>
         <message>
             <source>Global</source>
@@ -14728,6 +14954,37 @@
         <message>
             <source>Close %1</source>
             <translation>%1 닫기</translation>
+        </message>
+    </context>
+    <context>
+        <name>Seasons</name>
+        <message>
+            <source>On hold</source>
+            <translation>보류</translation>
+        </message>
+        <message>
+            <source>Dropped</source>
+            <translation>중단</translation>
+        </message>
+        <message>
+            <source>Finished</source>
+            <translation>완료</translation>
+        </message>
+        <message>
+            <source>Not started</source>
+            <translation>시작 안 함</translation>
+        </message>
+        <message>
+            <source>Up to date</source>
+            <translation>최신 상태</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%2개 중 %1개</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>시청함</translation>
         </message>
     </context>
     <context>
@@ -14780,6 +15037,10 @@
             <translation>상세 정보</translation>
         </message>
         <message>
+            <source>Separate</source>
+            <translation>분리</translation>
+        </message>
+        <message>
             <source>Open in new tab</source>
             <translation>새 탭에서 열기</translation>
         </message>
@@ -14798,6 +15059,10 @@
         <message>
             <source>Lists</source>
             <translation>목록</translation>
+        </message>
+        <message>
+            <source>Put first</source>
+            <translation>맨 앞으로</translation>
         </message>
         <message>
             <source>Remove from library</source>
@@ -15343,6 +15608,25 @@
         <message>
             <source>Connected: %1 shows and films found.</source>
             <translation>연결됨: 프로그램과 영화 %1개를 찾았습니다.</translation>
+        </message>
+    </context>
+    <context>
+        <name>SetPage</name>
+        <message>
+            <source>Rename</source>
+            <translation>이름 바꾸기</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>분리</translation>
+        </message>
+        <message>
+            <source>Continue watching</source>
+            <translation>이어 보기</translation>
+        </message>
+        <message>
+            <source>Continue reading</source>
+            <translation>이어 읽기</translation>
         </message>
     </context>
     <context>
@@ -16384,6 +16668,14 @@
             <translation>재생목록에 추가</translation>
         </message>
         <message>
+            <source>Remove download</source>
+            <translation>다운로드 삭제</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>다운로드</translation>
+        </message>
+        <message>
             <source>Watch the video</source>
             <translation>영상 보기</translation>
         </message>
@@ -16801,6 +17093,49 @@
         <message>
             <source>%1 followers</source>
             <translation>팔로워 %1명</translation>
+        </message>
+    </context>
+    <context>
+        <name>SoundSheet</name>
+        <message>
+            <source>Sound</source>
+            <translation>사운드</translation>
+        </message>
+        <message>
+            <source>Speed</source>
+            <translation>속도</translation>
+        </message>
+        <message>
+            <source>%1×</source>
+            <translation>%1×</translation>
+        </message>
+        <message>
+            <source>Pitch</source>
+            <translation>음높이</translation>
+        </message>
+        <message>
+            <source>Equaliser</source>
+            <translation>이퀄라이저</translation>
+        </message>
+        <message>
+            <source>Your own</source>
+            <translation>직접 설정</translation>
+        </message>
+        <message>
+            <source>%1 Hz</source>
+            <translation>%1 Hz</translation>
+        </message>
+        <message>
+            <source>Less voice</source>
+            <translation>보컬 줄이기</translation>
+        </message>
+        <message>
+            <source>Skip silence</source>
+            <translation>무음 건너뛰기</translation>
+        </message>
+        <message>
+            <source>Reset</source>
+            <translation>초기화</translation>
         </message>
     </context>
     <context>
@@ -19146,6 +19481,10 @@
             <translation>트래킹</translation>
         </message>
         <message>
+            <source>Songs you play</source>
+            <translation>재생한 곡</translation>
+        </message>
+        <message>
             <source>Bring your library</source>
             <translation>라이브러리 가져오기</translation>
         </message>
@@ -19926,6 +20265,10 @@
             <translation>즐겨찾기</translation>
         </message>
         <message>
+            <source>%1 in one</source>
+            <translation>%1개를 하나로</translation>
+        </message>
+        <message>
             <source>Ch. </source>
             <translation>챕터 </translation>
         </message>
@@ -20218,6 +20561,10 @@
             <translation>재생목록</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>다운로드됨</translation>
+        </message>
+        <message>
             <source>Quick picks</source>
             <translation>빠른 선택</translation>
         </message>
@@ -20280,6 +20627,10 @@
         <message>
             <source>Nothing saved yet</source>
             <translation>아직 저장한 것이 없습니다</translation>
+        </message>
+        <message>
+            <source>No downloads yet</source>
+            <translation>아직 다운로드가 없습니다</translation>
         </message>
         <message>
             <source>Try again</source>
@@ -20393,6 +20744,10 @@
             <translation>라이브러리에서 제거됨</translation>
         </message>
         <message>
+            <source>Country</source>
+            <translation>국가</translation>
+        </message>
+        <message>
             <source>Play</source>
             <translation>재생</translation>
         </message>
@@ -20411,6 +20766,18 @@
         <message>
             <source>Save to library</source>
             <translation>라이브러리에 저장</translation>
+        </message>
+        <message>
+            <source>Remove downloads</source>
+            <translation>다운로드 삭제</translation>
+        </message>
+        <message>
+            <source>Stop downloading</source>
+            <translation>다운로드 중지</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>다운로드</translation>
         </message>
         <message>
             <source>Nothing here</source>
@@ -20464,12 +20831,56 @@
             <translation>음악 출처</translation>
         </message>
         <message>
+            <source>Add to your YouTube Music history</source>
+            <translation>YouTube Music 기록에 추가</translation>
+        </message>
+        <message>
             <source>Go on with similar songs</source>
             <translation>비슷한 곡으로 이어가기</translation>
         </message>
         <message>
+            <source>Sound</source>
+            <translation>사운드</translation>
+        </message>
+        <message>
+            <source>Speed</source>
+            <translation>속도</translation>
+        </message>
+        <message>
+            <source>%1×</source>
+            <translation>%1×</translation>
+        </message>
+        <message>
+            <source>Pitch</source>
+            <translation>음높이</translation>
+        </message>
+        <message>
+            <source>Equaliser</source>
+            <translation>이퀄라이저</translation>
+        </message>
+        <message>
+            <source>Less voice</source>
+            <translation>보컬 줄이기</translation>
+        </message>
+        <message>
+            <source>Skip silence</source>
+            <translation>무음 건너뛰기</translation>
+        </message>
+        <message>
+            <source>Even volume</source>
+            <translation>음량 고르게</translation>
+        </message>
+        <message>
             <source>Off</source>
             <translation>끔</translation>
+        </message>
+        <message>
+            <source>Fade between songs</source>
+            <translation>곡 사이 부드럽게 전환</translation>
+        </message>
+        <message>
+            <source>%1 s</source>
+            <translation>%1초</translation>
         </message>
         <message>
             <source>No folders</source>
@@ -20560,6 +20971,22 @@
         <message>
             <source>More</source>
             <translation>더보기</translation>
+        </message>
+        <message>
+            <source>Original letters</source>
+            <translation>원래 문자</translation>
+        </message>
+        <message>
+            <source>Latin letters</source>
+            <translation>로마자</translation>
+        </message>
+        <message>
+            <source>Original lyrics</source>
+            <translation>원래 가사</translation>
+        </message>
+        <message>
+            <source>Translate lyrics</source>
+            <translation>가사 번역</translation>
         </message>
         <message>
             <source>Back to the song</source>
@@ -21240,6 +21667,14 @@
             <translation>라이브러리에 저장</translation>
         </message>
         <message>
+            <source>Remove download</source>
+            <translation>다운로드 삭제</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>다운로드</translation>
+        </message>
+        <message>
             <source>Start radio</source>
             <translation>라디오 시작</translation>
         </message>
@@ -21268,12 +21703,24 @@
             <translation>목록</translation>
         </message>
         <message>
+            <source>Combine</source>
+            <translation>합치기</translation>
+        </message>
+        <message>
             <source>Exit</source>
             <translation>종료</translation>
         </message>
         <message>
             <source>Remove from favourites</source>
             <translation>즐겨찾기에서 제거</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>라이브러리</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>분리</translation>
         </message>
         <message>
             <source>Add to favourites</source>
@@ -23919,6 +24366,10 @@
             <translation>기록</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>다운로드됨</translation>
+        </message>
+        <message>
             <source>1 song</source>
             <translation>노래 1곡</translation>
         </message>
@@ -24023,6 +24474,17 @@
         <message>
             <source>Nothing found</source>
             <translation>찾지 못했습니다</translation>
+        </message>
+    </context>
+    <context>
+        <name>YtmSignInPage</name>
+        <message>
+            <source>Signed in as %1</source>
+            <translation>%1(으)로 로그인됨</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>닫기</translation>
         </message>
     </context>
     <context>
@@ -24469,6 +24931,13 @@
         <message>
             <source>Allow SCANCORE to install apps on the active profile, then retry.</source>
             <translation>활성 프로필에서 SCANCORE의 앱 설치를 허용한 뒤 다시 시도하세요.</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::YtmSignIn</name>
+        <message>
+            <source>YouTube Music didn't accept the sign-in. Try again.</source>
+            <translation>YouTube Music에서 로그인을 받아들이지 않았습니다. 다시 시도하세요.</translation>
         </message>
     </context>
 </TS>

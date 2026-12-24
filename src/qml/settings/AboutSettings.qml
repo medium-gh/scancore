@@ -158,9 +158,9 @@ SettingsPane {
 
     SettingsGroup {
         title: qsTr("Help and community")
-        SettingRow { iconName: "globe"; title: "scancore.onl"; clickable: true; external: true; onClicked: App.openUrl("https://scancore.onl") }
-        SettingRow { iconName: "message-circle"; title: qsTr("Discord"); clickable: true; external: true; onClicked: App.openUrl("https://scancore.onl/discord") }
-        SettingRow { iconName: "triangle-alert"; title: qsTr("Report a problem"); clickable: true; external: true; onClicked: App.openUrl("https://github.com/medium-gh/scancore/issues/new/choose") }
+        SettingRow { iconName: "brand-scancore"; title: "scancore.onl"; clickable: true; external: true; onClicked: App.openUrl("https://scancore.onl") }
+        SettingRow { iconName: "brand-discord"; title: qsTr("Discord"); clickable: true; external: true; onClicked: App.openUrl("https://scancore.onl/discord") }
+        SettingRow { iconName: "brand-github"; title: qsTr("Report a problem"); clickable: true; external: true; onClicked: App.openUrl("https://github.com/medium-gh/scancore/issues/new/choose") }
         SettingRow { iconName: "file-text"; title: qsTr("Crash reports and diagnostics"); clickable: true; onClicked: crashReports.showAll() }
         SettingRow { iconName: "sparkles"; title: qsTr("Welcome tour"); clickable: true; onClicked: Router.shell.showWelcome() }
         SettingRow { iconName: "file-text"; title: qsTr("Licences"); clickable: true; onClicked: licences.start() }

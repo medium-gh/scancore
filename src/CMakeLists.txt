@@ -147,10 +147,12 @@ target_compile_definitions(scancore PRIVATE SCANCORE_VERSION="${SCANCORE_VERSION
     SCANCORE_SHIKIMORI_CLIENT_SECRET="${SCANCORE_SHIKIMORI_CLIENT_SECRET}"
     SCANCORE_SIMKL_CLIENT_ID="${SCANCORE_SIMKL_CLIENT_ID}"
     SCANCORE_MANGABAKA_CLIENT_ID="${SCANCORE_MANGABAKA_CLIENT_ID}"
+    SCANCORE_LASTFM_KEY="${SCANCORE_LASTFM_KEY}"
+    SCANCORE_LASTFM_SECRET="${SCANCORE_LASTFM_SECRET}"
     SCANCORE_TMDB_API_KEY="${SCANCORE_TMDB_API_KEY}")
 file(GLOB_RECURSE SCANCORE_QML RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS qml/*.qml)
 if(ANDROID OR IOS)
-    list(REMOVE_ITEM SCANCORE_QML qml/components/WebPlayer.qml qml/components/WebCheckView.qml)
+    list(REMOVE_ITEM SCANCORE_QML qml/components/WebPlayer.qml qml/components/WebCheckView.qml qml/components/YtmSignInEngine.qml)
 endif()
 if(IOS)
     # Qt there is static: every import a QML file names is linked in, and
@@ -162,13 +164,13 @@ if(NOT SCANCORE_WITH_SYSTEM_WEBVIEW)
 endif()
 # The system's browser engine in place of Qt WebEngine (Windows, macOS).
 if(SCANCORE_WITH_NATIVE_BROWSER)
-    list(REMOVE_ITEM SCANCORE_QML qml/components/WebPlayer.qml qml/components/WebCheckView.qml qml/components/SignInWebView.qml)
+    list(REMOVE_ITEM SCANCORE_QML qml/components/WebPlayer.qml qml/components/WebCheckView.qml qml/components/SignInWebView.qml qml/components/YtmSignInEngine.qml)
     set(SCANCORE_NATIVE_BROWSER_SOURCES app/NativeBrowser.cpp app/NativeBrowser.h)
 else()
-    list(REMOVE_ITEM SCANCORE_QML qml/components/NativeWebView.qml)
+    list(REMOVE_ITEM SCANCORE_QML qml/components/NativeWebView.qml qml/components/YtmSignInNative.qml)
     set(SCANCORE_NATIVE_BROWSER_SOURCES)
 endif()
-set_source_files_properties(qml/theme/Theme.qml qml/theme/Motion.qml qml/glass/GlassScene.qml qml/retro/Retro.qml qml/Router.qml qml/ReadingTools.qml qml/Keymap.qml qml/PageLayout.qml qml/VideoPrefs.qml qml/PlayerLook.qml qml/Keyboard.qml qml/PlayerPage.qml qml/MusicQueue.qml qml/Social.qml qml/tv/Tv.qml
+set_source_files_properties(qml/theme/Theme.qml qml/theme/Motion.qml qml/glass/GlassScene.qml qml/retro/Retro.qml qml/Router.qml qml/ReadingTools.qml qml/Keymap.qml qml/PageLayout.qml qml/VideoPrefs.qml qml/Seasons.qml qml/PlayerLook.qml qml/Keyboard.qml qml/PlayerPage.qml qml/MusicQueue.qml qml/Social.qml qml/tv/Tv.qml
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 if(NOT SCANCORE_QML_CACHE)
@@ -200,7 +202,12 @@ qt_add_qml_module(scancore
         app/DesktopNotices.cpp app/DesktopNotices.h
         app/Music.cpp app/Music.h
         app/YtMusic.cpp app/YtMusic.h
+        app/YtmSignIn.cpp app/YtmSignIn.h
         app/Playlists.cpp app/Playlists.h
+        app/KeptSongs.cpp app/KeptSongs.h
+        app/Lyrics.cpp app/Lyrics.h
+        app/Listens.cpp app/Listens.h
+        app/Scrobbler.cpp app/Scrobbler.h
         app/Shows.cpp app/Shows.h
         app/AudioPlayer.cpp app/AudioPlayer.h
         app/Platform.cpp app/Platform.h

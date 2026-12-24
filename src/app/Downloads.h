@@ -81,7 +81,7 @@ public:
     // seconds, so it runs in the background (it froze the window, issue #39).
     Q_INVOKABLE sc::Task *sizeOnDisk() const;
     // The same in bytes and by what it is: {total, free: what the disk has
-    // left (-1: not known), comic, novel, anime, other, series: {id: bytes}}.
+    // left (-1: not known), comic, novel, anime, music, other, series: {id: bytes}}.
     Q_INVOKABLE sc::Task *space() const;
 
     // A downloaded episode as the player takes a video ({url, subtitles,

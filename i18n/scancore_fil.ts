@@ -3647,6 +3647,10 @@
             <translation>Wala</translation>
         </message>
         <message>
+            <source>Songs you play</source>
+            <translation>Mga kantang pinapatugtog mo</translation>
+        </message>
+        <message>
             <source>Discord</source>
             <translation>Discord</translation>
         </message>
@@ -4239,6 +4243,10 @@
         <message>
             <source>Other</source>
             <translation>Iba pa</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>Musika</translation>
         </message>
         <message>
             <source>%1 free</source>
@@ -5832,6 +5840,14 @@
             <translation>Mga source</translation>
         </message>
         <message>
+            <source>Add to your YouTube Music history</source>
+            <translation>Idagdag sa history mo sa YouTube Music</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>Tunog</translation>
+        </message>
+        <message>
             <source>Spacious</source>
             <translation>Maluwag</translation>
         </message>
@@ -6114,6 +6130,21 @@
         <message>
             <source>Font</source>
             <translation>Font</translation>
+        </message>
+    </context>
+    <context>
+        <name>KeepButton</name>
+        <message>
+            <source>Remove downloads</source>
+            <translation>Alisin ang mga download</translation>
+        </message>
+        <message>
+            <source>Stop downloading</source>
+            <translation>Ihinto ang pag-download</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>I-download</translation>
         </message>
     </context>
     <context>
@@ -6819,12 +6850,28 @@
             <translation>Sorpresahin ako</translation>
         </message>
         <message>
+            <source>Select all</source>
+            <translation>Piliin lahat</translation>
+        </message>
+        <message>
             <source>Sort and filter</source>
             <translation>Ayusin at i-filter</translation>
         </message>
         <message>
             <source>How covers look</source>
             <translation>Itsura ng mga cover</translation>
+        </message>
+        <message>
+            <source>%1 in one</source>
+            <translation>%1 sa isa</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>Paghiwalayin</translation>
+        </message>
+        <message>
+            <source>Combine</source>
+            <translation>Pagsamahin</translation>
         </message>
         <message>
             <source>Lists</source>
@@ -6863,10 +6910,6 @@
             <translation>I-filter</translation>
         </message>
         <message>
-            <source>Done</source>
-            <translation>Tapos</translation>
-        </message>
-        <message>
             <source>Select</source>
             <translation>Pumili</translation>
         </message>
@@ -6885,10 +6928,6 @@
         <message>
             <source>Tap series to pick them</source>
             <translation>I-tap ang mga serye para piliin</translation>
-        </message>
-        <message>
-            <source>%1 picked</source>
-            <translation>%1 ang napili</translation>
         </message>
         <message>
             <source>Move to another source</source>
@@ -7022,30 +7061,6 @@
         <message>
             <source>Unread</source>
             <translation>Hindi pa nababasa</translation>
-        </message>
-        <message>
-            <source>On hold</source>
-            <translation>Naka-hold</translation>
-        </message>
-        <message>
-            <source>Dropped</source>
-            <translation>Itinigil</translation>
-        </message>
-        <message>
-            <source>Not started</source>
-            <translation>Di pa nasimulan</translation>
-        </message>
-        <message>
-            <source>Watched</source>
-            <translation>Napanood</translation>
-        </message>
-        <message>
-            <source>Up to date</source>
-            <translation>Up to date</translation>
-        </message>
-        <message>
-            <source>%1 of %2</source>
-            <translation>%1 sa %2</translation>
         </message>
         <message>
             <source>Notes</source>
@@ -7421,12 +7436,32 @@
             <source>No lyrics for this song yet.</source>
             <translation>Wala pang liriko ang kantang ito.</translation>
         </message>
+        <message>
+            <source>Latin letters</source>
+            <translation>Mga letrang Latin</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>Isalin</translation>
+        </message>
     </context>
     <context>
         <name>Main</name>
         <message>
             <source>Downloaded </source>
             <translation>Na-download ang </translation>
+        </message>
+        <message>
+            <source>Song downloaded</source>
+            <translation>Na-download ang kanta</translation>
+        </message>
+        <message>
+            <source>%1 songs downloaded</source>
+            <translation>%1 kanta ang na-download</translation>
+        </message>
+        <message>
+            <source>%1 songs couldn't be downloaded</source>
+            <translation>Hindi na-download ang %1 kanta</translation>
         </message>
         <message>
             <source>From %1: %2, %3</source>
@@ -7882,6 +7917,10 @@
             <translation>Inalis sa library</translation>
         </message>
         <message>
+            <source>Country</source>
+            <translation>Bansa</translation>
+        </message>
+        <message>
             <source>Nothing here</source>
             <translation>Walang laman dito</translation>
         </message>
@@ -8092,6 +8131,18 @@
             <translation>Maghanap sa lahat ng source</translation>
         </message>
         <message>
+            <source>Sign in</source>
+            <translation>Mag-sign in</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>Mag-sign out</translation>
+        </message>
+        <message>
+            <source>Signed out</source>
+            <translation>Naka-sign out</translation>
+        </message>
+        <message>
             <source>Music sources</source>
             <translation>Mga source ng musika</translation>
         </message>
@@ -8193,6 +8244,42 @@
         <message>
             <source>%1 is not on your sources</source>
             <translation>Wala ang %1 sa mga source mo</translation>
+        </message>
+        <message>
+            <source>Flat</source>
+            <translation>Flat</translation>
+        </message>
+        <message>
+            <source>More bass</source>
+            <translation>Mas maraming bass</translation>
+        </message>
+        <message>
+            <source>More treble</source>
+            <translation>Mas maraming treble</translation>
+        </message>
+        <message>
+            <source>Voice</source>
+            <translation>Boses</translation>
+        </message>
+        <message>
+            <source>Rock</source>
+            <translation>Rock</translation>
+        </message>
+        <message>
+            <source>Pop</source>
+            <translation>Pop</translation>
+        </message>
+        <message>
+            <source>Electronic</source>
+            <translation>Electronic</translation>
+        </message>
+        <message>
+            <source>Acoustic</source>
+            <translation>Acoustic</translation>
+        </message>
+        <message>
+            <source>Classical</source>
+            <translation>Classical</translation>
         </message>
         <message>
             <source>%1 can't be played</source>
@@ -9355,6 +9442,10 @@
         <message>
             <source>Close</source>
             <translation>Isara</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>Tunog</translation>
         </message>
         <message>
             <source>Back to the song</source>
@@ -10527,6 +10618,10 @@
             <translation>Nasa %1 na</translation>
         </message>
         <message>
+            <source>Its page shows the first 100 songs only</source>
+            <translation>Unang 100 kanta lang ang ipinapakita ng page nito</translation>
+        </message>
+        <message>
             <source>Rename playlist</source>
             <translation>Palitan ang pangalan ng playlist</translation>
         </message>
@@ -10541,6 +10636,10 @@
         <message>
             <source>Name</source>
             <translation>Pangalan</translation>
+        </message>
+        <message>
+            <source>Name, or a playlist's link</source>
+            <translation>Pangalan, o link ng playlist</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -10569,6 +10668,14 @@
         <message>
             <source>Create</source>
             <translation>Gumawa</translation>
+        </message>
+        <message>
+            <source>Reading…</source>
+            <translation>Binabasa…</translation>
+        </message>
+        <message>
+            <source>Import</source>
+            <translation>I-import</translation>
         </message>
     </context>
     <context>
@@ -12251,6 +12358,18 @@
             <translation>Walang ibinigay na address ang extension para sa kantang ito.</translation>
         </message>
         <message>
+            <source>That playlist is private or gone.</source>
+            <translation>Pribado o wala na ang playlist na iyon.</translation>
+        </message>
+        <message>
+            <source>The playlist could not be read (error %1).</source>
+            <translation>Hindi mabasa ang playlist (error %1).</translation>
+        </message>
+        <message>
+            <source>Playlists can come from YouTube, Spotify, Apple Music and Deezer.</source>
+            <translation>Puwedeng manggaling ang mga playlist sa YouTube, Spotify, Apple Music at Deezer.</translation>
+        </message>
+        <message>
             <source>Novel sources are unavailable right now. Check your connection and try again.</source>
             <translation>Hindi available ang mga source ng nobela ngayon. Suriin ang koneksyon at subukan ulit.</translation>
         </message>
@@ -12371,12 +12490,48 @@
             <translation>Hindi sumagot ang YouTube Music.</translation>
         </message>
         <message>
+            <source>YouTube Music didn't accept the sign-in. Try again.</source>
+            <translation>Hindi tinanggap ng YouTube Music ang pag-sign in. Subukan ulit.</translation>
+        </message>
+        <message>
+            <source>Global</source>
+            <translation>Global</translation>
+        </message>
+        <message>
+            <source>Your mixes</source>
+            <translation>Mga mix mo</translation>
+        </message>
+        <message>
+            <source>New from your artists</source>
+            <translation>Bago mula sa mga artist mo</translation>
+        </message>
+        <message>
+            <source>Artists like yours</source>
+            <translation>Mga artist na tulad ng sa iyo</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>Radio</translation>
+        </message>
+        <message>
+            <source>Because you played %1</source>
+            <translation>Dahil pinatugtog mo ang %1</translation>
+        </message>
+        <message>
             <source>This song can't be played.</source>
             <translation>Hindi ma-play ang kantang ito.</translation>
         </message>
         <message>
+            <source>This song has no video.</source>
+            <translation>Walang video ang kantang ito.</translation>
+        </message>
+        <message>
             <source>The site asked for a browser check.</source>
             <translation>Humingi ang site ng browser check.</translation>
+        </message>
+        <message>
+            <source>The site is down right now. Try again in a while.</source>
+            <translation>Hindi gumagana ang site ngayon. Subukan ulit mamaya.</translation>
         </message>
         <message>
             <source>The site returned a web page instead of data.</source>
@@ -12553,6 +12708,34 @@
         <message>
             <source>SCANCORE cannot open %1 files.</source>
             <translation>Hindi nakakabukas ng %1 file ang SCANCORE.</translation>
+        </message>
+        <message>
+            <source>The song couldn't be saved.</source>
+            <translation>Hindi na-save ang kanta.</translation>
+        </message>
+        <message>
+            <source>This song can only be streamed.</source>
+            <translation>Sa streaming lang puwede ang kantang ito.</translation>
+        </message>
+        <message>
+            <source>There is no room left for the song.</source>
+            <translation>Wala nang espasyo para sa kanta.</translation>
+        </message>
+        <message>
+            <source>The song couldn't be downloaded.</source>
+            <translation>Hindi na-download ang kanta.</translation>
+        </message>
+        <message>
+            <source>Last.fm didn't answer.</source>
+            <translation>Hindi sumagot ang Last.fm.</translation>
+        </message>
+        <message>
+            <source>ListenBrainz didn't answer.</source>
+            <translation>Hindi sumagot ang ListenBrainz.</translation>
+        </message>
+        <message>
+            <source>ListenBrainz doesn't know this token.</source>
+            <translation>Hindi kilala ng ListenBrainz ang token na ito.</translation>
         </message>
     </context>
     <context>
@@ -14009,6 +14192,10 @@
             <translation>video</translation>
         </message>
         <message>
+            <source>sound</source>
+            <translation>tunog</translation>
+        </message>
+        <message>
             <source>play on</source>
             <translation>i-play sa</translation>
         </message>
@@ -14698,6 +14885,45 @@
         </message>
     </context>
     <context>
+        <name>ScrobbleConnect</name>
+        <message>
+            <source>Connected as </source>
+            <translation>Nakakonekta bilang </translation>
+        </message>
+        <message>
+            <source>Waiting for you to sign in on the page that opened…</source>
+            <translation>Hinihintay mong mag-sign in sa pahinang bumukas…</translation>
+        </message>
+        <message>
+            <source>Connected to %1 as %2</source>
+            <translation>Nakakonekta sa %1 bilang %2</translation>
+        </message>
+        <message>
+            <source>Disconnect</source>
+            <translation>I-disconnect</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Kanselahin</translation>
+        </message>
+        <message>
+            <source>Open again</source>
+            <translation>Buksan ulit</translation>
+        </message>
+        <message>
+            <source>Connect</source>
+            <translation>Kumonekta</translation>
+        </message>
+        <message>
+            <source>Paste the token</source>
+            <translation>I-paste ang token</translation>
+        </message>
+        <message>
+            <source>Use token</source>
+            <translation>Gamitin ang token</translation>
+        </message>
+    </context>
+    <context>
         <name>SearchScope</name>
         <message>
             <source>Global</source>
@@ -14729,6 +14955,37 @@
         <message>
             <source>Close %1</source>
             <translation>Isara ang %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>Seasons</name>
+        <message>
+            <source>On hold</source>
+            <translation>Naka-hold</translation>
+        </message>
+        <message>
+            <source>Dropped</source>
+            <translation>Itinigil</translation>
+        </message>
+        <message>
+            <source>Finished</source>
+            <translation>Tapos na</translation>
+        </message>
+        <message>
+            <source>Not started</source>
+            <translation>Di pa nasimulan</translation>
+        </message>
+        <message>
+            <source>Up to date</source>
+            <translation>Up to date</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%1 sa %2</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>Napanood</translation>
         </message>
     </context>
     <context>
@@ -14781,6 +15038,10 @@
             <translation>Mga detalye</translation>
         </message>
         <message>
+            <source>Separate</source>
+            <translation>Paghiwalayin</translation>
+        </message>
+        <message>
             <source>Open in new tab</source>
             <translation>Buksan sa bagong tab</translation>
         </message>
@@ -14799,6 +15060,10 @@
         <message>
             <source>Lists</source>
             <translation>Mga listahan</translation>
+        </message>
+        <message>
+            <source>Put first</source>
+            <translation>Ilagay sa una</translation>
         </message>
         <message>
             <source>Remove from library</source>
@@ -15344,6 +15609,25 @@
         <message>
             <source>Connected: %1 shows and films found.</source>
             <translation>Konektado: %1 palabas at pelikula ang nakita.</translation>
+        </message>
+    </context>
+    <context>
+        <name>SetPage</name>
+        <message>
+            <source>Rename</source>
+            <translation>Palitan ang pangalan</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>Paghiwalayin</translation>
+        </message>
+        <message>
+            <source>Continue watching</source>
+            <translation>Ituloy ang panonood</translation>
+        </message>
+        <message>
+            <source>Continue reading</source>
+            <translation>Ituloy ang pagbabasa</translation>
         </message>
     </context>
     <context>
@@ -16385,6 +16669,14 @@
             <translation>Idagdag sa playlist</translation>
         </message>
         <message>
+            <source>Remove download</source>
+            <translation>Alisin ang download</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>I-download</translation>
+        </message>
+        <message>
             <source>Watch the video</source>
             <translation>Panoorin ang video</translation>
         </message>
@@ -16802,6 +17094,49 @@
         <message>
             <source>%1 followers</source>
             <translation>%1 tagasunod</translation>
+        </message>
+    </context>
+    <context>
+        <name>SoundSheet</name>
+        <message>
+            <source>Sound</source>
+            <translation>Tunog</translation>
+        </message>
+        <message>
+            <source>Speed</source>
+            <translation>Bilis</translation>
+        </message>
+        <message>
+            <source>%1×</source>
+            <translation>%1×</translation>
+        </message>
+        <message>
+            <source>Pitch</source>
+            <translation>Pitch</translation>
+        </message>
+        <message>
+            <source>Equaliser</source>
+            <translation>Equalizer</translation>
+        </message>
+        <message>
+            <source>Your own</source>
+            <translation>Sarili mo</translation>
+        </message>
+        <message>
+            <source>%1 Hz</source>
+            <translation>%1 Hz</translation>
+        </message>
+        <message>
+            <source>Less voice</source>
+            <translation>Bawasan ang boses</translation>
+        </message>
+        <message>
+            <source>Skip silence</source>
+            <translation>Laktawan ang katahimikan</translation>
+        </message>
+        <message>
+            <source>Reset</source>
+            <translation>I-reset</translation>
         </message>
     </context>
     <context>
@@ -19147,6 +19482,10 @@
             <translation>Pag-track</translation>
         </message>
         <message>
+            <source>Songs you play</source>
+            <translation>Mga kantang pinapatugtog mo</translation>
+        </message>
+        <message>
             <source>Bring your library</source>
             <translation>Dalhin ang library mo</translation>
         </message>
@@ -19927,6 +20266,10 @@
             <translation>Mga paborito</translation>
         </message>
         <message>
+            <source>%1 in one</source>
+            <translation>%1 sa isa</translation>
+        </message>
+        <message>
             <source>Ch. </source>
             <translation>Kab. </translation>
         </message>
@@ -20219,6 +20562,10 @@
             <translation>Mga playlist</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>Na-download</translation>
+        </message>
+        <message>
             <source>Quick picks</source>
             <translation>Mabilisang pili</translation>
         </message>
@@ -20281,6 +20628,10 @@
         <message>
             <source>Nothing saved yet</source>
             <translation>Wala pang naka-save</translation>
+        </message>
+        <message>
+            <source>No downloads yet</source>
+            <translation>Wala pang download</translation>
         </message>
         <message>
             <source>Try again</source>
@@ -20394,6 +20745,10 @@
             <translation>Inalis sa library</translation>
         </message>
         <message>
+            <source>Country</source>
+            <translation>Bansa</translation>
+        </message>
+        <message>
             <source>Play</source>
             <translation>I-play</translation>
         </message>
@@ -20412,6 +20767,18 @@
         <message>
             <source>Save to library</source>
             <translation>I-save sa library</translation>
+        </message>
+        <message>
+            <source>Remove downloads</source>
+            <translation>Alisin ang mga download</translation>
+        </message>
+        <message>
+            <source>Stop downloading</source>
+            <translation>Ihinto ang pag-download</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>I-download</translation>
         </message>
         <message>
             <source>Nothing here</source>
@@ -20465,12 +20832,56 @@
             <translation>Musika mula sa</translation>
         </message>
         <message>
+            <source>Add to your YouTube Music history</source>
+            <translation>Idagdag sa history mo sa YouTube Music</translation>
+        </message>
+        <message>
             <source>Go on with similar songs</source>
             <translation>Magpatuloy sa mga katulad na kanta</translation>
         </message>
         <message>
+            <source>Sound</source>
+            <translation>Tunog</translation>
+        </message>
+        <message>
+            <source>Speed</source>
+            <translation>Bilis</translation>
+        </message>
+        <message>
+            <source>%1×</source>
+            <translation>%1×</translation>
+        </message>
+        <message>
+            <source>Pitch</source>
+            <translation>Pitch</translation>
+        </message>
+        <message>
+            <source>Equaliser</source>
+            <translation>Equalizer</translation>
+        </message>
+        <message>
+            <source>Less voice</source>
+            <translation>Bawasan ang boses</translation>
+        </message>
+        <message>
+            <source>Skip silence</source>
+            <translation>Laktawan ang katahimikan</translation>
+        </message>
+        <message>
+            <source>Even volume</source>
+            <translation>Pantay na volume</translation>
+        </message>
+        <message>
             <source>Off</source>
             <translation>Off</translation>
+        </message>
+        <message>
+            <source>Fade between songs</source>
+            <translation>Mag-fade sa pagitan ng mga kanta</translation>
+        </message>
+        <message>
+            <source>%1 s</source>
+            <translation>%1 s</translation>
         </message>
         <message>
             <source>No folders</source>
@@ -20561,6 +20972,22 @@
         <message>
             <source>More</source>
             <translation>Higit pa</translation>
+        </message>
+        <message>
+            <source>Original letters</source>
+            <translation>Orihinal na mga letra</translation>
+        </message>
+        <message>
+            <source>Latin letters</source>
+            <translation>Mga letrang Latin</translation>
+        </message>
+        <message>
+            <source>Original lyrics</source>
+            <translation>Orihinal na lyrics</translation>
+        </message>
+        <message>
+            <source>Translate lyrics</source>
+            <translation>Isalin ang lyrics</translation>
         </message>
         <message>
             <source>Back to the song</source>
@@ -21241,6 +21668,14 @@
             <translation>I-save sa library</translation>
         </message>
         <message>
+            <source>Remove download</source>
+            <translation>Alisin ang download</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>I-download</translation>
+        </message>
+        <message>
             <source>Start radio</source>
             <translation>Simulan ang radio</translation>
         </message>
@@ -21269,12 +21704,24 @@
             <translation>Mga listahan</translation>
         </message>
         <message>
+            <source>Combine</source>
+            <translation>Pagsamahin</translation>
+        </message>
+        <message>
             <source>Exit</source>
             <translation>Lumabas</translation>
         </message>
         <message>
             <source>Remove from favourites</source>
             <translation>Alisin sa mga paborito</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>Library</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>Paghiwalayin</translation>
         </message>
         <message>
             <source>Add to favourites</source>
@@ -23920,6 +24367,10 @@
             <translation>History</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>Na-download</translation>
+        </message>
+        <message>
             <source>1 song</source>
             <translation>1 kanta</translation>
         </message>
@@ -24024,6 +24475,17 @@
         <message>
             <source>Nothing found</source>
             <translation>Walang nakita</translation>
+        </message>
+    </context>
+    <context>
+        <name>YtmSignInPage</name>
+        <message>
+            <source>Signed in as %1</source>
+            <translation>Naka-sign in bilang %1</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Isara</translation>
         </message>
     </context>
     <context>
@@ -24470,6 +24932,13 @@
         <message>
             <source>Allow SCANCORE to install apps on the active profile, then retry.</source>
             <translation>Payagan ang SCANCORE na mag-install ng mga app sa aktibong profile, saka subukan ulit.</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::YtmSignIn</name>
+        <message>
+            <source>YouTube Music didn't accept the sign-in. Try again.</source>
+            <translation>Hindi tinanggap ng YouTube Music ang pag-sign in. Subukan ulit.</translation>
         </message>
     </context>
 </TS>

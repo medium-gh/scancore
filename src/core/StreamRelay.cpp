@@ -6,12 +6,15 @@
 #include <QMutex>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
+#include <QPointer>
 #include <QRandomGenerator>
 #include <QRegularExpression>
 #include <QSet>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QThread>
+#include <QThreadPool>
+#include <QUrlQuery>
 
 #include <algorithm>
 #include <memory>
@@ -30,6 +33,9 @@ constexpr qint64 kMaxPlaylist = 16 * 1024 * 1024;
 // server once it takes some.
 constexpr qint64 kWriteAhead = 4 * 1024 * 1024;
 constexpr qint64 kReadBuffer = 2 * 1024 * 1024;
+// A song's parts; the first is small, so it starts soon.
+constexpr qint64 kFirstPart = 256 * 1024;
+constexpr qint64 kSongPart = 512 * 1024;
 // Streams kept (the newest), and addresses kept per stream (a live stream
 // adds parts for as long as it runs).
 constexpr int kStreams = 16;
@@ -114,6 +120,13 @@ QHash<QString, QString> attributes(const QString &line) {
 
 // --------------------------------------------------------------- the relay
 
+// A song's video on Google's servers: its lists, and the parts they name
+// (whole files have a query instead).
+bool songVideo(const QUrl &url) {
+    return url.host().endsWith(QLatin1String(".googlevideo.com")) &&
+           (url.path().contains(QLatin1String("/manifest/")) || url.path().startsWith(QLatin1String("/videoplayback/")));
+}
+
 struct Entry {
     QString key;
     QUrl url;
@@ -191,6 +204,7 @@ public:
     }
 
     QNetworkAccessManager *network() const { return m_network; }
+    QThreadPool *workers() { return &m_workers; }
 
 private:
     Relay() = default;
@@ -219,6 +233,7 @@ private:
     QList<std::shared_ptr<Stream>> m_streams;
     QTcpServer *m_server = nullptr;
     QNetworkAccessManager *m_network = nullptr;
+    QThreadPool m_workers;
     quint16 m_port = 0;
 };
 
@@ -310,6 +325,17 @@ private:
         m_held.clear();
         m_headersSent = false;
         m_upstreamDone = false;
+        if (whole && songVideo(m_entry.url))
+            return ask(headers, [this](const Response &answer) { answered(answer); });
+        if (StreamRelay::song(m_entry.url)) {
+            m_song = headers;
+            m_from = m_at = from;
+            m_end = to < 0 ? -1 : to + 1;
+            m_size = QUrlQuery(m_entry.url).queryItemValue(QStringLiteral("clen")).toLongLong();
+            m_ranged = !range.isEmpty();
+            m_more = false;
+            return askPart();
+        }
         switch (m_entry.kind) {
         case Part::Playlist:
             m_mode = Mode::Probe;
@@ -349,11 +375,101 @@ private:
         });
     }
 
+    // Songs and their videos come over the app's own connections, a list or
+    // part at a time: one refused or stuck is asked for again over another,
+    // where the player would give up or wait half a minute.
+    void ask(const Headers &headers, std::function<void(const Response &)> then) {
+        m_busy = true;
+        Request request;
+        request.url = m_entry.url;
+        request.headers = headers;
+        request.maxBytes = 64 * 1024 * 1024;
+        request.lane = Lane::Images;
+        request.ownCookies = true;
+        request.addressBound = true;
+        m_relay->workers()->start([relay = m_relay, self = QPointer<Connection>(this), then = std::move(then), request]() mutable {
+            Response answer;
+            // (New connections each time, and longer for a slow network.)
+            for (const int patience : {3000, 8000, 20000}) {
+                request.timeoutMs = patience;
+                try {
+                    answer = Http::send(request);
+                    break;
+                } catch (const Error &) {
+                    answer.status = 502;
+                }
+            }
+            QMetaObject::invokeMethod(relay, [self, then, answer] {
+                if (self)
+                    then(answer);
+            }, Qt::QueuedConnection);
+        });
+    }
+
+    void answered(const Response &answer) {
+        if (!answer.ok())
+            return respond(answer.status);
+        if (m_entry.kind == Part::Playlist) {
+            const auto text = m_relay->rewrite(m_token, answer.body, answer.finalUrl, m_entry.subtitles);
+            return text.isEmpty() ? respond(404) : respond(200, text, "application/vnd.apple.mpegurl");
+        }
+        const auto start = m_entry.kind == Part::Media ? std::max<qsizetype>(mediaStart(answer.body, true), 0) : 0;
+        if (m_entry.kind == Part::Media)
+            m_relay->setStrip(m_token, m_id, start);
+        const auto body = answer.body.mid(start);
+        const auto type = partType(body);
+        respond(200, body, type.isEmpty() ? answer.contentType : type);
+    }
+
+    void askPart() {
+        m_asking = true;
+        qint64 last = m_at + (m_headersSent ? kSongPart : kFirstPart) - 1;
+        if (m_end >= 0)
+            last = std::min(last, m_end - 1);
+        if (m_size > 0)
+            last = std::min(last, m_size - 1);
+        auto headers = m_song;
+        headers.append({"Range", "bytes=" + QByteArray::number(m_at) + '-' + QByteArray::number(last)});
+        ask(headers, [this](const Response &answer) {
+            m_asking = false;
+            if (answer.status != 206 || answer.body.isEmpty()) {
+                if (!m_headersSent)
+                    return respond(answer.ok() ? 502 : answer.status);
+                // The player asks again from there.
+                m_socket->disconnectFromHost();
+                return;
+            }
+            if (!m_headersSent) {
+                m_headersSent = true;
+                if (const auto size = answer.header("Content-Range").split('/').value(1).toLongLong(); size > 0)
+                    m_size = size;
+                if (m_end < 0 || (m_size > 0 && m_end > m_size))
+                    m_end = std::max(m_size, m_at + answer.body.size());
+                auto out = "Content-Type: " + answer.contentType + "\r\nAccept-Ranges: bytes\r\nContent-Length: " + QByteArray::number(m_end - m_from) + "\r\n";
+                if (m_ranged)
+                    out += "Content-Range: bytes " + QByteArray::number(m_from) + '-' + QByteArray::number(m_end - 1) + '/' + QByteArray::number(m_size) + "\r\n";
+                writeHead(m_ranged ? 206 : 200, out);
+            }
+            m_at += answer.body.size();
+            const bool all = m_at >= m_end;
+            m_more = !all;
+            m_socket->write(answer.body);
+            if (all)
+                finish();
+            else
+                pump();
+        });
+    }
+
     int status() const { return m_reply ? m_reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() : 0; }
 
     // Moves the answer along: on new data, when the player took some, and
     // when the server is done.
     void pump() {
+        if (m_more && !m_asking && m_socket->bytesToWrite() < kSongPart) {
+            m_more = false;
+            return askPart();
+        }
         if (!m_reply)
             return;
         if (m_upstreamDone && !m_headersSent && status() == 0) {
@@ -508,6 +624,12 @@ private:
     QByteArray m_token;
     int m_id = 0;
     QByteArray m_held;
+    // A song: what it is asked with, how far it was sent, and up to where.
+    Headers m_song;
+    qint64 m_from = 0, m_at = 0, m_end = -1, m_size = 0;
+    bool m_ranged = false;
+    bool m_asking = false;
+    bool m_more = false;
     // Taken off the start of a whole part; added to a range's offsets.
     qint64 m_cut = 0;
     qint64 m_shift = 0;
@@ -575,8 +697,53 @@ qsizetype mediaStart(const QByteArray &head, bool complete) {
     return 0;
 }
 
+// YouTube lists every size in two or three formats and captions in ten
+// languages, and FFmpeg opens each one's playlist before anything plays,
+// which takes half a minute. A song's video needs one: the largest up to
+// `most` lines, with its sound.
+static QString oneSize(const QString &master, int most) {
+    struct Size {
+        qsizetype line;
+        int lines;
+        double rate;
+        QString sound;
+    };
+    const auto all = master.split(QLatin1Char('\n'));
+    QList<Size> sizes;
+    for (qsizetype i = 0; i + 1 < all.size(); ++i) {
+        if (!all[i].startsWith(QLatin1String("#EXT-X-STREAM-INF:")))
+            continue;
+        const auto a = attributes(all[i]);
+        const auto size = a.value(QStringLiteral("RESOLUTION")).split(QLatin1Char('x'));
+        if (size.size() == 2 && a.value(QStringLiteral("CODECS")).contains(QLatin1String("avc1")))
+            sizes.append({i, std::min(size[0].toInt(), size[1].toInt()), a.value(QStringLiteral("BANDWIDTH")).toDouble(), a.value(QStringLiteral("AUDIO"))});
+    }
+    if (sizes.isEmpty())
+        return master;
+    // Largest first; the smallest when all are above `most`.
+    std::sort(sizes.begin(), sizes.end(), [](const Size &a, const Size &b) { return std::pair(a.lines, a.rate) > std::pair(b.lines, b.rate); });
+    const auto fits = std::find_if(sizes.cbegin(), sizes.cend(), [&](const Size &s) { return s.lines <= most; });
+    const auto best = fits == sizes.cend() ? sizes.constLast() : *fits;
+    QStringList out;
+    for (qsizetype i = 0; i < all.size(); ++i) {
+        if (all[i].startsWith(QLatin1String("#EXT-X-STREAM-INF:")) && i != best.line) {
+            ++i;
+            continue;
+        }
+        if (all[i].startsWith(QLatin1String("#EXT-X-MEDIA:"))) {
+            const auto a = attributes(all[i]);
+            if (a.value(QStringLiteral("TYPE")) != QLatin1String("AUDIO") || a.value(QStringLiteral("GROUP-ID")) != best.sound)
+                continue;
+        }
+        out.append(all[i]);
+    }
+    return out.join(QLatin1Char('\n'));
+}
+
 QByteArray rewritePlaylist(const QByteArray &text, const QUrl &base, bool subtitlePlaylist, const RelayAddress &address) {
-    const auto source = QString::fromUtf8(text);
+    auto source = QString::fromUtf8(text);
+    if (songVideo(base) && source.contains(QLatin1String("#EXT-X-STREAM-INF")))
+        source = oneSize(source, StreamRelay::songLines);
     const bool master = source.contains(QLatin1String("#EXT-X-STREAM-INF"));
     const bool fragmented = source.contains(QLatin1String("#EXT-X-MAP"));
     // FFmpeg checks a part's name against what it finds in it: transport
@@ -678,6 +845,10 @@ QStringList StreamRelay::playbackUrls(QStringList urls, const Headers &headers) 
         }
     }
     return urls;
+}
+
+bool StreamRelay::song(const QUrl &url) {
+    return url.host().endsWith(QLatin1String(".googlevideo.com")) && url.path() == QLatin1String("/videoplayback");
 }
 
 bool StreamRelay::wanted(const QUrl &url) {

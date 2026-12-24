@@ -119,7 +119,7 @@ TvControl {
                 id: glyph
                 anchors.centerIn: parent
                 name: row.icon
-                size: 26
+                size: wide ? 40 : 26
                 color: row.highlighted ? Tv.focusInk : row.tint
                 RotationAnimator on rotation {
                     running: row.busy && row.visible && !Tv.still

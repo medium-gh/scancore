@@ -352,7 +352,7 @@ QtObject {
                 else queue.missed = 0
             })
         } else if (song.audio) {
-            AudioPlayer.load(song.audio, startAt || 0)
+            AudioPlayer.load(KeptSongs.streamOf(song.id || "").url || song.audio, startAt || 0)
         } else if (ready) {
             AudioPlayer.load(ready.url, startAt || 0, ready.headers, ready.gain, ready.plain)
             Music.played(song)
@@ -423,7 +423,37 @@ QtObject {
     // Songs fade into each other (Settings: musicFade), in seconds.
     readonly property real fade: Number(App.settings.musicFade || 0)
     onFadeChanged: AudioPlayer.fade = fade
-    Component.onCompleted: { AudioPlayer.setEven(even); AudioPlayer.fade = fade }
+    Component.onCompleted: { AudioPlayer.setEven(even); AudioPlayer.fade = fade; AudioPlayer.setSound(sound) }
+    // How songs sound (SoundSheet): the speed, the pitch in half tones, ten
+    // bands in dB, less voice, silence skipped.
+    readonly property var sound: ({
+        speed: Number(App.settings.musicSpeed || 1), pitch: Number(App.settings.musicPitch || 0),
+        bands: App.settings.musicBands && App.settings.musicBands.length === 10 ? Array.from(App.settings.musicBands).map(Number) : equalisers[0].bands,
+        lessVoice: App.settings.musicLessVoice === true, skipSilence: App.settings.musicSkipSilence === true })
+    onSoundChanged: AudioPlayer.setSound(sound)
+    readonly property bool soundChanged: sound.speed !== 1 || sound.pitch !== 0 || sound.lessVoice || sound.skipSilence || equaliser !== "flat"
+    function resetSound() {
+        App.setSetting("musicSpeed", 1)
+        App.setSetting("musicPitch", 0)
+        App.setSetting("musicBands", [])
+        App.setSetting("musicLessVoice", false)
+        App.setSetting("musicSkipSilence", false)
+    }
+    readonly property var equalisers: [
+        { value: "flat", label: qsTr("Flat"), bands: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+        { value: "bass", label: qsTr("More bass"), bands: [7, 6, 5, 3, 1, 0, 0, 0, 0, 0] },
+        { value: "treble", label: qsTr("More treble"), bands: [0, 0, 0, 0, 0, 1, 2, 4, 5, 6] },
+        { value: "voice", label: qsTr("Voice"), bands: [-3, -2, -1, 1, 3, 4, 4, 3, 1, 0] },
+        { value: "rock", label: qsTr("Rock"), bands: [5, 4, 3, 1, -1, -1, 1, 3, 4, 4] },
+        { value: "pop", label: qsTr("Pop"), bands: [-1, 0, 2, 3, 4, 3, 1, 0, -1, -1] },
+        { value: "electronic", label: qsTr("Electronic"), bands: [5, 4, 2, 0, -1, 1, 0, 2, 4, 5] },
+        { value: "acoustic", label: qsTr("Acoustic"), bands: [4, 4, 3, 1, 2, 1, 2, 3, 3, 2] },
+        { value: "classical", label: qsTr("Classical"), bands: [4, 3, 2, 2, -1, -1, 0, 2, 3, 4] }]
+    readonly property string equaliser: {
+        const now = sound.bands.join()
+        const known = equalisers.find(e => e.bands.join() === now)
+        return known ? known.value : "own"
+    }
     property real loudGain: 0
     function gainOf(stream) {
         loudGain = stream && stream.loudness ? Math.max(-15, Math.min(4, -stream.loudness)) : 0
@@ -502,10 +532,27 @@ QtObject {
         if (listenedFrom > 0 && listenedSong) {
             const seconds = Math.round((Date.now() - listenedFrom) / 1000)
             if (seconds > 0 && listenedSong.source !== ":soundcloud") Activity.listened(listenedSong, seconds, AudioPlayer.position)
+            if (seconds > 0) hear(listenedSong, seconds)
         }
         const on = AudioPlayer.playing && current !== null
         listenedFrom = on ? Date.now() : 0
         listenedSong = on ? current : null
+        if (on && Scrobbler.active && (hearing.song !== current || !hearing.told)) hear(current, 0)
+    }
+    // Last.fm and ListenBrainz: a song counts once half of it, or four
+    // minutes, were heard; one from the start again counts again.
+    property var hearing: ({ song: null })
+    function hear(song, seconds) {
+        if (!Scrobbler.active) return
+        const mine = song === current
+        if (hearing.song !== song || (hearing.sent && mine && AudioPlayer.position < Math.max(seconds, 5)))
+            hearing = { song: song, from: Date.now() - seconds * 1000, seconds: 0, length: 0, told: false, sent: false }
+        const h = hearing
+        h.seconds += seconds
+        if (mine && AudioPlayer.duration > 0) h.length = AudioPlayer.duration
+        const length = h.length || Number(song.duration) || 0
+        if (mine && !h.told) { h.told = true; Scrobbler.playing(song, length) }
+        if (!h.sent && length >= 30 && h.seconds >= Math.min(240, length / 2)) { h.sent = true; Scrobbler.heard(song, length, h.from) }
     }
     onCurrentChanged: { countListening(); tellPresence() }
 

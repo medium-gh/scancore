@@ -131,7 +131,7 @@ Item {
             visible: !head.worded
             x: Theme.gutter + head.lead
             y: head.big ? brand.height + 2 : Math.round((parent.height - height) / 2)
-            width: Math.min(implicitWidth, (head.big ? tail.x : placeButton.visible ? placeButton.x : extra.visible ? extra.x : tail.x) - x)
+            width: Math.min(implicitWidth, (head.big ? tail.x : placeButton.visible ? placeButton.x : tail.x - 8 - (extra.visible ? extra.implicitWidth + 10 : 0)) - x)
             text: head.title
             color: head.over ? "#f2f2f3" : Theme.text
             font.family: Theme.fontDisplay
@@ -215,7 +215,7 @@ Item {
         Text {
             id: extra
             visible: head.note.length > 0
-            x: (placeButton.visible ? placeButton.x + placeButton.width : name.x + head.titled) + 10
+            x: (placeButton.visible ? placeButton.x + placeButton.width : name.x + (head.worded ? head.titled : name.width)) + 10
             anchors.verticalCenter: placeButton.visible ? placeButton.verticalCenter : name.verticalCenter
             anchors.verticalCenterOffset: 1
             text: head.note

@@ -289,6 +289,8 @@ QtObject {
     }
     // ------------------------------------------------ friends
     function openFriends() { push("pages/FriendsPage.qml", {}) }
+    // Series of the library shown as one (Seasons.gather).
+    function openSet(tile) { push("pages/SetPage.qml", { setId: tile.setId, members: tile.members, title: tile.title }) }
     function openSharedList(code) { push("pages/SharedListPage.qml", { code: String(code) }) }
     // People in a sheet (PeopleSheet): "find", "sent", "readers"…
     function showPeople(kind, readers) { if (shell) shell.showPeople(kind, readers) }
@@ -640,7 +642,11 @@ QtObject {
     }
     // An album, artist, playlist, radio or mood of a music source (Music
     // app mode).
-    function openMusicItem(item) { push("pages/MusicCollection.qml", { item: item }) }
+    function openMusicItem(item) {
+        // A radio has no page: it plays.
+        if (item.kind === "mix" && item.raw && item.raw.playlistId && !item.raw.browseId) MusicQueue.playRadio(item.raw)
+        else push("pages/MusicCollection.qml", { item: item })
+    }
     // The user's own playlists.
     function openPlaylist(p) {
         if (App.tv) openMusicItem({ kind: "playlist", source: ":own", id: p.id, title: p.title, cover: p.cover || "" })
@@ -648,6 +654,8 @@ QtObject {
     }
     // Which one these songs go into; none: a new one.
     function addToPlaylist(songs) { if (shell) shell.playlists.get()?.show(songs) }
+    // Speed, pitch and the equaliser for songs.
+    function openSound() { if (shell && !App.tv) shell.soundSheet.open() }
     function renamePlaylist(p) { if (shell) shell.playlists.get()?.rename(p) }
     // opener: the page they are listed on, whose list the player follows.
     function openWatch(media, episodes, index, opener = null) {
@@ -657,6 +665,12 @@ QtObject {
     // AniList's sign-in inside SCANCORE (see AniListSignIn.qml).
     function openAniListSignIn() {
         if (shell) shell.openImmersive("pages/AniListSignIn.qml", {})
+    }
+
+    // Google's sign-in for YouTube Music, inside SCANCORE.
+    readonly property bool canSignInYtm: (App.embeddedBrowser || App.platform === "android") && !App.tv
+    function openYtmSignIn() {
+        if (shell) shell.openImmersive("pages/YtmSignInPage.qml", {})
     }
 
     // Lets the reader pass a site's browser check (see SiteCheck.qml).

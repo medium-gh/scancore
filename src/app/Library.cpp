@@ -29,6 +29,7 @@
 #include <QJsonDocument>
 #include <algorithm>
 #include <QMutex>
+#include <QCollator>
 #include <QUuid>
 #include <QTimer>
 #include <QRegularExpression>
@@ -803,7 +804,10 @@ const QString kLibraryCounts = QStringLiteral(R"(
            (SELECT MAX(CAST(u.number AS REAL)) FROM units u WHERE u.series_id = s.id AND u.removed = 0) AS lastUnit,
            (SELECT COUNT(*) FROM downloads d WHERE d.series_id = s.id AND d.status = 'done'
              AND (s.media <> 'comic' OR EXISTS (SELECT 1 FROM units u WHERE u.series_id = d.series_id
-                  AND u.unit_key = d.unit_key AND u.removed = 0))) AS downloaded
+                  AND u.unit_key = d.unit_key AND u.removed = 0))) AS downloaded,
+           (SELECT json_extract(v.value, '$.set.id') FROM series_settings v WHERE v.series_id = s.id AND json_valid(v.value)) AS setId,
+           (SELECT json_extract(v.value, '$.set.at') FROM series_settings v WHERE v.series_id = s.id AND json_valid(v.value)) AS setAt,
+           (SELECT json_extract(v.value, '$.set.name') FROM series_settings v WHERE v.series_id = s.id AND json_valid(v.value)) AS setName
 )");
 
 Task *Library::animeCardStatus() {
@@ -1582,6 +1586,110 @@ void Library::setBookmarked(const QString &seriesId, const QStringList &unitKeys
                 Database::query(QStringLiteral("INSERT OR REPLACE INTO bookmarks_removed(series_id, unit_key, removed_at) VALUES(?, ?, ?)"),
                                 {seriesId, key, Database::now()});
             }
+    });
+    notifyChanged();
+}
+
+namespace {
+
+QVariantMap setOf(const QString &seriesId) {
+    return parse(Database::scalar(QStringLiteral("SELECT value FROM series_settings WHERE series_id = ?"), {seriesId})).toMap().value(QStringLiteral("set")).toMap();
+}
+
+QStringList inSet(const QString &set) {
+    QStringList out;
+    if (!set.isEmpty())
+        for (const auto &row : Database::query(QStringLiteral("SELECT series_id FROM series_settings WHERE json_valid(value) AND json_extract(value, '$.set.id') = ? "
+                                                              "ORDER BY json_extract(value, '$.set.at')"), {set}))
+            out.append(row.toMap().value(QStringLiteral("series_id")).toString());
+    return out;
+}
+
+// These, in this order, as the set; "" for none.
+void writeSet(const QStringList &ids, const QString &set, const QString &name) {
+    int at = 0;
+    for (const auto &id : ids) {
+        auto settings = parse(Database::scalar(QStringLiteral("SELECT value FROM series_settings WHERE series_id = ?"), {id})).toMap();
+        if (set.isEmpty())
+            settings.remove(QStringLiteral("set"));
+        else
+            settings.insert(QStringLiteral("set"), QVariantMap{{"id", set}, {"at", at++}, {"name", name}});
+        Database::exec(QStringLiteral("INSERT OR REPLACE INTO series_settings(series_id, value, changed_at) VALUES(?, ?, ?)"), {id, json(settings), Database::now()});
+    }
+}
+
+} // namespace
+
+void Library::combine(const QStringList &seriesIds) {
+    Database::transaction([&] {
+        QStringList all;
+        QString set, name;
+        for (const auto &id : seriesIds) {
+            const auto had = setOf(id);
+            if (set.isEmpty() && !had.isEmpty()) {
+                set = had.value(QStringLiteral("id")).toString();
+                name = had.value(QStringLiteral("name")).toString();
+            }
+            for (const auto &one : QStringList{id} + inSet(had.value(QStringLiteral("id")).toString()))
+                if (!one.isEmpty() && !all.contains(one))
+                    all.append(one);
+        }
+        if (all.size() < 2)
+            return;
+        // By year where each has one, else by name ("Part 2" before "Part 10").
+        QHash<QString, QPair<int, QString>> known;
+        bool dated = true;
+        for (const auto &id : std::as_const(all)) {
+            const auto row = Database::one(QStringLiteral("SELECT title, CASE WHEN json_valid(extra) THEN json_extract(extra, '$.year') END AS year FROM series WHERE id = ?"), {id});
+            known.insert(id, {row.value(QStringLiteral("year")).toInt(), row.value(QStringLiteral("title")).toString()});
+            dated = dated && row.value(QStringLiteral("year")).toInt() > 0;
+        }
+        QCollator byName;
+        byName.setNumericMode(true);
+        byName.setCaseSensitivity(Qt::CaseInsensitive);
+        std::stable_sort(all.begin(), all.end(), [&](const QString &a, const QString &b) {
+            const auto &x = known[a], &y = known[b];
+            return dated && x.first != y.first ? x.first < y.first : byName.compare(x.second, y.second) < 0;
+        });
+        // The one put first stays first.
+        if (const auto had = inSet(set); !had.isEmpty()) {
+            all.removeAll(had.first());
+            all.prepend(had.first());
+        }
+        writeSet(all, set.isEmpty() ? QUuid::createUuid().toString(QUuid::Id128) : set, name);
+    });
+    notifyChanged();
+}
+
+void Library::separate(const QStringList &seriesIds) {
+    Database::transaction([&] {
+        for (const auto &id : seriesIds) {
+            const auto had = setOf(id);
+            const auto set = had.value(QStringLiteral("id")).toString();
+            if (set.isEmpty())
+                continue;
+            writeSet({id}, {}, {});
+            const auto left = inSet(set);
+            writeSet(left, left.size() > 1 ? set : QString(), had.value(QStringLiteral("name")).toString());
+        }
+    });
+    notifyChanged();
+}
+
+void Library::nameSet(const QString &set, const QString &name) {
+    Database::transaction([&] { writeSet(inSet(set), set, name.trimmed()); });
+    notifyChanged();
+}
+
+void Library::firstInSet(const QString &seriesId) {
+    Database::transaction([&] {
+        const auto had = setOf(seriesId);
+        const auto set = had.value(QStringLiteral("id")).toString();
+        auto all = inSet(set);
+        if (!all.removeAll(seriesId))
+            return;
+        all.prepend(seriesId);
+        writeSet(all, set, had.value(QStringLiteral("name")).toString());
     });
     notifyChanged();
 }

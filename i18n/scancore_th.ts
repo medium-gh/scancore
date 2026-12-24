@@ -3647,6 +3647,10 @@
             <translation>ไม่มี</translation>
         </message>
         <message>
+            <source>Songs you play</source>
+            <translation>เพลงที่คุณเล่น</translation>
+        </message>
+        <message>
             <source>Discord</source>
             <translation>Discord</translation>
         </message>
@@ -4239,6 +4243,10 @@
         <message>
             <source>Other</source>
             <translation>อื่น ๆ</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>เพลง</translation>
         </message>
         <message>
             <source>%1 free</source>
@@ -5831,6 +5839,14 @@
             <translation>แหล่ง</translation>
         </message>
         <message>
+            <source>Add to your YouTube Music history</source>
+            <translation>เพิ่มลงในประวัติ YouTube Music</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>เสียง</translation>
+        </message>
+        <message>
             <source>Spacious</source>
             <translation>กว้างขวาง</translation>
         </message>
@@ -6113,6 +6129,21 @@
         <message>
             <source>Font</source>
             <translation>ฟอนต์</translation>
+        </message>
+    </context>
+    <context>
+        <name>KeepButton</name>
+        <message>
+            <source>Remove downloads</source>
+            <translation>ลบที่ดาวน์โหลด</translation>
+        </message>
+        <message>
+            <source>Stop downloading</source>
+            <translation>หยุดดาวน์โหลด</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>ดาวน์โหลด</translation>
         </message>
     </context>
     <context>
@@ -6818,12 +6849,28 @@
             <translation>สุ่มให้หน่อย</translation>
         </message>
         <message>
+            <source>Select all</source>
+            <translation>เลือกทั้งหมด</translation>
+        </message>
+        <message>
             <source>Sort and filter</source>
             <translation>เรียงและกรอง</translation>
         </message>
         <message>
             <source>How covers look</source>
             <translation>ลักษณะของปก</translation>
+        </message>
+        <message>
+            <source>%1 in one</source>
+            <translation>%1 รายการในหนึ่งเดียว</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>แยกออก</translation>
+        </message>
+        <message>
+            <source>Combine</source>
+            <translation>รวมกัน</translation>
         </message>
         <message>
             <source>Lists</source>
@@ -6862,10 +6909,6 @@
             <translation>กรอง</translation>
         </message>
         <message>
-            <source>Done</source>
-            <translation>เสร็จ</translation>
-        </message>
-        <message>
             <source>Select</source>
             <translation>เลือก</translation>
         </message>
@@ -6884,10 +6927,6 @@
         <message>
             <source>Tap series to pick them</source>
             <translation>แตะเรื่องเพื่อเลือก</translation>
-        </message>
-        <message>
-            <source>%1 picked</source>
-            <translation>เลือก %1 รายการ</translation>
         </message>
         <message>
             <source>Move to another source</source>
@@ -7021,30 +7060,6 @@
         <message>
             <source>Unread</source>
             <translation>ยังไม่อ่าน</translation>
-        </message>
-        <message>
-            <source>On hold</source>
-            <translation>พักไว้</translation>
-        </message>
-        <message>
-            <source>Dropped</source>
-            <translation>เลิกแล้ว</translation>
-        </message>
-        <message>
-            <source>Not started</source>
-            <translation>ยังไม่เริ่ม</translation>
-        </message>
-        <message>
-            <source>Watched</source>
-            <translation>ดูแล้ว</translation>
-        </message>
-        <message>
-            <source>Up to date</source>
-            <translation>ทันล่าสุด</translation>
-        </message>
-        <message>
-            <source>%1 of %2</source>
-            <translation>%1 จาก %2</translation>
         </message>
         <message>
             <source>Notes</source>
@@ -7420,12 +7435,32 @@
             <source>No lyrics for this song yet.</source>
             <translation>เพลงนี้ยังไม่มีเนื้อเพลง</translation>
         </message>
+        <message>
+            <source>Latin letters</source>
+            <translation>ตัวอักษรละติน</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>แปล</translation>
+        </message>
     </context>
     <context>
         <name>Main</name>
         <message>
             <source>Downloaded </source>
             <translation>ดาวน์โหลดแล้ว </translation>
+        </message>
+        <message>
+            <source>Song downloaded</source>
+            <translation>ดาวน์โหลดเพลงแล้ว</translation>
+        </message>
+        <message>
+            <source>%1 songs downloaded</source>
+            <translation>ดาวน์โหลดแล้ว %1 เพลง</translation>
+        </message>
+        <message>
+            <source>%1 songs couldn't be downloaded</source>
+            <translation>ดาวน์โหลดไม่ได้ %1 เพลง</translation>
         </message>
         <message>
             <source>From %1: %2, %3</source>
@@ -7881,6 +7916,10 @@
             <translation>เอาออกจากคลังแล้ว</translation>
         </message>
         <message>
+            <source>Country</source>
+            <translation>ประเทศ</translation>
+        </message>
+        <message>
             <source>Nothing here</source>
             <translation>ไม่มีอะไรที่นี่</translation>
         </message>
@@ -8091,6 +8130,18 @@
             <translation>ค้นหาในทุกแหล่ง</translation>
         </message>
         <message>
+            <source>Sign in</source>
+            <translation>ลงชื่อเข้าใช้</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>ออกจากระบบ</translation>
+        </message>
+        <message>
+            <source>Signed out</source>
+            <translation>ออกจากระบบแล้ว</translation>
+        </message>
+        <message>
             <source>Music sources</source>
             <translation>แหล่งเพลง</translation>
         </message>
@@ -8192,6 +8243,42 @@
         <message>
             <source>%1 is not on your sources</source>
             <translation>ไม่มี %1 ในแหล่งของคุณ</translation>
+        </message>
+        <message>
+            <source>Flat</source>
+            <translation>ปกติ</translation>
+        </message>
+        <message>
+            <source>More bass</source>
+            <translation>เพิ่มเบส</translation>
+        </message>
+        <message>
+            <source>More treble</source>
+            <translation>เพิ่มเสียงแหลม</translation>
+        </message>
+        <message>
+            <source>Voice</source>
+            <translation>เสียงพูด</translation>
+        </message>
+        <message>
+            <source>Rock</source>
+            <translation>ร็อก</translation>
+        </message>
+        <message>
+            <source>Pop</source>
+            <translation>ป๊อป</translation>
+        </message>
+        <message>
+            <source>Electronic</source>
+            <translation>อิเล็กทรอนิกส์</translation>
+        </message>
+        <message>
+            <source>Acoustic</source>
+            <translation>อะคูสติก</translation>
+        </message>
+        <message>
+            <source>Classical</source>
+            <translation>คลาสสิก</translation>
         </message>
         <message>
             <source>%1 can't be played</source>
@@ -9354,6 +9441,10 @@
         <message>
             <source>Close</source>
             <translation>ปิด</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>เสียง</translation>
         </message>
         <message>
             <source>Back to the song</source>
@@ -10526,6 +10617,10 @@
             <translation>อยู่ใน %1 แล้ว</translation>
         </message>
         <message>
+            <source>Its page shows the first 100 songs only</source>
+            <translation>หน้านี้แสดงเพียง 100 เพลงแรก</translation>
+        </message>
+        <message>
             <source>Rename playlist</source>
             <translation>เปลี่ยนชื่อเพลย์ลิสต์</translation>
         </message>
@@ -10540,6 +10635,10 @@
         <message>
             <source>Name</source>
             <translation>ชื่อ</translation>
+        </message>
+        <message>
+            <source>Name, or a playlist's link</source>
+            <translation>ชื่อ หรือลิงก์เพลย์ลิสต์</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -10568,6 +10667,14 @@
         <message>
             <source>Create</source>
             <translation>สร้าง</translation>
+        </message>
+        <message>
+            <source>Reading…</source>
+            <translation>กำลังอ่าน…</translation>
+        </message>
+        <message>
+            <source>Import</source>
+            <translation>นำเข้า</translation>
         </message>
     </context>
     <context>
@@ -12250,6 +12357,18 @@
             <translation>ส่วนขยายไม่ได้ให้ที่อยู่ของเพลงนี้</translation>
         </message>
         <message>
+            <source>That playlist is private or gone.</source>
+            <translation>เพลย์ลิสต์นั้นเป็นส่วนตัวหรือไม่มีแล้ว</translation>
+        </message>
+        <message>
+            <source>The playlist could not be read (error %1).</source>
+            <translation>อ่านเพลย์ลิสต์ไม่ได้ (ข้อผิดพลาด %1)</translation>
+        </message>
+        <message>
+            <source>Playlists can come from YouTube, Spotify, Apple Music and Deezer.</source>
+            <translation>เพลย์ลิสต์มาจาก YouTube, Spotify, Apple Music และ Deezer ได้</translation>
+        </message>
+        <message>
             <source>Novel sources are unavailable right now. Check your connection and try again.</source>
             <translation>แหล่งนิยายใช้ไม่ได้ในขณะนี้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</translation>
         </message>
@@ -12370,12 +12489,48 @@
             <translation>YouTube Music ไม่ตอบกลับ</translation>
         </message>
         <message>
+            <source>YouTube Music didn't accept the sign-in. Try again.</source>
+            <translation>YouTube Music ไม่ยอมรับการลงชื่อเข้าใช้ ลองอีกครั้ง</translation>
+        </message>
+        <message>
+            <source>Global</source>
+            <translation>ทั้งหมด</translation>
+        </message>
+        <message>
+            <source>Your mixes</source>
+            <translation>มิกซ์ของคุณ</translation>
+        </message>
+        <message>
+            <source>New from your artists</source>
+            <translation>ใหม่จากศิลปินของคุณ</translation>
+        </message>
+        <message>
+            <source>Artists like yours</source>
+            <translation>ศิลปินแนวเดียวกัน</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>วิทยุ</translation>
+        </message>
+        <message>
+            <source>Because you played %1</source>
+            <translation>เพราะคุณเล่น %1</translation>
+        </message>
+        <message>
             <source>This song can't be played.</source>
             <translation>เล่นเพลงนี้ไม่ได้</translation>
         </message>
         <message>
+            <source>This song has no video.</source>
+            <translation>เพลงนี้ไม่มีวิดีโอ</translation>
+        </message>
+        <message>
             <source>The site asked for a browser check.</source>
             <translation>เว็บไซต์ขอให้ตรวจสอบเบราว์เซอร์</translation>
+        </message>
+        <message>
+            <source>The site is down right now. Try again in a while.</source>
+            <translation>ขณะนี้เว็บไซต์ใช้งานไม่ได้ ลองใหม่อีกครั้งในภายหลัง</translation>
         </message>
         <message>
             <source>The site returned a web page instead of data.</source>
@@ -12552,6 +12707,34 @@
         <message>
             <source>SCANCORE cannot open %1 files.</source>
             <translation>SCANCORE เปิดไฟล์ %1 ไม่ได้</translation>
+        </message>
+        <message>
+            <source>The song couldn't be saved.</source>
+            <translation>บันทึกเพลงไม่ได้</translation>
+        </message>
+        <message>
+            <source>This song can only be streamed.</source>
+            <translation>เพลงนี้สตรีมได้เท่านั้น</translation>
+        </message>
+        <message>
+            <source>There is no room left for the song.</source>
+            <translation>ไม่มีพื้นที่เหลือสำหรับเพลงนี้</translation>
+        </message>
+        <message>
+            <source>The song couldn't be downloaded.</source>
+            <translation>ดาวน์โหลดเพลงไม่ได้</translation>
+        </message>
+        <message>
+            <source>Last.fm didn't answer.</source>
+            <translation>Last.fm ไม่ตอบสนอง</translation>
+        </message>
+        <message>
+            <source>ListenBrainz didn't answer.</source>
+            <translation>ListenBrainz ไม่ตอบสนอง</translation>
+        </message>
+        <message>
+            <source>ListenBrainz doesn't know this token.</source>
+            <translation>ListenBrainz ไม่รู้จักโทเค็นนี้</translation>
         </message>
     </context>
     <context>
@@ -14008,6 +14191,10 @@
             <translation>วิดีโอ</translation>
         </message>
         <message>
+            <source>sound</source>
+            <translation>เสียง</translation>
+        </message>
+        <message>
             <source>play on</source>
             <translation>เล่นบน</translation>
         </message>
@@ -14697,6 +14884,45 @@
         </message>
     </context>
     <context>
+        <name>ScrobbleConnect</name>
+        <message>
+            <source>Connected as </source>
+            <translation>เชื่อมต่อในชื่อ </translation>
+        </message>
+        <message>
+            <source>Waiting for you to sign in on the page that opened…</source>
+            <translation>รอให้คุณลงชื่อเข้าใช้ในหน้าที่เปิดขึ้น…</translation>
+        </message>
+        <message>
+            <source>Connected to %1 as %2</source>
+            <translation>เชื่อมต่อกับ %1 ในชื่อ %2</translation>
+        </message>
+        <message>
+            <source>Disconnect</source>
+            <translation>ยกเลิกการเชื่อมต่อ</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>ยกเลิก</translation>
+        </message>
+        <message>
+            <source>Open again</source>
+            <translation>เปิดอีกครั้ง</translation>
+        </message>
+        <message>
+            <source>Connect</source>
+            <translation>เชื่อมต่อ</translation>
+        </message>
+        <message>
+            <source>Paste the token</source>
+            <translation>วางโทเค็น</translation>
+        </message>
+        <message>
+            <source>Use token</source>
+            <translation>ใช้โทเค็น</translation>
+        </message>
+    </context>
+    <context>
         <name>SearchScope</name>
         <message>
             <source>Global</source>
@@ -14728,6 +14954,37 @@
         <message>
             <source>Close %1</source>
             <translation>ปิด %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>Seasons</name>
+        <message>
+            <source>On hold</source>
+            <translation>พักไว้</translation>
+        </message>
+        <message>
+            <source>Dropped</source>
+            <translation>เลิกแล้ว</translation>
+        </message>
+        <message>
+            <source>Finished</source>
+            <translation>จบแล้ว</translation>
+        </message>
+        <message>
+            <source>Not started</source>
+            <translation>ยังไม่เริ่ม</translation>
+        </message>
+        <message>
+            <source>Up to date</source>
+            <translation>ทันล่าสุด</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%1 จาก %2</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>ดูแล้ว</translation>
         </message>
     </context>
     <context>
@@ -14780,6 +15037,10 @@
             <translation>รายละเอียด</translation>
         </message>
         <message>
+            <source>Separate</source>
+            <translation>แยกออก</translation>
+        </message>
+        <message>
             <source>Open in new tab</source>
             <translation>เปิดในแท็บใหม่</translation>
         </message>
@@ -14798,6 +15059,10 @@
         <message>
             <source>Lists</source>
             <translation>รายการ</translation>
+        </message>
+        <message>
+            <source>Put first</source>
+            <translation>ให้อยู่อันแรก</translation>
         </message>
         <message>
             <source>Remove from library</source>
@@ -15343,6 +15608,25 @@
         <message>
             <source>Connected: %1 shows and films found.</source>
             <translation>เชื่อมต่อแล้ว: พบรายการและภาพยนตร์ %1 เรื่อง</translation>
+        </message>
+    </context>
+    <context>
+        <name>SetPage</name>
+        <message>
+            <source>Rename</source>
+            <translation>เปลี่ยนชื่อ</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>แยกออก</translation>
+        </message>
+        <message>
+            <source>Continue watching</source>
+            <translation>ดูต่อ</translation>
+        </message>
+        <message>
+            <source>Continue reading</source>
+            <translation>อ่านต่อ</translation>
         </message>
     </context>
     <context>
@@ -16384,6 +16668,14 @@
             <translation>เพิ่มในเพลย์ลิสต์</translation>
         </message>
         <message>
+            <source>Remove download</source>
+            <translation>ลบการดาวน์โหลด</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>ดาวน์โหลด</translation>
+        </message>
+        <message>
             <source>Watch the video</source>
             <translation>ดูวิดีโอ</translation>
         </message>
@@ -16801,6 +17093,49 @@
         <message>
             <source>%1 followers</source>
             <translation>ผู้ติดตาม %1 คน</translation>
+        </message>
+    </context>
+    <context>
+        <name>SoundSheet</name>
+        <message>
+            <source>Sound</source>
+            <translation>เสียง</translation>
+        </message>
+        <message>
+            <source>Speed</source>
+            <translation>ความเร็ว</translation>
+        </message>
+        <message>
+            <source>%1×</source>
+            <translation>%1×</translation>
+        </message>
+        <message>
+            <source>Pitch</source>
+            <translation>ระดับเสียง</translation>
+        </message>
+        <message>
+            <source>Equaliser</source>
+            <translation>อีควอไลเซอร์</translation>
+        </message>
+        <message>
+            <source>Your own</source>
+            <translation>ของคุณเอง</translation>
+        </message>
+        <message>
+            <source>%1 Hz</source>
+            <translation>%1 Hz</translation>
+        </message>
+        <message>
+            <source>Less voice</source>
+            <translation>ลดเสียงร้อง</translation>
+        </message>
+        <message>
+            <source>Skip silence</source>
+            <translation>ข้ามช่วงเงียบ</translation>
+        </message>
+        <message>
+            <source>Reset</source>
+            <translation>รีเซ็ต</translation>
         </message>
     </context>
     <context>
@@ -19146,6 +19481,10 @@
             <translation>การติดตาม</translation>
         </message>
         <message>
+            <source>Songs you play</source>
+            <translation>เพลงที่คุณเล่น</translation>
+        </message>
+        <message>
             <source>Bring your library</source>
             <translation>นำคลังของคุณมา</translation>
         </message>
@@ -19926,6 +20265,10 @@
             <translation>รายการโปรด</translation>
         </message>
         <message>
+            <source>%1 in one</source>
+            <translation>%1 รายการในหนึ่งเดียว</translation>
+        </message>
+        <message>
             <source>Ch. </source>
             <translation>ตอน </translation>
         </message>
@@ -20218,6 +20561,10 @@
             <translation>เพลย์ลิสต์</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>ดาวน์โหลดแล้ว</translation>
+        </message>
+        <message>
             <source>Quick picks</source>
             <translation>เลือกด่วน</translation>
         </message>
@@ -20280,6 +20627,10 @@
         <message>
             <source>Nothing saved yet</source>
             <translation>ยังไม่ได้บันทึกอะไร</translation>
+        </message>
+        <message>
+            <source>No downloads yet</source>
+            <translation>ยังไม่มีการดาวน์โหลด</translation>
         </message>
         <message>
             <source>Try again</source>
@@ -20393,6 +20744,10 @@
             <translation>เอาออกจากคลังแล้ว</translation>
         </message>
         <message>
+            <source>Country</source>
+            <translation>ประเทศ</translation>
+        </message>
+        <message>
             <source>Play</source>
             <translation>เล่น</translation>
         </message>
@@ -20411,6 +20766,18 @@
         <message>
             <source>Save to library</source>
             <translation>บันทึกลงคลัง</translation>
+        </message>
+        <message>
+            <source>Remove downloads</source>
+            <translation>ลบที่ดาวน์โหลด</translation>
+        </message>
+        <message>
+            <source>Stop downloading</source>
+            <translation>หยุดดาวน์โหลด</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>ดาวน์โหลด</translation>
         </message>
         <message>
             <source>Nothing here</source>
@@ -20464,12 +20831,56 @@
             <translation>เพลงจาก</translation>
         </message>
         <message>
+            <source>Add to your YouTube Music history</source>
+            <translation>เพิ่มลงในประวัติ YouTube Music</translation>
+        </message>
+        <message>
             <source>Go on with similar songs</source>
             <translation>เล่นต่อด้วยเพลงที่คล้ายกัน</translation>
         </message>
         <message>
+            <source>Sound</source>
+            <translation>เสียง</translation>
+        </message>
+        <message>
+            <source>Speed</source>
+            <translation>ความเร็ว</translation>
+        </message>
+        <message>
+            <source>%1×</source>
+            <translation>%1×</translation>
+        </message>
+        <message>
+            <source>Pitch</source>
+            <translation>ระดับเสียง</translation>
+        </message>
+        <message>
+            <source>Equaliser</source>
+            <translation>อีควอไลเซอร์</translation>
+        </message>
+        <message>
+            <source>Less voice</source>
+            <translation>ลดเสียงร้อง</translation>
+        </message>
+        <message>
+            <source>Skip silence</source>
+            <translation>ข้ามช่วงเงียบ</translation>
+        </message>
+        <message>
+            <source>Even volume</source>
+            <translation>ระดับเสียงสม่ำเสมอ</translation>
+        </message>
+        <message>
             <source>Off</source>
             <translation>ปิด</translation>
+        </message>
+        <message>
+            <source>Fade between songs</source>
+            <translation>เฟดระหว่างเพลง</translation>
+        </message>
+        <message>
+            <source>%1 s</source>
+            <translation>%1 วิ</translation>
         </message>
         <message>
             <source>No folders</source>
@@ -20560,6 +20971,22 @@
         <message>
             <source>More</source>
             <translation>เพิ่มเติม</translation>
+        </message>
+        <message>
+            <source>Original letters</source>
+            <translation>ตัวอักษรต้นฉบับ</translation>
+        </message>
+        <message>
+            <source>Latin letters</source>
+            <translation>ตัวอักษรละติน</translation>
+        </message>
+        <message>
+            <source>Original lyrics</source>
+            <translation>เนื้อเพลงต้นฉบับ</translation>
+        </message>
+        <message>
+            <source>Translate lyrics</source>
+            <translation>แปลเนื้อเพลง</translation>
         </message>
         <message>
             <source>Back to the song</source>
@@ -21240,6 +21667,14 @@
             <translation>บันทึกลงคลัง</translation>
         </message>
         <message>
+            <source>Remove download</source>
+            <translation>ลบการดาวน์โหลด</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>ดาวน์โหลด</translation>
+        </message>
+        <message>
             <source>Start radio</source>
             <translation>เริ่มวิทยุ</translation>
         </message>
@@ -21268,12 +21703,24 @@
             <translation>รายการ</translation>
         </message>
         <message>
+            <source>Combine</source>
+            <translation>รวมกัน</translation>
+        </message>
+        <message>
             <source>Exit</source>
             <translation>ออก</translation>
         </message>
         <message>
             <source>Remove from favourites</source>
             <translation>นำออกจากรายการโปรด</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>คลัง</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>แยกออก</translation>
         </message>
         <message>
             <source>Add to favourites</source>
@@ -23919,6 +24366,10 @@
             <translation>ประวัติ</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>ดาวน์โหลดแล้ว</translation>
+        </message>
+        <message>
             <source>1 song</source>
             <translation>1 เพลง</translation>
         </message>
@@ -24023,6 +24474,17 @@
         <message>
             <source>Nothing found</source>
             <translation>ไม่พบอะไร</translation>
+        </message>
+    </context>
+    <context>
+        <name>YtmSignInPage</name>
+        <message>
+            <source>Signed in as %1</source>
+            <translation>ลงชื่อเข้าใช้ในชื่อ %1</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>ปิด</translation>
         </message>
     </context>
     <context>
@@ -24469,6 +24931,13 @@
         <message>
             <source>Allow SCANCORE to install apps on the active profile, then retry.</source>
             <translation>อนุญาตให้ SCANCORE ติดตั้งแอปในโปรไฟล์ที่ใช้อยู่ แล้วลองอีกครั้ง</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::YtmSignIn</name>
+        <message>
+            <source>YouTube Music didn't accept the sign-in. Try again.</source>
+            <translation>YouTube Music ไม่ยอมรับการลงชื่อเข้าใช้ ลองอีกครั้ง</translation>
         </message>
     </context>
 </TS>

@@ -131,6 +131,7 @@ struct Exchange {
     qint64 maxBytes = 0;
     int timeoutMs = 0;
     bool repeatable = false;
+    bool addressBound = false;
     QElapsedTimer since;
     QList<AttemptPtr> attempts;
     int asked = 0;
@@ -201,6 +202,7 @@ public:
         exchange->lane = from.lane;
         exchange->maxBytes = from.maxBytes;
         exchange->timeoutMs = from.timeoutMs;
+        exchange->addressBound = from.addressBound;
         exchange->repeatable = from.repeatable || (from.lane == Lane::Images && from.method == "GET");
         QMetaObject::invokeMethod(this, [this, exchange] {
             if (exchange->left || m_ended)
@@ -395,8 +397,13 @@ private:
                           (error == QNetworkReply::OperationCanceledError || error == QNetworkReply::TimeoutError ||
                            error == QNetworkReply::RemoteHostClosedError || error == QNetworkReply::TemporaryNetworkFailureError ||
                            error == QNetworkReply::NetworkSessionFailedError || error == QNetworkReply::UnknownNetworkError);
+        if (exchange->addressBound && status == 403 && !exchange->over && !exchange->left && exchange->asked < 3) {
+            line->stuck.insert(exchange->host, m_clock.elapsed());
+            if (exchange->attempts.isEmpty())
+                start(exchange);
+        }
         // While another is on its way, one that failed is only let go.
-        if (!exchange->over && (exchange->attempts.isEmpty() || (status > 0 && status != 429 && status < 500 && !lost))) {
+        else if (!exchange->over && (exchange->attempts.isEmpty() || (status > 0 && status != 429 && status < 500 && !lost))) {
             Response response;
             response.status = status;
             response.contentType = reply->header(QNetworkRequest::ContentTypeHeader).toByteArray().toLower();
@@ -596,8 +603,9 @@ QJsonDocument Response::json() const {
     auto doc = QJsonDocument::fromJson(body, &error);
     if (error.error != QJsonParseError::NoError) {
         if (isHtml() || body.trimmed().startsWith('<'))
-            throw Error(isChallenge() ? QObject::tr("The site asked for a browser check.")
-                                      : QObject::tr("The site returned a web page instead of data."),
+            throw Error(isChallenge()    ? QObject::tr("The site asked for a browser check.")
+                        : status >= 500 ? QObject::tr("The site is down right now. Try again in a while.")
+                                        : QObject::tr("The site returned a web page instead of data."),
                         status,
                         isChallenge() ? QStringLiteral("%1://%2/").arg(finalUrl.scheme(), finalUrl.host()) : QString());
         throw Error(QObject::tr("The site returned data SCANCORE could not read."), status);
@@ -723,7 +731,7 @@ Response sendOnce(const Request &request) {
     req.setHeader(QNetworkRequest::UserAgentHeader, Http::userAgent());
     // Covers come from extensions and plugins too: one pointing at SCANCORE's
     // own site gets no session.
-    if (request.lane == Lane::Images && CookieJar::isProtected(request.url)) {
+    if (request.ownCookies || (request.lane == Lane::Images && CookieJar::isProtected(request.url))) {
         req.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
         req.setAttribute(QNetworkRequest::CookieSaveControlAttribute, QNetworkRequest::Manual);
     }

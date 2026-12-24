@@ -215,6 +215,13 @@ ApplicationWindow {
         function onStorageNotice(message) { shell.toast(message) }
         function onFinished(title) { shell.toast(qsTr("Downloaded ") + title, "success") }
     }
+    Connections {
+        target: KeptSongs
+        function onSettled(kept, failed, reason) {
+            if (kept) shell.toast(kept === 1 ? qsTr("Song downloaded") : qsTr("%1 songs downloaded").arg(kept), "success")
+            if (failed) shell.toast(failed === 1 ? reason : qsTr("%1 songs couldn't be downloaded").arg(failed), "error")
+        }
+    }
     // A crash last time: the report, to send.
     // Made only when there is a report to show.
     Loader {
@@ -790,6 +797,7 @@ ApplicationWindow {
         }
 
         readonly property var playlists: playlistPicker
+        readonly property var soundSheet: soundPanel
         function addRepository(link) { repositorySheet.start(link) }
         function addAddon(link) { addOnSheet.get()?.start({ kind: "addon", url: link }) }
         function openExtensionSetup(offer, from) { if (window.tvUi) tvSetup.item.review(offer); else setupSheet.start(offer, from) }
@@ -1653,6 +1661,10 @@ ApplicationWindow {
     DeferredPanel {
         id: playlistPicker
         panel: Component { PlaylistPicker {} }
+    }
+    DeferredPanel {
+        id: soundPanel
+        panel: Component { SoundSheet {} }
     }
     DeferredPanel {
         id: notificationsPanel

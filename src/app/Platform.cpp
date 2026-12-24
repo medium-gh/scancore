@@ -247,6 +247,19 @@ bool registerWebPlayer() {
     return registered;
 }
 
+constexpr auto kSignInClass = "com/mediumdev/scancore/SignIn";
+std::function<void(const QString &, const QString &)> g_signInDone;
+
+void jniSignInDone(JNIEnv *env, jclass, jstring jpage, jstring jcookies) {
+    QMetaObject::invokeMethod(
+        QCoreApplication::instance(),
+        [page = javaString(env, jpage), cookies = javaString(env, jcookies)] {
+            if (const auto done = std::exchange(g_signInDone, {}))
+                done(page, cookies);
+        },
+        Qt::QueuedConnection);
+}
+
 bool registerBrowserCheck() {
     static const bool registered = [] {
         const JNINativeMethod methods[] = {
@@ -440,6 +453,37 @@ void setVolumeKeys(bool on) {
                                        QNativeInterface::QAndroidApplication::context().object(), jboolean(on));
 #else
     Q_UNUSED(on)
+#endif
+}
+
+bool openSignIn(const QString &url, const QString &home, const QString &script, const QString &title, const QString &close,
+                std::function<void(const QString &, const QString &)> done) {
+#ifdef Q_OS_ANDROID
+    static const bool registered = [] {
+        const JNINativeMethod methods[] = {
+            {"nativeDone", "(Ljava/lang/String;Ljava/lang/String;)V", reinterpret_cast<void *>(jniSignInDone)},
+        };
+        QJniEnvironment env;
+        return env.registerNativeMethods(kSignInClass, methods, 1);
+    }();
+    if (!registered)
+        return false;
+    g_signInDone = std::move(done);
+    QJniObject::callStaticMethod<void>(
+        kSignInClass, "start",
+        "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+        QNativeInterface::QAndroidApplication::context().object(), QJniObject::fromString(url).object<jstring>(),
+        QJniObject::fromString(home).object<jstring>(), QJniObject::fromString(script).object<jstring>(),
+        QJniObject::fromString(title).object<jstring>(), QJniObject::fromString(close).object<jstring>());
+    return true;
+#else
+    Q_UNUSED(url)
+    Q_UNUSED(home)
+    Q_UNUSED(script)
+    Q_UNUSED(title)
+    Q_UNUSED(close)
+    Q_UNUSED(done)
+    return false;
 #endif
 }
 

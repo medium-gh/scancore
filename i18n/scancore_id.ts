@@ -3631,6 +3631,10 @@
             <translation>Katalog anime</translation>
         </message>
         <message>
+            <source>Songs you play</source>
+            <translation>Lagu yang Anda putar</translation>
+        </message>
+        <message>
             <source>Discord</source>
             <translation>Discord</translation>
         </message>
@@ -4239,6 +4243,10 @@
         <message>
             <source>Other</source>
             <translation>Lainnya</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>Musik</translation>
         </message>
         <message>
             <source>%1 free</source>
@@ -5831,6 +5839,14 @@
             <translation>Sumber</translation>
         </message>
         <message>
+            <source>Add to your YouTube Music history</source>
+            <translation>Tambahkan ke histori YouTube Music Anda</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>Suara</translation>
+        </message>
+        <message>
             <source>Spacious</source>
             <translation>Lapang</translation>
         </message>
@@ -6113,6 +6129,21 @@
         <message>
             <source>Font</source>
             <translation>Fon</translation>
+        </message>
+    </context>
+    <context>
+        <name>KeepButton</name>
+        <message>
+            <source>Remove downloads</source>
+            <translation>Hapus unduhan</translation>
+        </message>
+        <message>
+            <source>Stop downloading</source>
+            <translation>Hentikan unduhan</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>Unduh</translation>
         </message>
     </context>
     <context>
@@ -6774,6 +6805,18 @@
             <translation>Semua</translation>
         </message>
         <message>
+            <source>%1 in one</source>
+            <translation>%1 dalam satu</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>Pisahkan</translation>
+        </message>
+        <message>
+            <source>Combine</source>
+            <translation>Gabungkan</translation>
+        </message>
+        <message>
             <source>Lists</source>
             <translation>Daftar</translation>
         </message>
@@ -6906,20 +6949,12 @@
             <translation>Hapus</translation>
         </message>
         <message>
-            <source>Done</source>
-            <translation>Selesai</translation>
-        </message>
-        <message>
             <source>Select</source>
             <translation>Pilih</translation>
         </message>
         <message>
             <source>Tap series to pick them</source>
             <translation>Ketuk seri untuk memilihnya</translation>
-        </message>
-        <message>
-            <source>%1 picked</source>
-            <translation>%1 dipilih</translation>
         </message>
         <message>
             <source>Move to another source</source>
@@ -6961,30 +6996,6 @@
         <message>
             <source>Rename</source>
             <translation>Ganti nama</translation>
-        </message>
-        <message>
-            <source>On hold</source>
-            <translation>Ditunda</translation>
-        </message>
-        <message>
-            <source>Dropped</source>
-            <translation>Dihentikan</translation>
-        </message>
-        <message>
-            <source>Not started</source>
-            <translation>Belum dimulai</translation>
-        </message>
-        <message>
-            <source>Watched</source>
-            <translation>Ditonton</translation>
-        </message>
-        <message>
-            <source>Up to date</source>
-            <translation>Terbaru</translation>
-        </message>
-        <message>
-            <source>%1 of %2</source>
-            <translation>%1 dari %2</translation>
         </message>
         <message>
             <source>Surprise me</source>
@@ -7077,6 +7088,10 @@
         <message>
             <source>Filter songs</source>
             <translation>Saring lagu</translation>
+        </message>
+        <message>
+            <source>Select all</source>
+            <translation>Pilih semua</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -7420,12 +7435,32 @@
             <source>No lyrics for this song yet.</source>
             <translation>Belum ada lirik untuk lagu ini.</translation>
         </message>
+        <message>
+            <source>Latin letters</source>
+            <translation>Huruf Latin</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>Terjemahkan</translation>
+        </message>
     </context>
     <context>
         <name>Main</name>
         <message>
             <source>Downloaded </source>
             <translation>Diunduh </translation>
+        </message>
+        <message>
+            <source>Song downloaded</source>
+            <translation>Lagu diunduh</translation>
+        </message>
+        <message>
+            <source>%1 songs downloaded</source>
+            <translation>%1 lagu diunduh</translation>
+        </message>
+        <message>
+            <source>%1 songs couldn't be downloaded</source>
+            <translation>%1 lagu tidak dapat diunduh</translation>
         </message>
         <message>
             <source>Browser check done for %1</source>
@@ -7881,6 +7916,10 @@
             <translation>Dihapus dari pustaka</translation>
         </message>
         <message>
+            <source>Country</source>
+            <translation>Negara</translation>
+        </message>
+        <message>
             <source>Nothing here</source>
             <translation>Tidak ada apa-apa</translation>
         </message>
@@ -8091,6 +8130,18 @@
             <translation>Cari di semua sumber</translation>
         </message>
         <message>
+            <source>Sign in</source>
+            <translation>Masuk</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>Keluar</translation>
+        </message>
+        <message>
+            <source>Signed out</source>
+            <translation>Sudah keluar</translation>
+        </message>
+        <message>
             <source>Music sources</source>
             <translation>Sumber musik</translation>
         </message>
@@ -8192,6 +8243,42 @@
         <message>
             <source>%1 is not on your sources</source>
             <translation>%1 tidak ada di sumber Anda</translation>
+        </message>
+        <message>
+            <source>Flat</source>
+            <translation>Datar</translation>
+        </message>
+        <message>
+            <source>More bass</source>
+            <translation>Bass lebih kuat</translation>
+        </message>
+        <message>
+            <source>More treble</source>
+            <translation>Treble lebih kuat</translation>
+        </message>
+        <message>
+            <source>Voice</source>
+            <translation>Suara</translation>
+        </message>
+        <message>
+            <source>Rock</source>
+            <translation>Rock</translation>
+        </message>
+        <message>
+            <source>Pop</source>
+            <translation>Pop</translation>
+        </message>
+        <message>
+            <source>Electronic</source>
+            <translation>Elektronik</translation>
+        </message>
+        <message>
+            <source>Acoustic</source>
+            <translation>Akustik</translation>
+        </message>
+        <message>
+            <source>Classical</source>
+            <translation>Klasik</translation>
         </message>
         <message>
             <source>%1 can't be played</source>
@@ -9354,6 +9441,10 @@
         <message>
             <source>Close</source>
             <translation>Tutup</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>Suara</translation>
         </message>
         <message>
             <source>Back to the song</source>
@@ -10526,6 +10617,10 @@
             <translation>Sudah ada di %1</translation>
         </message>
         <message>
+            <source>Its page shows the first 100 songs only</source>
+            <translation>Halamannya hanya menampilkan 100 lagu pertama</translation>
+        </message>
+        <message>
             <source>Rename playlist</source>
             <translation>Ganti nama daftar putar</translation>
         </message>
@@ -10540,6 +10635,10 @@
         <message>
             <source>Name</source>
             <translation>Nama</translation>
+        </message>
+        <message>
+            <source>Name, or a playlist's link</source>
+            <translation>Nama, atau tautan playlist</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -10568,6 +10667,14 @@
         <message>
             <source>Create</source>
             <translation>Buat</translation>
+        </message>
+        <message>
+            <source>Reading…</source>
+            <translation>Membaca…</translation>
+        </message>
+        <message>
+            <source>Import</source>
+            <translation>Impor</translation>
         </message>
     </context>
     <context>
@@ -12250,6 +12357,18 @@
             <translation>Ekstensi tidak memberi alamat untuk lagu ini.</translation>
         </message>
         <message>
+            <source>That playlist is private or gone.</source>
+            <translation>Playlist itu privat atau sudah tidak ada.</translation>
+        </message>
+        <message>
+            <source>The playlist could not be read (error %1).</source>
+            <translation>Playlist tidak dapat dibaca (galat %1).</translation>
+        </message>
+        <message>
+            <source>Playlists can come from YouTube, Spotify, Apple Music and Deezer.</source>
+            <translation>Playlist bisa berasal dari YouTube, Spotify, Apple Music, dan Deezer.</translation>
+        </message>
+        <message>
             <source>Novel sources are unavailable right now. Check your connection and try again.</source>
             <translation>Sumber novel sedang tidak tersedia. Periksa koneksi lalu coba lagi.</translation>
         </message>
@@ -12370,12 +12489,48 @@
             <translation>YouTube Music tidak menjawab.</translation>
         </message>
         <message>
+            <source>YouTube Music didn't accept the sign-in. Try again.</source>
+            <translation>YouTube Music tidak menerima proses masuk. Coba lagi.</translation>
+        </message>
+        <message>
+            <source>Global</source>
+            <translation>Global</translation>
+        </message>
+        <message>
+            <source>Your mixes</source>
+            <translation>Mix Anda</translation>
+        </message>
+        <message>
+            <source>New from your artists</source>
+            <translation>Baru dari artis Anda</translation>
+        </message>
+        <message>
+            <source>Artists like yours</source>
+            <translation>Artis yang mirip pilihan Anda</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>Radio</translation>
+        </message>
+        <message>
+            <source>Because you played %1</source>
+            <translation>Karena Anda memutar %1</translation>
+        </message>
+        <message>
             <source>This song can't be played.</source>
             <translation>Lagu ini tidak dapat diputar.</translation>
         </message>
         <message>
+            <source>This song has no video.</source>
+            <translation>Lagu ini tidak punya video.</translation>
+        </message>
+        <message>
             <source>The site asked for a browser check.</source>
             <translation>Situs meminta pemeriksaan browser.</translation>
+        </message>
+        <message>
+            <source>The site is down right now. Try again in a while.</source>
+            <translation>Situs sedang bermasalah. Coba lagi nanti.</translation>
         </message>
         <message>
             <source>The site returned a web page instead of data.</source>
@@ -12552,6 +12707,34 @@
         <message>
             <source>SCANCORE cannot open %1 files.</source>
             <translation>SCANCORE tidak dapat membuka berkas %1.</translation>
+        </message>
+        <message>
+            <source>The song couldn't be saved.</source>
+            <translation>Lagu tidak dapat disimpan.</translation>
+        </message>
+        <message>
+            <source>This song can only be streamed.</source>
+            <translation>Lagu ini hanya bisa di-streaming.</translation>
+        </message>
+        <message>
+            <source>There is no room left for the song.</source>
+            <translation>Tidak ada ruang lagi untuk lagu ini.</translation>
+        </message>
+        <message>
+            <source>The song couldn't be downloaded.</source>
+            <translation>Lagu tidak dapat diunduh.</translation>
+        </message>
+        <message>
+            <source>Last.fm didn't answer.</source>
+            <translation>Last.fm tidak merespons.</translation>
+        </message>
+        <message>
+            <source>ListenBrainz didn't answer.</source>
+            <translation>ListenBrainz tidak merespons.</translation>
+        </message>
+        <message>
+            <source>ListenBrainz doesn't know this token.</source>
+            <translation>ListenBrainz tidak mengenali token ini.</translation>
         </message>
     </context>
     <context>
@@ -14008,6 +14191,10 @@
             <translation>video</translation>
         </message>
         <message>
+            <source>sound</source>
+            <translation>suara</translation>
+        </message>
+        <message>
             <source>play on</source>
             <translation>putar di</translation>
         </message>
@@ -14697,6 +14884,45 @@
         </message>
     </context>
     <context>
+        <name>ScrobbleConnect</name>
+        <message>
+            <source>Connected as </source>
+            <translation>Terhubung sebagai </translation>
+        </message>
+        <message>
+            <source>Waiting for you to sign in on the page that opened…</source>
+            <translation>Menunggu Anda masuk di halaman yang terbuka…</translation>
+        </message>
+        <message>
+            <source>Connected to %1 as %2</source>
+            <translation>Terhubung ke %1 sebagai %2</translation>
+        </message>
+        <message>
+            <source>Disconnect</source>
+            <translation>Putuskan</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Batal</translation>
+        </message>
+        <message>
+            <source>Open again</source>
+            <translation>Buka lagi</translation>
+        </message>
+        <message>
+            <source>Connect</source>
+            <translation>Hubungkan</translation>
+        </message>
+        <message>
+            <source>Paste the token</source>
+            <translation>Tempel token</translation>
+        </message>
+        <message>
+            <source>Use token</source>
+            <translation>Gunakan token</translation>
+        </message>
+    </context>
+    <context>
         <name>SearchScope</name>
         <message>
             <source>Global</source>
@@ -14728,6 +14954,37 @@
         <message>
             <source>Close %1</source>
             <translation>Tutup %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>Seasons</name>
+        <message>
+            <source>On hold</source>
+            <translation>Ditunda</translation>
+        </message>
+        <message>
+            <source>Dropped</source>
+            <translation>Dihentikan</translation>
+        </message>
+        <message>
+            <source>Finished</source>
+            <translation>Selesai</translation>
+        </message>
+        <message>
+            <source>Not started</source>
+            <translation>Belum dimulai</translation>
+        </message>
+        <message>
+            <source>Up to date</source>
+            <translation>Terbaru</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%1 dari %2</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>Ditonton</translation>
         </message>
     </context>
     <context>
@@ -14780,6 +15037,10 @@
             <translation>Detail</translation>
         </message>
         <message>
+            <source>Separate</source>
+            <translation>Pisahkan</translation>
+        </message>
+        <message>
             <source>Open in new tab</source>
             <translation>Buka di tab baru</translation>
         </message>
@@ -14798,6 +15059,10 @@
         <message>
             <source>Lists</source>
             <translation>Daftar</translation>
+        </message>
+        <message>
+            <source>Put first</source>
+            <translation>Jadikan pertama</translation>
         </message>
         <message>
             <source>Remove from library</source>
@@ -15343,6 +15608,25 @@
         <message>
             <source>Connected: %1 shows and films found.</source>
             <translation>Terhubung: %1 acara dan film ditemukan.</translation>
+        </message>
+    </context>
+    <context>
+        <name>SetPage</name>
+        <message>
+            <source>Rename</source>
+            <translation>Ganti nama</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>Pisahkan</translation>
+        </message>
+        <message>
+            <source>Continue watching</source>
+            <translation>Lanjutkan menonton</translation>
+        </message>
+        <message>
+            <source>Continue reading</source>
+            <translation>Lanjutkan membaca</translation>
         </message>
     </context>
     <context>
@@ -16384,6 +16668,14 @@
             <translation>Tambahkan ke daftar putar</translation>
         </message>
         <message>
+            <source>Remove download</source>
+            <translation>Hapus unduhan</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>Unduh</translation>
+        </message>
+        <message>
             <source>Watch the video</source>
             <translation>Tonton videonya</translation>
         </message>
@@ -16801,6 +17093,49 @@
         <message>
             <source>%1 followers</source>
             <translation>%1 pengikut</translation>
+        </message>
+    </context>
+    <context>
+        <name>SoundSheet</name>
+        <message>
+            <source>Sound</source>
+            <translation>Suara</translation>
+        </message>
+        <message>
+            <source>Speed</source>
+            <translation>Kecepatan</translation>
+        </message>
+        <message>
+            <source>%1×</source>
+            <translation>%1×</translation>
+        </message>
+        <message>
+            <source>Pitch</source>
+            <translation>Nada</translation>
+        </message>
+        <message>
+            <source>Equaliser</source>
+            <translation>Ekualiser</translation>
+        </message>
+        <message>
+            <source>Your own</source>
+            <translation>Buatan Anda</translation>
+        </message>
+        <message>
+            <source>%1 Hz</source>
+            <translation>%1 Hz</translation>
+        </message>
+        <message>
+            <source>Less voice</source>
+            <translation>Kurangi vokal</translation>
+        </message>
+        <message>
+            <source>Skip silence</source>
+            <translation>Lewati keheningan</translation>
+        </message>
+        <message>
+            <source>Reset</source>
+            <translation>Atur ulang</translation>
         </message>
     </context>
     <context>
@@ -19146,6 +19481,10 @@
             <translation>Pelacakan</translation>
         </message>
         <message>
+            <source>Songs you play</source>
+            <translation>Lagu yang Anda putar</translation>
+        </message>
+        <message>
             <source>Bring your library</source>
             <translation>Bawa pustaka Anda</translation>
         </message>
@@ -19926,6 +20265,10 @@
             <translation>Favorit</translation>
         </message>
         <message>
+            <source>%1 in one</source>
+            <translation>%1 dalam satu</translation>
+        </message>
+        <message>
             <source>Ch. </source>
             <translation>Bab </translation>
         </message>
@@ -20218,6 +20561,10 @@
             <translation>Daftar putar</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>Terunduh</translation>
+        </message>
+        <message>
             <source>Quick picks</source>
             <translation>Pilihan cepat</translation>
         </message>
@@ -20280,6 +20627,10 @@
         <message>
             <source>Nothing saved yet</source>
             <translation>Belum ada yang disimpan</translation>
+        </message>
+        <message>
+            <source>No downloads yet</source>
+            <translation>Belum ada unduhan</translation>
         </message>
         <message>
             <source>Try again</source>
@@ -20393,6 +20744,10 @@
             <translation>Dihapus dari pustaka</translation>
         </message>
         <message>
+            <source>Country</source>
+            <translation>Negara</translation>
+        </message>
+        <message>
             <source>Play</source>
             <translation>Putar</translation>
         </message>
@@ -20411,6 +20766,18 @@
         <message>
             <source>Save to library</source>
             <translation>Simpan ke perpustakaan</translation>
+        </message>
+        <message>
+            <source>Remove downloads</source>
+            <translation>Hapus unduhan</translation>
+        </message>
+        <message>
+            <source>Stop downloading</source>
+            <translation>Hentikan unduhan</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>Unduh</translation>
         </message>
         <message>
             <source>Nothing here</source>
@@ -20464,12 +20831,56 @@
             <translation>Musik dari</translation>
         </message>
         <message>
+            <source>Add to your YouTube Music history</source>
+            <translation>Tambahkan ke histori YouTube Music Anda</translation>
+        </message>
+        <message>
             <source>Go on with similar songs</source>
             <translation>Lanjutkan dengan lagu serupa</translation>
         </message>
         <message>
+            <source>Sound</source>
+            <translation>Suara</translation>
+        </message>
+        <message>
+            <source>Speed</source>
+            <translation>Kecepatan</translation>
+        </message>
+        <message>
+            <source>%1×</source>
+            <translation>%1×</translation>
+        </message>
+        <message>
+            <source>Pitch</source>
+            <translation>Nada</translation>
+        </message>
+        <message>
+            <source>Equaliser</source>
+            <translation>Ekualiser</translation>
+        </message>
+        <message>
+            <source>Less voice</source>
+            <translation>Kurangi vokal</translation>
+        </message>
+        <message>
+            <source>Skip silence</source>
+            <translation>Lewati keheningan</translation>
+        </message>
+        <message>
+            <source>Even volume</source>
+            <translation>Volume merata</translation>
+        </message>
+        <message>
             <source>Off</source>
             <translation>Mati</translation>
+        </message>
+        <message>
+            <source>Fade between songs</source>
+            <translation>Transisi halus antar lagu</translation>
+        </message>
+        <message>
+            <source>%1 s</source>
+            <translation>%1 dtk</translation>
         </message>
         <message>
             <source>No folders</source>
@@ -20560,6 +20971,22 @@
         <message>
             <source>More</source>
             <translation>Lainnya</translation>
+        </message>
+        <message>
+            <source>Original letters</source>
+            <translation>Huruf asli</translation>
+        </message>
+        <message>
+            <source>Latin letters</source>
+            <translation>Huruf Latin</translation>
+        </message>
+        <message>
+            <source>Original lyrics</source>
+            <translation>Lirik asli</translation>
+        </message>
+        <message>
+            <source>Translate lyrics</source>
+            <translation>Terjemahkan lirik</translation>
         </message>
         <message>
             <source>Back to the song</source>
@@ -21240,6 +21667,14 @@
             <translation>Simpan ke perpustakaan</translation>
         </message>
         <message>
+            <source>Remove download</source>
+            <translation>Hapus unduhan</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>Unduh</translation>
+        </message>
+        <message>
             <source>Start radio</source>
             <translation>Mulai radio</translation>
         </message>
@@ -21268,12 +21703,24 @@
             <translation>Daftar</translation>
         </message>
         <message>
+            <source>Combine</source>
+            <translation>Gabungkan</translation>
+        </message>
+        <message>
             <source>Exit</source>
             <translation>Keluar</translation>
         </message>
         <message>
             <source>Remove from favourites</source>
             <translation>Hapus dari favorit</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>Pustaka</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>Pisahkan</translation>
         </message>
         <message>
             <source>Add to favourites</source>
@@ -23919,6 +24366,10 @@
             <translation>Riwayat</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>Terunduh</translation>
+        </message>
+        <message>
             <source>1 song</source>
             <translation>1 lagu</translation>
         </message>
@@ -24023,6 +24474,17 @@
         <message>
             <source>Nothing found</source>
             <translation>Tidak ada yang ditemukan</translation>
+        </message>
+    </context>
+    <context>
+        <name>YtmSignInPage</name>
+        <message>
+            <source>Signed in as %1</source>
+            <translation>Masuk sebagai %1</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Tutup</translation>
         </message>
     </context>
     <context>
@@ -24469,6 +24931,13 @@
         <message>
             <source>Allow SCANCORE to install apps on the active profile, then retry.</source>
             <translation>Izinkan SCANCORE memasang aplikasi di profil aktif, lalu coba lagi.</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::YtmSignIn</name>
+        <message>
+            <source>YouTube Music didn't accept the sign-in. Try again.</source>
+            <translation>YouTube Music tidak menerima proses masuk. Coba lagi.</translation>
         </message>
     </context>
 </TS>

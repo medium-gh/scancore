@@ -493,6 +493,68 @@ private slots:
         QCOMPARE(std::get<2>(seen[0]), QStringLiteral("vtt"));
     }
 
+    // YouTube's list of sizes: one that fills the player, and its sound.
+    void leavesOneSizeOfASongsVideo() {
+        const auto size = [](const char *codec, const char *resolution, int rate, const char *sound) {
+            return QByteArray("#EXT-X-STREAM-INF:BANDWIDTH=") + QByteArray::number(rate) + ",CODECS=\"" + codec + ",mp4a.40.2\",RESOLUTION=" + resolution
+                + ",AUDIO=\"" + sound + "\"\nhttps://manifest.googlevideo.com/" + codec + resolution + QByteArray::number(rate) + "\n";
+        };
+        const QByteArray text = "#EXTM3U\n#EXT-X-MEDIA:URI=\"low\",TYPE=AUDIO,GROUP-ID=\"233\",NAME=\"Default\"\n"
+                                "#EXT-X-MEDIA:URI=\"high\",TYPE=AUDIO,GROUP-ID=\"234\",NAME=\"Default\"\n"
+                                "#EXT-X-MEDIA:URI=\"words\",TYPE=SUBTITLES,GROUP-ID=\"vtt\",NAME=\"English\"\n"
+            + size("avc1", "426x240", 1, "233") + size("avc1", "640x360", 2, "234") + size("avc1", "1080x1920", 3, "234") + size("avc1", "1920x1080", 4, "234")
+            + size("vp09", "1920x1080", 5, "234") + size("vp09", "3840x2160", 6, "234");
+        const auto as = [](const QUrl &url, video::Part, const QString &, bool) { return url.fileName().toLatin1(); };
+        const auto out = video::rewritePlaylist(text, QUrl(QStringLiteral("https://manifest.googlevideo.com/api/manifest/hls_variant/master")), false, as);
+        QCOMPARE(out.count("#EXT-X-STREAM-INF"), 1);
+        QVERIFY(out.contains("\navc1640x3602\n"));
+        QVERIFY(out.contains("GROUP-ID=\"234\"") && !out.contains("GROUP-ID=\"233\"") && !out.contains("SUBTITLES"));
+        // Every other site's stays as it is.
+        QCOMPARE(video::rewritePlaylist(text, QUrl(QStringLiteral("https://cdn.test/master")), false, as).count("#EXT-X-STREAM-INF"), 6);
+    }
+
+    // A song's file and nothing else of theirs.
+    void knowsASongsFile() {
+        QVERIFY(video::StreamRelay::song(QUrl(QStringLiteral("https://rr1---sn-abc.googlevideo.com/videoplayback?expire=1&clen=9"))));
+        QVERIFY(!video::StreamRelay::song(QUrl(QStringLiteral("https://rr1---sn-abc.googlevideo.com/videoplayback/id/1/seg.ts"))));
+        QVERIFY(!video::StreamRelay::song(QUrl(QStringLiteral("https://cdn.test/videoplayback?expire=1"))));
+    }
+
+    // In parts, whole for the player, wherever it starts.
+    void passesASongOnInParts() {
+        QByteArray file(3'400'000, '\0');
+        for (qsizetype i = 0; i < file.size(); ++i)
+            file[i] = char(i * 31 >> 3);
+        std::atomic<int> asked = 0;
+        Http::setTestHandler([&](const Request &request) -> std::optional<Response> {
+            for (const auto &[name, value] : request.headers)
+                if (name == "Range") {
+                    ++asked;
+                    const auto span = value.mid(6).split('-');
+                    const auto from = span[0].toLongLong(), to = std::min<qint64>(span[1].toLongLong(), file.size() - 1);
+                    Response part{206, file.mid(from, to - from + 1), "audio/webm", request.url, {}};
+                    part.headers.append({"Content-Range", "bytes " + QByteArray::number(from) + '-' + QByteArray::number(to) + '/' + QByteArray::number(file.size())});
+                    return part;
+                }
+            return Response{400, {}, {}, request.url, {}};
+        });
+        const auto clear = qScopeGuard([] { Http::setTestHandler({}); });
+        const auto url = video::StreamRelay::wrap(QUrl(QStringLiteral("https://rr1.googlevideo.com/videoplayback?expire=1")), {});
+        QNetworkAccessManager client;
+        for (const qint64 from : {0, 0, 1'000'000}) {
+            QNetworkRequest request(url);
+            if (from > 0)
+                request.setRawHeader("Range", "bytes=" + QByteArray::number(from) + '-');
+            std::unique_ptr<QNetworkReply> reply(client.get(request));
+            QSignalSpy done(reply.get(), &QNetworkReply::finished);
+            QVERIFY(done.wait(10000));
+            QCOMPARE(reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), from > 0 ? 206 : 200);
+            QCOMPARE(reply->header(QNetworkRequest::ContentLengthHeader).toLongLong(), file.size() - from);
+            QVERIFY(reply->readAll() == file.mid(from));
+        }
+        QVERIFY(asked > 9);
+    }
+
     // The relay end to end, between a fixture server and a client.
     void relaysWrappedStreams() {
         Fixture server;

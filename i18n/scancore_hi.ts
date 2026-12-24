@@ -3647,6 +3647,10 @@
             <translation>कुछ नहीं</translation>
         </message>
         <message>
+            <source>Songs you play</source>
+            <translation>आपके बजाए गाने</translation>
+        </message>
+        <message>
             <source>Discord</source>
             <translation>Discord</translation>
         </message>
@@ -4239,6 +4243,10 @@
         <message>
             <source>Other</source>
             <translation>अन्य</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>संगीत</translation>
         </message>
         <message>
             <source>%1 free</source>
@@ -5832,6 +5840,14 @@
             <translation>स्रोत</translation>
         </message>
         <message>
+            <source>Add to your YouTube Music history</source>
+            <translation>अपनी YouTube Music हिस्ट्री में जोड़ें</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>साउंड</translation>
+        </message>
+        <message>
             <source>Spacious</source>
             <translation>खुला</translation>
         </message>
@@ -6114,6 +6130,21 @@
         <message>
             <source>Font</source>
             <translation>फ़ॉन्ट</translation>
+        </message>
+    </context>
+    <context>
+        <name>KeepButton</name>
+        <message>
+            <source>Remove downloads</source>
+            <translation>डाउनलोड हटाएं</translation>
+        </message>
+        <message>
+            <source>Stop downloading</source>
+            <translation>डाउनलोड रोकें</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>डाउनलोड करें</translation>
         </message>
     </context>
     <context>
@@ -6819,12 +6850,28 @@
             <translation>मुझे चौंकाओ</translation>
         </message>
         <message>
+            <source>Select all</source>
+            <translation>सभी चुनें</translation>
+        </message>
+        <message>
             <source>Sort and filter</source>
             <translation>क्रम और फ़िल्टर</translation>
         </message>
         <message>
             <source>How covers look</source>
             <translation>कवर कैसे दिखें</translation>
+        </message>
+        <message>
+            <source>%1 in one</source>
+            <translation>एक में %1</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>अलग करें</translation>
+        </message>
+        <message>
+            <source>Combine</source>
+            <translation>एक साथ जोड़ें</translation>
         </message>
         <message>
             <source>Lists</source>
@@ -6863,10 +6910,6 @@
             <translation>फ़िल्टर</translation>
         </message>
         <message>
-            <source>Done</source>
-            <translation>हो गया</translation>
-        </message>
-        <message>
             <source>Select</source>
             <translation>चुनें</translation>
         </message>
@@ -6885,10 +6928,6 @@
         <message>
             <source>Tap series to pick them</source>
             <translation>चुनने के लिए सीरीज़ पर टैप करें</translation>
-        </message>
-        <message>
-            <source>%1 picked</source>
-            <translation>%1 चुने गए</translation>
         </message>
         <message>
             <source>Move to another source</source>
@@ -7022,30 +7061,6 @@
         <message>
             <source>Unread</source>
             <translation>न पढ़े</translation>
-        </message>
-        <message>
-            <source>On hold</source>
-            <translation>रुका हुआ</translation>
-        </message>
-        <message>
-            <source>Dropped</source>
-            <translation>छोड़ दिया</translation>
-        </message>
-        <message>
-            <source>Not started</source>
-            <translation>शुरू नहीं</translation>
-        </message>
-        <message>
-            <source>Watched</source>
-            <translation>देखा गया</translation>
-        </message>
-        <message>
-            <source>Up to date</source>
-            <translation>सब पढ़ लिया</translation>
-        </message>
-        <message>
-            <source>%1 of %2</source>
-            <translation>%2 में से %1</translation>
         </message>
         <message>
             <source>Notes</source>
@@ -7421,12 +7436,32 @@
             <source>No lyrics for this song yet.</source>
             <translation>इस गाने के बोल अभी नहीं हैं।</translation>
         </message>
+        <message>
+            <source>Latin letters</source>
+            <translation>लैटिन अक्षर</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>अनुवाद करें</translation>
+        </message>
     </context>
     <context>
         <name>Main</name>
         <message>
             <source>Downloaded </source>
             <translation>डाउनलोड हुआ </translation>
+        </message>
+        <message>
+            <source>Song downloaded</source>
+            <translation>गाना डाउनलोड हो गया</translation>
+        </message>
+        <message>
+            <source>%1 songs downloaded</source>
+            <translation>%1 गाने डाउनलोड हो गए</translation>
+        </message>
+        <message>
+            <source>%1 songs couldn't be downloaded</source>
+            <translation>%1 गाने डाउनलोड नहीं हो सके</translation>
         </message>
         <message>
             <source>From %1: %2, %3</source>
@@ -7882,6 +7917,10 @@
             <translation>लाइब्रेरी से हटाया गया</translation>
         </message>
         <message>
+            <source>Country</source>
+            <translation>देश</translation>
+        </message>
+        <message>
             <source>Nothing here</source>
             <translation>यहां कुछ नहीं</translation>
         </message>
@@ -8092,6 +8131,18 @@
             <translation>सभी स्रोतों में खोजें</translation>
         </message>
         <message>
+            <source>Sign in</source>
+            <translation>साइन इन करें</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>साइन आउट</translation>
+        </message>
+        <message>
+            <source>Signed out</source>
+            <translation>साइन आउट हो गया</translation>
+        </message>
+        <message>
             <source>Music sources</source>
             <translation>संगीत के स्रोत</translation>
         </message>
@@ -8193,6 +8244,42 @@
         <message>
             <source>%1 is not on your sources</source>
             <translation>%1 आपके स्रोतों पर नहीं है</translation>
+        </message>
+        <message>
+            <source>Flat</source>
+            <translation>फ़्लैट</translation>
+        </message>
+        <message>
+            <source>More bass</source>
+            <translation>ज़्यादा बेस</translation>
+        </message>
+        <message>
+            <source>More treble</source>
+            <translation>ज़्यादा ट्रेबल</translation>
+        </message>
+        <message>
+            <source>Voice</source>
+            <translation>आवाज़</translation>
+        </message>
+        <message>
+            <source>Rock</source>
+            <translation>रॉक</translation>
+        </message>
+        <message>
+            <source>Pop</source>
+            <translation>पॉप</translation>
+        </message>
+        <message>
+            <source>Electronic</source>
+            <translation>इलेक्ट्रॉनिक</translation>
+        </message>
+        <message>
+            <source>Acoustic</source>
+            <translation>अकूस्टिक</translation>
+        </message>
+        <message>
+            <source>Classical</source>
+            <translation>शास्त्रीय</translation>
         </message>
         <message>
             <source>%1 can't be played</source>
@@ -9355,6 +9442,10 @@
         <message>
             <source>Close</source>
             <translation>बंद करें</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>साउंड</translation>
         </message>
         <message>
             <source>Back to the song</source>
@@ -10527,6 +10618,10 @@
             <translation>पहले से %1 में है</translation>
         </message>
         <message>
+            <source>Its page shows the first 100 songs only</source>
+            <translation>इसका पेज केवल पहले 100 गाने दिखाता है</translation>
+        </message>
+        <message>
             <source>Rename playlist</source>
             <translation>प्लेलिस्ट का नाम बदलें</translation>
         </message>
@@ -10541,6 +10636,10 @@
         <message>
             <source>Name</source>
             <translation>नाम</translation>
+        </message>
+        <message>
+            <source>Name, or a playlist's link</source>
+            <translation>नाम, या प्लेलिस्ट का लिंक</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -10569,6 +10668,14 @@
         <message>
             <source>Create</source>
             <translation>बनाएं</translation>
+        </message>
+        <message>
+            <source>Reading…</source>
+            <translation>पढ़ा जा रहा है…</translation>
+        </message>
+        <message>
+            <source>Import</source>
+            <translation>इंपोर्ट करें</translation>
         </message>
     </context>
     <context>
@@ -12251,6 +12358,18 @@
             <translation>एक्सटेंशन ने इस गाने का कोई पता नहीं दिया।</translation>
         </message>
         <message>
+            <source>That playlist is private or gone.</source>
+            <translation>वह प्लेलिस्ट निजी है या अब मौजूद नहीं है।</translation>
+        </message>
+        <message>
+            <source>The playlist could not be read (error %1).</source>
+            <translation>प्लेलिस्ट पढ़ी नहीं जा सकी (त्रुटि %1)।</translation>
+        </message>
+        <message>
+            <source>Playlists can come from YouTube, Spotify, Apple Music and Deezer.</source>
+            <translation>प्लेलिस्ट YouTube, Spotify, Apple Music और Deezer से आ सकती हैं।</translation>
+        </message>
+        <message>
             <source>Novel sources are unavailable right now. Check your connection and try again.</source>
             <translation>नॉवल सोर्स अभी उपलब्ध नहीं हैं। कनेक्शन जाँचकर फिर कोशिश करें।</translation>
         </message>
@@ -12371,12 +12490,48 @@
             <translation>YouTube Music ने जवाब नहीं दिया।</translation>
         </message>
         <message>
+            <source>YouTube Music didn't accept the sign-in. Try again.</source>
+            <translation>YouTube Music ने साइन इन स्वीकार नहीं किया। फिर से कोशिश करें।</translation>
+        </message>
+        <message>
+            <source>Global</source>
+            <translation>ग्लोबल</translation>
+        </message>
+        <message>
+            <source>Your mixes</source>
+            <translation>आपके मिक्स</translation>
+        </message>
+        <message>
+            <source>New from your artists</source>
+            <translation>आपके कलाकारों से नया</translation>
+        </message>
+        <message>
+            <source>Artists like yours</source>
+            <translation>आपके जैसे कलाकार</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>रेडियो</translation>
+        </message>
+        <message>
+            <source>Because you played %1</source>
+            <translation>क्योंकि आपने %1 सुना</translation>
+        </message>
+        <message>
             <source>This song can't be played.</source>
             <translation>यह गाना नहीं चल सकता।</translation>
         </message>
         <message>
+            <source>This song has no video.</source>
+            <translation>इस गाने का कोई वीडियो नहीं है।</translation>
+        </message>
+        <message>
             <source>The site asked for a browser check.</source>
             <translation>साइट ने ब्राउज़र जाँच माँगी।</translation>
+        </message>
+        <message>
+            <source>The site is down right now. Try again in a while.</source>
+            <translation>साइट अभी बंद है। थोड़ी देर बाद फिर कोशिश करें।</translation>
         </message>
         <message>
             <source>The site returned a web page instead of data.</source>
@@ -12553,6 +12708,34 @@
         <message>
             <source>SCANCORE cannot open %1 files.</source>
             <translation>SCANCORE %1 फ़ाइलें नहीं खोल सकता।</translation>
+        </message>
+        <message>
+            <source>The song couldn't be saved.</source>
+            <translation>गाना सहेजा नहीं जा सका।</translation>
+        </message>
+        <message>
+            <source>This song can only be streamed.</source>
+            <translation>यह गाना केवल स्ट्रीम किया जा सकता है।</translation>
+        </message>
+        <message>
+            <source>There is no room left for the song.</source>
+            <translation>गाने के लिए जगह नहीं बची।</translation>
+        </message>
+        <message>
+            <source>The song couldn't be downloaded.</source>
+            <translation>गाना डाउनलोड नहीं हो सका।</translation>
+        </message>
+        <message>
+            <source>Last.fm didn't answer.</source>
+            <translation>Last.fm ने जवाब नहीं दिया।</translation>
+        </message>
+        <message>
+            <source>ListenBrainz didn't answer.</source>
+            <translation>ListenBrainz ने जवाब नहीं दिया।</translation>
+        </message>
+        <message>
+            <source>ListenBrainz doesn't know this token.</source>
+            <translation>ListenBrainz इस टोकन को नहीं पहचानता।</translation>
         </message>
     </context>
     <context>
@@ -14009,6 +14192,10 @@
             <translation>वीडियो</translation>
         </message>
         <message>
+            <source>sound</source>
+            <translation>साउंड</translation>
+        </message>
+        <message>
             <source>play on</source>
             <translation>इस पर चलाएं</translation>
         </message>
@@ -14698,6 +14885,45 @@
         </message>
     </context>
     <context>
+        <name>ScrobbleConnect</name>
+        <message>
+            <source>Connected as </source>
+            <translation>इस रूप में जुड़ा: </translation>
+        </message>
+        <message>
+            <source>Waiting for you to sign in on the page that opened…</source>
+            <translation>खुले पेज पर साइन इन करने का इंतज़ार…</translation>
+        </message>
+        <message>
+            <source>Connected to %1 as %2</source>
+            <translation>%1 से %2 के रूप में जुड़ा</translation>
+        </message>
+        <message>
+            <source>Disconnect</source>
+            <translation>डिस्कनेक्ट करें</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>रद्द करें</translation>
+        </message>
+        <message>
+            <source>Open again</source>
+            <translation>फिर से खोलें</translation>
+        </message>
+        <message>
+            <source>Connect</source>
+            <translation>कनेक्ट करें</translation>
+        </message>
+        <message>
+            <source>Paste the token</source>
+            <translation>टोकन पेस्ट करें</translation>
+        </message>
+        <message>
+            <source>Use token</source>
+            <translation>टोकन इस्तेमाल करें</translation>
+        </message>
+    </context>
+    <context>
         <name>SearchScope</name>
         <message>
             <source>Global</source>
@@ -14729,6 +14955,37 @@
         <message>
             <source>Close %1</source>
             <translation>%1 बंद करें</translation>
+        </message>
+    </context>
+    <context>
+        <name>Seasons</name>
+        <message>
+            <source>On hold</source>
+            <translation>रुका हुआ</translation>
+        </message>
+        <message>
+            <source>Dropped</source>
+            <translation>छोड़ दिया</translation>
+        </message>
+        <message>
+            <source>Finished</source>
+            <translation>पूरा हुआ</translation>
+        </message>
+        <message>
+            <source>Not started</source>
+            <translation>शुरू नहीं</translation>
+        </message>
+        <message>
+            <source>Up to date</source>
+            <translation>सब पढ़ लिया</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%2 में से %1</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>देखा गया</translation>
         </message>
     </context>
     <context>
@@ -14781,6 +15038,10 @@
             <translation>विवरण</translation>
         </message>
         <message>
+            <source>Separate</source>
+            <translation>अलग करें</translation>
+        </message>
+        <message>
             <source>Open in new tab</source>
             <translation>नए टैब में खोलें</translation>
         </message>
@@ -14799,6 +15060,10 @@
         <message>
             <source>Lists</source>
             <translation>सूचियां</translation>
+        </message>
+        <message>
+            <source>Put first</source>
+            <translation>सबसे पहले रखें</translation>
         </message>
         <message>
             <source>Remove from library</source>
@@ -15344,6 +15609,25 @@
         <message>
             <source>Connected: %1 shows and films found.</source>
             <translation>जुड़ गया: %1 शो और फ़िल्में मिलीं।</translation>
+        </message>
+    </context>
+    <context>
+        <name>SetPage</name>
+        <message>
+            <source>Rename</source>
+            <translation>नाम बदलें</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>अलग करें</translation>
+        </message>
+        <message>
+            <source>Continue watching</source>
+            <translation>देखना जारी रखें</translation>
+        </message>
+        <message>
+            <source>Continue reading</source>
+            <translation>पढ़ना जारी रखें</translation>
         </message>
     </context>
     <context>
@@ -16385,6 +16669,14 @@
             <translation>प्लेलिस्ट में जोड़ें</translation>
         </message>
         <message>
+            <source>Remove download</source>
+            <translation>डाउनलोड हटाएँ</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>डाउनलोड करें</translation>
+        </message>
+        <message>
             <source>Watch the video</source>
             <translation>वीडियो देखें</translation>
         </message>
@@ -16802,6 +17094,49 @@
         <message>
             <source>%1 followers</source>
             <translation>%1 फ़ॉलोअर</translation>
+        </message>
+    </context>
+    <context>
+        <name>SoundSheet</name>
+        <message>
+            <source>Sound</source>
+            <translation>साउंड</translation>
+        </message>
+        <message>
+            <source>Speed</source>
+            <translation>गति</translation>
+        </message>
+        <message>
+            <source>%1×</source>
+            <translation>%1×</translation>
+        </message>
+        <message>
+            <source>Pitch</source>
+            <translation>पिच</translation>
+        </message>
+        <message>
+            <source>Equaliser</source>
+            <translation>इक्वलाइज़र</translation>
+        </message>
+        <message>
+            <source>Your own</source>
+            <translation>आपका अपना</translation>
+        </message>
+        <message>
+            <source>%1 Hz</source>
+            <translation>%1 Hz</translation>
+        </message>
+        <message>
+            <source>Less voice</source>
+            <translation>कम आवाज़</translation>
+        </message>
+        <message>
+            <source>Skip silence</source>
+            <translation>खामोशी छोड़ें</translation>
+        </message>
+        <message>
+            <source>Reset</source>
+            <translation>रीसेट करें</translation>
         </message>
     </context>
     <context>
@@ -19147,6 +19482,10 @@
             <translation>ट्रैकिंग</translation>
         </message>
         <message>
+            <source>Songs you play</source>
+            <translation>आपके बजाए गाने</translation>
+        </message>
+        <message>
             <source>Bring your library</source>
             <translation>अपनी लाइब्रेरी लाएं</translation>
         </message>
@@ -19927,6 +20266,10 @@
             <translation>पसंदीदा</translation>
         </message>
         <message>
+            <source>%1 in one</source>
+            <translation>एक में %1</translation>
+        </message>
+        <message>
             <source>Ch. </source>
             <translation>चै. </translation>
         </message>
@@ -20219,6 +20562,10 @@
             <translation>प्लेलिस्ट</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>डाउनलोड किए गए</translation>
+        </message>
+        <message>
             <source>Quick picks</source>
             <translation>झटपट पसंद</translation>
         </message>
@@ -20281,6 +20628,10 @@
         <message>
             <source>Nothing saved yet</source>
             <translation>अभी कुछ सेव नहीं</translation>
+        </message>
+        <message>
+            <source>No downloads yet</source>
+            <translation>अभी कोई डाउनलोड नहीं</translation>
         </message>
         <message>
             <source>Try again</source>
@@ -20394,6 +20745,10 @@
             <translation>लाइब्रेरी से हटाया गया</translation>
         </message>
         <message>
+            <source>Country</source>
+            <translation>देश</translation>
+        </message>
+        <message>
             <source>Play</source>
             <translation>चलाएं</translation>
         </message>
@@ -20412,6 +20767,18 @@
         <message>
             <source>Save to library</source>
             <translation>लाइब्रेरी में सेव करें</translation>
+        </message>
+        <message>
+            <source>Remove downloads</source>
+            <translation>डाउनलोड हटाएं</translation>
+        </message>
+        <message>
+            <source>Stop downloading</source>
+            <translation>डाउनलोड रोकें</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>डाउनलोड करें</translation>
         </message>
         <message>
             <source>Nothing here</source>
@@ -20465,12 +20832,56 @@
             <translation>संगीत का स्रोत</translation>
         </message>
         <message>
+            <source>Add to your YouTube Music history</source>
+            <translation>अपनी YouTube Music हिस्ट्री में जोड़ें</translation>
+        </message>
+        <message>
             <source>Go on with similar songs</source>
             <translation>मिलते-जुलते गानों के साथ जारी रखें</translation>
         </message>
         <message>
+            <source>Sound</source>
+            <translation>साउंड</translation>
+        </message>
+        <message>
+            <source>Speed</source>
+            <translation>गति</translation>
+        </message>
+        <message>
+            <source>%1×</source>
+            <translation>%1×</translation>
+        </message>
+        <message>
+            <source>Pitch</source>
+            <translation>पिच</translation>
+        </message>
+        <message>
+            <source>Equaliser</source>
+            <translation>इक्वलाइज़र</translation>
+        </message>
+        <message>
+            <source>Less voice</source>
+            <translation>कम आवाज़</translation>
+        </message>
+        <message>
+            <source>Skip silence</source>
+            <translation>खामोशी छोड़ें</translation>
+        </message>
+        <message>
+            <source>Even volume</source>
+            <translation>एक समान आवाज़</translation>
+        </message>
+        <message>
             <source>Off</source>
             <translation>बंद</translation>
+        </message>
+        <message>
+            <source>Fade between songs</source>
+            <translation>गानों के बीच फ़ेड</translation>
+        </message>
+        <message>
+            <source>%1 s</source>
+            <translation>%1 से</translation>
         </message>
         <message>
             <source>No folders</source>
@@ -20561,6 +20972,22 @@
         <message>
             <source>More</source>
             <translation>और</translation>
+        </message>
+        <message>
+            <source>Original letters</source>
+            <translation>मूल लिपि</translation>
+        </message>
+        <message>
+            <source>Latin letters</source>
+            <translation>लैटिन अक्षर</translation>
+        </message>
+        <message>
+            <source>Original lyrics</source>
+            <translation>मूल बोल</translation>
+        </message>
+        <message>
+            <source>Translate lyrics</source>
+            <translation>बोल का अनुवाद करें</translation>
         </message>
         <message>
             <source>Back to the song</source>
@@ -21241,6 +21668,14 @@
             <translation>लाइब्रेरी में सेव करें</translation>
         </message>
         <message>
+            <source>Remove download</source>
+            <translation>डाउनलोड हटाएँ</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>डाउनलोड करें</translation>
+        </message>
+        <message>
             <source>Start radio</source>
             <translation>रेडियो शुरू करें</translation>
         </message>
@@ -21269,12 +21704,24 @@
             <translation>सूचियां</translation>
         </message>
         <message>
+            <source>Combine</source>
+            <translation>एक साथ जोड़ें</translation>
+        </message>
+        <message>
             <source>Exit</source>
             <translation>बाहर निकलें</translation>
         </message>
         <message>
             <source>Remove from favourites</source>
             <translation>पसंदीदा से हटाएं</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>लाइब्रेरी</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>अलग करें</translation>
         </message>
         <message>
             <source>Add to favourites</source>
@@ -23920,6 +24367,10 @@
             <translation>इतिहास</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>डाउनलोड किए गए</translation>
+        </message>
+        <message>
             <source>1 song</source>
             <translation>1 गाना</translation>
         </message>
@@ -24024,6 +24475,17 @@
         <message>
             <source>Nothing found</source>
             <translation>कुछ नहीं मिला</translation>
+        </message>
+    </context>
+    <context>
+        <name>YtmSignInPage</name>
+        <message>
+            <source>Signed in as %1</source>
+            <translation>%1 के रूप में साइन इन</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>बंद करें</translation>
         </message>
     </context>
     <context>
@@ -24470,6 +24932,13 @@
         <message>
             <source>Allow SCANCORE to install apps on the active profile, then retry.</source>
             <translation>SCANCORE को सक्रिय प्रोफ़ाइल पर ऐप इंस्टॉल करने की अनुमति दें, फिर कोशिश करें।</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::YtmSignIn</name>
+        <message>
+            <source>YouTube Music didn't accept the sign-in. Try again.</source>
+            <translation>YouTube Music ने साइन इन स्वीकार नहीं किया। फिर से कोशिश करें।</translation>
         </message>
     </context>
 </TS>

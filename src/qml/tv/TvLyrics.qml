@@ -12,30 +12,19 @@ TvControl {
     signal chosen(real seconds)
     signal leaving(string direction)
 
-    property var task: null
-    readonly property var found: task && task.ok ? task.result : null
-    readonly property var lines: found && found.synced ? Array.from(found.synced) : []
-    readonly property string plain: found && !lines.length ? found.plain || "" : ""
+    property alias sheet: words
+    readonly property var lines: words.lines
+    readonly property string plain: words.plain
+    readonly property int now: words.current
+    SongWords {
+        id: words
+        song: lyrics.song
+        position: lyrics.position
+        duration: lyrics.duration
+        moving: lyrics.visible && AudioPlayer.playing
+    }
     activeFocusOnTab: lines.length > 0 || plain.length > 0
     readonly property bool stop: activeFocusOnTab
-    // Asked again once the length is known (it picks the right version).
-    property bool withLength: false
-    function load() { task = song ? Music.lyrics(song, duration > 0 ? duration : 0) : null }
-    onSongChanged: { withLength = duration > 0; load() }
-    onDurationChanged: if (song && duration > 0 && !withLength && !(found && found.found)) { withLength = true; load() }
-    Component.onCompleted: load()
-
-    readonly property int now: {
-        const all = lines
-        if (!all.length || position < all[0].time) return -1
-        let lo = 0, hi = all.length - 1
-        while (lo < hi) {
-            const mid = (lo + hi + 1) >> 1
-            if (all[mid].time <= position + 0.15) lo = mid
-            else hi = mid - 1
-        }
-        return lo
-    }
     property int pick: 0
     onActiveFocusChanged: if (activeFocus) pick = Math.max(0, now)
     onActivated: if (lines.length) chosen(lines[pick].time)
@@ -79,7 +68,7 @@ TvControl {
             required property int index
             readonly property bool lit: lyrics.focused && lyrics.pick === index
             width: view.width
-            height: words.height + 24
+            height: said.height + 24
             Rectangle {
                 anchors.fill: parent
                 radius: 22
@@ -87,19 +76,41 @@ TvControl {
                 opacity: line.lit ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: Tv.quick } }
             }
-            Text {
-                id: words
+            Column {
+                id: said
                 x: 22
                 y: 12
                 width: parent.width - 44
-                text: lyrics.lines[line.index]?.text || "♪"
-                color: line.lit ? Tv.focusInk : line.index === lyrics.now ? Tv.text : line.index < lyrics.now ? "#5d5d66" : "#85858e"
-                wrapMode: Text.Wrap
-                font.family: Tv.display
-                font.pixelSize: 44
-                font.weight: Font.DemiBold
-                font.variableAxes: ({ "wght": 600 })
-                Behavior on color { ColorAnimation { duration: Tv.move } }
+                spacing: 4
+                readonly property var its: lyrics.lines[line.index] || ({})
+                readonly property color ink: line.lit ? Tv.focusInk : line.index === lyrics.now ? Tv.text : line.index < lyrics.now ? "#5d5d66" : "#85858e"
+                Text {
+                    width: parent.width
+                    readonly property bool byWord: line.index === lyrics.now && !line.lit && !!said.its.words && !Motion.reduced
+                    textFormat: byWord ? Text.StyledText : Text.PlainText
+                    text: byWord ? words.lit(said.its, Tv.text) : said.its.text || "♪"
+                    color: said.ink
+                    wrapMode: Text.Wrap
+                    font.family: Tv.display
+                    font.pixelSize: 44
+                    font.weight: Font.DemiBold
+                    font.variableAxes: ({ "wght": 600 })
+                    Behavior on color { ColorAnimation { duration: Tv.move } }
+                }
+                Repeater {
+                    model: [words.spelled ? said.its.latin || "" : "", words.translated ? words.inYours(line.index) : ""].filter(t => t.length)
+                    Text {
+                        required property string modelData
+                        width: said.width
+                        text: modelData
+                        textFormat: Text.PlainText
+                        color: said.ink
+                        opacity: 0.8
+                        wrapMode: Text.Wrap
+                        font.family: Tv.sans
+                        font.pixelSize: 28
+                    }
+                }
             }
             TapHandler { onTapped: { lyrics.forceActiveFocus(Qt.MouseFocusReason); lyrics.chosen(lyrics.lines[line.index].time) } }
         }
@@ -117,7 +128,7 @@ TvControl {
             id: all
             x: 22
             width: parent.width - 44
-            text: lyrics.plain
+            text: words.plainInYours.length ? words.plainInYours : lyrics.plain
             color: lyrics.focused ? Tv.text : Tv.textSoft
             wrapMode: Text.Wrap
             font.family: Tv.sans
@@ -125,11 +136,11 @@ TvControl {
             lineHeight: 1.45
         }
     }
-    Spinner { anchors.centerIn: parent; size: 44; visible: !!lyrics.task && lyrics.task.loading }
+    Spinner { anchors.centerIn: parent; size: 44; visible: words.looking }
     Text {
-        visible: !!lyrics.task && lyrics.task.done && !lyrics.lines.length && !lyrics.plain.length
+        visible: !!words.task && words.task.done && !lyrics.lines.length && !lyrics.plain.length
         anchors.centerIn: parent
-        text: lyrics.found && lyrics.found.instrumental ? qsTr("Instrumental") : qsTr("No lyrics")
+        text: words.result && words.result.instrumental ? qsTr("Instrumental") : qsTr("No lyrics")
         color: Tv.textFaint
         font.family: Tv.display
         font.pixelSize: 40

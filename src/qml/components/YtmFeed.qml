@@ -28,7 +28,7 @@ Item {
         })
     }
     function moreHome() {
-        if (tab !== "home" || !home || !home.next || (homeMore && homeMore.loading) || (homeTask && homeTask.loading)) return
+        if (tab !== "home" || ownHome || !home || !home.next || (homeMore && homeMore.loading) || (homeTask && homeTask.loading)) return
         const t = Music.ytmHome(mood, home.next)
         homeMore = t
         t.finished.connect(r => {
@@ -57,6 +57,24 @@ Item {
     // Songs played often that haven't been for two weeks.
     readonly property var forgotten: history.filter(s => s.plays >= 3 && Date.now() - s.playedAt > 14 * 864e5).slice(0, 20)
     readonly property bool personal: mood === ""
+    // Signed out, YouTube Music only goes by where the connection is: what
+    // was played here makes the Home instead, once there is enough of it.
+    readonly property bool signedIn: !!Music.ytmAccount.name
+    property var mineTask: null
+    property var mine: ({})
+    function loadMine() {
+        mine = signedIn ? {} : Music.ytmMineKept()
+        if (signedIn || !history.length) return
+        // Kept for six hours, or until it was never made.
+        if ((mine.shelves || []).length && Date.now() - mine.at < 6 * 36e5) return
+        const t = Music.ytmMine()
+        mineTask = t
+        // (While nothing is shown yet, each shelf as it comes in.)
+        if (!(mine.shelves || []).length) t.progressed.connect(r => { if (feed.mineTask === t) feed.mine = r })
+        t.finished.connect(r => { if (feed.mineTask === t) feed.mine = r })
+    }
+    readonly property bool ownHome: personal && !signedIn && (mine.shelves || []).length >= 2
+    readonly property var homeShelves: ownHome ? mine.shelves : home ? home.shelves : []
 
     // ---------------------------------------------------------------- explore
     property var exploreTask: null
@@ -74,13 +92,27 @@ Item {
         App.dependOn(Playlists.revision)
         return Playlists.all().map(p => Object.assign(p, { kind: "playlist", source: ":own", subtitle: p.count === 1 ? qsTr("1 song") : qsTr("%1 songs").arg(p.count) }))
     }
-    readonly property var librarySongs: shelf === "songs" ? likedSongs : shelf === "history" ? history : []
+    readonly property var librarySongs: shelf === "songs" ? likedSongs : shelf === "history" ? history
+        : shelf === "kept" ? keptSongs : []
+    readonly property var keptSongs: { App.dependOn(KeptSongs.revision); return KeptSongs.songs() }
 
     onTabChanged: {
         if (tab === "explore" && !exploreTask) exploreTask = Music.ytmExplore()
         fresh()
     }
-    Component.onCompleted: { loadHome(""); loadQuick(); if (tab === "explore") exploreTask = Music.ytmExplore() }
+    Component.onCompleted: { Music.ytmPull(); loadMine(); loadHome(""); loadQuick(); if (tab === "explore") exploreTask = Music.ytmExplore() }
+    // Somebody else: other lists.
+    function again() {
+        moods = []
+        mineTask = null
+        loadMine()
+        loadHome("")
+        exploreTask = tab === "explore" ? Music.ytmExplore() : null
+    }
+    Connections {
+        target: Music
+        function onYtmAccountChanged() { feed.again() }
+    }
 
     function playSong(song) {
         MusicQueue.playList([song], 0)

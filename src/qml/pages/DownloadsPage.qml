@@ -55,6 +55,8 @@ Item {
     // changes, not on every page of a running download.
     readonly property int savedCount: items.reduce((n, i) => n + (i.status === "done" ? (i.linked || 1) : 0), 0)
     onSavedCountChanged: if (measured) again.restart()
+    readonly property int songCount: songs.length
+    onSongCountChanged: if (measured) again.restart()
     Timer { id: again; interval: 1500; onTriggered: page.spaceTask = Downloads.space() }
     readonly property int failedCount: items.filter(i => i.status === "failed").length
 
@@ -71,7 +73,9 @@ Item {
     }
     readonly property var coming: grouped(items.filter(i => i.status !== "done"))
     readonly property var kept: grouped(items.filter(i => i.status === "done"))
-    readonly property var medias: ["comic", "novel", "anime"].filter(m => kept.some(g => (g.first.media || "comic") === m))
+    readonly property var songs: { App.dependOn(KeptSongs.revision); return KeptSongs.songs() }
+    readonly property var medias: ["comic", "novel", "anime"].filter(m => kept.some(g => (g.first.media || "comic") === m)).concat(songs.length ? ["music"] : [])
+    readonly property bool any: items.length > 0 || songs.length > 0 || KeptSongs.pending > 0
     readonly property string shown: medias.indexOf(media) >= 0 ? media : medias[0] || ""
     function sizeOf(g) { return space && !g.first.linked ? Number(space.series[g.seriesId] || 0) : 0 }
     readonly property var series: kept.filter(g => (g.first.media || "comic") === shown).map(g => ({ g: g, size: sizeOf(g) })).sort((a, b) => b.size - a.size)
@@ -101,6 +105,10 @@ Item {
     readonly property var lines: {
         const out = [], n = columns
         if (!measured) return out
+        if (shown === "music") {
+            for (let i = 0; i < songs.length; i += n) out.push({ kind: "songs", at: i, cells: songs.slice(i, i + n) })
+            return out
+        }
         for (let i = 0; i < series.length; i += n) {
             const row = series.slice(i, i + n)
             out.push({ kind: "series", cells: row })
@@ -161,9 +169,9 @@ Item {
     // ------------------------------------------------ the room it takes
     component Room: Column {
         id: room
-        readonly property var parts: [["comic", qsTr("Comics")], ["novel", qsTr("Novels")], ["anime", qsTranslate("ShowsPage", "Shows")], ["other", qsTr("Other")]]
+        readonly property var parts: [["comic", qsTr("Comics")], ["novel", qsTr("Novels")], ["anime", qsTranslate("ShowsPage", "Shows")], ["music", qsTr("Music")], ["other", qsTr("Other")]]
             .map(p => ({ name: p[1], bytes: Number(page.space?.[p[0]] || 0) })).filter(p => p.bytes > 0).sort((a, b) => b.bytes - a.bytes)
-        readonly property var tints: [0, 0.42, 0.64, 0.78].map(t => Theme.mix(Theme.accent, Theme.base, t))
+        readonly property var tints: [0, 0.34, 0.54, 0.7, 0.82].map(t => Theme.mix(Theme.accent, Theme.base, t))
         spacing: 10
         Row {
             visible: page.series.length > 0 || Number(page.space?.total) > 0
@@ -439,9 +447,9 @@ Item {
                 RoundButton { visible: page.wide; iconName: Downloads.unmetered ? "wifi" : "globe"; tip: Downloads.unmetered ? qsTr("Wi-Fi or Ethernet") : qsTr("Any network"); onClicked: page.turnUnmetered() }
                 RoundButton { visible: page.wide && !App.mobile; iconName: "folder-open"; tip: qsTr("Open folder"); onClicked: App.openFolder(Downloads.folder()) }
             }
-            Item { width: 1; height: page.items.length ? 12 : 0 }
+            Item { width: 1; height: page.any ? 12 : 0 }
             Item {
-                visible: page.items.length > 0
+                visible: page.any
                 x: Theme.gutter
                 width: parent.width - 2 * x
                 height: page.wide ? Math.max(room.height, queue.height) : room.height + (page.coming.length ? 22 + queue.height : 0)
@@ -458,7 +466,7 @@ Item {
             PageWords {
                 visible: page.medias.length > 0 && page.measured
                 arrive: comes
-                options: [{ value: "comic", label: qsTr("Comics") }, { value: "novel", label: qsTr("Novels") }, { value: "anime", label: qsTranslate("ShowsPage", "Shows") }]
+                options: [{ value: "comic", label: qsTr("Comics") }, { value: "novel", label: qsTr("Novels") }, { value: "anime", label: qsTranslate("ShowsPage", "Shows") }, { value: "music", label: qsTr("Music") }]
                     .filter(o => page.medias.indexOf(o.value) >= 0)
                 value: page.shown
                 onPicked: value => page.media = value
@@ -468,7 +476,8 @@ Item {
                 width: list.width
                 within: list
                 task: page.items.length === 0 ? page.task : null
-                empty: page.task && page.task.ok && page.items.length === 0
+                visible: !page.any
+                empty: page.task && page.task.ok && !page.any
                 emptyTitle: qsTr("No downloads yet")
             }
         }
@@ -479,7 +488,24 @@ Item {
             width: list.width
             opacity: comes.shown
             transform: Translate { x: comes.dx; y: comes.dy }
-            sourceComponent: modelData.kind === "series" ? seriesLine : modelData.kind === "tools" ? toolsLine : unitsLine
+            sourceComponent: modelData.kind === "songs" ? songsLine : modelData.kind === "series" ? seriesLine : modelData.kind === "tools" ? toolsLine : unitsLine
+            Component {
+                id: songsLine
+                Row {
+                    leftPadding: Theme.gutter - 8
+                    spacing: 16
+                    Repeater {
+                        model: line.modelData.cells
+                        SongRow {
+                            required property var modelData
+                            required property int index
+                            width: page.cell + 16
+                            song: modelData
+                            onPlayed: MusicQueue.playList(page.songs, line.modelData.at + index)
+                        }
+                    }
+                }
+            }
             Component {
                 id: seriesLine
                 Row {

@@ -84,6 +84,12 @@ struct Request {
     // A question, however it is asked: one that gets stuck is asked again
     // over another connection. (Pictures always are.)
     bool repeatable = false;
+    // The link is for the public address it was asked from, and some routers
+    // and phone networks give each connection another: refused (403), it is
+    // tried over other connections.
+    bool addressBound = false;
+    // Only the cookies in `headers`: none from the shared jar, none into it.
+    bool ownCookies = false;
 };
 
 struct Response {

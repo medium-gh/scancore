@@ -16,6 +16,10 @@ Item {
     // For the shell letting this tab go (Main.qml).
     readonly property bool inUse: selecting || filter.length > 0 || (!!checkTask && checkTask.loading)
     readonly property Flickable scroller: flick
+    // Picking series has the bar's place, and Back leaves it.
+    readonly property bool takesBar: selecting
+    readonly property bool holdsBack: selecting
+    function stepBack() { if (!selecting) return false; endSelection(); return true }
     property var selection: ({})
     readonly property int selectedCount: Object.keys(selection).length
     onMediaChanged: { selecting = false; selection = ({}) }
@@ -258,13 +262,35 @@ Item {
     readonly property var viewOptions: [{ value: "grid", icon: "layout-grid", label: qsTr("Grid") },
         { value: "compact", icon: "grid-2x2", label: qsTr("Compact grid") }, { value: "list", icon: "list", label: qsTr("List") }]
 
+    readonly property var tiles: Seasons.gather(entries)
+    function open(it, cover) {
+        if (selecting) toggle(it)
+        else if (it.members) Router.openSet(it)
+        else Router.openSeries(it, cover)
+    }
+
     function search(text) { head.field.text = text }
     function toggleSelecting() { if (selecting) endSelection(); else selecting = true }
+    function isPicked(it, s) { return it.members ? it.members.every(m => !!s[m.id]) : !!s[it.id] }
     function toggle(it) {
-        const s = Object.assign({}, selection)
-        if (s[it.id]) delete s[it.id]
-        else s[it.id] = true
+        const s = Object.assign({}, selection), off = isPicked(it, s)
+        for (const m of it.members || [it]) {
+            if (off) delete s[m.id]
+            else s[m.id] = true
+        }
         selection = s
+    }
+    // Series shown as one (Seasons): put together what is picked, or take a
+    // set apart when it is all that is picked.
+    readonly property bool onlySet: {
+        const ids = Object.keys(selection), all = entries.filter(e => !!selection[e.id])
+        return ids.length > 1 && all.length === ids.length && !!all[0].setId && all.every(e => e.setId === all[0].setId)
+    }
+    function combineSelected() {
+        const ids = Object.keys(selection)
+        if (onlySet) Library.separate(ids)
+        else Library.combine(ids)
+        endSelection()
     }
     function selectAll() {
         const s = {}
@@ -284,32 +310,6 @@ Item {
         }
         if (list.length === 0) { Router.toast(qsTr("Files on this device stay where they are."), "info"); return }
         migrate.start(list)
-    }
-    // How far a series is read or watched: the number it is at, and of how
-    // many (0: not known).
-    function reached(it) {
-        const at = Math.floor(Number(it.unitNumber) || 0), last = Math.floor(Number(it.lastUnit) || 0)
-        // (An unread one just opened is not one more read.)
-        return { at: !it.unitKey ? 0 : it.completed || Number(it.percent) > 0.5 ? at : Math.max(0, at - 1), of: Math.max(last, Number(it.episodes) || 0) }
-    }
-    function share(it) {
-        if (!it.unitKey) return -1
-        const r = reached(it)
-        if (VideoPrefs.isFilm(it) || r.of <= 0) return it.completed ? 1 : Number(it.percent) || 0
-        return Math.max(0.02, Math.min(1, (it.completed ? r.at : Math.max(0, Math.floor(Number(it.unitNumber) || 0) - 1 + (Number(it.percent) || 0))) / r.of))
-    }
-    function subtitle(it) {
-        const saved = it.downloaded > 0 ? "↓ " + it.downloaded : ""
-        const word = it.category === "paused" ? qsTr("On hold") : it.category === "dropped" ? qsTr("Dropped") : ""
-        let line = ""
-        if (!it.unitKey) line = it.category === "completed" ? qsTr("Finished") : word || qsTr("Not started")
-        else if (VideoPrefs.isFilm(it)) line = it.completed ? qsTr("Watched") : VideoPrefs.unitLine(it)
-        else {
-            const r = reached(it)
-            line = r.of > 0 && r.at >= r.of ? (it.category === "completed" ? qsTr("Finished") : qsTr("Up to date"))
-                : r.of > 0 && it.unitNumber ? qsTr("%1 of %2").arg(r.at).arg(r.of) : Router.unitShort(it)
-        }
-        return [line, saved].filter(Boolean).join(" · ")
     }
 
     // Library changes come every couple of seconds while reading (progress):
@@ -465,7 +465,7 @@ Item {
     SmoothFlickable {
         id: flick
         anchors.fill: parent
-        contentHeight: column.height + 60
+        contentHeight: column.height + 60 + pickBar.room
 
         // Touch screens: a sideways swipe moves to the next list (All,
         // Favourites, then the reader's lists), as in Mihon; in Retro, to the
@@ -512,11 +512,10 @@ Item {
                 Component.onCompleted: field.text = page.filter
                 RoundButton {
                     visible: page.selecting
-                    iconName: "x"
-                    active: true
-                    tip: qsTr("Done")
+                    iconName: "list-checks"
+                    tip: qsTr("Select all")
                     Accessible.name: tip
-                    onClicked: page.endSelection()
+                    onClicked: page.selectAll()
                 }
                 RoundButton {
                     id: checkButton
@@ -676,53 +675,6 @@ Item {
 
             Item { width: 1; height: Theme.compact ? 18 : 22; visible: !page.songs }
 
-            // What to do with the series picked.
-            Flow {
-                visible: page.selecting
-                bottomPadding: 16
-                x: Theme.gutter
-                width: parent.width - 2 * Theme.gutter
-                spacing: 8
-                Text {
-                    height: 36
-                    verticalAlignment: Text.AlignVCenter
-                    text: page.selectedCount === 0 ? qsTr("Tap series to pick them") : qsTr("%1 picked").arg(page.selectedCount)
-                    color: Theme.text
-                    font.family: Theme.fontSans
-                    font.pixelSize: Theme.textMd
-                    font.weight: Font.DemiBold
-                    rightPadding: 8
-                }
-                ScButton {
-                    compact: true
-                    text: qsTr("All")
-                    onClicked: page.selectAll()
-                }
-                ScButton {
-                    visible: page.media !== "anime"
-                    compact: true
-                    iconName: "arrow-right-left"
-                    text: qsTr("Move to another source")
-                    enabled: page.selectedCount > 0
-                    onClicked: page.moveSelected()
-                }
-                ScButton {
-                    id: toLists
-                    compact: true
-                    iconName: "list-checks"
-                    text: qsTr("Lists")
-                    enabled: page.selectedCount > 0
-                    onClicked: Router.listMenu(Object.keys(page.selection), page.media, toLists, 0, height + 6, null, () => page.endSelection())
-                }
-                ScButton {
-                    compact: true
-                    iconName: "trash"
-                    text: qsTr("Remove")
-                    enabled: page.selectedCount > 0
-                    onClicked: page.removeSelected()
-                }
-            }
-
             // What the lists above change, sliding as one (SideSlide).
             Column {
             id: shown
@@ -786,7 +738,7 @@ Item {
 
             CoverGrid {
                 visible: page.view !== "list" && !page.songs
-                items: page.view !== "list" && !page.songs ? page.entries : []
+                items: page.view !== "list" && !page.songs ? page.tiles : []
                 titlesInside: page.view === "compact"
                 titleLines: 1
                 showStatus: false
@@ -796,19 +748,19 @@ Item {
                 minCardWidth: page.view === "compact" ? Math.round((Theme.compact ? 84 : 120) * page.coverScale)
                                                       : Math.round((Theme.compact ? 104 : 126) * page.coverScale)
                 badgeFor: (it) => it.newUnits > 0 ? "+" + it.newUnits : ""
-                progressFor: (it) => page.share(it)
-                subtitleFor: (it) => page.subtitle(it)
-                markedFor: { const s = page.selection; return (it) => !!s[it.id] }
-                onOpened: (it, cover) => page.selecting ? page.toggle(it) : Router.openSeries(it, cover)
+                progressFor: (it) => Seasons.share(it)
+                subtitleFor: (it) => Seasons.subtitle(it)
+                markedFor: { const s = page.selection; return (it) => page.isPicked(it, s) }
+                onOpened: (it, cover) => page.open(it, cover)
             }
             CoverList {
                 visible: page.view === "list" && !page.songs
-                items: page.view === "list" && !page.songs ? page.entries : []
+                items: page.view === "list" && !page.songs ? page.tiles : []
                 badgeFor: (it) => it.newUnits > 0 ? "+" + it.newUnits : ""
-                progressFor: (it) => page.share(it)
-                subtitleFor: (it) => [page.subtitle(it), it.sourceLabel || ""].filter(s => s).join(" · ")
-                markedFor: { const s = page.selection; return (it) => !!s[it.id] }
-                onOpened: (it, cover) => page.selecting ? page.toggle(it) : Router.openSeries(it, cover)
+                progressFor: (it) => Seasons.share(it)
+                subtitleFor: (it) => [it.members ? qsTr("%1 in one").arg(it.members.length) : "", Seasons.subtitle(it), it.sourceLabel || ""].filter(s => s).join(" · ")
+                markedFor: { const s = page.selection; return (it) => page.isPicked(it, s) }
+                onOpened: (it, cover) => page.open(it, cover)
             }
 
             Shelf {
@@ -843,6 +795,20 @@ Item {
     }
 
     SideSlide { id: slide; anchors.fill: flick; body: shown; flick: flick }
+    // What to do with the series picked.
+    PickBar {
+        id: pickBar
+        width: parent.width
+        open: page.selecting
+        count: page.selectedCount
+        hint: qsTr("Tap series to pick them")
+        onClosed: page.endSelection()
+        actions: [
+            { text: page.onlySet ? qsTr("Separate") : qsTr("Combine"), icon: "layers", enabled: page.selectedCount > 1, run: () => page.combineSelected() },
+            { text: qsTr("Move to another source"), icon: "arrow-right-left", visible: page.media !== "anime", run: () => page.moveSelected() },
+            { text: qsTr("Lists"), icon: "library", run: (b) => Router.listMenu(Object.keys(page.selection), page.media, b, 0, -6, null, () => page.endSelection()) },
+            { text: qsTr("Remove"), icon: "trash", run: () => page.removeSelected() }]
+    }
     PullLine {
         flick: flick
         on: !page.selecting && !page.songs

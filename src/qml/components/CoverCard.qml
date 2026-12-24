@@ -189,6 +189,33 @@ AbstractButton {
                 }
             }
 
+            // Several in one (Seasons.gather): how many.
+            Loader {
+                active: !!card.item.members
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.margins: 6
+                anchors.bottomMargin: card.titleInside || card.shownProgress >= 0 ? 16 : 6
+                visible: !card.titleInside
+                sourceComponent: Rectangle {
+                    width: many.implicitWidth + 31
+                    height: 22
+                    radius: 11
+                    color: "#e5191c24"
+                    Icon { x: 7; anchors.verticalCenter: parent.verticalCenter; name: "layers"; size: 12; color: "white" }
+                    Text {
+                        id: many
+                        x: 23
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: card.item.members ? card.item.members.length : ""
+                        color: "white"
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textXs
+                        font.weight: Font.DemiBold
+                    }
+                }
+            }
+
             // Selected: a wash and a check in the corner.
             Loader {
                 active: card.marked

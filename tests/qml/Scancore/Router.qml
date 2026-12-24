@@ -10,6 +10,7 @@ QtObject {
     property var opened: []
     property var shell: null
     function toast(message, kind, action) {}
+    function refererOf(item) { return "" }
     function unitText(title) { return String(title || "") }
     function keep(old, result) { return result }
     function takeRepositoryLink(text) { return false }

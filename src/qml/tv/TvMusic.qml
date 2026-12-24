@@ -65,7 +65,7 @@ TvStage {
         const out = [{ key: "sources", type: "pills" }]
         const views = feed.ytm ? (!yt ? [] : ytTab === "home" ? yt.moods.map(m => ({ value: m.id, label: m.title }))
                                  : ytTab === "library" ? [{ value: "songs", label: qsTr("Songs"), icon: "heart" }, { value: "albums", label: qsTr("Albums"), icon: "square-library" },
-                                       { value: "artists", label: qsTr("Artists"), icon: "user-round" }, { value: "playlists", label: qsTr("Playlists"), icon: "list" }, { value: "history", label: qsTr("History"), icon: "history" }] : [])
+                                       { value: "artists", label: qsTr("Artists"), icon: "user-round" }, { value: "playlists", label: qsTr("Playlists"), icon: "list" }, { value: "kept", label: qsTr("Downloaded"), icon: "download" }, { value: "history", label: qsTr("History"), icon: "history" }] : [])
             : feed.cloud ? [] : feed.views.map((v, i) => ({ value: i, label: v })).slice(0, feed.from === "files" ? 3 : 100)
         out.push({ key: "views", type: "views", options: views, gone: views.length === 0 })
         out.push({ key: "now", type: "now", gone: !MusicQueue.active })
@@ -118,7 +118,7 @@ TvStage {
         return [wait(1), wait(2), { key: "dial", type: "rail", shape: "square", radio: true, title: qsTr("Speed dial"), gone: !mine || yt.speedDial.length < 3, items: mine ? yt.speedDial.map((it, i) => cardOf(it, "dial" + (it.id || i))) : [] },
                 { key: "picks", type: "rail", shape: "square", title: qsTr("Quick picks"), gone: !mine || !yt.quick.length, items: mine ? yt.quick.map(s => songCard(s, "pick" + s.id)) : [] },
                 { key: "forgotten", type: "rail", shape: "square", title: qsTr("Forgotten favourites"), gone: !mine || yt.forgotten.length < 4, items: mine ? yt.forgotten.map(s => songCard(s, "old" + s.id)) : [] }]
-            .concat((yt.home ? yt.home.shelves : []).map((s, i) => shelfRow(s, "home" + yt.mood + i + "-")))
+            .concat(yt.homeShelves.map((s, i) => shelfRow(s, "home" + yt.mood + i + "-")))
     }
     // SoundCloud: what the account has, then genres and moods.
     readonly property var cloudGenres: ["Hip hop", "Electronic", "Indie", "Jazz", "R&B", "Rock", "Drum & bass", "Ambient", "Afrobeats", "House", "J-pop", "Classical"]
@@ -141,7 +141,7 @@ TvStage {
         const row = (icon, title, buttons) => ({ key: "empty", type: "empty", icon: icon, title: title, buttons: buttons || [] })
         const sources = { text: qsTr("Sources"), icon: "sliders-horizontal", run: () => Router.openSettings("music") }
         if (feed.ytm) {
-            if (ytTab === "library") return row(yt && yt.shelf === "history" ? "history" : "heart", yt && yt.shelf === "history" ? qsTr("Nothing played yet") : qsTr("Nothing saved yet"))
+            if (ytTab === "library") return yt && yt.shelf === "kept" ? row("download", qsTr("No downloads yet")) : row(yt && yt.shelf === "history" ? "history" : "heart", yt && yt.shelf === "history" ? qsTr("Nothing played yet") : qsTr("Nothing saved yet"))
             return row("wifi-off", qsTr("YouTube Music didn't answer"), [{ text: qsTr("Try again"), icon: "refresh-cw", run: () => { if (ytTab === "explore") yt.exploreTask = Music.ytmExplore(); else yt.loadHome(yt.mood) } }])
         }
         if (feed.cloud) return row("cloud", qsTr("Sign in to SoundCloud"), [{ text: qsTr("Sign in"), icon: "user", run: () => Router.push("pages/SoundCloudHub.qml", {}) }])

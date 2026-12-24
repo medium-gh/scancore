@@ -109,7 +109,9 @@ target_link_libraries(scancore_subsync_tests PRIVATE scancore_core Qt6::Test)
 add_test(NAME subsync COMMAND scancore_subsync_tests)
 
 # YouTube Music: its answers parsed, and the stream it plays.
-qt_add_executable(scancore_ytm_tests tst_ytm.cpp ${PROJECT_SOURCE_DIR}/src/app/YtMusic.cpp)
+qt_add_executable(scancore_ytm_tests tst_ytm.cpp ${PROJECT_SOURCE_DIR}/src/app/YtMusic.cpp ${PROJECT_SOURCE_DIR}/src/app/Lyrics.cpp
+    ${PROJECT_SOURCE_DIR}/src/app/Listens.cpp)
+target_compile_definitions(scancore_ytm_tests PRIVATE SCANCORE_VERSION="${PROJECT_VERSION}")
 target_include_directories(scancore_ytm_tests PRIVATE ${PROJECT_SOURCE_DIR}/src)
 target_link_libraries(scancore_ytm_tests PRIVATE scancore_core Qt6::Test)
 add_test(NAME ytm COMMAND scancore_ytm_tests)

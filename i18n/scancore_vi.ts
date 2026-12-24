@@ -3647,6 +3647,10 @@
             <translation>Không có</translation>
         </message>
         <message>
+            <source>Songs you play</source>
+            <translation>Bài hát bạn nghe</translation>
+        </message>
+        <message>
             <source>Discord</source>
             <translation>Discord</translation>
         </message>
@@ -4239,6 +4243,10 @@
         <message>
             <source>Other</source>
             <translation>Khác</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>Âm nhạc</translation>
         </message>
         <message>
             <source>%1 free</source>
@@ -5831,6 +5839,14 @@
             <translation>Nguồn</translation>
         </message>
         <message>
+            <source>Add to your YouTube Music history</source>
+            <translation>Thêm vào lịch sử YouTube Music</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>Âm thanh</translation>
+        </message>
+        <message>
             <source>Spacious</source>
             <translation>Thoáng</translation>
         </message>
@@ -6113,6 +6129,21 @@
         <message>
             <source>Font</source>
             <translation>Phông chữ</translation>
+        </message>
+    </context>
+    <context>
+        <name>KeepButton</name>
+        <message>
+            <source>Remove downloads</source>
+            <translation>Xóa các bản tải</translation>
+        </message>
+        <message>
+            <source>Stop downloading</source>
+            <translation>Dừng tải xuống</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>Tải xuống</translation>
         </message>
     </context>
     <context>
@@ -6862,16 +6893,28 @@
             <translation>Làm tôi bất ngờ</translation>
         </message>
         <message>
+            <source>Select all</source>
+            <translation>Chọn tất cả</translation>
+        </message>
+        <message>
+            <source>%1 in one</source>
+            <translation>%1 trong một</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>Tách ra</translation>
+        </message>
+        <message>
+            <source>Combine</source>
+            <translation>Gộp lại</translation>
+        </message>
+        <message>
             <source>Lists</source>
             <translation>Danh sách</translation>
         </message>
         <message>
             <source>Remove</source>
             <translation>Gỡ</translation>
-        </message>
-        <message>
-            <source>Done</source>
-            <translation>Xong</translation>
         </message>
         <message>
             <source>Select</source>
@@ -6908,10 +6951,6 @@
         <message>
             <source>Tap series to pick them</source>
             <translation>Chạm vào các bộ để chọn</translation>
-        </message>
-        <message>
-            <source>%1 picked</source>
-            <translation>Đã chọn %1</translation>
         </message>
         <message>
             <source>Move to another source</source>
@@ -6965,30 +7004,6 @@
         <message>
             <source>Rename</source>
             <translation>Đổi tên</translation>
-        </message>
-        <message>
-            <source>On hold</source>
-            <translation>Tạm hoãn</translation>
-        </message>
-        <message>
-            <source>Dropped</source>
-            <translation>Bỏ dở</translation>
-        </message>
-        <message>
-            <source>Not started</source>
-            <translation>Chưa bắt đầu</translation>
-        </message>
-        <message>
-            <source>Watched</source>
-            <translation>Đã xem</translation>
-        </message>
-        <message>
-            <source>Up to date</source>
-            <translation>Mới nhất</translation>
-        </message>
-        <message>
-            <source>%1 of %2</source>
-            <translation>%1 trên %2</translation>
         </message>
         <message>
             <source>Notes</source>
@@ -7420,12 +7435,32 @@
             <source>No lyrics for this song yet.</source>
             <translation>Bài này chưa có lời.</translation>
         </message>
+        <message>
+            <source>Latin letters</source>
+            <translation>Chữ Latinh</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>Dịch</translation>
+        </message>
     </context>
     <context>
         <name>Main</name>
         <message>
             <source>Downloaded </source>
             <translation>Đã tải </translation>
+        </message>
+        <message>
+            <source>Song downloaded</source>
+            <translation>Đã tải bài hát</translation>
+        </message>
+        <message>
+            <source>%1 songs downloaded</source>
+            <translation>Đã tải %1 bài hát</translation>
+        </message>
+        <message>
+            <source>%1 songs couldn't be downloaded</source>
+            <translation>Không tải được %1 bài hát</translation>
         </message>
         <message>
             <source>Browser check done for %1</source>
@@ -7881,6 +7916,10 @@
             <translation>Đã gỡ khỏi thư viện</translation>
         </message>
         <message>
+            <source>Country</source>
+            <translation>Quốc gia</translation>
+        </message>
+        <message>
             <source>Nothing here</source>
             <translation>Không có gì ở đây</translation>
         </message>
@@ -8091,6 +8130,18 @@
             <translation>Tìm trong mọi nguồn</translation>
         </message>
         <message>
+            <source>Sign in</source>
+            <translation>Đăng nhập</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>Đăng xuất</translation>
+        </message>
+        <message>
+            <source>Signed out</source>
+            <translation>Đã đăng xuất</translation>
+        </message>
+        <message>
             <source>Music sources</source>
             <translation>Nguồn nhạc</translation>
         </message>
@@ -8192,6 +8243,42 @@
         <message>
             <source>%1 is not on your sources</source>
             <translation>%1 không có trong nguồn của bạn</translation>
+        </message>
+        <message>
+            <source>Flat</source>
+            <translation>Phẳng</translation>
+        </message>
+        <message>
+            <source>More bass</source>
+            <translation>Thêm âm trầm</translation>
+        </message>
+        <message>
+            <source>More treble</source>
+            <translation>Thêm âm bổng</translation>
+        </message>
+        <message>
+            <source>Voice</source>
+            <translation>Giọng đọc</translation>
+        </message>
+        <message>
+            <source>Rock</source>
+            <translation>Rock</translation>
+        </message>
+        <message>
+            <source>Pop</source>
+            <translation>Pop</translation>
+        </message>
+        <message>
+            <source>Electronic</source>
+            <translation>Điện tử</translation>
+        </message>
+        <message>
+            <source>Acoustic</source>
+            <translation>Mộc</translation>
+        </message>
+        <message>
+            <source>Classical</source>
+            <translation>Cổ điển</translation>
         </message>
         <message>
             <source>%1 can't be played</source>
@@ -9354,6 +9441,10 @@
         <message>
             <source>Close</source>
             <translation>Đóng</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>Âm thanh</translation>
         </message>
         <message>
             <source>Back to the song</source>
@@ -10526,6 +10617,10 @@
             <translation>Đã có trong %1</translation>
         </message>
         <message>
+            <source>Its page shows the first 100 songs only</source>
+            <translation>Trang chỉ hiện 100 bài đầu tiên</translation>
+        </message>
+        <message>
             <source>Rename playlist</source>
             <translation>Đổi tên danh sách phát</translation>
         </message>
@@ -10540,6 +10635,10 @@
         <message>
             <source>Name</source>
             <translation>Tên</translation>
+        </message>
+        <message>
+            <source>Name, or a playlist's link</source>
+            <translation>Tên hoặc liên kết danh sách phát</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -10568,6 +10667,14 @@
         <message>
             <source>Create</source>
             <translation>Tạo</translation>
+        </message>
+        <message>
+            <source>Reading…</source>
+            <translation>Đang đọc…</translation>
+        </message>
+        <message>
+            <source>Import</source>
+            <translation>Nhập</translation>
         </message>
     </context>
     <context>
@@ -12250,6 +12357,18 @@
             <translation>Tiện ích không đưa ra địa chỉ cho bài hát này.</translation>
         </message>
         <message>
+            <source>That playlist is private or gone.</source>
+            <translation>Danh sách phát đó ở chế độ riêng tư hoặc không còn nữa.</translation>
+        </message>
+        <message>
+            <source>The playlist could not be read (error %1).</source>
+            <translation>Không đọc được danh sách phát (lỗi %1).</translation>
+        </message>
+        <message>
+            <source>Playlists can come from YouTube, Spotify, Apple Music and Deezer.</source>
+            <translation>Danh sách phát có thể đến từ YouTube, Spotify, Apple Music và Deezer.</translation>
+        </message>
+        <message>
             <source>Novel sources are unavailable right now. Check your connection and try again.</source>
             <translation>Các nguồn tiểu thuyết hiện không khả dụng. Hãy kiểm tra kết nối rồi thử lại.</translation>
         </message>
@@ -12370,12 +12489,48 @@
             <translation>YouTube Music không phản hồi.</translation>
         </message>
         <message>
+            <source>YouTube Music didn't accept the sign-in. Try again.</source>
+            <translation>YouTube Music không chấp nhận đăng nhập. Hãy thử lại.</translation>
+        </message>
+        <message>
+            <source>Global</source>
+            <translation>Toàn bộ</translation>
+        </message>
+        <message>
+            <source>Your mixes</source>
+            <translation>Bản phối của bạn</translation>
+        </message>
+        <message>
+            <source>New from your artists</source>
+            <translation>Mới từ nghệ sĩ của bạn</translation>
+        </message>
+        <message>
+            <source>Artists like yours</source>
+            <translation>Nghệ sĩ tương tự</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>Radio</translation>
+        </message>
+        <message>
+            <source>Because you played %1</source>
+            <translation>Vì bạn đã nghe %1</translation>
+        </message>
+        <message>
             <source>This song can't be played.</source>
             <translation>Không thể phát bài hát này.</translation>
         </message>
         <message>
+            <source>This song has no video.</source>
+            <translation>Bài hát này không có video.</translation>
+        </message>
+        <message>
             <source>The site asked for a browser check.</source>
             <translation>Trang web yêu cầu kiểm tra trình duyệt.</translation>
+        </message>
+        <message>
+            <source>The site is down right now. Try again in a while.</source>
+            <translation>Trang web hiện không hoạt động. Hãy thử lại sau.</translation>
         </message>
         <message>
             <source>The site returned a web page instead of data.</source>
@@ -12552,6 +12707,34 @@
         <message>
             <source>SCANCORE cannot open %1 files.</source>
             <translation>SCANCORE không mở được tệp %1.</translation>
+        </message>
+        <message>
+            <source>The song couldn't be saved.</source>
+            <translation>Không lưu được bài hát.</translation>
+        </message>
+        <message>
+            <source>This song can only be streamed.</source>
+            <translation>Bài hát này chỉ có thể phát trực tuyến.</translation>
+        </message>
+        <message>
+            <source>There is no room left for the song.</source>
+            <translation>Không còn chỗ cho bài hát.</translation>
+        </message>
+        <message>
+            <source>The song couldn't be downloaded.</source>
+            <translation>Không tải được bài hát.</translation>
+        </message>
+        <message>
+            <source>Last.fm didn't answer.</source>
+            <translation>Last.fm không phản hồi.</translation>
+        </message>
+        <message>
+            <source>ListenBrainz didn't answer.</source>
+            <translation>ListenBrainz không phản hồi.</translation>
+        </message>
+        <message>
+            <source>ListenBrainz doesn't know this token.</source>
+            <translation>ListenBrainz không nhận ra mã này.</translation>
         </message>
     </context>
     <context>
@@ -14008,6 +14191,10 @@
             <translation>video</translation>
         </message>
         <message>
+            <source>sound</source>
+            <translation>âm thanh</translation>
+        </message>
+        <message>
             <source>play on</source>
             <translation>phát trên</translation>
         </message>
@@ -14697,6 +14884,45 @@
         </message>
     </context>
     <context>
+        <name>ScrobbleConnect</name>
+        <message>
+            <source>Connected as </source>
+            <translation>Đã kết nối với tên </translation>
+        </message>
+        <message>
+            <source>Waiting for you to sign in on the page that opened…</source>
+            <translation>Đang chờ bạn đăng nhập trên trang vừa mở…</translation>
+        </message>
+        <message>
+            <source>Connected to %1 as %2</source>
+            <translation>Đã kết nối %1 với tên %2</translation>
+        </message>
+        <message>
+            <source>Disconnect</source>
+            <translation>Ngắt kết nối</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Hủy</translation>
+        </message>
+        <message>
+            <source>Open again</source>
+            <translation>Mở lại</translation>
+        </message>
+        <message>
+            <source>Connect</source>
+            <translation>Kết nối</translation>
+        </message>
+        <message>
+            <source>Paste the token</source>
+            <translation>Dán token</translation>
+        </message>
+        <message>
+            <source>Use token</source>
+            <translation>Dùng token</translation>
+        </message>
+    </context>
+    <context>
         <name>SearchScope</name>
         <message>
             <source>Global</source>
@@ -14728,6 +14954,37 @@
         <message>
             <source>Close %1</source>
             <translation>Đóng %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>Seasons</name>
+        <message>
+            <source>On hold</source>
+            <translation>Tạm hoãn</translation>
+        </message>
+        <message>
+            <source>Dropped</source>
+            <translation>Bỏ dở</translation>
+        </message>
+        <message>
+            <source>Finished</source>
+            <translation>Đã xong</translation>
+        </message>
+        <message>
+            <source>Not started</source>
+            <translation>Chưa bắt đầu</translation>
+        </message>
+        <message>
+            <source>Up to date</source>
+            <translation>Mới nhất</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%1 trên %2</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>Đã xem</translation>
         </message>
     </context>
     <context>
@@ -14780,6 +15037,10 @@
             <translation>Chi tiết</translation>
         </message>
         <message>
+            <source>Separate</source>
+            <translation>Tách ra</translation>
+        </message>
+        <message>
             <source>Open in new tab</source>
             <translation>Mở trong tab mới</translation>
         </message>
@@ -14798,6 +15059,10 @@
         <message>
             <source>Lists</source>
             <translation>Danh sách</translation>
+        </message>
+        <message>
+            <source>Put first</source>
+            <translation>Đưa lên đầu</translation>
         </message>
         <message>
             <source>Remove from library</source>
@@ -15343,6 +15608,25 @@
         <message>
             <source>Connected: %1 shows and films found.</source>
             <translation>Đã kết nối: tìm thấy %1 chương trình và phim.</translation>
+        </message>
+    </context>
+    <context>
+        <name>SetPage</name>
+        <message>
+            <source>Rename</source>
+            <translation>Đổi tên</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>Tách ra</translation>
+        </message>
+        <message>
+            <source>Continue watching</source>
+            <translation>Xem tiếp</translation>
+        </message>
+        <message>
+            <source>Continue reading</source>
+            <translation>Đọc tiếp</translation>
         </message>
     </context>
     <context>
@@ -16384,6 +16668,14 @@
             <translation>Thêm vào danh sách phát</translation>
         </message>
         <message>
+            <source>Remove download</source>
+            <translation>Xóa bản tải xuống</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>Tải xuống</translation>
+        </message>
+        <message>
             <source>Watch the video</source>
             <translation>Xem video</translation>
         </message>
@@ -16801,6 +17093,49 @@
         <message>
             <source>%1 followers</source>
             <translation>%1 người theo dõi</translation>
+        </message>
+    </context>
+    <context>
+        <name>SoundSheet</name>
+        <message>
+            <source>Sound</source>
+            <translation>Âm thanh</translation>
+        </message>
+        <message>
+            <source>Speed</source>
+            <translation>Tốc độ</translation>
+        </message>
+        <message>
+            <source>%1×</source>
+            <translation>%1×</translation>
+        </message>
+        <message>
+            <source>Pitch</source>
+            <translation>Cao độ</translation>
+        </message>
+        <message>
+            <source>Equaliser</source>
+            <translation>Bộ cân bằng</translation>
+        </message>
+        <message>
+            <source>Your own</source>
+            <translation>Của bạn</translation>
+        </message>
+        <message>
+            <source>%1 Hz</source>
+            <translation>%1 Hz</translation>
+        </message>
+        <message>
+            <source>Less voice</source>
+            <translation>Giảm giọng hát</translation>
+        </message>
+        <message>
+            <source>Skip silence</source>
+            <translation>Bỏ qua khoảng lặng</translation>
+        </message>
+        <message>
+            <source>Reset</source>
+            <translation>Đặt lại</translation>
         </message>
     </context>
     <context>
@@ -19146,6 +19481,10 @@
             <translation>Theo dõi</translation>
         </message>
         <message>
+            <source>Songs you play</source>
+            <translation>Bài hát bạn nghe</translation>
+        </message>
+        <message>
             <source>Bring your library</source>
             <translation>Mang thư viện của bạn sang</translation>
         </message>
@@ -19926,6 +20265,10 @@
             <translation>Yêu thích</translation>
         </message>
         <message>
+            <source>%1 in one</source>
+            <translation>%1 trong một</translation>
+        </message>
+        <message>
             <source>Ch. </source>
             <translation>Ch. </translation>
         </message>
@@ -20218,6 +20561,10 @@
             <translation>Danh sách phát</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>Đã tải</translation>
+        </message>
+        <message>
             <source>Quick picks</source>
             <translation>Chọn nhanh</translation>
         </message>
@@ -20280,6 +20627,10 @@
         <message>
             <source>Nothing saved yet</source>
             <translation>Chưa lưu gì</translation>
+        </message>
+        <message>
+            <source>No downloads yet</source>
+            <translation>Chưa có gì được tải xuống</translation>
         </message>
         <message>
             <source>Try again</source>
@@ -20393,6 +20744,10 @@
             <translation>Đã gỡ khỏi thư viện</translation>
         </message>
         <message>
+            <source>Country</source>
+            <translation>Quốc gia</translation>
+        </message>
+        <message>
             <source>Play</source>
             <translation>Phát</translation>
         </message>
@@ -20411,6 +20766,18 @@
         <message>
             <source>Save to library</source>
             <translation>Lưu vào thư viện</translation>
+        </message>
+        <message>
+            <source>Remove downloads</source>
+            <translation>Xóa các bản tải</translation>
+        </message>
+        <message>
+            <source>Stop downloading</source>
+            <translation>Dừng tải xuống</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>Tải xuống</translation>
         </message>
         <message>
             <source>Nothing here</source>
@@ -20464,12 +20831,56 @@
             <translation>Nhạc từ</translation>
         </message>
         <message>
+            <source>Add to your YouTube Music history</source>
+            <translation>Thêm vào lịch sử YouTube Music</translation>
+        </message>
+        <message>
             <source>Go on with similar songs</source>
             <translation>Tiếp tục với các bài tương tự</translation>
         </message>
         <message>
+            <source>Sound</source>
+            <translation>Âm thanh</translation>
+        </message>
+        <message>
+            <source>Speed</source>
+            <translation>Tốc độ</translation>
+        </message>
+        <message>
+            <source>%1×</source>
+            <translation>%1×</translation>
+        </message>
+        <message>
+            <source>Pitch</source>
+            <translation>Cao độ</translation>
+        </message>
+        <message>
+            <source>Equaliser</source>
+            <translation>Bộ cân bằng</translation>
+        </message>
+        <message>
+            <source>Less voice</source>
+            <translation>Giảm giọng hát</translation>
+        </message>
+        <message>
+            <source>Skip silence</source>
+            <translation>Bỏ qua khoảng lặng</translation>
+        </message>
+        <message>
+            <source>Even volume</source>
+            <translation>Âm lượng đều</translation>
+        </message>
+        <message>
             <source>Off</source>
             <translation>Tắt</translation>
+        </message>
+        <message>
+            <source>Fade between songs</source>
+            <translation>Chuyển mượt giữa các bài</translation>
+        </message>
+        <message>
+            <source>%1 s</source>
+            <translation>%1 giây</translation>
         </message>
         <message>
             <source>No folders</source>
@@ -20560,6 +20971,22 @@
         <message>
             <source>More</source>
             <translation>Thêm</translation>
+        </message>
+        <message>
+            <source>Original letters</source>
+            <translation>Chữ gốc</translation>
+        </message>
+        <message>
+            <source>Latin letters</source>
+            <translation>Chữ Latinh</translation>
+        </message>
+        <message>
+            <source>Original lyrics</source>
+            <translation>Lời gốc</translation>
+        </message>
+        <message>
+            <source>Translate lyrics</source>
+            <translation>Dịch lời bài hát</translation>
         </message>
         <message>
             <source>Back to the song</source>
@@ -21240,6 +21667,14 @@
             <translation>Lưu vào thư viện</translation>
         </message>
         <message>
+            <source>Remove download</source>
+            <translation>Xóa bản tải xuống</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>Tải xuống</translation>
+        </message>
+        <message>
             <source>Start radio</source>
             <translation>Bật radio</translation>
         </message>
@@ -21268,12 +21703,24 @@
             <translation>Danh sách</translation>
         </message>
         <message>
+            <source>Combine</source>
+            <translation>Gộp lại</translation>
+        </message>
+        <message>
             <source>Exit</source>
             <translation>Thoát</translation>
         </message>
         <message>
             <source>Remove from favourites</source>
             <translation>Bỏ khỏi yêu thích</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>Thư viện</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>Tách ra</translation>
         </message>
         <message>
             <source>Add to favourites</source>
@@ -23919,6 +24366,10 @@
             <translation>Lịch sử</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>Đã tải</translation>
+        </message>
+        <message>
             <source>1 song</source>
             <translation>1 bài hát</translation>
         </message>
@@ -24023,6 +24474,17 @@
         <message>
             <source>Nothing found</source>
             <translation>Không tìm thấy gì</translation>
+        </message>
+    </context>
+    <context>
+        <name>YtmSignInPage</name>
+        <message>
+            <source>Signed in as %1</source>
+            <translation>Đã đăng nhập là %1</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Đóng</translation>
         </message>
     </context>
     <context>
@@ -24469,6 +24931,13 @@
         <message>
             <source>Allow SCANCORE to install apps on the active profile, then retry.</source>
             <translation>Cho phép SCANCORE cài ứng dụng trên hồ sơ đang dùng rồi thử lại.</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::YtmSignIn</name>
+        <message>
+            <source>YouTube Music didn't accept the sign-in. Try again.</source>
+            <translation>YouTube Music không chấp nhận đăng nhập. Hãy thử lại.</translation>
         </message>
     </context>
 </TS>

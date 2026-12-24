@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="4.1.0" date="2026-12-25">
+      <description>
+        <p>Sign in to YouTube Music for your own Home and library, songs kept for offline, music videos, lyrics word by word, sound settings, playlists by link, and seasons of a show combined into one.</p>
+      </description>
+    </release>
     <release version="4.0.1" date="2026-12-24">
       <description>
         <p>Titles open even when none of your sources has them, covers in searches load faster, a moved title can be looked for on the same source again, and you can pick the app’s icon.</p>

@@ -127,6 +127,16 @@ public:
     Q_INVOKABLE QVariantMap bookmarks(const QString &seriesId) const;
     Q_INVOKABLE void setBookmarked(const QString &seriesId, const QStringList &unitKeys, bool bookmarked);
     // A series' own settings (chapter sort and filters, reader options).
+    // Several series shown as one in the library (the seasons of a show):
+    // each keeps its own progress, source and trackers. One that is in a set
+    // already brings the rest of it along.
+    Q_INVOKABLE void combine(const QStringList &seriesIds);
+    // Out of their set; a set of one is none.
+    Q_INVOKABLE void separate(const QStringList &seriesIds);
+    Q_INVOKABLE void nameSet(const QString &set, const QString &name);
+    // Whose cover and name its set has.
+    Q_INVOKABLE void firstInSet(const QString &seriesId);
+
     Q_INVOKABLE QVariantMap seriesSettings(const QString &seriesId) const;
     Q_INVOKABLE void setSeriesSetting(const QString &seriesId, const QString &key, const QVariant &value);
 

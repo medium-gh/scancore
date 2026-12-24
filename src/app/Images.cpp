@@ -560,6 +560,8 @@ QImage drawIcon(const QString &id, const QSize &requestedSize) {
     if (!stroke.isEmpty())
         svg.replace("stroke-width=\"2\"", QStringLiteral("stroke-width=\"%1\"").arg(stroke).toUtf8());
     QSvgRenderer renderer(svg);
+    // A wide one (the mark) keeps its shape in a square, too.
+    renderer.setAspectRatioMode(Qt::KeepAspectRatio);
     // One side asked for (sourceSize.width alone): the other from the
     // icon's own shape, so a wide one (the mark) is never squeezed square.
     const QSizeF own = renderer.viewBoxF().isEmpty() ? QSizeF(renderer.defaultSize()) : renderer.viewBoxF().size();

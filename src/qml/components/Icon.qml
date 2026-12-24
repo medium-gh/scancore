@@ -7,6 +7,8 @@ Image {
     property string name
     property color color: Theme.text
     property int size: 18
+    // The mark is twice as wide as it is high: rows give it more room.
+    readonly property bool wide: name === "brand-scancore"
 
     width: size
     height: size

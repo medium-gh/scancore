@@ -7,8 +7,8 @@ TvPage {
     id: page
     readonly property var none: ({ value: "none", label: qsTr("None") })
     readonly property var mal: Trackers.malAvailable ? [{ value: "mal", label: "MyAnimeList" }] : []
-    readonly property var looks: ({ anilist: ["list", "#3db4f2"], mal: ["bookmark", "#6d8fe0"], comick: ["book-open", "#a78bfa"], kitsu: ["heart", "#f87171"],
-        mangaupdates: ["book-open", "#fb923c"], shikimori: ["list", "#94a3b8"], bangumi: ["list", "#f472b6"], simkl: ["play", "#a3a3a3"],
+    readonly property var looks: ({ anilist: ["brand-anilist", "#3db4f2"], mal: ["brand-mal", "#6d8fe0"], comick: ["book-open", "#a78bfa"], kitsu: ["brand-kitsu", "#f87171"],
+        mangaupdates: ["book-open", "#fb923c"], shikimori: ["list", "#94a3b8"], bangumi: ["list", "#f472b6"], simkl: ["brand-simkl", "#a3a3a3"],
         novellist: ["book-text", "#34d399"], mangabaka: ["book-open", "#f59e0b"] })
 
     // ------------------------------------------------------------ trackers
@@ -70,6 +70,33 @@ TvPage {
                                     sub: joining !== s.key ? "" : s.auth === "pin" && Trackers.pin.code ? qsTr("Enter %1 on the page that opened.").arg(Trackers.pin.code) : qsTr("Waiting for you to sign in…") })
     }
 
+    // ------------------------------------------------------ songs played
+    function player(s) {
+        const row = { kind: "page", label: s.label, icon: s.key === "lastfm" ? "brand-lastfm" : "music", tint: s.key === "lastfm" ? "#ff5c5c" : "#f08a4b", busy: joining === s.key }
+        if (s.name) return Object.assign(row, { value: s.name, run: () => page.confirm(qsTr("Disconnect %1?").arg(s.label), "", qsTr("Disconnect"), () => Scrobbler.leave(s.key), qsTr("Keep")) })
+        return Object.assign(row, { value: joining === s.key ? "" : qsTr("Connect"), sub: joining === s.key ? qsTr("Waiting for you to sign in…") : "", run: () => {
+            if (page.joining === s.key && page.joinTask) { page.joinTask.cancel(); return }
+            if (s.key === "listenbrainz") { pane.openPage(songsPage, { title: s.label }); return }
+            const t = Scrobbler.askLastFm()
+            t.finished.connect(r => { pane.link(s.label, r.url); page.track(s.key, Scrobbler.joinLastFm(r.token), s.label) })
+            t.failed.connect(e => Router.toast(e, "error"))
+        } })
+    }
+    Component {
+        id: songsPage
+        TvPage {
+            id: entry
+            form: true
+            property string token
+            property string problem
+            groups: [{ rows: [
+                { kind: "page", label: qsTr("Get a token with your phone"), icon: "smartphone", run: () => entry.pane.link("ListenBrainz", Scrobbler.tokenPage()) },
+                { kind: "text", label: qsTr("Token"), icon: "key", secret: true, value: entry.token, error: entry.problem, maximum: 200, set: (t) => { entry.token = t.trim(); entry.problem = "" } },
+                { kind: "action", label: qsTr("Use token"), icon: "check", off: !entry.token, busy: page.joining === "listenbrainz",
+                  run: () => page.track("listenbrainz", Scrobbler.useToken(entry.token), "ListenBrainz", () => entry.pane.closePage(1), (e) => entry.problem = e) }] }]
+        }
+    }
+
     // ------------------------------------------------------------- imports
     property string importing: ""
     function bring(key, task) {
@@ -89,8 +116,9 @@ TvPage {
             page.choice(qsTr("Novels"), "book-text", "catalogNovel", [{ value: "anilist", label: "AniList" }, { value: "novelupdates", label: "Novel Updates" }].concat(page.mal, [page.none]), App.settings.catalogNovel || "anilist"),
             page.choice(qsTr("Anime"), "tv", "catalogAnime", [{ value: "anilist", label: "AniList" }].concat(page.mal), App.settings.catalogAnime || "anilist", { shown: Trackers.malAvailable })] },
         { label: qsTr("Tracking"), rows: Trackers.services.map(page.tracker) },
+        { label: qsTr("Songs you play"), shown: App.settings.musicSection === true, rows: Scrobbler.services.map(page.player) },
         { label: qsTr("Bring your library"), rows: [
-            { kind: "page", label: "AniList", icon: "list", tint: page.looks.anilist[1], busy: page.importing === "anilist", run: () => page.pane.openPage(anilistPage) },
+            { kind: "page", label: "AniList", icon: "brand-anilist", tint: page.looks.anilist[1], busy: page.importing === "anilist", run: () => page.pane.openPage(anilistPage) },
             { kind: "action", label: "Comick", icon: "book-open", tint: page.looks.comick[1], shown: Trackers.comickAvailable, off: !Trackers.comick.name || page.importing !== "", busy: page.importing === "comick",
               run: () => page.bring("comick", Importer.importComick()) },
             { kind: "action", label: "MangaBaka", icon: "book-open", tint: page.looks.mangabaka[1], off: !Trackers.account("mangabaka").name || page.importing !== "", busy: page.importing === "mangabaka",

@@ -60,6 +60,11 @@ public:
     static QByteArray toCsv(const QVariantList &songs);
     static QVariantList fromCsv(const QString &text);
     static QVariantList fromM3u(const QString &text, const QString &folder);
+    // A playlist's or album's public page on another service: {title, cover,
+    // songs (known by name)}.
+    static QVariantMap fromSpotify(const QString &page);
+    static QVariantMap fromAppleMusic(const QString &page);
+    static QVariantMap fromDeezer(const QJsonObject &answer);
 
     // For sync: {id: [title, songs, created, changed, removed]}, without
     // where files are on this device.

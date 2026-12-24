@@ -3647,6 +3647,10 @@
             <translation>Hiçbir şey</translation>
         </message>
         <message>
+            <source>Songs you play</source>
+            <translation>Çaldığın şarkılar</translation>
+        </message>
+        <message>
             <source>Discord</source>
             <translation>Discord</translation>
         </message>
@@ -4239,6 +4243,10 @@
         <message>
             <source>Other</source>
             <translation>Diğer</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>Müzik</translation>
         </message>
         <message>
             <source>%1 free</source>
@@ -5831,6 +5839,14 @@
             <translation>Kaynaklar</translation>
         </message>
         <message>
+            <source>Add to your YouTube Music history</source>
+            <translation>YouTube Music geçmişine ekle</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>Ses</translation>
+        </message>
+        <message>
             <source>Spacious</source>
             <translation>Ferah</translation>
         </message>
@@ -6113,6 +6129,21 @@
         <message>
             <source>Font</source>
             <translation>Yazı tipi</translation>
+        </message>
+    </context>
+    <context>
+        <name>KeepButton</name>
+        <message>
+            <source>Remove downloads</source>
+            <translation>İndirilenleri kaldır</translation>
+        </message>
+        <message>
+            <source>Stop downloading</source>
+            <translation>İndirmeyi durdur</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>İndir</translation>
         </message>
     </context>
     <context>
@@ -6862,16 +6893,28 @@
             <translation>Beni şaşırt</translation>
         </message>
         <message>
+            <source>Select all</source>
+            <translation>Tümünü seç</translation>
+        </message>
+        <message>
+            <source>%1 in one</source>
+            <translation>%1 tanesi bir arada</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>Ayır</translation>
+        </message>
+        <message>
+            <source>Combine</source>
+            <translation>Birleştir</translation>
+        </message>
+        <message>
             <source>Lists</source>
             <translation>Listeler</translation>
         </message>
         <message>
             <source>Remove</source>
             <translation>Kaldır</translation>
-        </message>
-        <message>
-            <source>Done</source>
-            <translation>Bitti</translation>
         </message>
         <message>
             <source>Select</source>
@@ -6908,10 +6951,6 @@
         <message>
             <source>Tap series to pick them</source>
             <translation>Seçmek için serilere dokun</translation>
-        </message>
-        <message>
-            <source>%1 picked</source>
-            <translation>%1 seçildi</translation>
         </message>
         <message>
             <source>Move to another source</source>
@@ -6965,30 +7004,6 @@
         <message>
             <source>Rename</source>
             <translation>Yeniden adlandır</translation>
-        </message>
-        <message>
-            <source>On hold</source>
-            <translation>Beklemede</translation>
-        </message>
-        <message>
-            <source>Dropped</source>
-            <translation>Bırakıldı</translation>
-        </message>
-        <message>
-            <source>Not started</source>
-            <translation>Başlanmadı</translation>
-        </message>
-        <message>
-            <source>Watched</source>
-            <translation>İzlendi</translation>
-        </message>
-        <message>
-            <source>Up to date</source>
-            <translation>Güncel</translation>
-        </message>
-        <message>
-            <source>%1 of %2</source>
-            <translation>%1 / %2</translation>
         </message>
         <message>
             <source>Notes</source>
@@ -7420,12 +7435,32 @@
             <source>No lyrics for this song yet.</source>
             <translation>Bu şarkının henüz sözleri yok.</translation>
         </message>
+        <message>
+            <source>Latin letters</source>
+            <translation>Latin harfleri</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>Çevir</translation>
+        </message>
     </context>
     <context>
         <name>Main</name>
         <message>
             <source>Downloaded </source>
             <translation>İndirildi: </translation>
+        </message>
+        <message>
+            <source>Song downloaded</source>
+            <translation>Şarkı indirildi</translation>
+        </message>
+        <message>
+            <source>%1 songs downloaded</source>
+            <translation>%1 şarkı indirildi</translation>
+        </message>
+        <message>
+            <source>%1 songs couldn't be downloaded</source>
+            <translation>%1 şarkı indirilemedi</translation>
         </message>
         <message>
             <source>Browser check done for %1</source>
@@ -7881,6 +7916,10 @@
             <translation>Kitaplıktan kaldırıldı</translation>
         </message>
         <message>
+            <source>Country</source>
+            <translation>Ülke</translation>
+        </message>
+        <message>
             <source>Nothing here</source>
             <translation>Burada bir şey yok</translation>
         </message>
@@ -8091,6 +8130,18 @@
             <translation>Tüm kaynaklarda ara</translation>
         </message>
         <message>
+            <source>Sign in</source>
+            <translation>Oturum aç</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>Oturumu kapat</translation>
+        </message>
+        <message>
+            <source>Signed out</source>
+            <translation>Oturum kapatıldı</translation>
+        </message>
+        <message>
             <source>Music sources</source>
             <translation>Müzik kaynakları</translation>
         </message>
@@ -8192,6 +8243,42 @@
         <message>
             <source>%1 is not on your sources</source>
             <translation>%1 kaynaklarında yok</translation>
+        </message>
+        <message>
+            <source>Flat</source>
+            <translation>Düz</translation>
+        </message>
+        <message>
+            <source>More bass</source>
+            <translation>Daha çok bas</translation>
+        </message>
+        <message>
+            <source>More treble</source>
+            <translation>Daha çok tiz</translation>
+        </message>
+        <message>
+            <source>Voice</source>
+            <translation>Ses</translation>
+        </message>
+        <message>
+            <source>Rock</source>
+            <translation>Rock</translation>
+        </message>
+        <message>
+            <source>Pop</source>
+            <translation>Pop</translation>
+        </message>
+        <message>
+            <source>Electronic</source>
+            <translation>Elektronik</translation>
+        </message>
+        <message>
+            <source>Acoustic</source>
+            <translation>Akustik</translation>
+        </message>
+        <message>
+            <source>Classical</source>
+            <translation>Klasik</translation>
         </message>
         <message>
             <source>%1 can't be played</source>
@@ -9354,6 +9441,10 @@
         <message>
             <source>Close</source>
             <translation>Kapat</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>Ses</translation>
         </message>
         <message>
             <source>Back to the song</source>
@@ -10526,6 +10617,10 @@
             <translation>Zaten %1 içinde</translation>
         </message>
         <message>
+            <source>Its page shows the first 100 songs only</source>
+            <translation>Sayfası yalnızca ilk 100 şarkıyı gösteriyor</translation>
+        </message>
+        <message>
             <source>Rename playlist</source>
             <translation>Çalma listesini yeniden adlandır</translation>
         </message>
@@ -10540,6 +10635,10 @@
         <message>
             <source>Name</source>
             <translation>Ad</translation>
+        </message>
+        <message>
+            <source>Name, or a playlist's link</source>
+            <translation>Ad ya da çalma listesi bağlantısı</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -10568,6 +10667,14 @@
         <message>
             <source>Create</source>
             <translation>Oluştur</translation>
+        </message>
+        <message>
+            <source>Reading…</source>
+            <translation>Okunuyor…</translation>
+        </message>
+        <message>
+            <source>Import</source>
+            <translation>İçe aktar</translation>
         </message>
     </context>
     <context>
@@ -12250,6 +12357,18 @@
             <translation>Eklenti bu şarkı için adres vermedi.</translation>
         </message>
         <message>
+            <source>That playlist is private or gone.</source>
+            <translation>Bu çalma listesi gizli ya da artık yok.</translation>
+        </message>
+        <message>
+            <source>The playlist could not be read (error %1).</source>
+            <translation>Çalma listesi okunamadı (hata %1).</translation>
+        </message>
+        <message>
+            <source>Playlists can come from YouTube, Spotify, Apple Music and Deezer.</source>
+            <translation>Çalma listeleri YouTube, Spotify, Apple Music ve Deezer'dan gelebilir.</translation>
+        </message>
+        <message>
             <source>Novel sources are unavailable right now. Check your connection and try again.</source>
             <translation>Roman kaynakları şu anda kullanılamıyor. Bağlantını kontrol edip yeniden dene.</translation>
         </message>
@@ -12370,12 +12489,48 @@
             <translation>YouTube Music yanıt vermedi.</translation>
         </message>
         <message>
+            <source>YouTube Music didn't accept the sign-in. Try again.</source>
+            <translation>YouTube Music oturum açmayı kabul etmedi. Yeniden dene.</translation>
+        </message>
+        <message>
+            <source>Global</source>
+            <translation>Genel</translation>
+        </message>
+        <message>
+            <source>Your mixes</source>
+            <translation>Mikslerin</translation>
+        </message>
+        <message>
+            <source>New from your artists</source>
+            <translation>Sanatçılarından yeniler</translation>
+        </message>
+        <message>
+            <source>Artists like yours</source>
+            <translation>Seninkilere benzer sanatçılar</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>Radyo</translation>
+        </message>
+        <message>
+            <source>Because you played %1</source>
+            <translation>%1 dinlediğin için</translation>
+        </message>
+        <message>
             <source>This song can't be played.</source>
             <translation>Bu şarkı çalınamıyor.</translation>
         </message>
         <message>
+            <source>This song has no video.</source>
+            <translation>Bu şarkının videosu yok.</translation>
+        </message>
+        <message>
             <source>The site asked for a browser check.</source>
             <translation>Site tarayıcı doğrulaması istedi.</translation>
+        </message>
+        <message>
+            <source>The site is down right now. Try again in a while.</source>
+            <translation>Site şu anda çalışmıyor. Biraz sonra yeniden deneyin.</translation>
         </message>
         <message>
             <source>The site returned a web page instead of data.</source>
@@ -12552,6 +12707,34 @@
         <message>
             <source>SCANCORE cannot open %1 files.</source>
             <translation>SCANCORE %1 dosyalarını açamıyor.</translation>
+        </message>
+        <message>
+            <source>The song couldn't be saved.</source>
+            <translation>Şarkı kaydedilemedi.</translation>
+        </message>
+        <message>
+            <source>This song can only be streamed.</source>
+            <translation>Bu şarkı yalnızca çevrimiçi dinlenebilir.</translation>
+        </message>
+        <message>
+            <source>There is no room left for the song.</source>
+            <translation>Şarkı için yer kalmadı.</translation>
+        </message>
+        <message>
+            <source>The song couldn't be downloaded.</source>
+            <translation>Şarkı indirilemedi.</translation>
+        </message>
+        <message>
+            <source>Last.fm didn't answer.</source>
+            <translation>Last.fm yanıt vermedi.</translation>
+        </message>
+        <message>
+            <source>ListenBrainz didn't answer.</source>
+            <translation>ListenBrainz yanıt vermedi.</translation>
+        </message>
+        <message>
+            <source>ListenBrainz doesn't know this token.</source>
+            <translation>ListenBrainz bu belirteci tanımıyor.</translation>
         </message>
     </context>
     <context>
@@ -14008,6 +14191,10 @@
             <translation>video</translation>
         </message>
         <message>
+            <source>sound</source>
+            <translation>ses</translation>
+        </message>
+        <message>
             <source>play on</source>
             <translation>şurada oynat</translation>
         </message>
@@ -14697,6 +14884,45 @@
         </message>
     </context>
     <context>
+        <name>ScrobbleConnect</name>
+        <message>
+            <source>Connected as </source>
+            <translation>Bağlı: </translation>
+        </message>
+        <message>
+            <source>Waiting for you to sign in on the page that opened…</source>
+            <translation>Açılan sayfada oturum açman bekleniyor…</translation>
+        </message>
+        <message>
+            <source>Connected to %1 as %2</source>
+            <translation>%1'e %2 olarak bağlanıldı</translation>
+        </message>
+        <message>
+            <source>Disconnect</source>
+            <translation>Bağlantıyı kes</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>İptal</translation>
+        </message>
+        <message>
+            <source>Open again</source>
+            <translation>Yeniden aç</translation>
+        </message>
+        <message>
+            <source>Connect</source>
+            <translation>Bağlan</translation>
+        </message>
+        <message>
+            <source>Paste the token</source>
+            <translation>Belirteci yapıştır</translation>
+        </message>
+        <message>
+            <source>Use token</source>
+            <translation>Belirteci kullan</translation>
+        </message>
+    </context>
+    <context>
         <name>SearchScope</name>
         <message>
             <source>Global</source>
@@ -14728,6 +14954,37 @@
         <message>
             <source>Close %1</source>
             <translation>Kapat: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>Seasons</name>
+        <message>
+            <source>On hold</source>
+            <translation>Beklemede</translation>
+        </message>
+        <message>
+            <source>Dropped</source>
+            <translation>Bırakıldı</translation>
+        </message>
+        <message>
+            <source>Finished</source>
+            <translation>Bitti</translation>
+        </message>
+        <message>
+            <source>Not started</source>
+            <translation>Başlanmadı</translation>
+        </message>
+        <message>
+            <source>Up to date</source>
+            <translation>Güncel</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%1 / %2</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>İzlendi</translation>
         </message>
     </context>
     <context>
@@ -14780,6 +15037,10 @@
             <translation>Ayrıntılar</translation>
         </message>
         <message>
+            <source>Separate</source>
+            <translation>Ayır</translation>
+        </message>
+        <message>
             <source>Open in new tab</source>
             <translation>Yeni sekmede aç</translation>
         </message>
@@ -14798,6 +15059,10 @@
         <message>
             <source>Lists</source>
             <translation>Listeler</translation>
+        </message>
+        <message>
+            <source>Put first</source>
+            <translation>Başa al</translation>
         </message>
         <message>
             <source>Remove from library</source>
@@ -15343,6 +15608,25 @@
         <message>
             <source>Connected: %1 shows and films found.</source>
             <translation>Bağlandı: %1 dizi ve film bulundu.</translation>
+        </message>
+    </context>
+    <context>
+        <name>SetPage</name>
+        <message>
+            <source>Rename</source>
+            <translation>Yeniden adlandır</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>Ayır</translation>
+        </message>
+        <message>
+            <source>Continue watching</source>
+            <translation>İzlemeye devam et</translation>
+        </message>
+        <message>
+            <source>Continue reading</source>
+            <translation>Okumaya devam et</translation>
         </message>
     </context>
     <context>
@@ -16384,6 +16668,14 @@
             <translation>Çalma listesine ekle</translation>
         </message>
         <message>
+            <source>Remove download</source>
+            <translation>İndirmeyi kaldır</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>İndir</translation>
+        </message>
+        <message>
             <source>Watch the video</source>
             <translation>Videoyu izle</translation>
         </message>
@@ -16801,6 +17093,49 @@
         <message>
             <source>%1 followers</source>
             <translation>%1 takipçi</translation>
+        </message>
+    </context>
+    <context>
+        <name>SoundSheet</name>
+        <message>
+            <source>Sound</source>
+            <translation>Ses</translation>
+        </message>
+        <message>
+            <source>Speed</source>
+            <translation>Hız</translation>
+        </message>
+        <message>
+            <source>%1×</source>
+            <translation>%1×</translation>
+        </message>
+        <message>
+            <source>Pitch</source>
+            <translation>Perde</translation>
+        </message>
+        <message>
+            <source>Equaliser</source>
+            <translation>Ekolayzır</translation>
+        </message>
+        <message>
+            <source>Your own</source>
+            <translation>Senin</translation>
+        </message>
+        <message>
+            <source>%1 Hz</source>
+            <translation>%1 Hz</translation>
+        </message>
+        <message>
+            <source>Less voice</source>
+            <translation>Daha az vokal</translation>
+        </message>
+        <message>
+            <source>Skip silence</source>
+            <translation>Sessizliği atla</translation>
+        </message>
+        <message>
+            <source>Reset</source>
+            <translation>Sıfırla</translation>
         </message>
     </context>
     <context>
@@ -19146,6 +19481,10 @@
             <translation>Takip</translation>
         </message>
         <message>
+            <source>Songs you play</source>
+            <translation>Çaldığın şarkılar</translation>
+        </message>
+        <message>
             <source>Bring your library</source>
             <translation>Kitaplığını getir</translation>
         </message>
@@ -19926,6 +20265,10 @@
             <translation>Favoriler</translation>
         </message>
         <message>
+            <source>%1 in one</source>
+            <translation>%1 tanesi bir arada</translation>
+        </message>
+        <message>
             <source>Ch. </source>
             <translation>Blm. </translation>
         </message>
@@ -20218,6 +20561,10 @@
             <translation>Çalma listeleri</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>İndirilen</translation>
+        </message>
+        <message>
             <source>Quick picks</source>
             <translation>Hızlı seçimler</translation>
         </message>
@@ -20280,6 +20627,10 @@
         <message>
             <source>Nothing saved yet</source>
             <translation>Henüz kayıtlı bir şey yok</translation>
+        </message>
+        <message>
+            <source>No downloads yet</source>
+            <translation>Henüz indirme yok</translation>
         </message>
         <message>
             <source>Try again</source>
@@ -20393,6 +20744,10 @@
             <translation>Kitaplıktan kaldırıldı</translation>
         </message>
         <message>
+            <source>Country</source>
+            <translation>Ülke</translation>
+        </message>
+        <message>
             <source>Play</source>
             <translation>Oynat</translation>
         </message>
@@ -20411,6 +20766,18 @@
         <message>
             <source>Save to library</source>
             <translation>Kitaplığa kaydet</translation>
+        </message>
+        <message>
+            <source>Remove downloads</source>
+            <translation>İndirilenleri kaldır</translation>
+        </message>
+        <message>
+            <source>Stop downloading</source>
+            <translation>İndirmeyi durdur</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>İndir</translation>
         </message>
         <message>
             <source>Nothing here</source>
@@ -20464,12 +20831,56 @@
             <translation>Müzik kaynağı</translation>
         </message>
         <message>
+            <source>Add to your YouTube Music history</source>
+            <translation>YouTube Music geçmişine ekle</translation>
+        </message>
+        <message>
             <source>Go on with similar songs</source>
             <translation>Benzer şarkılarla sürdür</translation>
         </message>
         <message>
+            <source>Sound</source>
+            <translation>Ses</translation>
+        </message>
+        <message>
+            <source>Speed</source>
+            <translation>Hız</translation>
+        </message>
+        <message>
+            <source>%1×</source>
+            <translation>%1×</translation>
+        </message>
+        <message>
+            <source>Pitch</source>
+            <translation>Perde</translation>
+        </message>
+        <message>
+            <source>Equaliser</source>
+            <translation>Ekolayzır</translation>
+        </message>
+        <message>
+            <source>Less voice</source>
+            <translation>Daha az vokal</translation>
+        </message>
+        <message>
+            <source>Skip silence</source>
+            <translation>Sessizliği atla</translation>
+        </message>
+        <message>
+            <source>Even volume</source>
+            <translation>Eşit ses düzeyi</translation>
+        </message>
+        <message>
             <source>Off</source>
             <translation>Kapalı</translation>
+        </message>
+        <message>
+            <source>Fade between songs</source>
+            <translation>Şarkılar arası yumuşak geçiş</translation>
+        </message>
+        <message>
+            <source>%1 s</source>
+            <translation>%1 sn</translation>
         </message>
         <message>
             <source>No folders</source>
@@ -20560,6 +20971,22 @@
         <message>
             <source>More</source>
             <translation>Daha fazla</translation>
+        </message>
+        <message>
+            <source>Original letters</source>
+            <translation>Özgün harfler</translation>
+        </message>
+        <message>
+            <source>Latin letters</source>
+            <translation>Latin harfleri</translation>
+        </message>
+        <message>
+            <source>Original lyrics</source>
+            <translation>Özgün sözler</translation>
+        </message>
+        <message>
+            <source>Translate lyrics</source>
+            <translation>Sözleri çevir</translation>
         </message>
         <message>
             <source>Back to the song</source>
@@ -21240,6 +21667,14 @@
             <translation>Kitaplığa kaydet</translation>
         </message>
         <message>
+            <source>Remove download</source>
+            <translation>İndirmeyi kaldır</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>İndir</translation>
+        </message>
+        <message>
             <source>Start radio</source>
             <translation>Radyoyu başlat</translation>
         </message>
@@ -21268,12 +21703,24 @@
             <translation>Listeler</translation>
         </message>
         <message>
+            <source>Combine</source>
+            <translation>Birleştir</translation>
+        </message>
+        <message>
             <source>Exit</source>
             <translation>Çıkış</translation>
         </message>
         <message>
             <source>Remove from favourites</source>
             <translation>Favorilerden çıkar</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>Kitaplık</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>Ayır</translation>
         </message>
         <message>
             <source>Add to favourites</source>
@@ -23919,6 +24366,10 @@
             <translation>Geçmiş</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>İndirilen</translation>
+        </message>
+        <message>
             <source>1 song</source>
             <translation>1 şarkı</translation>
         </message>
@@ -24023,6 +24474,17 @@
         <message>
             <source>Nothing found</source>
             <translation>Bir şey bulunamadı</translation>
+        </message>
+    </context>
+    <context>
+        <name>YtmSignInPage</name>
+        <message>
+            <source>Signed in as %1</source>
+            <translation>%1 olarak oturum açıldı</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Kapat</translation>
         </message>
     </context>
     <context>
@@ -24469,6 +24931,13 @@
         <message>
             <source>Allow SCANCORE to install apps on the active profile, then retry.</source>
             <translation>SCANCORE'un etkin profilde uygulama yüklemesine izin ver, sonra yeniden dene.</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::YtmSignIn</name>
+        <message>
+            <source>YouTube Music didn't accept the sign-in. Try again.</source>
+            <translation>YouTube Music oturum açmayı kabul etmedi. Yeniden dene.</translation>
         </message>
     </context>
 </TS>

@@ -10,6 +10,13 @@ Item {
 
     function show(item, anchor, px, py) {
         if (!item || !anchor) return
+        if (item.members) {
+            menu.openAt(anchor, px, py, [
+                { text: qsTr("Details"), icon: "info", run: () => Router.openSet(item) },
+                { text: qsTr("Lists"), icon: "list-checks", run: () => Router.listMenu(item.members.map(m => m.id), item.media, anchor, px, py) },
+                { text: qsTr("Separate"), icon: "layers", run: () => Library.separate(item.members.map(m => m.id)) }])
+            return
+        }
         // A stored series: what the library knows of it, so a browse
         // result that was read shows its history too.
         const row = item.id ? Library.seriesRow(item.id) : ({})
@@ -27,6 +34,8 @@ Item {
             saved ? { text: qsTr("Lists"), icon: "list-checks", run: () => Router.listMenu([row.id], row.media, anchor, px, py) } : undefined,
             Router.recommends && series.title ? Router.recommendEntry(series) : undefined,
             saved ? Router.muteEntry(row.id) : undefined,
+            item.setId ? { text: qsTr("Put first"), icon: "arrow-up", run: () => Library.firstInSet(row.id) } : undefined,
+            item.setId ? { text: qsTr("Separate"), icon: "layers", run: () => Library.separate([row.id]) } : undefined,
             saved || read ? null : undefined,
             saved ? { text: qsTr("Remove from library"), icon: "library", run: () => root.unsave() } : undefined,
             read ? { text: qsTr("Remove from history"), icon: "history", danger: true, run: () => Router.forget(root.series) } : undefined,

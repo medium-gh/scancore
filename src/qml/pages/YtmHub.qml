@@ -18,7 +18,7 @@ YtmFeed {
         id: list
         anchors.fill: parent
         clip: true
-        model: hub.tab === "home" ? (hub.home ? hub.home.shelves : []) : hub.tab === "explore" ? hub.exploreShelves : hub.librarySongs
+        model: hub.tab === "home" ? hub.homeShelves : hub.tab === "explore" ? hub.exploreShelves : hub.librarySongs
         maximumFlickVelocity: Motion.flickVelocity
         flickDeceleration: Motion.flickDeceleration
         bottomMargin: Math.max(96, GlassScene.clearance + 40)
@@ -217,7 +217,7 @@ YtmFeed {
                     Repeater {
                         model: [{ key: "songs", text: qsTr("Songs"), icon: "heart" }, { key: "albums", text: qsTr("Albums"), icon: "square-library" },
                                 { key: "artists", text: qsTr("Artists"), icon: "user-round" }, { key: "playlists", text: qsTr("Playlists"), icon: "list" },
-                                { key: "history", text: qsTr("History"), icon: "history" }]
+                                { key: "kept", text: qsTr("Downloaded"), icon: "download" }, { key: "history", text: qsTr("History"), icon: "history" }]
                         Chip {
                             required property var modelData
                             iconName: modelData.icon
@@ -245,6 +245,7 @@ YtmFeed {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 6
+                    KeepButton { visible: hub.shelf === "songs"; diameter: 32; anchors.verticalCenter: parent.verticalCenter; songs: hub.shelf === "songs" ? hub.likedSongs : [] }
                     ScButton {
                         visible: hub.shelf === "history"
                         compact: true
@@ -327,7 +328,7 @@ YtmFeed {
             StateView {
                 readonly property var job: hub.tab === "home" ? hub.homeTask : hub.tab === "explore" ? hub.exploreTask : null
                 readonly property bool libraryEmpty: hub.tab === "library" && hub.shelf !== "playlists" && hub.librarySongs.length === 0 && hub.libraryItems.length === 0
-                visible: libraryEmpty || (!!job && (job.loading ? (hub.tab !== "home" || !hub.home) : !job.ok))
+                visible: libraryEmpty || (!!job && !(hub.tab === "home" && hub.ownHome) && (job.loading ? (hub.tab !== "home" || !hub.home) : !job.ok))
                 width: parent.width
                 within: list
                 end: parent.bottomPadding
@@ -349,7 +350,7 @@ YtmFeed {
             required property int index
             width: list.width
             height: hub.tab === "library" ? 64 : shelves.height + 18
-            opacity: hub.tab === "home" && hub.homeTask && hub.homeTask.loading ? 0.45 : 1
+            opacity: hub.tab === "home" && !hub.ownHome && hub.homeTask && hub.homeTask.loading ? 0.45 : 1
             Behavior on opacity { NumberAnimation { duration: Motion.fast } }
             MusicShelves {
                 id: shelves

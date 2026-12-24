@@ -3647,6 +3647,10 @@
             <translation>なし</translation>
         </message>
         <message>
+            <source>Songs you play</source>
+            <translation>再生した曲</translation>
+        </message>
+        <message>
             <source>Discord</source>
             <translation>Discord</translation>
         </message>
@@ -4239,6 +4243,10 @@
         <message>
             <source>Other</source>
             <translation>その他</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>音楽</translation>
         </message>
         <message>
             <source>%1 free</source>
@@ -5831,6 +5839,14 @@
             <translation>ソース</translation>
         </message>
         <message>
+            <source>Add to your YouTube Music history</source>
+            <translation>YouTube Music の履歴に追加</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>サウンド</translation>
+        </message>
+        <message>
             <source>Spacious</source>
             <translation>広い</translation>
         </message>
@@ -6113,6 +6129,21 @@
         <message>
             <source>Font</source>
             <translation>フォント</translation>
+        </message>
+    </context>
+    <context>
+        <name>KeepButton</name>
+        <message>
+            <source>Remove downloads</source>
+            <translation>ダウンロードを削除</translation>
+        </message>
+        <message>
+            <source>Stop downloading</source>
+            <translation>ダウンロードを中止</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>ダウンロード</translation>
         </message>
     </context>
     <context>
@@ -6862,16 +6893,28 @@
             <translation>おまかせ</translation>
         </message>
         <message>
+            <source>Select all</source>
+            <translation>すべて選択</translation>
+        </message>
+        <message>
+            <source>%1 in one</source>
+            <translation>%1 件をまとめて表示</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>分ける</translation>
+        </message>
+        <message>
+            <source>Combine</source>
+            <translation>まとめる</translation>
+        </message>
+        <message>
             <source>Lists</source>
             <translation>リスト</translation>
         </message>
         <message>
             <source>Remove</source>
             <translation>削除</translation>
-        </message>
-        <message>
-            <source>Done</source>
-            <translation>完了</translation>
         </message>
         <message>
             <source>Select</source>
@@ -6908,10 +6951,6 @@
         <message>
             <source>Tap series to pick them</source>
             <translation>シリーズをタップして選びます</translation>
-        </message>
-        <message>
-            <source>%1 picked</source>
-            <translation>%1件を選択中</translation>
         </message>
         <message>
             <source>Move to another source</source>
@@ -6965,30 +7004,6 @@
         <message>
             <source>Rename</source>
             <translation>名前を変更</translation>
-        </message>
-        <message>
-            <source>On hold</source>
-            <translation>保留</translation>
-        </message>
-        <message>
-            <source>Dropped</source>
-            <translation>中断</translation>
-        </message>
-        <message>
-            <source>Not started</source>
-            <translation>未開始</translation>
-        </message>
-        <message>
-            <source>Watched</source>
-            <translation>視聴済み</translation>
-        </message>
-        <message>
-            <source>Up to date</source>
-            <translation>最新</translation>
-        </message>
-        <message>
-            <source>%1 of %2</source>
-            <translation>%2 件中 %1 件</translation>
         </message>
         <message>
             <source>Notes</source>
@@ -7420,12 +7435,32 @@
             <source>No lyrics for this song yet.</source>
             <translation>この曲の歌詞はまだありません。</translation>
         </message>
+        <message>
+            <source>Latin letters</source>
+            <translation>ローマ字</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>翻訳</translation>
+        </message>
     </context>
     <context>
         <name>Main</name>
         <message>
             <source>Downloaded </source>
             <translation>ダウンロード済み </translation>
+        </message>
+        <message>
+            <source>Song downloaded</source>
+            <translation>曲をダウンロードしました</translation>
+        </message>
+        <message>
+            <source>%1 songs downloaded</source>
+            <translation>%1 曲をダウンロードしました</translation>
+        </message>
+        <message>
+            <source>%1 songs couldn't be downloaded</source>
+            <translation>%1 曲をダウンロードできませんでした</translation>
         </message>
         <message>
             <source>Browser check done for %1</source>
@@ -7881,6 +7916,10 @@
             <translation>ライブラリから削除しました</translation>
         </message>
         <message>
+            <source>Country</source>
+            <translation>国</translation>
+        </message>
+        <message>
             <source>Nothing here</source>
             <translation>何もありません</translation>
         </message>
@@ -8091,6 +8130,18 @@
             <translation>すべてのソースで検索</translation>
         </message>
         <message>
+            <source>Sign in</source>
+            <translation>ログイン</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>ログアウト</translation>
+        </message>
+        <message>
+            <source>Signed out</source>
+            <translation>サインアウトしました</translation>
+        </message>
+        <message>
             <source>Music sources</source>
             <translation>音楽のソース</translation>
         </message>
@@ -8192,6 +8243,42 @@
         <message>
             <source>%1 is not on your sources</source>
             <translation>%1 はあなたのソースにありません</translation>
+        </message>
+        <message>
+            <source>Flat</source>
+            <translation>フラット</translation>
+        </message>
+        <message>
+            <source>More bass</source>
+            <translation>低音を強く</translation>
+        </message>
+        <message>
+            <source>More treble</source>
+            <translation>高音を強く</translation>
+        </message>
+        <message>
+            <source>Voice</source>
+            <translation>音声</translation>
+        </message>
+        <message>
+            <source>Rock</source>
+            <translation>ロック</translation>
+        </message>
+        <message>
+            <source>Pop</source>
+            <translation>ポップ</translation>
+        </message>
+        <message>
+            <source>Electronic</source>
+            <translation>エレクトロニック</translation>
+        </message>
+        <message>
+            <source>Acoustic</source>
+            <translation>アコースティック</translation>
+        </message>
+        <message>
+            <source>Classical</source>
+            <translation>クラシック</translation>
         </message>
         <message>
             <source>%1 can't be played</source>
@@ -9354,6 +9441,10 @@
         <message>
             <source>Close</source>
             <translation>閉じる</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>サウンド</translation>
         </message>
         <message>
             <source>Back to the song</source>
@@ -10526,6 +10617,10 @@
             <translation>すでに %1 にあります</translation>
         </message>
         <message>
+            <source>Its page shows the first 100 songs only</source>
+            <translation>ページに表示されるのは最初の 100 曲だけです</translation>
+        </message>
+        <message>
             <source>Rename playlist</source>
             <translation>プレイリスト名を変更</translation>
         </message>
@@ -10540,6 +10635,10 @@
         <message>
             <source>Name</source>
             <translation>名前</translation>
+        </message>
+        <message>
+            <source>Name, or a playlist's link</source>
+            <translation>名前、またはプレイリストのリンク</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -10568,6 +10667,14 @@
         <message>
             <source>Create</source>
             <translation>作成</translation>
+        </message>
+        <message>
+            <source>Reading…</source>
+            <translation>読み込み中…</translation>
+        </message>
+        <message>
+            <source>Import</source>
+            <translation>インポート</translation>
         </message>
     </context>
     <context>
@@ -12250,6 +12357,18 @@
             <translation>拡張機能からこの曲のアドレスを取得できませんでした。</translation>
         </message>
         <message>
+            <source>That playlist is private or gone.</source>
+            <translation>そのプレイリストは非公開か、すでにありません。</translation>
+        </message>
+        <message>
+            <source>The playlist could not be read (error %1).</source>
+            <translation>プレイリストを読み込めませんでした(エラー %1)。</translation>
+        </message>
+        <message>
+            <source>Playlists can come from YouTube, Spotify, Apple Music and Deezer.</source>
+            <translation>プレイリストは YouTube、Spotify、Apple Music、Deezer から取り込めます。</translation>
+        </message>
+        <message>
             <source>Novel sources are unavailable right now. Check your connection and try again.</source>
             <translation>小説ソースは現在利用できません。接続を確認してもう一度お試しください。</translation>
         </message>
@@ -12370,12 +12489,48 @@
             <translation>YouTube Music が応答しませんでした。</translation>
         </message>
         <message>
+            <source>YouTube Music didn't accept the sign-in. Try again.</source>
+            <translation>YouTube Music がサインインを受け付けませんでした。もう一度お試しください。</translation>
+        </message>
+        <message>
+            <source>Global</source>
+            <translation>全体</translation>
+        </message>
+        <message>
+            <source>Your mixes</source>
+            <translation>あなたのミックス</translation>
+        </message>
+        <message>
+            <source>New from your artists</source>
+            <translation>お気に入りのアーティストの新作</translation>
+        </message>
+        <message>
+            <source>Artists like yours</source>
+            <translation>似たアーティスト</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>ラジオ</translation>
+        </message>
+        <message>
+            <source>Because you played %1</source>
+            <translation>%1 を再生したので</translation>
+        </message>
+        <message>
             <source>This song can't be played.</source>
             <translation>この曲は再生できません。</translation>
         </message>
         <message>
+            <source>This song has no video.</source>
+            <translation>この曲には動画がありません。</translation>
+        </message>
+        <message>
             <source>The site asked for a browser check.</source>
             <translation>サイトがブラウザーの確認を求めました。</translation>
+        </message>
+        <message>
+            <source>The site is down right now. Try again in a while.</source>
+            <translation>サイトは現在停止しています。しばらくしてからもう一度お試しください。</translation>
         </message>
         <message>
             <source>The site returned a web page instead of data.</source>
@@ -12552,6 +12707,34 @@
         <message>
             <source>SCANCORE cannot open %1 files.</source>
             <translation>SCANCORE では %1 ファイルを開けません。</translation>
+        </message>
+        <message>
+            <source>The song couldn't be saved.</source>
+            <translation>曲を保存できませんでした。</translation>
+        </message>
+        <message>
+            <source>This song can only be streamed.</source>
+            <translation>この曲はストリーミングのみです。</translation>
+        </message>
+        <message>
+            <source>There is no room left for the song.</source>
+            <translation>曲を保存する空き容量がありません。</translation>
+        </message>
+        <message>
+            <source>The song couldn't be downloaded.</source>
+            <translation>曲をダウンロードできませんでした。</translation>
+        </message>
+        <message>
+            <source>Last.fm didn't answer.</source>
+            <translation>Last.fm が応答しませんでした。</translation>
+        </message>
+        <message>
+            <source>ListenBrainz didn't answer.</source>
+            <translation>ListenBrainz が応答しませんでした。</translation>
+        </message>
+        <message>
+            <source>ListenBrainz doesn't know this token.</source>
+            <translation>ListenBrainz はこのトークンを認識しません。</translation>
         </message>
     </context>
     <context>
@@ -14008,6 +14191,10 @@
             <translation>ビデオ</translation>
         </message>
         <message>
+            <source>sound</source>
+            <translation>サウンド</translation>
+        </message>
+        <message>
             <source>play on</source>
             <translation>再生先</translation>
         </message>
@@ -14697,6 +14884,45 @@
         </message>
     </context>
     <context>
+        <name>ScrobbleConnect</name>
+        <message>
+            <source>Connected as </source>
+            <translation>接続中: </translation>
+        </message>
+        <message>
+            <source>Waiting for you to sign in on the page that opened…</source>
+            <translation>開いたページでのログインを待っています…</translation>
+        </message>
+        <message>
+            <source>Connected to %1 as %2</source>
+            <translation>%1 に %2 として接続しました</translation>
+        </message>
+        <message>
+            <source>Disconnect</source>
+            <translation>接続を解除</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>キャンセル</translation>
+        </message>
+        <message>
+            <source>Open again</source>
+            <translation>もう一度開く</translation>
+        </message>
+        <message>
+            <source>Connect</source>
+            <translation>接続</translation>
+        </message>
+        <message>
+            <source>Paste the token</source>
+            <translation>トークンを貼り付け</translation>
+        </message>
+        <message>
+            <source>Use token</source>
+            <translation>トークンを使う</translation>
+        </message>
+    </context>
+    <context>
         <name>SearchScope</name>
         <message>
             <source>Global</source>
@@ -14728,6 +14954,37 @@
         <message>
             <source>Close %1</source>
             <translation>%1 を閉じる</translation>
+        </message>
+    </context>
+    <context>
+        <name>Seasons</name>
+        <message>
+            <source>On hold</source>
+            <translation>保留</translation>
+        </message>
+        <message>
+            <source>Dropped</source>
+            <translation>中断</translation>
+        </message>
+        <message>
+            <source>Finished</source>
+            <translation>完了</translation>
+        </message>
+        <message>
+            <source>Not started</source>
+            <translation>未開始</translation>
+        </message>
+        <message>
+            <source>Up to date</source>
+            <translation>最新</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%2 件中 %1 件</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>視聴済み</translation>
         </message>
     </context>
     <context>
@@ -14780,6 +15037,10 @@
             <translation>詳細</translation>
         </message>
         <message>
+            <source>Separate</source>
+            <translation>分ける</translation>
+        </message>
+        <message>
             <source>Open in new tab</source>
             <translation>新しいタブで開く</translation>
         </message>
@@ -14798,6 +15059,10 @@
         <message>
             <source>Lists</source>
             <translation>リスト</translation>
+        </message>
+        <message>
+            <source>Put first</source>
+            <translation>先頭にする</translation>
         </message>
         <message>
             <source>Remove from library</source>
@@ -15343,6 +15608,25 @@
         <message>
             <source>Connected: %1 shows and films found.</source>
             <translation>接続しました：番組と映画が %1 件見つかりました。</translation>
+        </message>
+    </context>
+    <context>
+        <name>SetPage</name>
+        <message>
+            <source>Rename</source>
+            <translation>名前を変更</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>分ける</translation>
+        </message>
+        <message>
+            <source>Continue watching</source>
+            <translation>続きを見る</translation>
+        </message>
+        <message>
+            <source>Continue reading</source>
+            <translation>続きを読む</translation>
         </message>
     </context>
     <context>
@@ -16384,6 +16668,14 @@
             <translation>プレイリストに追加</translation>
         </message>
         <message>
+            <source>Remove download</source>
+            <translation>ダウンロードを削除</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>ダウンロード</translation>
+        </message>
+        <message>
             <source>Watch the video</source>
             <translation>映像を見る</translation>
         </message>
@@ -16801,6 +17093,49 @@
         <message>
             <source>%1 followers</source>
             <translation>フォロワー %1 人</translation>
+        </message>
+    </context>
+    <context>
+        <name>SoundSheet</name>
+        <message>
+            <source>Sound</source>
+            <translation>サウンド</translation>
+        </message>
+        <message>
+            <source>Speed</source>
+            <translation>速度</translation>
+        </message>
+        <message>
+            <source>%1×</source>
+            <translation>%1×</translation>
+        </message>
+        <message>
+            <source>Pitch</source>
+            <translation>音程</translation>
+        </message>
+        <message>
+            <source>Equaliser</source>
+            <translation>イコライザー</translation>
+        </message>
+        <message>
+            <source>Your own</source>
+            <translation>カスタム</translation>
+        </message>
+        <message>
+            <source>%1 Hz</source>
+            <translation>%1 Hz</translation>
+        </message>
+        <message>
+            <source>Less voice</source>
+            <translation>ボーカルを抑える</translation>
+        </message>
+        <message>
+            <source>Skip silence</source>
+            <translation>無音をスキップ</translation>
+        </message>
+        <message>
+            <source>Reset</source>
+            <translation>リセット</translation>
         </message>
     </context>
     <context>
@@ -19146,6 +19481,10 @@
             <translation>トラッキング</translation>
         </message>
         <message>
+            <source>Songs you play</source>
+            <translation>再生した曲</translation>
+        </message>
+        <message>
             <source>Bring your library</source>
             <translation>ライブラリを取り込む</translation>
         </message>
@@ -19926,6 +20265,10 @@
             <translation>お気に入り</translation>
         </message>
         <message>
+            <source>%1 in one</source>
+            <translation>%1 件をまとめて表示</translation>
+        </message>
+        <message>
             <source>Ch. </source>
             <translation>Ch. </translation>
         </message>
@@ -20218,6 +20561,10 @@
             <translation>プレイリスト</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>ダウンロード済み</translation>
+        </message>
+        <message>
             <source>Quick picks</source>
             <translation>クイックピック</translation>
         </message>
@@ -20280,6 +20627,10 @@
         <message>
             <source>Nothing saved yet</source>
             <translation>まだ何も保存していません</translation>
+        </message>
+        <message>
+            <source>No downloads yet</source>
+            <translation>まだダウンロードはありません</translation>
         </message>
         <message>
             <source>Try again</source>
@@ -20393,6 +20744,10 @@
             <translation>ライブラリから削除しました</translation>
         </message>
         <message>
+            <source>Country</source>
+            <translation>国</translation>
+        </message>
+        <message>
             <source>Play</source>
             <translation>再生</translation>
         </message>
@@ -20411,6 +20766,18 @@
         <message>
             <source>Save to library</source>
             <translation>ライブラリに保存</translation>
+        </message>
+        <message>
+            <source>Remove downloads</source>
+            <translation>ダウンロードを削除</translation>
+        </message>
+        <message>
+            <source>Stop downloading</source>
+            <translation>ダウンロードを中止</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>ダウンロード</translation>
         </message>
         <message>
             <source>Nothing here</source>
@@ -20464,12 +20831,56 @@
             <translation>音楽の取得元</translation>
         </message>
         <message>
+            <source>Add to your YouTube Music history</source>
+            <translation>YouTube Music の履歴に追加</translation>
+        </message>
+        <message>
             <source>Go on with similar songs</source>
             <translation>似た曲を続けて再生</translation>
         </message>
         <message>
+            <source>Sound</source>
+            <translation>サウンド</translation>
+        </message>
+        <message>
+            <source>Speed</source>
+            <translation>速度</translation>
+        </message>
+        <message>
+            <source>%1×</source>
+            <translation>%1×</translation>
+        </message>
+        <message>
+            <source>Pitch</source>
+            <translation>音程</translation>
+        </message>
+        <message>
+            <source>Equaliser</source>
+            <translation>イコライザー</translation>
+        </message>
+        <message>
+            <source>Less voice</source>
+            <translation>ボーカルを抑える</translation>
+        </message>
+        <message>
+            <source>Skip silence</source>
+            <translation>無音をスキップ</translation>
+        </message>
+        <message>
+            <source>Even volume</source>
+            <translation>音量を均一にする</translation>
+        </message>
+        <message>
             <source>Off</source>
             <translation>オフ</translation>
+        </message>
+        <message>
+            <source>Fade between songs</source>
+            <translation>曲をなめらかにつなぐ</translation>
+        </message>
+        <message>
+            <source>%1 s</source>
+            <translation>%1秒</translation>
         </message>
         <message>
             <source>No folders</source>
@@ -20560,6 +20971,22 @@
         <message>
             <source>More</source>
             <translation>もっと見る</translation>
+        </message>
+        <message>
+            <source>Original letters</source>
+            <translation>元の文字</translation>
+        </message>
+        <message>
+            <source>Latin letters</source>
+            <translation>ローマ字</translation>
+        </message>
+        <message>
+            <source>Original lyrics</source>
+            <translation>元の歌詞</translation>
+        </message>
+        <message>
+            <source>Translate lyrics</source>
+            <translation>歌詞を翻訳</translation>
         </message>
         <message>
             <source>Back to the song</source>
@@ -21240,6 +21667,14 @@
             <translation>ライブラリに保存</translation>
         </message>
         <message>
+            <source>Remove download</source>
+            <translation>ダウンロードを削除</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>ダウンロード</translation>
+        </message>
+        <message>
             <source>Start radio</source>
             <translation>ラジオを開始</translation>
         </message>
@@ -21268,12 +21703,24 @@
             <translation>リスト</translation>
         </message>
         <message>
+            <source>Combine</source>
+            <translation>まとめる</translation>
+        </message>
+        <message>
             <source>Exit</source>
             <translation>終了</translation>
         </message>
         <message>
             <source>Remove from favourites</source>
             <translation>お気に入りから削除</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>ライブラリ</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>分ける</translation>
         </message>
         <message>
             <source>Add to favourites</source>
@@ -23919,6 +24366,10 @@
             <translation>履歴</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>ダウンロード済み</translation>
+        </message>
+        <message>
             <source>1 song</source>
             <translation>1 曲</translation>
         </message>
@@ -24023,6 +24474,17 @@
         <message>
             <source>Nothing found</source>
             <translation>見つかりませんでした</translation>
+        </message>
+    </context>
+    <context>
+        <name>YtmSignInPage</name>
+        <message>
+            <source>Signed in as %1</source>
+            <translation>%1 としてログイン中</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>閉じる</translation>
         </message>
     </context>
     <context>
@@ -24469,6 +24931,13 @@
         <message>
             <source>Allow SCANCORE to install apps on the active profile, then retry.</source>
             <translation>使用中のプロファイルで SCANCORE によるアプリのインストールを許可して、再試行してください。</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::YtmSignIn</name>
+        <message>
+            <source>YouTube Music didn't accept the sign-in. Try again.</source>
+            <translation>YouTube Music がサインインを受け付けませんでした。もう一度お試しください。</translation>
         </message>
     </context>
 </TS>

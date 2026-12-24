@@ -1207,7 +1207,7 @@ Task *Downloads::space() const {
                 : parts.value(1) == profile ? parts.value(2).toString() : QString();
             const auto found = known.constFind(name);
             if (found == known.cend()) {
-                kinds[QStringLiteral("other")] += bytes;
+                kinds[name == QLatin1String("songs") ? QStringLiteral("music") : QStringLiteral("other")] += bytes;
                 continue;
             }
             series[found->first] += bytes;
@@ -1221,6 +1221,7 @@ Task *Downloads::space() const {
                            {"comic", kinds.value(QStringLiteral("comic"))},
                            {"novel", kinds.value(QStringLiteral("novel"))},
                            {"anime", kinds.value(QStringLiteral("anime"))},
+                           {"music", kinds.value(QStringLiteral("music"))},
                            {"other", kinds.value(QStringLiteral("other"))},
                            {"series", each}};
     });

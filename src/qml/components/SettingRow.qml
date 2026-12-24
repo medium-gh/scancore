@@ -66,11 +66,11 @@ Item {
 
     Icon {
         visible: row.iconName.length > 0
-        x: row.pad
+        x: row.pad + 10 - width / 2
         // (Beside the title when the control is under it.)
-        y: Math.round(row.stacked ? 14 + 9 * Theme.textScale - 10 : (parent.height - height) / 2)
+        y: Math.round(row.stacked ? 14 + 9 * Theme.textScale - height / 2 : (parent.height - height) / 2)
         name: row.iconName
-        size: 20
+        size: wide ? 32 : 20
         color: row.iconTint
     }
 

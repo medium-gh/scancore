@@ -26,9 +26,9 @@ TvPage {
             page.toggle(qsTr("Check for app updates"), "refresh-cw", "checkAppUpdates", true),
             page.toggle(qsTr("Install updates automatically"), "download", "autoUpdate", true, Updater.canInstall ? "" : qsTr("This copy cannot update itself."))] },
         { label: qsTr("Help and community"), rows: [
-            { kind: "page", label: "scancore.onl", icon: "globe", run: () => page.pane.link("SCANCORE", "https://scancore.onl") },
-            { kind: "page", label: qsTr("Discord"), icon: "message-circle", run: () => page.pane.link(qsTr("Discord"), "https://scancore.onl/discord") },
-            { kind: "page", label: qsTr("Report a problem"), icon: "triangle-alert", run: () => page.pane.link(qsTr("Report a problem"), "https://github.com/medium-gh/scancore/issues/new/choose") },
+            { kind: "page", label: "scancore.onl", icon: "brand-scancore", run: () => page.pane.link("SCANCORE", "https://scancore.onl") },
+            { kind: "page", label: qsTr("Discord"), icon: "brand-discord", run: () => page.pane.link(qsTr("Discord"), "https://scancore.onl/discord") },
+            { kind: "page", label: qsTr("Report a problem"), icon: "brand-github", run: () => page.pane.link(qsTr("Report a problem"), "https://github.com/medium-gh/scancore/issues/new/choose") },
             { kind: "page", label: qsTr("Crash reports and diagnostics"), icon: "file-text", run: () => page.pane.openPage(reportsPage) },
             { kind: "action", label: qsTr("Welcome tour"), icon: "sparkles", run: () => Router.shell.showWelcome() },
             { kind: "page", label: qsTr("Licences"), icon: "file-text", run: () => page.pane.openPage(licencesPage) },

@@ -12,6 +12,8 @@ Item {
     property bool open: false
     property int count: 0
     property var actions: []
+    // Said until something is picked.
+    property string hint: Theme.touch ? qsTr("Tap to pick · hold for a range") : qsTr("Click to pick · Shift+click for a range")
     readonly property var offered: actions.filter(a => a && a.visible !== false)
     readonly property bool overTabs: Router.shell?.barCarries ?? false
     // The room it takes from the end of the list (the tabs' is there already).
@@ -76,7 +78,7 @@ Item {
             anchors.right: bar.count > 0 ? tools.left : parent.right
             anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
-            text: bar.count > 0 ? qsTr("%1 picked").arg(bar.count) : Theme.touch ? qsTr("Tap to pick · hold for a range") : qsTr("Click to pick · Shift+click for a range")
+            text: bar.count > 0 ? qsTr("%1 picked").arg(bar.count) : bar.hint
             elide: Text.ElideRight
             color: bar.count > 0 ? Theme.text : Theme.textMuted
             font.family: Theme.fontSans

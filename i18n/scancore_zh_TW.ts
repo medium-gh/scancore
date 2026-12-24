@@ -3647,6 +3647,10 @@
             <translation>無</translation>
         </message>
         <message>
+            <source>Songs you play</source>
+            <translation>你播放的歌曲</translation>
+        </message>
+        <message>
             <source>Discord</source>
             <translation>Discord</translation>
         </message>
@@ -4239,6 +4243,10 @@
         <message>
             <source>Other</source>
             <translation>其他</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>音樂</translation>
         </message>
         <message>
             <source>%1 free</source>
@@ -5831,6 +5839,14 @@
             <translation>來源</translation>
         </message>
         <message>
+            <source>Add to your YouTube Music history</source>
+            <translation>加入 YouTube Music 紀錄</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>音效</translation>
+        </message>
+        <message>
             <source>Spacious</source>
             <translation>寬鬆</translation>
         </message>
@@ -6113,6 +6129,21 @@
         <message>
             <source>Font</source>
             <translation>字型</translation>
+        </message>
+    </context>
+    <context>
+        <name>KeepButton</name>
+        <message>
+            <source>Remove downloads</source>
+            <translation>刪除下載</translation>
+        </message>
+        <message>
+            <source>Stop downloading</source>
+            <translation>停止下載</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>下載</translation>
         </message>
     </context>
     <context>
@@ -6862,16 +6893,28 @@
             <translation>隨便來一部</translation>
         </message>
         <message>
+            <source>Select all</source>
+            <translation>全選</translation>
+        </message>
+        <message>
+            <source>%1 in one</source>
+            <translation>%1 部合一</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>拆分</translation>
+        </message>
+        <message>
+            <source>Combine</source>
+            <translation>合併</translation>
+        </message>
+        <message>
             <source>Lists</source>
             <translation>清單</translation>
         </message>
         <message>
             <source>Remove</source>
             <translation>移除</translation>
-        </message>
-        <message>
-            <source>Done</source>
-            <translation>完成</translation>
         </message>
         <message>
             <source>Select</source>
@@ -6908,10 +6951,6 @@
         <message>
             <source>Tap series to pick them</source>
             <translation>點按系列以選取</translation>
-        </message>
-        <message>
-            <source>%1 picked</source>
-            <translation>已選 %1 個</translation>
         </message>
         <message>
             <source>Move to another source</source>
@@ -6965,30 +7004,6 @@
         <message>
             <source>Rename</source>
             <translation>重新命名</translation>
-        </message>
-        <message>
-            <source>On hold</source>
-            <translation>擱置</translation>
-        </message>
-        <message>
-            <source>Dropped</source>
-            <translation>已棄</translation>
-        </message>
-        <message>
-            <source>Not started</source>
-            <translation>未開始</translation>
-        </message>
-        <message>
-            <source>Watched</source>
-            <translation>已觀看</translation>
-        </message>
-        <message>
-            <source>Up to date</source>
-            <translation>已是最新</translation>
-        </message>
-        <message>
-            <source>%1 of %2</source>
-            <translation>%1 / %2</translation>
         </message>
         <message>
             <source>Notes</source>
@@ -7420,12 +7435,32 @@
             <source>No lyrics for this song yet.</source>
             <translation>這首歌還沒有歌詞。</translation>
         </message>
+        <message>
+            <source>Latin letters</source>
+            <translation>拉丁字母</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>翻譯</translation>
+        </message>
     </context>
     <context>
         <name>Main</name>
         <message>
             <source>Downloaded </source>
             <translation>已下載 </translation>
+        </message>
+        <message>
+            <source>Song downloaded</source>
+            <translation>歌曲已下載</translation>
+        </message>
+        <message>
+            <source>%1 songs downloaded</source>
+            <translation>已下載 %1 首歌曲</translation>
+        </message>
+        <message>
+            <source>%1 songs couldn't be downloaded</source>
+            <translation>%1 首歌曲無法下載</translation>
         </message>
         <message>
             <source>Browser check done for %1</source>
@@ -7881,6 +7916,10 @@
             <translation>已移出書庫</translation>
         </message>
         <message>
+            <source>Country</source>
+            <translation>國家/地區</translation>
+        </message>
+        <message>
             <source>Nothing here</source>
             <translation>這裡什麼也沒有</translation>
         </message>
@@ -8091,6 +8130,18 @@
             <translation>在所有來源中搜尋</translation>
         </message>
         <message>
+            <source>Sign in</source>
+            <translation>登入</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>退出登入</translation>
+        </message>
+        <message>
+            <source>Signed out</source>
+            <translation>已登出</translation>
+        </message>
+        <message>
             <source>Music sources</source>
             <translation>音樂來源</translation>
         </message>
@@ -8192,6 +8243,42 @@
         <message>
             <source>%1 is not on your sources</source>
             <translation>%1 不在你的來源中</translation>
+        </message>
+        <message>
+            <source>Flat</source>
+            <translation>平直</translation>
+        </message>
+        <message>
+            <source>More bass</source>
+            <translation>加強低音</translation>
+        </message>
+        <message>
+            <source>More treble</source>
+            <translation>加強高音</translation>
+        </message>
+        <message>
+            <source>Voice</source>
+            <translation>語音</translation>
+        </message>
+        <message>
+            <source>Rock</source>
+            <translation>搖滾</translation>
+        </message>
+        <message>
+            <source>Pop</source>
+            <translation>流行</translation>
+        </message>
+        <message>
+            <source>Electronic</source>
+            <translation>電子</translation>
+        </message>
+        <message>
+            <source>Acoustic</source>
+            <translation>原聲</translation>
+        </message>
+        <message>
+            <source>Classical</source>
+            <translation>古典</translation>
         </message>
         <message>
             <source>%1 can't be played</source>
@@ -9354,6 +9441,10 @@
         <message>
             <source>Close</source>
             <translation>關閉</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>音效</translation>
         </message>
         <message>
             <source>Back to the song</source>
@@ -10526,6 +10617,10 @@
             <translation>已在 %1 中</translation>
         </message>
         <message>
+            <source>Its page shows the first 100 songs only</source>
+            <translation>其頁面只顯示前 100 首歌曲</translation>
+        </message>
+        <message>
             <source>Rename playlist</source>
             <translation>重命名播放清單</translation>
         </message>
@@ -10540,6 +10635,10 @@
         <message>
             <source>Name</source>
             <translation>名稱</translation>
+        </message>
+        <message>
+            <source>Name, or a playlist's link</source>
+            <translation>名稱或播放清單連結</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -10568,6 +10667,14 @@
         <message>
             <source>Create</source>
             <translation>建立</translation>
+        </message>
+        <message>
+            <source>Reading…</source>
+            <translation>正在讀取…</translation>
+        </message>
+        <message>
+            <source>Import</source>
+            <translation>匯入</translation>
         </message>
     </context>
     <context>
@@ -12250,6 +12357,18 @@
             <translation>擴充功能沒有提供這首歌的位址。</translation>
         </message>
         <message>
+            <source>That playlist is private or gone.</source>
+            <translation>該播放清單為私人或已不存在。</translation>
+        </message>
+        <message>
+            <source>The playlist could not be read (error %1).</source>
+            <translation>無法讀取播放清單(錯誤 %1)。</translation>
+        </message>
+        <message>
+            <source>Playlists can come from YouTube, Spotify, Apple Music and Deezer.</source>
+            <translation>播放清單可來自 YouTube、Spotify、Apple Music 和 Deezer。</translation>
+        </message>
+        <message>
             <source>Novel sources are unavailable right now. Check your connection and try again.</source>
             <translation>小說來源目前不可用，請檢查網路後重試。</translation>
         </message>
@@ -12370,12 +12489,48 @@
             <translation>YouTube Music 沒有回應。</translation>
         </message>
         <message>
+            <source>YouTube Music didn't accept the sign-in. Try again.</source>
+            <translation>YouTube Music 未接受登入。請再試一次。</translation>
+        </message>
+        <message>
+            <source>Global</source>
+            <translation>全域</translation>
+        </message>
+        <message>
+            <source>Your mixes</source>
+            <translation>你的合輯</translation>
+        </message>
+        <message>
+            <source>New from your artists</source>
+            <translation>你的藝人新作</translation>
+        </message>
+        <message>
+            <source>Artists like yours</source>
+            <translation>相似藝人</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>電台</translation>
+        </message>
+        <message>
+            <source>Because you played %1</source>
+            <translation>因為你播放過 %1</translation>
+        </message>
+        <message>
             <source>This song can't be played.</source>
             <translation>無法播放這首歌。</translation>
         </message>
         <message>
+            <source>This song has no video.</source>
+            <translation>這首歌沒有影片。</translation>
+        </message>
+        <message>
             <source>The site asked for a browser check.</source>
             <translation>網站要求進行瀏覽器驗證。</translation>
+        </message>
+        <message>
+            <source>The site is down right now. Try again in a while.</source>
+            <translation>網站目前無法使用。請稍後再試。</translation>
         </message>
         <message>
             <source>The site returned a web page instead of data.</source>
@@ -12552,6 +12707,34 @@
         <message>
             <source>SCANCORE cannot open %1 files.</source>
             <translation>SCANCORE 無法開啟 %1 檔案。</translation>
+        </message>
+        <message>
+            <source>The song couldn't be saved.</source>
+            <translation>無法儲存歌曲。</translation>
+        </message>
+        <message>
+            <source>This song can only be streamed.</source>
+            <translation>這首歌只能線上播放。</translation>
+        </message>
+        <message>
+            <source>There is no room left for the song.</source>
+            <translation>沒有空間存放這首歌。</translation>
+        </message>
+        <message>
+            <source>The song couldn't be downloaded.</source>
+            <translation>無法下載歌曲。</translation>
+        </message>
+        <message>
+            <source>Last.fm didn't answer.</source>
+            <translation>Last.fm 沒有回應。</translation>
+        </message>
+        <message>
+            <source>ListenBrainz didn't answer.</source>
+            <translation>ListenBrainz 沒有回應。</translation>
+        </message>
+        <message>
+            <source>ListenBrainz doesn't know this token.</source>
+            <translation>ListenBrainz 不認得此權杖。</translation>
         </message>
     </context>
     <context>
@@ -14008,6 +14191,10 @@
             <translation>影片</translation>
         </message>
         <message>
+            <source>sound</source>
+            <translation>音效</translation>
+        </message>
+        <message>
             <source>play on</source>
             <translation>播放到</translation>
         </message>
@@ -14697,6 +14884,45 @@
         </message>
     </context>
     <context>
+        <name>ScrobbleConnect</name>
+        <message>
+            <source>Connected as </source>
+            <translation>已連線為 </translation>
+        </message>
+        <message>
+            <source>Waiting for you to sign in on the page that opened…</source>
+            <translation>正在等待你在開啟的頁面上登入…</translation>
+        </message>
+        <message>
+            <source>Connected to %1 as %2</source>
+            <translation>已以 %2 身份連線到 %1</translation>
+        </message>
+        <message>
+            <source>Disconnect</source>
+            <translation>斷開連線</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>取消</translation>
+        </message>
+        <message>
+            <source>Open again</source>
+            <translation>再次開啟</translation>
+        </message>
+        <message>
+            <source>Connect</source>
+            <translation>連線</translation>
+        </message>
+        <message>
+            <source>Paste the token</source>
+            <translation>貼上令牌</translation>
+        </message>
+        <message>
+            <source>Use token</source>
+            <translation>使用令牌</translation>
+        </message>
+    </context>
+    <context>
         <name>SearchScope</name>
         <message>
             <source>Global</source>
@@ -14728,6 +14954,37 @@
         <message>
             <source>Close %1</source>
             <translation>關閉 %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>Seasons</name>
+        <message>
+            <source>On hold</source>
+            <translation>擱置</translation>
+        </message>
+        <message>
+            <source>Dropped</source>
+            <translation>已棄</translation>
+        </message>
+        <message>
+            <source>Finished</source>
+            <translation>已完成</translation>
+        </message>
+        <message>
+            <source>Not started</source>
+            <translation>未開始</translation>
+        </message>
+        <message>
+            <source>Up to date</source>
+            <translation>已是最新</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%1 / %2</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>已觀看</translation>
         </message>
     </context>
     <context>
@@ -14780,6 +15037,10 @@
             <translation>詳細資料</translation>
         </message>
         <message>
+            <source>Separate</source>
+            <translation>拆分</translation>
+        </message>
+        <message>
             <source>Open in new tab</source>
             <translation>在新分頁中開啟</translation>
         </message>
@@ -14798,6 +15059,10 @@
         <message>
             <source>Lists</source>
             <translation>清單</translation>
+        </message>
+        <message>
+            <source>Put first</source>
+            <translation>放到最前</translation>
         </message>
         <message>
             <source>Remove from library</source>
@@ -15343,6 +15608,25 @@
         <message>
             <source>Connected: %1 shows and films found.</source>
             <translation>已連線：找到 %1 部劇集和電影。</translation>
+        </message>
+    </context>
+    <context>
+        <name>SetPage</name>
+        <message>
+            <source>Rename</source>
+            <translation>重新命名</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>拆分</translation>
+        </message>
+        <message>
+            <source>Continue watching</source>
+            <translation>繼續觀看</translation>
+        </message>
+        <message>
+            <source>Continue reading</source>
+            <translation>繼續閱讀</translation>
         </message>
     </context>
     <context>
@@ -16384,6 +16668,14 @@
             <translation>新增到播放清單</translation>
         </message>
         <message>
+            <source>Remove download</source>
+            <translation>刪除下載</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>下載</translation>
+        </message>
+        <message>
             <source>Watch the video</source>
             <translation>觀看影片</translation>
         </message>
@@ -16801,6 +17093,49 @@
         <message>
             <source>%1 followers</source>
             <translation>%1 位粉絲</translation>
+        </message>
+    </context>
+    <context>
+        <name>SoundSheet</name>
+        <message>
+            <source>Sound</source>
+            <translation>音效</translation>
+        </message>
+        <message>
+            <source>Speed</source>
+            <translation>速度</translation>
+        </message>
+        <message>
+            <source>%1×</source>
+            <translation>%1×</translation>
+        </message>
+        <message>
+            <source>Pitch</source>
+            <translation>音調</translation>
+        </message>
+        <message>
+            <source>Equaliser</source>
+            <translation>等化器</translation>
+        </message>
+        <message>
+            <source>Your own</source>
+            <translation>自訂</translation>
+        </message>
+        <message>
+            <source>%1 Hz</source>
+            <translation>%1 Hz</translation>
+        </message>
+        <message>
+            <source>Less voice</source>
+            <translation>減弱人聲</translation>
+        </message>
+        <message>
+            <source>Skip silence</source>
+            <translation>跳過靜音</translation>
+        </message>
+        <message>
+            <source>Reset</source>
+            <translation>重置</translation>
         </message>
     </context>
     <context>
@@ -19146,6 +19481,10 @@
             <translation>追蹤</translation>
         </message>
         <message>
+            <source>Songs you play</source>
+            <translation>你播放的歌曲</translation>
+        </message>
+        <message>
             <source>Bring your library</source>
             <translation>匯入你的書庫</translation>
         </message>
@@ -19926,6 +20265,10 @@
             <translation>收藏</translation>
         </message>
         <message>
+            <source>%1 in one</source>
+            <translation>%1 部合一</translation>
+        </message>
+        <message>
             <source>Ch. </source>
             <translation>Ch. </translation>
         </message>
@@ -20218,6 +20561,10 @@
             <translation>播放清單</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>已下載</translation>
+        </message>
+        <message>
             <source>Quick picks</source>
             <translation>快速選擇</translation>
         </message>
@@ -20280,6 +20627,10 @@
         <message>
             <source>Nothing saved yet</source>
             <translation>還沒有儲存任何內容</translation>
+        </message>
+        <message>
+            <source>No downloads yet</source>
+            <translation>還沒有下載</translation>
         </message>
         <message>
             <source>Try again</source>
@@ -20393,6 +20744,10 @@
             <translation>已移出書庫</translation>
         </message>
         <message>
+            <source>Country</source>
+            <translation>國家/地區</translation>
+        </message>
+        <message>
             <source>Play</source>
             <translation>播放</translation>
         </message>
@@ -20411,6 +20766,18 @@
         <message>
             <source>Save to library</source>
             <translation>儲存到書庫</translation>
+        </message>
+        <message>
+            <source>Remove downloads</source>
+            <translation>刪除下載</translation>
+        </message>
+        <message>
+            <source>Stop downloading</source>
+            <translation>停止下載</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>下載</translation>
         </message>
         <message>
             <source>Nothing here</source>
@@ -20464,12 +20831,56 @@
             <translation>音樂來自</translation>
         </message>
         <message>
+            <source>Add to your YouTube Music history</source>
+            <translation>加入 YouTube Music 紀錄</translation>
+        </message>
+        <message>
             <source>Go on with similar songs</source>
             <translation>接著播放相似歌曲</translation>
         </message>
         <message>
+            <source>Sound</source>
+            <translation>音效</translation>
+        </message>
+        <message>
+            <source>Speed</source>
+            <translation>速度</translation>
+        </message>
+        <message>
+            <source>%1×</source>
+            <translation>%1×</translation>
+        </message>
+        <message>
+            <source>Pitch</source>
+            <translation>音調</translation>
+        </message>
+        <message>
+            <source>Equaliser</source>
+            <translation>等化器</translation>
+        </message>
+        <message>
+            <source>Less voice</source>
+            <translation>減弱人聲</translation>
+        </message>
+        <message>
+            <source>Skip silence</source>
+            <translation>跳過靜音</translation>
+        </message>
+        <message>
+            <source>Even volume</source>
+            <translation>音量均衡</translation>
+        </message>
+        <message>
             <source>Off</source>
             <translation>關閉</translation>
+        </message>
+        <message>
+            <source>Fade between songs</source>
+            <translation>歌曲間淡入淡出</translation>
+        </message>
+        <message>
+            <source>%1 s</source>
+            <translation>%1 秒</translation>
         </message>
         <message>
             <source>No folders</source>
@@ -20560,6 +20971,22 @@
         <message>
             <source>More</source>
             <translation>更多</translation>
+        </message>
+        <message>
+            <source>Original letters</source>
+            <translation>原文字母</translation>
+        </message>
+        <message>
+            <source>Latin letters</source>
+            <translation>拉丁字母</translation>
+        </message>
+        <message>
+            <source>Original lyrics</source>
+            <translation>原歌詞</translation>
+        </message>
+        <message>
+            <source>Translate lyrics</source>
+            <translation>翻譯歌詞</translation>
         </message>
         <message>
             <source>Back to the song</source>
@@ -21240,6 +21667,14 @@
             <translation>儲存到書庫</translation>
         </message>
         <message>
+            <source>Remove download</source>
+            <translation>刪除下載</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>下載</translation>
+        </message>
+        <message>
             <source>Start radio</source>
             <translation>開始電台</translation>
         </message>
@@ -21268,12 +21703,24 @@
             <translation>清單</translation>
         </message>
         <message>
+            <source>Combine</source>
+            <translation>合併</translation>
+        </message>
+        <message>
             <source>Exit</source>
             <translation>退出</translation>
         </message>
         <message>
             <source>Remove from favourites</source>
             <translation>取消收藏</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>書庫</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>拆分</translation>
         </message>
         <message>
             <source>Add to favourites</source>
@@ -23919,6 +24366,10 @@
             <translation>歷史</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>已下載</translation>
+        </message>
+        <message>
             <source>1 song</source>
             <translation>1 首歌曲</translation>
         </message>
@@ -24023,6 +24474,17 @@
         <message>
             <source>Nothing found</source>
             <translation>未找到任何內容</translation>
+        </message>
+    </context>
+    <context>
+        <name>YtmSignInPage</name>
+        <message>
+            <source>Signed in as %1</source>
+            <translation>已登入為 %1</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>關閉</translation>
         </message>
     </context>
     <context>
@@ -24469,6 +24931,13 @@
         <message>
             <source>Allow SCANCORE to install apps on the active profile, then retry.</source>
             <translation>請允許 SCANCORE 在當前個人檔案中安裝應用程式，然後重試。</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::YtmSignIn</name>
+        <message>
+            <source>YouTube Music didn't accept the sign-in. Try again.</source>
+            <translation>YouTube Music 未接受登入。請再試一次。</translation>
         </message>
     </context>
 </TS>

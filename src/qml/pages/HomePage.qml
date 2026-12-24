@@ -284,13 +284,6 @@ Item {
     readonly property int greetingSpace: App.settings.homeSpacing === "compact" ? 0 : App.settings.homeSpacing === "spacious" ? 20 : Theme.compact ? 8 : 20
     // (Hidden, or moved down the page: its buttons stand on their own.)
     readonly property bool greets: sectionEnabled("greeting") && PageLayout.order("home", layout.declared)[0] === "greeting"
-    function openAccountMenu(button) {
-        accountMenu.openAt(button, button.width - accountMenu.implicitWidth, button.height + 6, (Account.signedIn
-            ? [{ text: Account.user.username || qsTr("Account"), icon: "user-round", run: () => Router.openSettings("account") }]
-            : [{ text: qsTr("Sign in"), icon: "user-round", run: () => Router.openSettings("account") }]).concat([
-                { text: page.editing ? qsTranslate("ComicsPage", "Done editing") : qsTr("Edit page"), icon: "sliders-horizontal", run: () => { page.editing = !page.editing } }]))
-    }
-    ActionMenu { id: accountMenu; roomy: true }
     PageArranger {
         id: layout
         page: "home"
@@ -376,7 +369,8 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: page.width < 380 ? 5 : 8
                             RoundButton {
-                                visible: !Theme.compact
+                                objectName: "homeEdit"
+                                anchors.verticalCenter: parent.verticalCenter
                                 iconName: "sliders-horizontal"
                                 tip: qsTr("Edit page")
                                 active: page.editing
@@ -386,17 +380,29 @@ Item {
                             // leads there (a sidebar and a dock do).
                             RoundButton {
                                 objectName: "homeSettings"
+                                anchors.verticalCenter: parent.verticalCenter
                                 visible: Theme.compact && !Theme.retro
                                 iconName: "settings"
                                 tip: qsTr("Settings")
                                 onClicked: Router.go("settings")
                             }
-                            // The account: its picture with its frame.
+                            // The account, in the corner: its picture, the
+                            // frame going past its edges.
+                            RoundButton {
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: !Account.signedIn && Theme.compact
+                                iconName: "user-round"
+                                tip: qsTr("Sign in")
+                                onClicked: Router.openSettings("account")
+                            }
+                            Item { visible: account.visible && !!Account.user.frame; width: 1; height: 1 }
                             AbstractButton {
                                 id: account
+                                objectName: "homeAccount"
+                                anchors.verticalCenter: parent.verticalCenter
                                 visible: Account.signedIn
-                                width: 44
-                                height: 44
+                                width: 50
+                                height: 50
                                 hoverEnabled: !Theme.touch
                                 focusPolicy: Qt.TabFocus
                                 Accessible.name: qsTr("Account")
@@ -412,10 +418,8 @@ Item {
                                 contentItem: Item {
                                     Loader {
                                         active: Account.signedIn
-                                        anchors.centerIn: parent
+                                        anchors.fill: parent
                                         sourceComponent: ProfileAvatar {
-                                            width: Account.user.frame ? 36 : 44
-                                            height: width
                                             url: String(Account.user.avatar || "")
                                             name: Account.user.username || Account.user.email || ""
                                             frame: Account.user.frame || ""
@@ -424,17 +428,6 @@ Item {
                                         }
                                     }
                                 }
-                            }
-                            // What the page can do, where every tab has it.
-                            RoundButton {
-                                id: moreButton
-                                objectName: "homeMore"
-                                visible: Theme.compact
-                                iconName: "ellipsis"
-                                tip: qsTr("More")
-                                active: accountMenu.opened
-                                togglesPopup: accountMenu
-                                onClicked: if (!popupWasUp) page.openAccountMenu(moreButton)
                             }
                         }
                     }
@@ -776,7 +769,7 @@ Item {
                 }
             }
 
-            // (Without the greeting there is no ⋯ at the top.)
+            // (Without the greeting there is no button at the top.)
             EditPill { visible: Theme.compact && !page.greets && !page.editing; onClicked: page.editing = true }
         }
     }

@@ -3647,6 +3647,10 @@
             <translation>Ничего</translation>
         </message>
         <message>
+            <source>Songs you play</source>
+            <translation>Ваши прослушивания</translation>
+        </message>
+        <message>
             <source>Discord</source>
             <translation>Discord</translation>
         </message>
@@ -4239,6 +4243,10 @@
         <message>
             <source>Other</source>
             <translation>Другие</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>Музыка</translation>
         </message>
         <message>
             <source>%1 free</source>
@@ -5833,6 +5841,14 @@
             <translation>Источники</translation>
         </message>
         <message>
+            <source>Add to your YouTube Music history</source>
+            <translation>Добавлять в историю YouTube Music</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>Звук</translation>
+        </message>
+        <message>
             <source>Spacious</source>
             <translation>Просторные</translation>
         </message>
@@ -6115,6 +6131,21 @@
         <message>
             <source>Font</source>
             <translation>Шрифт</translation>
+        </message>
+    </context>
+    <context>
+        <name>KeepButton</name>
+        <message>
+            <source>Remove downloads</source>
+            <translation>Удалить загрузки</translation>
+        </message>
+        <message>
+            <source>Stop downloading</source>
+            <translation>Остановить загрузку</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>Скачать</translation>
         </message>
     </context>
     <context>
@@ -6864,16 +6895,28 @@
             <translation>Удиви меня</translation>
         </message>
         <message>
+            <source>Select all</source>
+            <translation>Выбрать все</translation>
+        </message>
+        <message>
+            <source>%1 in one</source>
+            <translation>%1 в одном</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>Разделить</translation>
+        </message>
+        <message>
+            <source>Combine</source>
+            <translation>Объединить</translation>
+        </message>
+        <message>
             <source>Lists</source>
             <translation>Списки</translation>
         </message>
         <message>
             <source>Remove</source>
             <translation>Убрать</translation>
-        </message>
-        <message>
-            <source>Done</source>
-            <translation>Готово</translation>
         </message>
         <message>
             <source>Select</source>
@@ -6910,10 +6953,6 @@
         <message>
             <source>Tap series to pick them</source>
             <translation>Нажимайте на серии, чтобы выбрать их</translation>
-        </message>
-        <message>
-            <source>%1 picked</source>
-            <translation>Выбрано: %1</translation>
         </message>
         <message>
             <source>Move to another source</source>
@@ -6967,30 +7006,6 @@
         <message>
             <source>Rename</source>
             <translation>Переименовать</translation>
-        </message>
-        <message>
-            <source>On hold</source>
-            <translation>Отложено</translation>
-        </message>
-        <message>
-            <source>Dropped</source>
-            <translation>Брошено</translation>
-        </message>
-        <message>
-            <source>Not started</source>
-            <translation>Не начато</translation>
-        </message>
-        <message>
-            <source>Watched</source>
-            <translation>Просмотрено</translation>
-        </message>
-        <message>
-            <source>Up to date</source>
-            <translation>Прочитано</translation>
-        </message>
-        <message>
-            <source>%1 of %2</source>
-            <translation>%1 из %2</translation>
         </message>
         <message>
             <source>Notes</source>
@@ -7422,12 +7437,32 @@
             <source>No lyrics for this song yet.</source>
             <translation>Для этой песни пока нет текста.</translation>
         </message>
+        <message>
+            <source>Latin letters</source>
+            <translation>Латиница</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>Перевести</translation>
+        </message>
     </context>
     <context>
         <name>Main</name>
         <message>
             <source>Downloaded </source>
             <translation>Скачано: </translation>
+        </message>
+        <message>
+            <source>Song downloaded</source>
+            <translation>Песня загружена</translation>
+        </message>
+        <message>
+            <source>%1 songs downloaded</source>
+            <translation>Загружено песен: %1</translation>
+        </message>
+        <message>
+            <source>%1 songs couldn't be downloaded</source>
+            <translation>Не удалось загрузить песен: %1</translation>
         </message>
         <message>
             <source>Browser check done for %1</source>
@@ -7883,6 +7918,10 @@
             <translation>Удалено из библиотеки</translation>
         </message>
         <message>
+            <source>Country</source>
+            <translation>Страна</translation>
+        </message>
+        <message>
             <source>Nothing here</source>
             <translation>Здесь пусто</translation>
         </message>
@@ -8093,6 +8132,18 @@
             <translation>Искать во всех источниках</translation>
         </message>
         <message>
+            <source>Sign in</source>
+            <translation>Войти</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>Выйти</translation>
+        </message>
+        <message>
+            <source>Signed out</source>
+            <translation>Выход выполнен</translation>
+        </message>
+        <message>
             <source>Music sources</source>
             <translation>Источники музыки</translation>
         </message>
@@ -8194,6 +8245,42 @@
         <message>
             <source>%1 is not on your sources</source>
             <translation>%1: нет в ваших источниках</translation>
+        </message>
+        <message>
+            <source>Flat</source>
+            <translation>Ровно</translation>
+        </message>
+        <message>
+            <source>More bass</source>
+            <translation>Больше басов</translation>
+        </message>
+        <message>
+            <source>More treble</source>
+            <translation>Больше высоких</translation>
+        </message>
+        <message>
+            <source>Voice</source>
+            <translation>Голос</translation>
+        </message>
+        <message>
+            <source>Rock</source>
+            <translation>Рок</translation>
+        </message>
+        <message>
+            <source>Pop</source>
+            <translation>Поп</translation>
+        </message>
+        <message>
+            <source>Electronic</source>
+            <translation>Электроника</translation>
+        </message>
+        <message>
+            <source>Acoustic</source>
+            <translation>Акустика</translation>
+        </message>
+        <message>
+            <source>Classical</source>
+            <translation>Классика</translation>
         </message>
         <message>
             <source>%1 can't be played</source>
@@ -9356,6 +9443,10 @@
         <message>
             <source>Close</source>
             <translation>Закрыть</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>Звук</translation>
         </message>
         <message>
             <source>Back to the song</source>
@@ -10528,6 +10619,10 @@
             <translation>Уже в %1</translation>
         </message>
         <message>
+            <source>Its page shows the first 100 songs only</source>
+            <translation>На странице видны только первые 100 песен</translation>
+        </message>
+        <message>
             <source>Rename playlist</source>
             <translation>Переименовать плейлист</translation>
         </message>
@@ -10542,6 +10637,10 @@
         <message>
             <source>Name</source>
             <translation>Название</translation>
+        </message>
+        <message>
+            <source>Name, or a playlist's link</source>
+            <translation>Название или ссылка на плейлист</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -10570,6 +10669,14 @@
         <message>
             <source>Create</source>
             <translation>Создать</translation>
+        </message>
+        <message>
+            <source>Reading…</source>
+            <translation>Чтение…</translation>
+        </message>
+        <message>
+            <source>Import</source>
+            <translation>Импорт</translation>
         </message>
     </context>
     <context>
@@ -12252,6 +12359,18 @@
             <translation>Расширение не дало адреса для этой песни.</translation>
         </message>
         <message>
+            <source>That playlist is private or gone.</source>
+            <translation>Этот плейлист закрыт или удалён.</translation>
+        </message>
+        <message>
+            <source>The playlist could not be read (error %1).</source>
+            <translation>Не удалось прочитать плейлист (ошибка %1).</translation>
+        </message>
+        <message>
+            <source>Playlists can come from YouTube, Spotify, Apple Music and Deezer.</source>
+            <translation>Плейлисты можно взять из YouTube, Spotify, Apple Music и Deezer.</translation>
+        </message>
+        <message>
             <source>Novel sources are unavailable right now. Check your connection and try again.</source>
             <translation>Источники новелл сейчас недоступны. Проверьте подключение и попробуйте снова.</translation>
         </message>
@@ -12372,12 +12491,48 @@
             <translation>YouTube Music не ответил.</translation>
         </message>
         <message>
+            <source>YouTube Music didn't accept the sign-in. Try again.</source>
+            <translation>YouTube Music не принял вход. Попробуйте ещё раз.</translation>
+        </message>
+        <message>
+            <source>Global</source>
+            <translation>Везде</translation>
+        </message>
+        <message>
+            <source>Your mixes</source>
+            <translation>Ваши миксы</translation>
+        </message>
+        <message>
+            <source>New from your artists</source>
+            <translation>Новое от ваших исполнителей</translation>
+        </message>
+        <message>
+            <source>Artists like yours</source>
+            <translation>Похожие исполнители</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>Радио</translation>
+        </message>
+        <message>
+            <source>Because you played %1</source>
+            <translation>Вы слушали: %1</translation>
+        </message>
+        <message>
             <source>This song can't be played.</source>
             <translation>Эту песню нельзя воспроизвести.</translation>
         </message>
         <message>
+            <source>This song has no video.</source>
+            <translation>У этой песни нет видео.</translation>
+        </message>
+        <message>
             <source>The site asked for a browser check.</source>
             <translation>Сайт запросил проверку браузера.</translation>
+        </message>
+        <message>
+            <source>The site is down right now. Try again in a while.</source>
+            <translation>Сайт сейчас не работает. Попробуйте позже.</translation>
         </message>
         <message>
             <source>The site returned a web page instead of data.</source>
@@ -12554,6 +12709,34 @@
         <message>
             <source>SCANCORE cannot open %1 files.</source>
             <translation>SCANCORE не открывает файлы %1.</translation>
+        </message>
+        <message>
+            <source>The song couldn't be saved.</source>
+            <translation>Не удалось сохранить песню.</translation>
+        </message>
+        <message>
+            <source>This song can only be streamed.</source>
+            <translation>Эту песню можно слушать только онлайн.</translation>
+        </message>
+        <message>
+            <source>There is no room left for the song.</source>
+            <translation>Для песни не осталось места.</translation>
+        </message>
+        <message>
+            <source>The song couldn't be downloaded.</source>
+            <translation>Не удалось загрузить песню.</translation>
+        </message>
+        <message>
+            <source>Last.fm didn't answer.</source>
+            <translation>Last.fm не ответил.</translation>
+        </message>
+        <message>
+            <source>ListenBrainz didn't answer.</source>
+            <translation>ListenBrainz не ответил.</translation>
+        </message>
+        <message>
+            <source>ListenBrainz doesn't know this token.</source>
+            <translation>ListenBrainz не знает этот токен.</translation>
         </message>
     </context>
     <context>
@@ -14010,6 +14193,10 @@
             <translation>видео</translation>
         </message>
         <message>
+            <source>sound</source>
+            <translation>звук</translation>
+        </message>
+        <message>
             <source>play on</source>
             <translation>воспроизвести на</translation>
         </message>
@@ -14699,6 +14886,45 @@
         </message>
     </context>
     <context>
+        <name>ScrobbleConnect</name>
+        <message>
+            <source>Connected as </source>
+            <translation>Подключено как </translation>
+        </message>
+        <message>
+            <source>Waiting for you to sign in on the page that opened…</source>
+            <translation>Ждём, пока вы войдёте на открывшейся странице…</translation>
+        </message>
+        <message>
+            <source>Connected to %1 as %2</source>
+            <translation>Подключено к %1 как %2</translation>
+        </message>
+        <message>
+            <source>Disconnect</source>
+            <translation>Отключить</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Отмена</translation>
+        </message>
+        <message>
+            <source>Open again</source>
+            <translation>Открыть снова</translation>
+        </message>
+        <message>
+            <source>Connect</source>
+            <translation>Подключить</translation>
+        </message>
+        <message>
+            <source>Paste the token</source>
+            <translation>Вставьте токен</translation>
+        </message>
+        <message>
+            <source>Use token</source>
+            <translation>Использовать токен</translation>
+        </message>
+    </context>
+    <context>
         <name>SearchScope</name>
         <message>
             <source>Global</source>
@@ -14730,6 +14956,37 @@
         <message>
             <source>Close %1</source>
             <translation>Закрыть %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>Seasons</name>
+        <message>
+            <source>On hold</source>
+            <translation>Отложено</translation>
+        </message>
+        <message>
+            <source>Dropped</source>
+            <translation>Брошено</translation>
+        </message>
+        <message>
+            <source>Finished</source>
+            <translation>Завершено</translation>
+        </message>
+        <message>
+            <source>Not started</source>
+            <translation>Не начато</translation>
+        </message>
+        <message>
+            <source>Up to date</source>
+            <translation>Прочитано</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%1 из %2</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>Просмотрено</translation>
         </message>
     </context>
     <context>
@@ -14782,6 +15039,10 @@
             <translation>Подробнее</translation>
         </message>
         <message>
+            <source>Separate</source>
+            <translation>Разделить</translation>
+        </message>
+        <message>
             <source>Open in new tab</source>
             <translation>Открыть в новой вкладке</translation>
         </message>
@@ -14800,6 +15061,10 @@
         <message>
             <source>Lists</source>
             <translation>Списки</translation>
+        </message>
+        <message>
+            <source>Put first</source>
+            <translation>Сделать первым</translation>
         </message>
         <message>
             <source>Remove from library</source>
@@ -15345,6 +15610,25 @@
         <message>
             <source>Connected: %1 shows and films found.</source>
             <translation>Подключено: найдено сериалов и фильмов: %1.</translation>
+        </message>
+    </context>
+    <context>
+        <name>SetPage</name>
+        <message>
+            <source>Rename</source>
+            <translation>Переименовать</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>Разделить</translation>
+        </message>
+        <message>
+            <source>Continue watching</source>
+            <translation>Продолжить просмотр</translation>
+        </message>
+        <message>
+            <source>Continue reading</source>
+            <translation>Продолжить чтение</translation>
         </message>
     </context>
     <context>
@@ -16386,6 +16670,14 @@
             <translation>Добавить в плейлист</translation>
         </message>
         <message>
+            <source>Remove download</source>
+            <translation>Удалить загрузку</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>Скачать</translation>
+        </message>
+        <message>
             <source>Watch the video</source>
             <translation>Смотреть видео</translation>
         </message>
@@ -16803,6 +17095,49 @@
         <message>
             <source>%1 followers</source>
             <translation>Подписчиков: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>SoundSheet</name>
+        <message>
+            <source>Sound</source>
+            <translation>Звук</translation>
+        </message>
+        <message>
+            <source>Speed</source>
+            <translation>Скорость</translation>
+        </message>
+        <message>
+            <source>%1×</source>
+            <translation>%1×</translation>
+        </message>
+        <message>
+            <source>Pitch</source>
+            <translation>Высота тона</translation>
+        </message>
+        <message>
+            <source>Equaliser</source>
+            <translation>Эквалайзер</translation>
+        </message>
+        <message>
+            <source>Your own</source>
+            <translation>Свой</translation>
+        </message>
+        <message>
+            <source>%1 Hz</source>
+            <translation>%1 Гц</translation>
+        </message>
+        <message>
+            <source>Less voice</source>
+            <translation>Тише вокал</translation>
+        </message>
+        <message>
+            <source>Skip silence</source>
+            <translation>Пропускать тишину</translation>
+        </message>
+        <message>
+            <source>Reset</source>
+            <translation>Сбросить</translation>
         </message>
     </context>
     <context>
@@ -19148,6 +19483,10 @@
             <translation>Отслеживание</translation>
         </message>
         <message>
+            <source>Songs you play</source>
+            <translation>Ваши прослушивания</translation>
+        </message>
+        <message>
             <source>Bring your library</source>
             <translation>Перенесите свою библиотеку</translation>
         </message>
@@ -19928,6 +20267,10 @@
             <translation>Избранное</translation>
         </message>
         <message>
+            <source>%1 in one</source>
+            <translation>%1 в одном</translation>
+        </message>
+        <message>
             <source>Ch. </source>
             <translation>Гл. </translation>
         </message>
@@ -20220,6 +20563,10 @@
             <translation>Плейлисты</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>Загружено</translation>
+        </message>
+        <message>
             <source>Quick picks</source>
             <translation>Быстрый выбор</translation>
         </message>
@@ -20282,6 +20629,10 @@
         <message>
             <source>Nothing saved yet</source>
             <translation>Пока ничего не сохранено</translation>
+        </message>
+        <message>
+            <source>No downloads yet</source>
+            <translation>Загрузок пока нет</translation>
         </message>
         <message>
             <source>Try again</source>
@@ -20395,6 +20746,10 @@
             <translation>Удалено из библиотеки</translation>
         </message>
         <message>
+            <source>Country</source>
+            <translation>Страна</translation>
+        </message>
+        <message>
             <source>Play</source>
             <translation>Воспроизвести</translation>
         </message>
@@ -20413,6 +20768,18 @@
         <message>
             <source>Save to library</source>
             <translation>Сохранить в библиотеку</translation>
+        </message>
+        <message>
+            <source>Remove downloads</source>
+            <translation>Удалить загрузки</translation>
+        </message>
+        <message>
+            <source>Stop downloading</source>
+            <translation>Остановить загрузку</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>Скачать</translation>
         </message>
         <message>
             <source>Nothing here</source>
@@ -20466,12 +20833,56 @@
             <translation>Музыка из</translation>
         </message>
         <message>
+            <source>Add to your YouTube Music history</source>
+            <translation>Добавлять в историю YouTube Music</translation>
+        </message>
+        <message>
             <source>Go on with similar songs</source>
             <translation>Продолжать похожими песнями</translation>
         </message>
         <message>
+            <source>Sound</source>
+            <translation>Звук</translation>
+        </message>
+        <message>
+            <source>Speed</source>
+            <translation>Скорость</translation>
+        </message>
+        <message>
+            <source>%1×</source>
+            <translation>%1×</translation>
+        </message>
+        <message>
+            <source>Pitch</source>
+            <translation>Высота тона</translation>
+        </message>
+        <message>
+            <source>Equaliser</source>
+            <translation>Эквалайзер</translation>
+        </message>
+        <message>
+            <source>Less voice</source>
+            <translation>Тише вокал</translation>
+        </message>
+        <message>
+            <source>Skip silence</source>
+            <translation>Пропускать тишину</translation>
+        </message>
+        <message>
+            <source>Even volume</source>
+            <translation>Ровная громкость</translation>
+        </message>
+        <message>
             <source>Off</source>
             <translation>Выкл.</translation>
+        </message>
+        <message>
+            <source>Fade between songs</source>
+            <translation>Плавные переходы между песнями</translation>
+        </message>
+        <message>
+            <source>%1 s</source>
+            <translation>%1 с</translation>
         </message>
         <message>
             <source>No folders</source>
@@ -20562,6 +20973,22 @@
         <message>
             <source>More</source>
             <translation>Ещё</translation>
+        </message>
+        <message>
+            <source>Original letters</source>
+            <translation>Исходное письмо</translation>
+        </message>
+        <message>
+            <source>Latin letters</source>
+            <translation>Латиница</translation>
+        </message>
+        <message>
+            <source>Original lyrics</source>
+            <translation>Исходный текст</translation>
+        </message>
+        <message>
+            <source>Translate lyrics</source>
+            <translation>Перевести текст</translation>
         </message>
         <message>
             <source>Back to the song</source>
@@ -21242,6 +21669,14 @@
             <translation>Сохранить в библиотеку</translation>
         </message>
         <message>
+            <source>Remove download</source>
+            <translation>Удалить загрузку</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>Скачать</translation>
+        </message>
+        <message>
             <source>Start radio</source>
             <translation>Включить радио</translation>
         </message>
@@ -21270,12 +21705,24 @@
             <translation>Списки</translation>
         </message>
         <message>
+            <source>Combine</source>
+            <translation>Объединить</translation>
+        </message>
+        <message>
             <source>Exit</source>
             <translation>Выйти</translation>
         </message>
         <message>
             <source>Remove from favourites</source>
             <translation>Убрать из избранного</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>Библиотека</translation>
+        </message>
+        <message>
+            <source>Separate</source>
+            <translation>Разделить</translation>
         </message>
         <message>
             <source>Add to favourites</source>
@@ -23921,6 +24368,10 @@
             <translation>История</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>Загружено</translation>
+        </message>
+        <message>
             <source>1 song</source>
             <translation>1 песня</translation>
         </message>
@@ -24025,6 +24476,17 @@
         <message>
             <source>Nothing found</source>
             <translation>Ничего не найдено</translation>
+        </message>
+    </context>
+    <context>
+        <name>YtmSignInPage</name>
+        <message>
+            <source>Signed in as %1</source>
+            <translation>Вы вошли как %1</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Закрыть</translation>
         </message>
     </context>
     <context>
@@ -24471,6 +24933,13 @@
         <message>
             <source>Allow SCANCORE to install apps on the active profile, then retry.</source>
             <translation>Разрешите SCANCORE устанавливать приложения в активном профиле и попробуйте снова.</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::YtmSignIn</name>
+        <message>
+            <source>YouTube Music didn't accept the sign-in. Try again.</source>
+            <translation>YouTube Music не принял вход. Попробуйте ещё раз.</translation>
         </message>
     </context>
 </TS>

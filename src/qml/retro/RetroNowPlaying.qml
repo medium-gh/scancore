@@ -91,12 +91,13 @@ Item {
         Rectangle {
             id: art
             y: Math.max(0, (controls.y - 16 - height) / 2)
-            width: Math.min(parent.width, controls.y - 16, view.video ? 900 : 480)
-            height: view.video ? width * 9 / 16 : width
+            width: Math.min(parent.width, controls.y - 16, view.videoReady ? 900 : 480)
+            height: view.videoReady ? width * 9 / 16 : width
             color: Theme.tile
             Cover {
+                z: 1
                 anchors.fill: parent
-                visible: !view.video
+                visible: !view.videoReady
                 radius: 0
                 source: retro.song ? retro.song.cover || "" : ""
                 title: retro.what
@@ -106,9 +107,10 @@ Item {
                 active: view.video
                 onItemChanged: if (active || !item) view.videoItem = item
                 sourceComponent: NativePlayer {
-                    url: retro.song ? retro.song.video : ""
+                    url: view.clip.url
                     startAt: view.videoStart
-                    chromeShown: false
+                    ownControls: false
+                    quiet: !view.videoReady
                     Component.onCompleted: player.muted = AudioPlayer.muted
                 }
             }
@@ -232,12 +234,20 @@ Item {
                     onClicked: view.toggleSaved()
                 }
                 RingButton {
-                    visible: !!retro.song && !!retro.song.video
+                    visible: view.clip.can
                     iconName: "tv"
                     diameter: 40
                     label: qsTr("video")
                     lit: view.video
                     onClicked: view.showVideo(!view.video)
+                }
+                RingButton {
+                    visible: !!retro.song && AudioPlayer.device === ""
+                    iconName: "sliders-horizontal"
+                    diameter: 40
+                    label: qsTr("sound")
+                    lit: MusicQueue.soundChanged
+                    onClicked: Router.openSound()
                 }
                 RingButton {
                     visible: !!retro.song

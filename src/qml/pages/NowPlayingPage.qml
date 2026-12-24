@@ -53,7 +53,7 @@ Rectangle {
     color: Theme.retro ? Theme.base : "#0b0b0d"
 
     Component.onCompleted: {
-        if (startWithVideo && song && song.video) showVideo(true)
+        if (startWithVideo) showVideo(true)
         if (MusicQueue.askFrom) Qt.callLater(openFrom)
     }
     Connections {
@@ -71,26 +71,60 @@ Rectangle {
         fromList.open()
     }
     function matchIn(task) { return MusicQueue.matchIn(song, task) }
-    onSongChanged: if (video) showVideo(false)
+    // (The next song plays by itself, from its start.)
+    onSongChanged: video = false
 
+    readonly property SongVideo clip: SongVideo { song: page.song }
     function showVideo(on) {
-        if (on === video || !song || !song.video) return
+        if (on === video || !song || !clip.can) return
+        if (on && !clip.url) { clip.ask(() => page.showVideo(true)); return }
         if (on) {
             videoStart = AudioPlayer.position
-            AudioPlayer.pause()
+            pausedMeanwhile = false
             video = true
         } else {
-            const at = videoItem ? videoItem.player.position : AudioPlayer.position
+            const p = videoPlayer, at = p ? p.position : 0
             video = false
-            AudioPlayer.seek(at)
-            AudioPlayer.play()
+            if (p) { AudioPlayer.seek(at); AudioPlayer.play() }
         }
     }
     property real videoStart: 0
+    property bool pausedMeanwhile: false
+    // The song plays on under its cover until the video has a picture.
+    property bool videoReady: false
+    readonly property bool videoComing: clip.busy || (video && !videoReady)
+    onVideoChanged: if (!video) videoReady = false
+    function videoMoved() {
+        const p = videoItem ? videoItem.player : null
+        if (!p || !video) return
+        if (!videoReady && p.loaded && !p.buffering) {
+            const at = AudioPlayer.position
+            if (pausedMeanwhile) p.paused = true
+            AudioPlayer.pause()
+            if (Math.abs(p.position - at) > 1) p.seek(at)
+            videoReady = true
+        } else if (videoReady && p.ended) {
+            if (MusicQueue.repeat === "one") { p.seek(0); p.paused = false }
+            else if (MusicQueue.hasNext) MusicQueue.next()
+        }
+    }
+    Connections {
+        target: page.videoItem ? page.videoItem.player : null
+        ignoreUnknownSignals: true
+        function onLoadedChanged() { page.videoMoved() }
+        function onBufferingChanged() { page.videoMoved() }
+        function onEndedChanged() { page.videoMoved() }
+    }
     // The song's video, in whichever look is showing.
     property var videoItem: null
+    Connections {
+        target: page.videoItem
+        ignoreUnknownSignals: true
+        // One that will not play gives the song back.
+        function onFailed(message) { Router.toast(message, "error"); page.showVideo(false) }
+    }
     // Whichever is playing: the song, or its video.
-    readonly property var videoPlayer: video && videoItem ? videoItem.player : null
+    readonly property var videoPlayer: videoReady && videoItem ? videoItem.player : null
     readonly property bool saved: { App.dependOn(Music.libraryRevision); return !!song && Music.isSaved(song.id) }
     readonly property bool cloud: song?.source === ":soundcloud"
     function toggleSaved() {
@@ -99,10 +133,15 @@ Rectangle {
     }
 
     readonly property real position: videoPlayer ? videoPlayer.position : AudioPlayer.position
-    readonly property real duration: videoPlayer ? videoPlayer.duration : AudioPlayer.duration
+    // The song's own until the player knows it.
+    readonly property real duration: videoPlayer ? videoPlayer.duration : AudioPlayer.duration || (MusicQueue.current ? MusicQueue.current.duration || 0 : 0)
     readonly property bool paused: videoPlayer ? videoPlayer.paused || videoPlayer.ended : AudioPlayer.paused
     function seek(t) { videoPlayer ? videoPlayer.seek(t) : AudioPlayer.seek(t) }
-    function toggle() { if (videoPlayer) videoPlayer.togglePause(); else AudioPlayer.toggle() }
+    function toggle() {
+        if (videoPlayer) { videoPlayer.togglePause(); return }
+        pausedMeanwhile = !AudioPlayer.paused
+        AudioPlayer.toggle()
+    }
     function handleBack() {
         if (video) { showVideo(false); return true }
         return false
@@ -223,7 +262,7 @@ Rectangle {
                     anchors.centerIn: parent
                     visible: !!page.song
                     height: 34
-                    width: Math.min(parent.width - 150, fromRow.implicitWidth + 28)
+                    width: Math.min(parent.width - 210, fromRow.implicitWidth + 28)
                     hoverEnabled: !Theme.touch
                     Accessible.name: fromText.text
                     onClicked: page.openFrom()
@@ -267,15 +306,25 @@ Rectangle {
                     }
                 }
                 IconButton {
+                    x: 56
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: !!page.song && !AudioPlayer.device
+                    iconName: "sliders-horizontal"
+                    iconColor: MusicQueue.soundChanged ? PlayerLook.accent : "#ffffff"
+                    tip: qsTr("Sound")
+                    onClicked: Router.openSound()
+                }
+                IconButton {
                     anchors.right: parent.right
                     anchors.rightMargin: 60
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: !!page.song && !!page.song.video
-                    iconName: "tv"
+                    visible: page.clip.can
+                    iconName: page.videoComing ? "" : "tv"
                     iconColor: "#ffffff"
                     active: page.video
                     tip: page.video ? qsTr("Back to the song") : qsTr("Watch the video")
                     onClicked: page.showVideo(!page.video)
+                    Spinner { anchors.centerIn: parent; size: 18; visible: page.videoComing }
                 }
                 IconButton {
                     anchors.right: parent.right
@@ -307,12 +356,14 @@ Rectangle {
                     visible: page.wide || (page.tab !== "queue" && page.tab !== "related")
                     x: small ? 20 : (parent.width - width) / 2
                     y: small ? 8 : Math.max(8, (controls.y - height) / 2 - (Theme.glass ? 16 : 10))
-                    width: small ? 56 : Math.min(parent.width - 48, controls.y - (Theme.glass ? 52 : 40), page.video ? 900 : 520)
-                    height: page.video && !small ? width * 9 / 16 : width
+                    width: small ? 56 : Math.min(parent.width - 48, controls.y - (Theme.glass ? 52 : 40), page.videoReady ? 900 : 520)
+                    height: page.videoReady && !small ? width * 9 / 16 : width
                     Behavior on width { enabled: !Motion.reduced; NumberAnimation { duration: Motion.slow; easing.type: Easing.OutCubic } }
+                    // Over the video until that has something to show.
                     Cover {
+                        z: 1
                         anchors.fill: parent
-                        visible: !page.video || picture.small
+                        visible: !page.videoReady || picture.small
                         radius: Theme.retro ? 0 : (picture.small ? Theme.radiusSm : Theme.radiusXl)
                         source: page.song ? page.song.cover || "" : ""
                         title: page.song ? page.song.anime || page.song.album || "" : ""
@@ -322,12 +373,13 @@ Rectangle {
                     Loader {
                         id: videoLoader
                         anchors.fill: parent
-                        active: page.video && !picture.small && !Theme.retro
+                        active: page.video && !Theme.retro
                         onItemChanged: if (active || !item) page.videoItem = item
                         sourceComponent: NativePlayer {
-                            url: page.song ? page.song.video : ""
+                            url: page.clip.url
                             startAt: page.videoStart
-                            chromeShown: false
+                            ownControls: false
+                            quiet: !page.videoReady
                             Component.onCompleted: player.muted = AudioPlayer.muted
                         }
                     }
@@ -367,6 +419,7 @@ Rectangle {
                 // Lyrics under the small cover on phones.
                 LyricsView {
                     visible: !page.wide && page.tab === "lyrics"
+                    wanted: !page.wide && !page.cloud
                     x: 20
                     y: picture.y + picture.height + 12
                     width: parent.width - 40
@@ -569,6 +622,8 @@ Rectangle {
                 }
                 LyricsView {
                     visible: page.wide && !page.cloud && page.tab !== "queue" && page.tab !== "related"
+                    wanted: page.wide && !page.cloud
+                    switchesY: -44
                     anchors.fill: parent
                     anchors.topMargin: 48
                     anchors.rightMargin: 24

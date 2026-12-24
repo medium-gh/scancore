@@ -76,14 +76,14 @@ SettingsPane {
                 id: trackerRow
                 required property var modelData
                 readonly property var look: ({
-                    anilist: ["list", Theme.dark ? "#3db4f2" : "#0b7fc0", ""],
-                    mal: ["bookmark", Theme.dark ? "#6d8fe0" : "#2e51a2", ""],
+                    anilist: ["brand-anilist", Theme.dark ? "#3db4f2" : "#0b7fc0", ""],
+                    mal: ["brand-mal", Theme.dark ? "#6d8fe0" : "#2e51a2", ""],
                     comick: ["book-open", Theme.dark ? "#a78bfa" : "#7c3aed", ""],
-                    kitsu: ["heart", Theme.dark ? "#f87171" : "#e0533b", ""],
+                    kitsu: ["brand-kitsu", Theme.dark ? "#f87171" : "#e0533b", ""],
                     mangaupdates: ["book-open", Theme.dark ? "#fb923c" : "#c2410c", ""],
                     shikimori: ["list", Theme.dark ? "#94a3b8" : "#475569", ""],
                     bangumi: ["list", Theme.dark ? "#f472b6" : "#db2777", ""],
-                    simkl: ["play", Theme.dark ? "#a3a3a3" : "#262626", ""],
+                    simkl: ["brand-simkl", Theme.dark ? "#a3a3a3" : "#262626", ""],
                     novellist: ["book-text", Theme.dark ? "#34d399" : "#047857", ""],
                     mangabaka: ["book-open", Theme.dark ? "#f59e0b" : "#b45309", ""]
                 }[modelData.key] || (modelData.auth === "server"
@@ -110,6 +110,25 @@ SettingsPane {
         }
     }
 
+    // ------------------------------------------------------------ songs played
+
+    SettingsGroup {
+        visible: App.settings.musicSection === true
+        title: qsTr("Songs you play")
+        Repeater {
+            model: Scrobbler.services
+            SettingRow {
+                id: songsRow
+                required property var modelData
+                iconName: modelData.key === "lastfm" ? "brand-lastfm" : "music"
+                iconTint: modelData.key === "lastfm" ? (Theme.dark ? "#ff5c5c" : "#d51007") : (Theme.dark ? "#f08a4b" : "#c4571b")
+                title: modelData.label
+                description: scrobbles.status
+                ScrobbleConnect { id: scrobbles; service: songsRow.modelData }
+            }
+        }
+    }
+
     // ------------------------------------------------------------ Discord
 
     SettingsGroup {
@@ -117,7 +136,7 @@ SettingsPane {
         title: qsTr("Discord")
         note: qsTr("Needs the Discord app")
         SettingRow {
-            iconName: "message-circle"
+            iconName: "brand-discord"
             iconTint: Theme.dark ? "#8c9eff" : "#5865f2"
             title: qsTr("Show what you read, watch and play on Discord")
             description: App.settings.discordPresence !== true ? qsTr("Off") : Presence.connected ? qsTr("Connected to Discord") : qsTr("Discord is not running")

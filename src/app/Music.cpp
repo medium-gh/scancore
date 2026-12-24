@@ -1,4 +1,6 @@
 #include "Music.h"
+#include "KeptSongs.h"
+#include "Lyrics.h"
 #include "Playlists.h"
 #include "SoundCloud.h"
 #include "YtMusic.h"
@@ -24,9 +26,11 @@
 #include <QJsonDocument>
 #include <QRegularExpression>
 #include <QRandomGenerator>
+#include <QSet>
 #include <QUrl>
 
 #include <algorithm>
+#include <cmath>
 
 namespace sc {
 
@@ -160,16 +164,176 @@ QString sourceName(const QString &key) {
 
 } // namespace
 
-Music::Music(QObject *parent) : QObject(parent) {}
+namespace {
+const QString kYtmAccount = QStringLiteral("ytm.account");
+const QString kYtmSaved = QStringLiteral("music.ytmSaved");
+const QString kYtmOwed = QStringLiteral("ytm.owed");
+
+QVariantList withoutId(QVariantList list, const QString &id);
+const QString kLibrary = QStringLiteral("music.library");
+
+ytm::Session sessionOf(const QVariantMap &kept) {
+    return {kept.value("cookie").toString().toLatin1(), kept.value("visitor").toString(), kept.value("channel").toString(), kept.value("user").toString()};
+}
+
+QVariantMap personOf(const QVariantMap &kept) {
+    if (kept.value("cookie").toString().isEmpty())
+        return {};
+    return {{"name", kept.value("name")}, {"handle", kept.value("handle")}, {"picture", kept.value("picture")}};
+}
+} // namespace
+
+Music::Music(QObject *parent) : QObject(parent) {
+    const auto kept = Database::pref(kYtmAccount).toMap();
+    ytm::setSession(sessionOf(kept));
+    m_ytmAccount = personOf(kept);
+}
+
+Task *Music::ytmSignIn(const ytm::Session &session) {
+    auto *task = Task::run([session, before = sessionOf(Database::pref(kYtmAccount).toMap())]() -> QVariant {
+        ytm::setSession(session);
+        try {
+            return ytm::account();
+        } catch (...) {
+            ytm::setSession(before);
+            throw;
+        }
+    });
+    connect(task, &Task::finished, this, [this, session](const QVariant &who) {
+        auto kept = who.toMap();
+        kept.insert("cookie", QString::fromLatin1(session.cookie));
+        kept.insert("visitor", session.visitor);
+        kept.insert("channel", session.channel);
+        kept.insert("user", session.user);
+        Database::setPref(kYtmAccount, kept);
+        m_ytmAccount = personOf(kept);
+        emit ytmAccountChanged();
+        ytmPull(true);
+    });
+    return task;
+}
+
+void Music::ytmPull(bool now) {
+    const auto at = QDateTime::currentMSecsSinceEpoch();
+    if (!ytm::signedIn() || (!now && at - m_pulledAt < 30 * 60 * 1000))
+        return;
+    m_pulledAt = at;
+    payYtm();
+    auto *task = Task::run([]() -> QVariant { return ytm::library(); });
+    task->setParent(this);
+    connect(task, &Task::failed, this, [this, task] {
+        m_pulledAt = 0;
+        task->deleteLater();
+    });
+    connect(task, &Task::finished, this, [this, task, cookie = Database::pref(kYtmAccount).toMap().value("cookie")](const QVariant &result) {
+        task->deleteLater();
+        // Somebody else by now.
+        if (Database::pref(kYtmAccount).toMap().value("cookie") != cookie)
+            return;
+        const auto theirs = result.toMap();
+        // Taken out here, and the account not told of it yet.
+        QSet<QString> gone;
+        for (const auto &v : Database::pref(kYtmOwed).toList())
+            if (!v.toMap().value("on").toBool())
+                gone.insert(v.toMap().value("id").toString());
+        // Added after what is here, in the account's order.
+        const auto merge = [&gone](const QString &pref, const QVariantList &more) {
+            auto all = Database::pref(pref).toList();
+            QSet<QString> have;
+            for (const auto &v : std::as_const(all))
+                have.insert(v.toMap().value("id").toString());
+            const auto before = all.size();
+            for (const auto &v : more) {
+                const auto id = v.toMap().value("id").toString();
+                if (id.isEmpty() || have.contains(id) || gone.contains(id))
+                    continue;
+                have.insert(id);
+                all.append(v);
+            }
+            if (all.size() == before)
+                return false;
+            Database::setPref(pref, all);
+            return true;
+        };
+        if (merge(kLibrary, theirs.value("songs").toList())) {
+            ++m_libraryRevision;
+            emit libraryChanged();
+        }
+        if (merge(kYtmSaved, theirs.value("items").toList())) {
+            ++m_ytmRevision;
+            emit ytmChanged();
+        }
+    });
+}
+
+void Music::tellYtm(const QString &what, const QString &id, const QVariantMap &raw, bool on) {
+    if (!ytm::signedIn())
+        return;
+    auto owed = withoutId(Database::pref(kYtmOwed).toList(), id);
+    owed.append(QVariantMap{{"what", what}, {"id", id}, {"raw", raw}, {"on", on}, {"at", QDateTime::currentMSecsSinceEpoch()}});
+    Database::setPref(kYtmOwed, owed);
+    payYtm();
+}
+
+void Music::payYtm() {
+    const auto owed = Database::pref(kYtmOwed).toList();
+    if (m_paying || owed.isEmpty() || !ytm::signedIn())
+        return;
+    m_paying = true;
+    // Told in order; the first that can't be leaves the rest for later.
+    auto *task = Task::run([owed]() -> QVariant {
+        QVariantList told;
+        for (const auto &v : owed) {
+            const auto one = v.toMap();
+            const auto raw = one.value("raw").toMap();
+            try {
+                if (one.value("what") == QLatin1String("like"))
+                    ytm::like(raw.value("videoId").toString(), one.value("on").toBool());
+                else
+                    ytm::keep(raw, one.value("on").toBool());
+            } catch (const Error &e) {
+                // (One the account will never take is not asked for again.)
+                if (e.status() != 400 && e.status() != 404)
+                    break;
+            }
+            told.append(one);
+        }
+        return told;
+    });
+    task->setParent(this);
+    connect(task, &Task::finished, this, [this, task](const QVariant &result) {
+        task->deleteLater();
+        m_paying = false;
+        auto left = Database::pref(kYtmOwed).toList();
+        const auto told = result.toList();
+        left.removeIf([&](const QVariant &v) {
+            return std::any_of(told.cbegin(), told.cend(), [one = v.toMap()](const QVariant &t) {
+                return t.toMap().value("id") == one.value("id") && t.toMap().value("at").toDouble() == one.value("at").toDouble();
+            });
+        });
+        Database::setPref(kYtmOwed, left);
+        // Changed again while it was told.
+        if (!told.isEmpty() && !left.isEmpty())
+            payYtm();
+    });
+    connect(task, &Task::failed, this, [this, task] {
+        task->deleteLater();
+        m_paying = false;
+    });
+}
+
+void Music::ytmSignOut() {
+    Database::setPref(kYtmAccount, QVariantMap());
+    Database::setPref(kYtmOwed, QVariantList());
+    ytm::setSession({});
+    m_ytmAccount = {};
+    emit ytmAccountChanged();
+}
 
 Music *Music::instance() {
     static auto *music = new Music();
     return music;
 }
-
-namespace {
-const QString kLibrary = QStringLiteral("music.library");
-} // namespace
 
 QVariantList Music::library() const {
     auto songs = Database::pref(kLibrary).toList();
@@ -205,6 +369,8 @@ void Music::setSaved(const QVariantMap &song, bool saved) {
     Database::setPref(kLibrary, all);
     ++m_libraryRevision;
     emit libraryChanged();
+    if (song.value("source").toString() == ytm::Key)
+        tellYtm(QStringLiteral("like"), id, song.value("raw").toMap(), saved);
 }
 
 QStringList Music::musicFolders() {
@@ -281,86 +447,88 @@ Task *Music::localSongs() {
     });
 }
 
-QVariantList Music::parseLrc(const QString &lrc) {
-    static const QRegularExpression stamp(QStringLiteral(R"(\[(\d+):(\d+(?:[.:]\d+)?)\])"));
-    QList<QPair<double, QString>> lines;
-    for (const auto &raw : lrc.split(QLatin1Char('\n'))) {
-        auto it = stamp.globalMatch(raw);
-        QList<double> times;
-        qsizetype end = 0;
-        while (it.hasNext()) {
-            const auto m = it.next();
-            if (m.capturedStart() != end)
-                break;  // stamps only at the start of the line
-            QString seconds = m.captured(2);
-            seconds.replace(QLatin1Char(':'), QLatin1Char('.'));
-            times.append(m.captured(1).toInt() * 60 + seconds.toDouble());
-            end = m.capturedEnd();
-        }
-        if (times.isEmpty())
-            continue;
-        const auto text = raw.mid(end).trimmed();
-        for (const double t : times)
-            lines.append({t, text});
-    }
-    std::stable_sort(lines.begin(), lines.end(), [](const auto &a, const auto &b) { return a.first < b.first; });
-    QVariantList out;
-    for (const auto &[time, text] : lines)
-        out.append(QVariantMap{{"time", time}, {"text", text}});
-    return out;
-}
+QVariantList Music::parseLrc(const QString &lrc) { return lyrics::fromLrc(lrc); }
 
 Task *Music::lyrics(const QVariantMap &song, double duration) {
+    if (const auto kept = KeptSongs::instance()->lyricsOf(song.value("id").toString()); !kept.isEmpty())
+        return Task::resolved(kept);
+    return Task::run([song, duration]() -> QVariant { return lyricsNow(song, duration); });
+}
+
+QVariantMap Music::lyricsNow(const QVariantMap &song, double duration) {
+    auto found = lyricsAsFound(song, duration);
+    if (auto lines = found.value("synced").toList(); !lines.isEmpty()) {
+        lyrics::spell(lines);
+        found.insert("synced", lines);
+    }
+    return found;
+}
+
+QVariantMap Music::lyricsAsFound(const QVariantMap &song, double duration) {
     if (song.value("source").toString() == QLatin1String(":soundcloud"))
-        return Task::run([]() -> QVariant { return QVariantMap{{"found", false}}; });
-    if (song.value("source").toString() == ytm::Key)
-        return Task::run([song, duration]() -> QVariant {
-            const auto r = ytm::lyrics(song, duration);
-            const auto synced = parseLrc(r.value("lrc").toString());
-            return QVariantMap{{"found", r.value("found").toBool()},
-                               {"synced", synced},
-                               {"plain", synced.isEmpty() ? r.value("plain").toString() : QString()},
-                               {"instrumental", r.value("instrumental").toBool()},
-                               {"credit", r.value("source").toString()}};
-        });
+        return {{"found", false}};
+    if (song.value("source").toString() == ytm::Key) {
+        const auto r = ytm::lyrics(song, duration);
+        const auto words = r.value("lines").toList();
+        const auto synced = words.isEmpty() ? parseLrc(r.value("lrc").toString()) : words;
+        return {{"found", r.value("found").toBool()},
+                {"synced", synced},
+                {"plain", synced.isEmpty() ? r.value("plain").toString() : QString()},
+                {"instrumental", r.value("instrumental").toBool()},
+                {"credit", r.value("source").toString()}};
+    }
     const auto file = song.value("file").toString();
     const auto lrc = song.value("lrc").toString();
     const auto source = song.value("source").toString();
     const auto raw = song.value("raw").toMap();
-    return Task::run([file, lrc, source, raw]() -> QVariant {
-        // Your own first: the .lrc beside the file, then lyrics kept in it.
-        const auto ownText = [&]() -> QString {
-            if (!lrc.isEmpty()) {
-                QFile f(lrc);
-                if (f.open(QIODevice::ReadOnly))
-                    return QString::fromUtf8(f.readAll());
-            }
-            if (!file.isEmpty())
-                return local::readAudioTags(file, file.section(QLatin1Char('/'), -1), false).lyrics;
-            return {};
-        }();
-        if (!ownText.trimmed().isEmpty()) {
-            const auto synced = parseLrc(ownText);
-            return QVariantMap{{"found", true}, {"synced", synced}, {"plain", synced.isEmpty() ? ownText.trimmed() : QString()},
-                               {"instrumental", false}, {"own", true}};
+    // Your own first: the .lrc beside the file, then lyrics kept in it.
+    const auto ownText = [&]() -> QString {
+        if (!lrc.isEmpty()) {
+            QFile f(lrc);
+            if (f.open(QIODevice::ReadOnly))
+                return QString::fromUtf8(f.readAll());
         }
-        // The plugin the song came from, when it has lyrics.
-        if (!source.isEmpty()) {
-            if (const auto plugin = musicSource(source)) {
+        if (!file.isEmpty())
+            return local::readAudioTags(file, file.section(QLatin1Char('/'), -1), false).lyrics;
+        return {};
+    }();
+    if (!ownText.trimmed().isEmpty()) {
+        const auto synced = parseLrc(ownText);
+        return QVariantMap{{"found", true}, {"synced", synced}, {"plain", synced.isEmpty() ? ownText.trimmed() : QString()},
+                           {"instrumental", false}, {"own", true}};
+    }
+    // The plugin the song came from, when it has lyrics.
+    if (!source.isEmpty()) {
+        if (const auto plugin = musicSource(source)) {
+            try {
+                const auto o = musicCall(*plugin, QStringLiteral("lyricsOf"), {QJsonObject::fromVariantMap(raw)}, 20000).toObject();
+                const auto synced = parseLrc(o.value("synced").toString());
+                const auto plain = o.value("plain").toString().trimmed();
+                if (!synced.isEmpty() || !plain.isEmpty())
+                    return QVariantMap{{"found", true}, {"synced", synced}, {"plain", synced.isEmpty() ? plain : QString()},
+                                       {"instrumental", o.value("instrumental").toBool()}};
+            } catch (const Error &) {
+                // The extension does not supply lyrics for this track.
+            }
+            // Looked up by its name, as YouTube Music's are.
+            const auto artists = song.value("artists").toStringList();
+            const auto title = song.value("title").toString(), artist = artists.isEmpty() ? QString() : artists.first();
+            const double length = duration > 0 ? duration : song.value("duration").toDouble();
+            if (!title.isEmpty() && !artist.isEmpty() && length > 0) {
+                if (const auto words = lyrics::wordByWord(title, artist, length); !words.isEmpty())
+                    return QVariantMap{{"found", true}, {"synced", words.value("lines")}, {"credit", words.value("credit")}};
                 try {
-                    const auto o = musicCall(*plugin, QStringLiteral("lyricsOf"), {QJsonObject::fromVariantMap(raw)}, 20000).toObject();
-                    const auto synced = parseLrc(o.value("synced").toString());
-                    const auto plain = o.value("plain").toString().trimmed();
-                    if (!synced.isEmpty() || !plain.isEmpty())
-                        return QVariantMap{{"found", true}, {"synced", synced}, {"plain", synced.isEmpty() ? plain : QString()},
-                                           {"instrumental", o.value("instrumental").toBool()}};
+                    const auto r = lyrics::lrclib(title, artist, song.value("album").toString(), length);
+                    const auto synced = parseLrc(r.value("lrc").toString());
+                    if (!r.isEmpty())
+                        return QVariantMap{{"found", true}, {"synced", synced}, {"plain", synced.isEmpty() ? r.value("plain").toString() : QString()},
+                                           {"instrumental", r.value("instrumental").toBool()}, {"credit", r.value("source").toString()}};
                 } catch (const Error &) {
-                    // The extension does not supply lyrics for this track.
                 }
             }
         }
-        return QVariantMap{{"found", false}};
-    });
+    }
+    return QVariantMap{{"found", false}};
 }
 
 bool Music::soundCloudLoginAvailable() const { return !soundcloud::broker().isEmpty(); }
@@ -632,29 +800,34 @@ Task *Music::appRadio(const QVariantMap &song) {
 }
 
 Task *Music::streamOf(const QVariantMap &song, bool again) {
-    if (song.value("source").toString() == QLatin1String(":soundcloud"))
-        return Task::run([id = song.value("id").toString()]() -> QVariant { return soundcloud::stream(id); });
-    if (song.value("source").toString() == ytm::Key)
-        return Task::run([id = song.value("raw").toMap().value("videoId").toString(), again]() -> QVariant { return ytm::stream(id, again); });
+    // (Not one that is done already: who asks waits for it to say so.)
+    if (const auto kept = KeptSongs::instance()->streamOf(song.value("id").toString()); !again && !kept.isEmpty())
+        return Task::run([kept]() -> QVariant { return kept; });
+    return Task::run([song, again]() -> QVariant { return streamNow(song, again); });
+}
+
+QVariantMap Music::streamNow(const QVariantMap &song, bool again) {
     const auto key = song.value("source").toString();
     const auto raw = song.value("raw").toMap();
-    return Task::run([key, raw]() -> QVariant {
-        const auto result = musicCall(requireSource(key), QStringLiteral("streamOf"), {QJsonObject::fromVariantMap(raw)}, 30000);
-        const auto o = result.isString() ? QJsonObject{{"url", result.toString()}} : result.toObject();
-        const QUrl url(o.value("url").toString());
-        if (!url.isValid() || (url.scheme() != QLatin1String("https") && url.scheme() != QLatin1String("http")))
-            throw Error(QObject::tr("The extension gave no address to play this song from."));
-        return QVariantMap{{"url", url.toString()}, {"headers", o.value("headers").toObject().toVariantMap()}};
-    });
+    if (key == QLatin1String(":soundcloud"))
+        return soundcloud::stream(song.value("id").toString());
+    if (key == ytm::Key)
+        return ytm::stream(raw.value("videoId").toString(), again);
+    const auto result = musicCall(requireSource(key), QStringLiteral("streamOf"), {QJsonObject::fromVariantMap(raw)}, 30000);
+    const auto o = result.isString() ? QJsonObject{{"url", result.toString()}} : result.toObject();
+    const QUrl url(o.value("url").toString());
+    if (!url.isValid() || (url.scheme() != QLatin1String("https") && url.scheme() != QLatin1String("http")))
+        throw Error(QObject::tr("The extension gave no address to play this song from."));
+    return {{"url", url.toString()}, {"headers", o.value("headers").toObject().toVariantMap()}};
 }
 
 
 // YouTube Music ------------------------------------------------------------
 
 namespace {
-const QString kYtmSaved = QStringLiteral("music.ytmSaved");
 const QString kYtmHistory = QStringLiteral("music.ytmHistory");
 const QString kYtmSearches = QStringLiteral("music.ytmSearches");
+const QString kYtmMine = QStringLiteral("music.ytmMine");
 const QString kPicks = QStringLiteral("music.picks");
 
 QVariantList withoutId(QVariantList list, const QString &id) {
@@ -667,8 +840,59 @@ Task *Music::ytmHome(const QString &tab, const QString &next) {
     return Task::run([tab, next]() -> QVariant { return ytm::home(tab, next); });
 }
 
+Task *Music::ytmMine() const {
+    // The songs played most lately count most: a play halves in weight every
+    // two weeks.
+    const auto now = QDateTime::currentMSecsSinceEpoch();
+    struct Weight { double sum = 0; QVariantMap what; };
+    QHash<QString, Weight> artists;
+    QList<Weight> songs;
+    for (const auto &v : ytmHistory()) {
+        const auto song = v.toMap();
+        const double weight = std::max(1, song.value("plays").toInt()) * std::exp2(-double(now - song.value("playedAt").toLongLong()) / (14.0 * 864e5));
+        songs.append({weight, song});
+        for (const auto &a : song.value("artistLinks").toList()) {
+            const auto artist = a.toMap();
+            if (const auto id = artist.value("id").toString(); !id.isEmpty()) {
+                artists[id].sum += weight;
+                artists[id].what = artist;
+            }
+        }
+    }
+    // Artists kept in the library count too.
+    for (const auto &v : ytmSaved()) {
+        const auto item = v.toMap();
+        const auto id = item.value("raw").toMap().value("browseId").toString();
+        if (item.value("kind") != QLatin1String("artist") || id.isEmpty())
+            continue;
+        artists[id].sum += 3;
+        artists[id].what = {{"name", item.value("title")}, {"id", id}};
+    }
+    const auto best = [](QList<Weight> all, int most) {
+        std::sort(all.begin(), all.end(), [](const Weight &a, const Weight &b) { return a.sum > b.sum; });
+        QVariantList out;
+        for (const auto &w : std::as_const(all))
+            if (out.size() < most)
+                out.append(w.what);
+        return out;
+    };
+    return Task::run([songs = best(songs, 3), artists = best(artists.values(), 6)]() -> QVariant {
+        auto out = ytm::mine(songs, artists, [](const QVariantMap &some) { Task::report(some); });
+        out.insert("at", QDateTime::currentMSecsSinceEpoch());
+        if (!out.value("shelves").toList().isEmpty())
+            Database::setPref(kYtmMine, out);
+        return out;
+    });
+}
+
+QVariantMap Music::ytmMineKept() const { return Database::pref(kYtmMine).toMap(); }
+
 Task *Music::ytmExplore() {
     return Task::run([]() -> QVariant { return ytm::explore(); });
+}
+
+Task *Music::ytmVideo(const QVariantMap &song) {
+    return Task::run([song]() -> QVariant { return ytm::video(song); });
 }
 
 Task *Music::ytmOpen(const QVariantMap &item, const QString &next) {
@@ -677,7 +901,80 @@ Task *Music::ytmOpen(const QVariantMap &item, const QString &next) {
         raw.insert("kind", item.value("kind"));
     if (raw.value("title").toString().isEmpty())
         raw.insert("title", item.value("title"));
+    // The charts' country is the one picked last.
+    if (raw.value("country").toString().isEmpty())
+        raw.insert("country", Database::pref(QStringLiteral("setting.ytmCharts")));
     return Task::run([raw, next]() -> QVariant { return ytm::open(raw, next); });
+}
+
+Task *Music::playlistFrom(const QString &link) {
+    return Task::run([link = link.trimmed()]() -> QVariant {
+        static const Headers page{{"User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0"},
+                                  {"Accept-Language", "en"}};
+        QUrl url(link);
+        const auto on = [&](const char *site) {
+            const auto host = url.host().toLower(), name = QString::fromLatin1(site);
+            return host == name || host.endsWith(QLatin1Char('.') + name);
+        };
+        const auto ask = [&](const QUrl &from) {
+            const auto answer = Http::get(from, page, 20000);
+            if (!answer.ok())
+                throw Error(answer.status == 404 ? QObject::tr("That playlist is private or gone.") : QObject::tr("The playlist could not be read (error %1).").arg(answer.status));
+            return answer;
+        };
+        // A short link says where it leads.
+        if (on("spotify.link") || on("link.deezer.com") || on("deezer.page.link") || on("spotify.app.link"))
+            url = ask(url).finalUrl;
+        static const QRegularExpression spotify(QStringLiteral("/(playlist|album)/([A-Za-z0-9]+)")), deezer(QStringLiteral("/(playlist|album)/(\\d+)"));
+        QVariantMap found;
+        bool cut = false;
+        if (const auto m = spotify.match(url.path()); on("open.spotify.com") && m.hasMatch()) {
+            found = Playlists::fromSpotify(ask(QUrl(QStringLiteral("https://open.spotify.com/embed/%1/%2").arg(m.captured(1), m.captured(2)))).text());
+            // The page shows a hundred at most.
+            cut = m.captured(1) == QLatin1String("playlist") && found.value("songs").toList().size() == 100;
+        } else if (const auto d = deezer.match(url.path()); on("deezer.com") && d.hasMatch()) {
+            const auto address = QStringLiteral("https://api.deezer.com/%1/%2").arg(d.captured(1), d.captured(2));
+            const auto answer = ask(QUrl(address)).json().object();
+            if (answer.contains(QLatin1String("error")))
+                throw Error(QObject::tr("That playlist is private or gone."));
+            found = Playlists::fromDeezer(answer);
+            auto songs = found.value("songs").toList();
+            const int all = std::min(answer.value(QLatin1String("nb_tracks")).toInt(), 5000);
+            while (songs.size() < all) {
+                const auto more = Playlists::fromDeezer(ask(QUrl(QStringLiteral("%1/tracks?limit=100&index=%2").arg(address).arg(songs.size()))).json().object())
+                                      .value("songs").toList();
+                if (more.isEmpty())
+                    break;
+                songs += more;
+            }
+            found.insert("songs", songs);
+        } else if (on("music.apple.com")) {
+            found = Playlists::fromAppleMusic(ask(url).text());
+        } else if (const auto list = QUrlQuery(url).queryItemValue(QStringLiteral("list")); (on("youtube.com") || on("youtu.be")) && !list.isEmpty()) {
+            const QVariantMap raw{{"browseId", QString(QStringLiteral("VL") + list)}, {"kind", QStringLiteral("playlist")}};
+            found = ytm::open(raw, {});
+            auto songs = found.value("songs").toList();
+            auto next = found.value("next").toString();
+            for (int pages = 0; !next.isEmpty() && pages < 50; ++pages) {
+                const auto more = ytm::open(raw, next);
+                songs += more.value("songs").toList();
+                next = more.value("next").toString();
+            }
+            found.insert("songs", songs);
+        } else {
+            throw Error(QObject::tr("Playlists can come from YouTube, Spotify, Apple Music and Deezer."));
+        }
+        const auto songs = found.value("songs").toList();
+        if (songs.isEmpty())
+            throw Error(QObject::tr("That playlist is private or gone."));
+        auto title = found.value("title").toString().simplified().left(100);
+        if (title.isEmpty())
+            title = QStringLiteral("Playlist");
+        auto *lists = Playlists::instance();
+        QString id;
+        QMetaObject::invokeMethod(lists, [&] { id = lists->make(title, songs); }, Qt::BlockingQueuedConnection);
+        return QVariantMap{{"id", id}, {"title", title}, {"count", songs.size()}, {"cut", cut}};
+    });
 }
 
 Task *Music::ytmSearch(const QString &query, const QString &filter, const QString &next) {
@@ -728,11 +1025,23 @@ void Music::ytmSetSaved(const QVariantMap &item, bool saved) {
     Database::setPref(kYtmSaved, all);
     ++m_ytmRevision;
     emit ytmChanged();
+    auto raw = item.value("raw").toMap();
+    raw.insert("kind", item.value("kind"));
+    tellYtm(QStringLiteral("keep"), id, raw, saved);
 }
 
 void Music::played(const QVariantMap &song) {
-    if (song.value("source").toString() == ytm::Key)
-        ytmPlayed(song);
+    if (song.value("source").toString() != ytm::Key)
+        return;
+    ytmPlayed(song);
+    if (!ytm::signedIn() || !Database::pref(QStringLiteral("setting.ytmHistory"), true).toBool())
+        return;
+    runInBackground([video = song.value("raw").toMap().value("videoId").toString()] {
+        try {
+            ytm::remember(video);
+        } catch (const Error &) {
+        }
+    });
 }
 
 QVariantList Music::picks() const {

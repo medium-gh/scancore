@@ -90,6 +90,7 @@ MusicFeed {
         ].filter(e => e))
     }
     ActionMenu { id: tileMenu }
+    ActionMenu { id: personMenu }
 
     // ---------------------------------------------------------------- top
     Column {
@@ -104,6 +105,27 @@ MusicFeed {
                 tip: page.ytm ? qsTr("Search") : qsTr("Search every source")
                 Accessible.name: tip
                 onClicked: page.ytm ? ytmSearch.show() : search.show()
+            }
+            // YouTube Music's account: signs in, or whose it is.
+            RoundButton {
+                id: person
+                objectName: "ytmPerson"
+                readonly property var who: Music.ytmAccount
+                readonly property bool known: !!who.name
+                visible: page.ytm && (known || Router.canSignInYtm)
+                iconName: known ? "" : "user-round"
+                tip: known ? who.name : qsTr("Sign in")
+                Accessible.name: tip
+                onClicked: known ? personMenu.openAt(person, 0, person.height + 6, [
+                    { text: who.handle ? who.name + " · " + who.handle : who.name, enabled: false },
+                    { text: qsTr("Sign out"), icon: "log-out", run: () => { Music.ytmSignOut(); Router.toast(qsTr("Signed out"), "success") } }]) : Router.openYtmSignIn()
+                ProfileAvatar {
+                    visible: person.known
+                    anchors.fill: parent
+                    anchors.margins: 5
+                    url: person.who.picture || ""
+                    name: person.who.name || ""
+                }
             }
             RoundButton {
                 iconName: "sliders-horizontal"

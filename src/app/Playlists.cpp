@@ -409,6 +409,86 @@ bool Playlists::saveAs(const QString &id, const QUrl &file) const {
     return out.open(QIODevice::WriteOnly | QIODevice::Truncate) && out.write(bytes) == bytes.size();
 }
 
+QVariantMap Playlists::fromSpotify(const QString &page) {
+    static const QRegularExpression data(QStringLiteral("<script id=\"__NEXT_DATA__\"[^>]*>(.*?)</script>"), QRegularExpression::DotMatchesEverythingOption);
+    auto at = QJsonDocument::fromJson(data.match(page).captured(1).toUtf8()).object();
+    for (const auto *key : {"props", "pageProps", "state", "data", "entity"})
+        at = at.value(QLatin1String(key)).toObject();
+    QVariantList songs;
+    for (const auto &value : at.value(QLatin1String("trackList")).toArray()) {
+        const auto t = value.toObject();
+        const auto title = t.value(QLatin1String("title")).toString().trimmed();
+        auto artists = t.value(QLatin1String("subtitle")).toString();
+        artists.replace(QChar(0x00A0), QLatin1Char(' '));
+        if (!title.isEmpty())
+            songs.append(wanted(title, splitArtists(artists), {}, t.value(QLatin1String("duration")).toDouble() / 1000));
+    }
+    QString cover;
+    double most = 0;
+    for (const auto &value : at.value(QLatin1String("coverArt")).toObject().value(QLatin1String("sources")).toArray())
+        if (const double width = value.toObject().value(QLatin1String("width")).toDouble(); cover.isEmpty() || width > most) {
+            cover = value.toObject().value(QLatin1String("url")).toString();
+            most = width;
+        }
+    const auto title = at.value(QLatin1String("title")).toString();
+    return {{"title", title.isEmpty() ? at.value(QLatin1String("name")).toString() : title}, {"cover", cover}, {"songs", songs}};
+}
+
+QVariantMap Playlists::fromAppleMusic(const QString &page) {
+    static const QRegularExpression data(QStringLiteral("<script[^>]*id=\"?serialized-server-data\"?[^>]*>(.*?)</script>"),
+                                         QRegularExpression::DotMatchesEverythingOption);
+    const auto all = QJsonDocument::fromJson(data.match(page).captured(1).toUtf8());
+    const auto first = (all.isArray() ? all.array() : all.object().value(QLatin1String("data")).toArray()).at(0).toObject();
+    QString title, by;
+    QVariantList songs;
+    for (const auto &value : first.value(QLatin1String("data")).toObject().value(QLatin1String("sections")).toArray()) {
+        const auto section = value.toObject();
+        const auto kind = section.value(QLatin1String("itemKind")).toString();
+        for (const auto &i : section.value(QLatin1String("items")).toArray()) {
+            const auto item = i.toObject();
+            const auto nameOf = [&](QLatin1String links) { return item.value(links).toArray().at(0).toObject().value(QLatin1String("title")).toString(); };
+            const auto name = item.value(QLatin1String("title")).toString().trimmed();
+            if (kind == QLatin1String("containerDetailHeaderLockup")) {
+                title = name;
+                by = nameOf(QLatin1String("subtitleLinks"));
+            } else if (kind == QLatin1String("trackLockup") && !name.isEmpty()) {
+                auto artist = item.value(QLatin1String("artistName")).toString();
+                if (artist.isEmpty())
+                    artist = nameOf(QLatin1String("subtitleLinks"));
+                // An album says its artist once.
+                artist = artist.isEmpty() ? by : artist;
+                artist.replace(QLatin1String(" & "), QLatin1String(", "));
+                auto song = wanted(name, splitArtists(artist), nameOf(QLatin1String("tertiaryLinks")), item.value(QLatin1String("duration")).toDouble() / 1000);
+                // Its picture's address leaves the size and format open.
+                auto cover = item.value(QLatin1String("artwork")).toObject().value(QLatin1String("dictionary")).toObject().value(QLatin1String("url")).toString();
+                cover.replace(QLatin1String("{w}x{h}{c}.{f}"), QLatin1String("500x500bb.jpg")).replace(QLatin1String("{w}x{h}bb.{f}"), QLatin1String("500x500bb.jpg"));
+                if (cover.startsWith(QLatin1String("https://")) && !cover.contains(QLatin1Char('{')))
+                    song.insert("cover", cover);
+                songs.append(song);
+            }
+        }
+    }
+    return {{"title", title}, {"songs", songs}};
+}
+
+QVariantMap Playlists::fromDeezer(const QJsonObject &answer) {
+    QVariantList songs;
+    const auto list = answer.contains(QLatin1String("tracks")) ? answer.value(QLatin1String("tracks")).toObject() : answer;
+    for (const auto &value : list.value(QLatin1String("data")).toArray()) {
+        const auto t = value.toObject();
+        const auto title = t.value(QLatin1String("title")).toString().trimmed();
+        if (title.isEmpty())
+            continue;
+        const auto album = t.value(QLatin1String("album")).toObject();
+        auto song = wanted(title, {t.value(QLatin1String("artist")).toObject().value(QLatin1String("name")).toString()},
+                           album.value(QLatin1String("title")).toString(), t.value(QLatin1String("duration")).toDouble());
+        if (const auto cover = album.value(QLatin1String("cover_big")).toString(); !cover.isEmpty())
+            song.insert("cover", cover);
+        songs.append(song);
+    }
+    return {{"title", answer.value(QLatin1String("title")).toString()}, {"cover", answer.value(QLatin1String("picture_big")).toString()}, {"songs", songs}};
+}
+
 Task *Playlists::openFile(const QUrl &file) {
     return Task::run([this, file]() -> QVariant {
         const auto path = file.isLocalFile() ? file.toLocalFile() : file.toString();

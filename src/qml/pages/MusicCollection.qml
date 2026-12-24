@@ -43,6 +43,15 @@ Item {
         })
     }
 
+    // The charts of another country; what is there stays until they are.
+    property var placeTask: null
+    function chartsOf(place) {
+        const t = Music.appOpen(Object.assign({}, item, { raw: Object.assign({}, item.raw, { country: place }) }), "")
+        placeTask = t
+        t.finished.connect(() => { if (page.placeTask === t) { page.task = t; App.setSetting("ytmCharts", place) } })
+        t.failed.connect(e => { if (page.placeTask === t) { Router.toast(e, "error"); places.value = ""; places.value = Qt.binding(() => page.info ? page.info.place || "" : "") } })
+    }
+
     readonly property var save: ytm && info ? info.save : null
     readonly property bool saved: { App.dependOn(Music.ytmRevision); return !!save && Music.ytmIsSaved(save.id) }
     function toggleSaved() {
@@ -239,6 +248,23 @@ Item {
                         font.family: Theme.fontSans
                         font.pixelSize: Theme.textMd
                         elide: Text.ElideRight
+                    }
+                    Row {
+                        visible: places.count > 0
+                        topPadding: 4
+                        spacing: 12
+                        Select {
+                            id: places
+                            title: qsTr("Country")
+                            model: page.info && page.info.places ? page.info.places : []
+                            value: page.info ? page.info.place || "" : ""
+                            onPicked: (v) => page.chartsOf(v)
+                        }
+                        Spinner {
+                            anchors.verticalCenter: places.verticalCenter
+                            size: 18
+                            visible: !!page.placeTask && page.placeTask.loading
+                        }
                     }
                     Text {
                         id: blurb
@@ -451,6 +477,11 @@ Item {
                 tip: page.saved ? qsTr("Remove from library") : qsTr("Save to library")
                 Accessible.name: tip
                 onClicked: page.toggleSaved()
+            }
+            KeepButton {
+                visible: page.songs.length > 0 && !page.artist && !page.mood
+                anchors.verticalCenter: parent.verticalCenter
+                songs: page.songs
             }
             IconButton {
                 visible: page.songs.length > 0 && !page.artist && !page.mood

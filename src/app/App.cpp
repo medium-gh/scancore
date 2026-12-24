@@ -23,6 +23,7 @@
 #include "sources/catalogue/Tmdb.h"
 #include "core/Http.h"
 #include "core/ImageCache.h"
+#include "core/StreamRelay.h"
 #include "core/SyncExport.h"
 #include "extensions/ExtensionSource.h"
 #include "extensions/LineHost.h"
@@ -441,6 +442,8 @@ App::App(QObject *parent) : QObject(parent) {
     m_live = live;
     catalogue::tmdb::setFamilyOnly(Profiles::instance()->maturity() == profiles::Kids);
     profiles::setAskByDefault(platform::isTv());
+    if (platform::isTv())
+        video::StreamRelay::songLines = 1080;
     // The network's kind (metered, cellular) for "only on Wi-Fi" checks.
     QNetworkInformation::loadDefaultBackend();
     m_libraryTimer.setSingleShot(false);
@@ -1456,6 +1459,24 @@ void copyBackup(const QString &from, const QString &to) {
         throw Error(QObject::tr("Could not save the backup."));
 }
 
+// A Google session opens more than music: it stays on the device it was made
+// on, and no trace of it is left in the file.
+void leaveOutSignIns(const QString &path) {
+    const auto name = QUuid::createUuid().toString();
+    const auto cleanup = qScopeGuard([&] { QSqlDatabase::removeDatabase(name); });
+    auto db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), name);
+    db.setDatabaseName(path);
+    bool ok = db.open();
+    if (ok) {
+        QSqlQuery q(db);
+        ok = q.exec(QStringLiteral("PRAGMA journal_mode=DELETE")) && q.exec(QStringLiteral("PRAGMA secure_delete=ON"))
+             && q.exec(QStringLiteral("DELETE FROM prefs WHERE key='ytm.account'"));
+    }
+    db.close();
+    if (!ok)
+        throw Error(QStringLiteral("Could not create a temporary backup."));
+}
+
 QVariantMap validateBackup(const QString &path) {
     const auto version = Database::scalar(QStringLiteral("PRAGMA user_version")).toInt();
     const auto name = QUuid::createUuid().toString();
@@ -1659,6 +1680,7 @@ Task *App::exportBackup(const QUrl &file) {
         auto escaped = snapshot;
         escaped.replace(QLatin1Char('\''), QStringLiteral("''"));
         Database::exec(QStringLiteral("VACUUM INTO '%1'").arg(escaped));
+        leaveOutSignIns(snapshot);
         copyBackup(snapshot, path);
         return path;
     });

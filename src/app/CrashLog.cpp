@@ -45,6 +45,7 @@
 #include <unwind.h>
 #ifdef Q_OS_LINUX
 #include <dirent.h>
+#include <sys/prctl.h>
 #include <sys/syscall.h>
 #endif
 #endif
@@ -269,6 +270,55 @@ _Unwind_Reason_Code onFrame(_Unwind_Context *context, void *argument) {
     return _URC_NO_REASON;
 }
 
+#if defined(__aarch64__) && defined(__linux__)
+// Newer processors keep a signature in the upper bits of return addresses.
+uintptr_t plainAddress(uintptr_t address) {
+    register uintptr_t x30 __asm__("x30") = address;
+    __asm__("hint #7" : "+r"(x30)); // xpaclri; nothing on older ones
+    return x30;
+}
+#endif
+
+// The stack of the thread a signal stopped, from inside its handler.
+void walkFrom(Walk *walk, void *context) {
+#if defined(__aarch64__) && defined(__linux__)
+    // From where the signal stopped the thread: its registers, then the
+    // chain of frame records (x29) that arm64 builds keep. The unwinder
+    // cannot step out of a signal handler there, so Android's hang
+    // reports had the handler's frame alone (issue #40).
+    const auto &regs = static_cast<const ucontext_t *>(context)->uc_mcontext;
+    putFrame(walk, uintptr_t(regs.pc));
+    const auto lr = plainAddress(uintptr_t(regs.regs[30]));
+    if (lr)
+        putFrame(walk, lr);
+    auto fp = uintptr_t(regs.regs[29]);
+    const auto sp = uintptr_t(regs.sp);
+    // Only frame records on this stack, each above the last.
+    // An interrupted library may use x29 for something else. Read
+    // through the kernel so an unmapped address just ends the trace.
+    // (Not from /proc/self/mem: a released Android app may not open it,
+    // and its reports ended after two frames, issue #69.)
+    while (walk->frame < 64 && fp >= sp && fp - sp < 8 * 1024 * 1024 && fp % 16 == 0) {
+        uintptr_t record[2];
+        const iovec here{record, sizeof record}, there{reinterpret_cast<void *>(fp), sizeof record};
+        if (::syscall(SYS_process_vm_readv, ::getpid(), &here, 1ul, &there, 1ul, 0ul) != long(sizeof record))
+            break;
+        const auto next = record[0];
+        const auto ret = plainAddress(record[1]);
+        if (!ret)
+            break;
+        if (!(walk->frame == 2 && ret == lr))
+            putFrame(walk, ret);
+        if (next <= fp)
+            break;
+        fp = next;
+    }
+#else
+    Q_UNUSED(context)
+    _Unwind_Backtrace(onFrame, walk);
+#endif
+}
+
 struct sigaction g_old[32];
 const int kSignals[] = {SIGSEGV, SIGABRT, SIGBUS, SIGFPE, SIGILL};
 
@@ -295,10 +345,21 @@ void onSignal(int signal, siginfo_t *info, void *context) {
                 putHex(fd, uintptr_t(info->si_addr));
             }
             put(fd, "\n");
+#ifdef Q_OS_LINUX
+            // (The interface, the render thread, a worker, one of Android's.)
+            char name[17] = {};
+            if (::prctl(PR_GET_NAME, name) == 0) {
+                put(fd, "Thread: ");
+                put(fd, name);
+                put(fd, "\n");
+            }
+#endif
             putTail(fd);
             put(fd, "\nBacktrace:\n");
             Walk walk{fd, 0};
-            _Unwind_Backtrace(onFrame, &walk);
+            // (A jump to nowhere left the handler's own frame alone here: who
+            // jumped is in the registers.)
+            walkFrom(&walk, context);
             putLog(fd);
             ::close(fd);
         }
@@ -551,55 +612,11 @@ const int kStackSignal = SIGRTMIN + 5;
 const int kStackSignal = SIGUSR2;
 #endif
 
-#if defined(__aarch64__) && defined(__linux__)
-// Newer processors keep a signature in the upper bits of return addresses.
-uintptr_t plainAddress(uintptr_t address) {
-    register uintptr_t x30 __asm__("x30") = address;
-    __asm__("hint #7" : "+r"(x30)); // xpaclri; nothing on older ones
-    return x30;
-}
-#endif
-
 void onStackSignal(int, siginfo_t *, void *context) {
     const int fd = g_hangFd.load();
     if (fd >= 0) {
         Walk walk{fd, 0};
-#if defined(__aarch64__) && defined(__linux__)
-        // From where the signal stopped the thread: its registers, then the
-        // chain of frame records (x29) that arm64 builds keep. The unwinder
-        // cannot step out of a signal handler there, so Android's hang
-        // reports had the handler's frame alone (issue #40).
-        const auto &regs = static_cast<const ucontext_t *>(context)->uc_mcontext;
-        putFrame(&walk, uintptr_t(regs.pc));
-        const auto lr = plainAddress(uintptr_t(regs.regs[30]));
-        if (lr)
-            putFrame(&walk, lr);
-        auto fp = uintptr_t(regs.regs[29]);
-        const auto sp = uintptr_t(regs.sp);
-        // Only frame records on this stack, each above the last.
-        // An interrupted library may use x29 for something else. Read
-        // through the kernel so an unmapped address just ends the trace.
-        // (Not from /proc/self/mem: a released Android app may not open it,
-        // and its reports ended after two frames, issue #69.)
-        while (walk.frame < 64 && fp >= sp && fp - sp < 8 * 1024 * 1024 && fp % 16 == 0) {
-            uintptr_t record[2];
-            const iovec here{record, sizeof record}, there{reinterpret_cast<void *>(fp), sizeof record};
-            if (::syscall(SYS_process_vm_readv, ::getpid(), &here, 1ul, &there, 1ul, 0ul) != long(sizeof record))
-                break;
-            const auto next = record[0];
-            const auto ret = plainAddress(record[1]);
-            if (!ret)
-                break;
-            if (!(walk.frame == 2 && ret == lr))
-                putFrame(&walk, ret);
-            if (next <= fp)
-                break;
-            fp = next;
-        }
-#else
-        Q_UNUSED(context)
-        _Unwind_Backtrace(onFrame, &walk);
-#endif
+        walkFrom(&walk, context);
     }
     g_stackDone = true;
 }

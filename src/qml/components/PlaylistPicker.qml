@@ -39,9 +39,22 @@ SheetDialog {
         close()
         Router.toast(n > 0 ? qsTr("Added to %1").arg(playlist.title) : qsTr("In %1 already").arg(playlist.title), n > 0 ? "success" : "info")
     }
+    // A playlist elsewhere, from its link.
+    readonly property bool linked: naming && !renaming && /^https?:\/\/\S+$/i.test(name.text.trim())
+    function read(task) {
+        reading = task
+        task.finished.connect(r => {
+            picker.close()
+            if (songs.length) Playlists.add(r.id, songs)
+            Router.openPlaylist(r)
+            if (r.cut) Router.toast(qsTr("Its page shows the first 100 songs only"), "info")
+        })
+        task.failed.connect(e => { if (e !== "Cancelled") Router.toast(e, "error") })
+    }
     function done() {
         const title = name.text.trim()
         if (!title) return
+        if (linked) { read(Music.playlistFrom(title)); return }
         if (renaming) { Playlists.rename(renaming, title); close(); return }
         const id = Playlists.make(title, songs)
         close()
@@ -55,7 +68,7 @@ SheetDialog {
         id: name
         visible: picker.naming
         width: parent.width
-        placeholder: qsTr("Name")
+        placeholder: picker.renaming ? qsTr("Name") : qsTr("Name, or a playlist's link")
         onAccepted: picker.done()
     }
     Column {
@@ -147,10 +160,7 @@ SheetDialog {
             fileMode: FileDialog.OpenFile
             nameFilters: [qsTr("Playlists") + " (*.csv *.m3u *.m3u8 *.txt)", qsTr("All files") + " (*)"]
             onAccepted: {
-                const task = Playlists.openFile(selectedFile)
-                picker.reading = task
-                task.finished.connect(r => { picker.close(); Router.openPlaylist(r) })
-                task.failed.connect(e => Router.toast(e, "error"))
+                picker.read(Playlists.openFile(selectedFile))
             }
         }
     }
@@ -168,8 +178,8 @@ SheetDialog {
         ScButton {
             visible: picker.naming
             variant: "primary"
-            enabled: name.text.trim().length > 0
-            text: picker.renaming ? qsTr("Rename") : qsTr("Create")
+            enabled: name.text.trim().length > 0 && !(picker.reading && picker.reading.loading)
+            text: picker.renaming ? qsTr("Rename") : picker.reading && picker.reading.loading ? qsTr("Reading…") : picker.linked ? qsTr("Import") : qsTr("Create")
             onClicked: picker.done()
         }
     ]

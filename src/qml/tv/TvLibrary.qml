@@ -66,6 +66,8 @@ TvStage {
     }
     function card(e) {
         const anime = e.media === "anime"
+        if (e.members) return { key: e.id, title: e.title, poster: e.cover, referer: e.referer, badge: qsTr("%1 in one").arg(e.members.length), badgeDone: false,
+                                fresh: e.unread || e.newUnits || 0, progress: Seasons.share(e), sub: Seasons.subtitle(e), entry: e }
         const done = (e.category || "") === "completed"
         const unit = e.unitNumber ? (anime ? "E" : qsTr("Ch. ")) + e.unitNumber : ""
         const total = (e.extra || {}).episodes || e.knownUnits || 0
@@ -76,7 +78,14 @@ TvStage {
                  sub: done ? qsTr("Finished") : total > 0 && unit ? qsTr("%1 of %2").arg(unit).arg(total) : unit,
                  entry: e }
     }
-    readonly property var cards: entries.map(card)
+    readonly property var cards: Seasons.gather(entries).map(card)
+    // Several in one: which of them.
+    function open(e) {
+        if (!e.members) { Router.openSeries(e, null); return }
+        tv?.ask({ kicker: qsTr("Library"), title: e.title, selected: Seasons.current(e.members).id,
+                  options: e.members.map(m => ({ value: m.id, label: m.title, detail: Seasons.subtitle(m) })),
+                  onPick: (id) => Router.openSeries(e.members.find(m => m.id === id), null) })
+    }
 
     // ------------------------------------------------------------ focus
     // "kinds", "sort", "lists" or "grid".
@@ -275,7 +284,7 @@ TvStage {
             transform: Translate { y: library.lift(140) }
             onActiveFocusChanged: if (activeFocus) library.zone = "grid"
             onLeaving: (direction) => { library.zone = "lists"; library.focusIn() }
-            onOpened: (item) => Router.openSeries(item.entry, null)
+            onOpened: (item) => library.open(item.entry)
             menus: true
             onMenu: (item) => library.tv?.titleMenu(item)
         }

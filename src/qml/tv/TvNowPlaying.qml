@@ -22,25 +22,56 @@ TvStage {
         App.setSetting("tvMusicSide", which === "related" ? "queue" : which)
         if (which === "related") loadRelated()
     }
-    onSongChanged: { if (!song && tv && tv.page === page) tv.back(); else if (side === "related") loadRelated(); if (video) showVideo(false) }
+    onSongChanged: { if (!song && tv && tv.page === page) tv.back(); else if (side === "related") loadRelated(); video = false }
 
     // ------------------------------------------------------------ playing
     property bool video: false
     property real videoFrom: 0
-    readonly property var videoPlayer: video && picture.item ? picture.item.player : null
+    // The song plays on, on its own page, until the video has a picture.
+    property bool videoReady: false
+    property bool pausedMeanwhile: false
+    onVideoChanged: if (!video) videoReady = false
+    readonly property var videoPlayer: videoReady && picture.item ? picture.item.player : null
+    function videoMoved() {
+        const p = picture.item ? picture.item.player : null
+        if (!p || !video) return
+        if (!videoReady && p.loaded && !p.buffering) {
+            const at = AudioPlayer.position
+            if (pausedMeanwhile) p.paused = true
+            AudioPlayer.pause()
+            if (Math.abs(p.position - at) > 1) p.seek(at)
+            videoReady = true
+            go("buttons")
+        } else if (videoReady && p.ended) {
+            if (MusicQueue.repeat === "one") { p.seek(0); p.paused = false }
+            else if (MusicQueue.hasNext) MusicQueue.next()
+        }
+    }
+    Connections {
+        target: picture.item ? picture.item.player : null
+        ignoreUnknownSignals: true
+        function onLoadedChanged() { page.videoMoved() }
+        function onBufferingChanged() { page.videoMoved() }
+        function onEndedChanged() { page.videoMoved() }
+    }
     readonly property real playedAt: videoPlayer ? videoPlayer.position : AudioPlayer.position
     readonly property real duration: videoPlayer ? videoPlayer.duration : AudioPlayer.duration
     readonly property bool paused: videoPlayer ? videoPlayer.paused || videoPlayer.ended : AudioPlayer.paused
     function seek(t) { if (videoPlayer) videoPlayer.seek(t); else AudioPlayer.seek(t) }
-    function toggle() { if (videoPlayer) videoPlayer.togglePause(); else AudioPlayer.toggle() }
+    function toggle() {
+        if (videoPlayer) { videoPlayer.togglePause(); return }
+        pausedMeanwhile = !AudioPlayer.paused
+        AudioPlayer.toggle()
+    }
     // The song's own video from the same moment, and back.
+    readonly property SongVideo clip: SongVideo { song: page.song }
     function showVideo(on) {
-        if (on === video || on && !(song && song.video)) return
-        if (on) { videoFrom = AudioPlayer.position; AudioPlayer.pause(); video = true; go("buttons"); return }
-        const at = videoPlayer ? videoPlayer.position : AudioPlayer.position
+        if (on === video || on && !clip.can) return
+        if (on && !clip.url) { clip.ask(() => page.showVideo(true)); return }
+        if (on) { videoFrom = AudioPlayer.position; pausedMeanwhile = false; video = true; return }
+        const p = videoPlayer, at = p ? p.position : 0
         video = false
-        AudioPlayer.seek(at)
-        AudioPlayer.play()
+        if (p) { AudioPlayer.seek(at); AudioPlayer.play() }
     }
     readonly property bool saved: { App.dependOn(Music.libraryRevision); return !!song && Music.isSaved(song.id) }
 
@@ -122,7 +153,7 @@ TvStage {
     function wake() { awake = true; rest.restart() }
     Timer {
         id: rest
-        interval: page.video ? 5000 : 15000
+        interval: page.videoReady ? 5000 : 15000
         running: page.visible
         onTriggered: {
             if (page.paused || page.scrubbing || page.zone === "side" || !page.tv || page.tv.page !== page || !page.activeFocus) { restart(); return }
@@ -150,7 +181,7 @@ TvStage {
     // ---------------------------------------------------------------- song
     Item {
         anchors.fill: parent
-        visible: !page.video
+        visible: !page.videoReady
         opacity: page.rise(0)
         Cover {
             x: 120
@@ -234,6 +265,8 @@ TvStage {
     }
     Loader {
         id: picture
+        // Beside the screen until it has something to show.
+        x: page.videoReady ? 0 : -2 * page.width
         // At the screen's own size, not the canvas's.
         width: page.tv ? page.tv.width : page.width
         height: page.tv ? page.tv.height : page.height
@@ -241,13 +274,16 @@ TvStage {
         transformOrigin: Item.TopLeft
         active: page.video
         sourceComponent: NativePlayer {
-            url: page.song ? page.song.video : ""
+            url: page.clip.url
             startAt: page.videoFrom
-            chromeShown: false
+            ownControls: false
+            quiet: !page.videoReady
+            // One that will not play gives the song back.
+            onFailed: (message) => { Router.toast(message, "error"); page.showVideo(false) }
         }
     }
     Rectangle {
-        visible: page.video
+        visible: page.videoReady
         anchors.bottom: parent.bottom
         width: parent.width
         height: 520
@@ -261,9 +297,9 @@ TvStage {
     Column {
         x: 120
         y: 640
-        width: page.video ? 1400 : 760
-        visible: !page.video || controls.opacity > 0
-        opacity: page.rise(60) * (page.video ? controls.opacity : 1)
+        width: page.videoReady ? 1400 : 760
+        visible: !page.videoReady || controls.opacity > 0
+        opacity: page.rise(60) * (page.videoReady ? controls.opacity : 1)
         transform: Translate { y: page.lift(60) }
         Text {
             width: parent.width
@@ -369,8 +405,8 @@ TvStage {
             y: 876
             spacing: 12
             TvButton { id: saveButton; visible: !page.cloud; icon: "heart"; kind: "plain"; on: page.saved; Accessible.name: page.saved ? qsTr("Remove from library") : qsTr("Save to library"); onActiveFocusChanged: if (activeFocus) page.button = 5; onActivated: Music.setSaved(page.song, !page.saved) }
-            TvButton { id: lyricsButton; visible: !page.cloud && !page.video; icon: "mic-vocal"; kind: "plain"; on: page.shownSide === "lyrics"; Accessible.name: qsTr("Lyrics"); onActiveFocusChanged: if (activeFocus) page.button = 6; onActivated: page.show("lyrics") }
-            TvButton { id: queueButton; visible: !page.video; icon: "list-music"; kind: "plain"; on: page.shownSide === "queue"; Accessible.name: qsTr("Up next"); onActiveFocusChanged: if (activeFocus) page.button = 7; onActivated: page.show("queue") }
+            TvButton { id: lyricsButton; visible: !page.cloud && !page.videoReady; icon: "mic-vocal"; kind: "plain"; on: page.shownSide === "lyrics"; Accessible.name: qsTr("Lyrics"); onActiveFocusChanged: if (activeFocus) page.button = 6; onActivated: page.show("lyrics") }
+            TvButton { id: queueButton; visible: !page.videoReady; icon: "list-music"; kind: "plain"; on: page.shownSide === "queue"; Accessible.name: qsTr("Up next"); onActiveFocusChanged: if (activeFocus) page.button = 7; onActivated: page.show("queue") }
             TvButton {
                 id: moreButton
                 icon: "ellipsis"
@@ -378,9 +414,11 @@ TvStage {
                 Accessible.name: qsTr("More")
                 onActiveFocusChanged: if (activeFocus) page.button = 8
                 onActivated: page.tv.songMenu(page.song, [
+                    words.item && words.item.sheet.canSpell ? { label: words.item.sheet.spelled ? qsTr("Original letters") : qsTr("Latin letters"), icon: "type", run: () => words.item.sheet.toggleSpelled() } : null,
+                    words.item && words.item.sheet.canTranslate ? { label: words.item.sheet.translated ? qsTr("Original lyrics") : qsTr("Translate lyrics"), icon: "languages", run: () => words.item.sheet.toggleTranslated() } : null,
                     page.ytm ? { label: qsTr("Related"), icon: "sparkles", run: () => page.show("related") } : null,
                     page.video ? { label: qsTr("Back to the song"), icon: "music", run: () => page.showVideo(false) }
-                        : page.song.video ? { label: qsTr("Watch the video"), icon: "tv", run: () => page.showVideo(true) } : null,
+                        : page.clip.can ? { label: qsTr("Watch the video"), icon: "tv", run: () => page.showVideo(true) } : null,
                     { label: qsTr("Play from another source"), icon: "arrow-right-left", run: () => page.askFrom() }].filter(Boolean), true)
             }
         }

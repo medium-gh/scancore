@@ -1,9 +1,12 @@
 #include "YtMusic.h"
 
+#include "Lyrics.h"
 #include "core/Database.h"
 #include "core/Http.h"
 
 #include <QObject>
+#include <QCryptographicHash>
+#include <QDate>
 #include <QDateTime>
 #include <QHash>
 #include <QJsonArray>
@@ -11,6 +14,7 @@
 #include <QLocale>
 #include <QMutex>
 #include <QMutexLocker>
+#include <QRandomGenerator>
 #include <QRegularExpression>
 #include <QSet>
 #include <QUrl>
@@ -27,6 +31,9 @@ namespace {
 const QByteArray kWebAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0";
 const QString kWebVersion = QStringLiteral("1.20260707.12.00");
 const QString kMusic = QStringLiteral("https://music.youtube.com");
+const QString kCharts = QStringLiteral("FEmusic_charts");
+// A search's "Videos".
+const QString kVideos = QStringLiteral("EgWKAQIQAWoMEA4QChADEAQQCRAF");
 // YouTube's visionOS app, for playback: its links need no signature or "n"
 // solving and play whole. It needs a visitor id, asked for once.
 const QString kVisionVersion = QStringLiteral("1.02");
@@ -36,6 +43,14 @@ const QString kAndroidMusicVersion = QStringLiteral("7.27.52");
 struct Place {
     QString hl, gl;
 };
+
+QMutex sessionLock;
+Session session;
+
+Session current() {
+    QMutexLocker lock(&sessionLock);
+    return session;
+}
 
 Place place() {
     const QLocale l = QLocale::system();
@@ -367,6 +382,8 @@ QVariantMap fromListItem(const QJsonObject &r, const QVariantMap &fallback) {
         const auto albumId = b.albumId.isEmpty() ? fallback.value("albumId").toString() : b.albumId;
         const auto type = titleNav.videoType.isEmpty() ? overlay.videoType : titleNav.videoType;
         auto s = song(videoId, title, artists, album, albumId, cover, duration, isVideo(type, b.label == QLatin1String("Video")));
+        if (type == QLatin1String("MUSIC_VIDEO_TYPE_OMV"))
+            s.insert("official", true);
         const auto index = text(r.value(QLatin1String("index")));
         if (!index.isEmpty())
             s.insert("track", index.toInt());
@@ -497,17 +514,28 @@ QVariantMap moreOf(const QJsonValue &endpoint, const QString &title) {
 QMutex visitorLock;
 QString webVisitor;
 QString visionVisitor;
+// Whether a song played for it (see playerOf).
+bool visionProven = false;
+QMutex visitorAsk;
+const QString kPlaybackVisitor = QStringLiteral("ytm.playbackVisitor");
 
 QJsonObject post(const QString &base, const QString &endpoint, QJsonObject body, const QJsonObject &client,
-                 const Headers &headers, int timeoutMs = 20000) {
-    body.insert(QStringLiteral("context"), QJsonObject{{"client", client}});
+                 const Headers &headers, int timeoutMs = 20000, const QString &channel = {}) {
+    QJsonObject context{{"client", client}};
+    if (!channel.isEmpty())
+        context.insert(QStringLiteral("user"), QJsonObject{{"onBehalfOfUser", channel}});
+    body.insert(QStringLiteral("context"), context);
     Request req;
+    req.ownCookies = true;
     req.url = QUrl(base + QStringLiteral("/youtubei/v1/") + endpoint + QStringLiteral("?prettyPrint=false"));
     req.method = "POST";
     req.headers = headers;
     req.headers.append(qMakePair(QByteArray("Content-Type"), QByteArray("application/json")));
     req.body = QJsonDocument(body).toJson(QJsonDocument::Compact);
     req.timeoutMs = timeoutMs;
+    // (Asking changes nothing there, unlike a like or a playlist.)
+    static const QSet<QString> questions{"browse", "search", "next", "player", "visitor_id", "music/get_search_suggestions", "account/account_menu"};
+    req.repeatable = questions.contains(endpoint);
     req.guard = [](const QUrl &url) { return youtubeHost(url) ? QString() : QStringLiteral("Unexpected redirect."); };
     const auto response = Http::send(req);
     if (response.status == 429)
@@ -521,8 +549,9 @@ QJsonObject post(const QString &base, const QString &endpoint, QJsonObject body,
 // together; the first answer gives one.
 QJsonObject call(const QString &endpoint, const QJsonObject &body) {
     const auto where = place();
-    QString visitor;
-    {
+    const auto who = current();
+    QString visitor = who.visitor;
+    if (visitor.isEmpty()) {
         QMutexLocker lock(&visitorLock);
         visitor = webVisitor;
     }
@@ -538,7 +567,14 @@ QJsonObject call(const QString &endpoint, const QJsonObject &body) {
         client.insert(QStringLiteral("visitorData"), visitor);
         headers.append(qMakePair(QByteArray("X-Goog-Visitor-Id"), visitor.toLatin1()));
     }
-    const auto answer = post(kMusic, endpoint, body, client, headers);
+    if (!who.cookie.isEmpty()) {
+        headers.append(qMakePair(QByteArray("Cookie"), who.cookie));
+        headers.append(qMakePair(QByteArray("Authorization"), signature(who.cookie, QDateTime::currentSecsSinceEpoch())));
+        headers.append(qMakePair(QByteArray("X-Goog-AuthUser"), who.user.isEmpty() ? QByteArray("0") : who.user.toLatin1()));
+        if (!who.channel.isEmpty())
+            headers.append(qMakePair(QByteArray("X-Goog-PageId"), who.channel.toLatin1()));
+    }
+    const auto answer = post(kMusic, endpoint, body, client, headers, 20000, who.channel);
     if (visitor.isEmpty()) {
         const auto fresh = QUrl::fromPercentEncoding(dig(answer, u"responseContext.visitorData").toString().toLatin1());
         QMutexLocker lock(&visitorLock);
@@ -571,10 +607,16 @@ QJsonObject visionPost(const QString &endpoint, const QJsonObject &body, const Q
     return post(QStringLiteral("https://www.youtube.com"), endpoint, body, visionClient(visitor), headers, 15000);
 }
 
-QString visitorForPlayback(bool fresh) {
+// `refused`: the one that was turned away, so not that one.
+QString visitorForPlayback(const QString &refused) {
+    // One at a time: the others want the same answer.
+    QMutexLocker one(&visitorAsk);
     {
         QMutexLocker lock(&visitorLock);
-        if (!fresh && !visionVisitor.isEmpty())
+        // The one songs played for last time.
+        if (visionVisitor.isEmpty() && refused.isEmpty())
+            visionVisitor = Database::pref(kPlaybackVisitor).toString();
+        if (!visionVisitor.isEmpty() && visionVisitor != refused)
             return visionVisitor;
     }
     const auto answer = visionPost(QStringLiteral("visitor_id"), {}, QString());
@@ -583,6 +625,7 @@ QString visitorForPlayback(bool fresh) {
         throw Error(QObject::tr("YouTube Music didn't answer."));
     QMutexLocker lock(&visitorLock);
     visionVisitor = visitor;
+    visionProven = false;
     return visitor;
 }
 
@@ -711,6 +754,97 @@ QString cleanTitle(const QString &title) {
     return out.trimmed();
 }
 
+// The account ---------------------------------------------------------------
+
+namespace {
+
+QByteArray cookieNamed(const QByteArray &cookie, const QByteArray &name) {
+    for (const auto &part : cookie.split(';')) {
+        const auto one = part.trimmed();
+        if (one.size() > name.size() && one.startsWith(name) && one.at(name.size()) == '=')
+            return one.mid(name.size() + 1);
+    }
+    return {};
+}
+
+} // namespace
+
+bool holdsAccount(const QByteArray &cookie) {
+    return !cookieNamed(cookie, "SAPISID").isEmpty() || !cookieNamed(cookie, "__Secure-3PAPISID").isEmpty();
+}
+
+QByteArray signature(const QByteArray &cookie, qint64 time) {
+    const auto at = QByteArray::number(time);
+    const auto one = [&](const QByteArray &scheme, const QByteArray &id) {
+        const auto hash = QCryptographicHash::hash(at + ' ' + id + ' ' + kMusic.toLatin1(), QCryptographicHash::Sha1).toHex();
+        return scheme + ' ' + at + '_' + hash;
+    };
+    const auto third = cookieNamed(cookie, "__Secure-3PAPISID"), first = cookieNamed(cookie, "__Secure-1PAPISID");
+    auto plain = cookieNamed(cookie, "SAPISID");
+    if (plain.isEmpty())
+        plain = third;
+    if (plain.isEmpty())
+        return {};
+    auto out = one("SAPISIDHASH", plain);
+    if (!first.isEmpty())
+        out += ' ' + one("SAPISID1PHASH", first);
+    if (!third.isEmpty())
+        out += ' ' + one("SAPISID3PHASH", third);
+    return out;
+}
+
+std::optional<Session> pageSession(QString json) {
+    // An engine may give the text as a JSON string of its own.
+    if (json.startsWith(QLatin1Char('"')))
+        json = QJsonDocument::fromJson(('[' + json + ']').toUtf8()).array().at(0).toString();
+    const auto o = QJsonDocument::fromJson(json.toUtf8()).object();
+    // "channel||account" for a brand channel, "account||" for one's own.
+    const auto id = o.value(QLatin1String("id")).toString().split(QStringLiteral("||"));
+    if (!o.value(QLatin1String("in")).toBool() || id.first().isEmpty())
+        return std::nullopt;
+    Session out;
+    out.visitor = QUrl::fromPercentEncoding(o.value(QLatin1String("visitor")).toString().toLatin1());
+    if (id.size() > 1 && !id.at(1).isEmpty())
+        out.channel = id.first();
+    out.user = o.value(QLatin1String("user")).toString();
+    return out;
+}
+
+QByteArray cookieHeader(const QList<QNetworkCookie> &cookies) {
+    const auto host = QUrl(kMusic).host();
+    QByteArray out;
+    for (const auto &cookie : cookies) {
+        const auto domain = cookie.domain().toLower();
+        const bool ours = domain.isEmpty() || domain == host || domain == QLatin1String("youtube.com")
+                          || (domain.startsWith(QLatin1Char('.')) && (domain.mid(1) == host || host.endsWith(domain)));
+        if (!ours || cookie.value().isEmpty() || !(cookie.path().isEmpty() || cookie.path() == QLatin1String("/")))
+            continue;
+        if (!out.isEmpty())
+            out += "; ";
+        out += cookie.name() + '=' + cookie.value();
+    }
+    return out;
+}
+
+void setSession(const Session &next) {
+    QMutexLocker lock(&sessionLock);
+    session = holdsAccount(next.cookie) ? next : Session{};
+}
+
+bool signedIn() { return !current().cookie.isEmpty(); }
+
+QVariantMap account() {
+    const auto answer = call(QStringLiteral("account/account_menu"), {});
+    const auto header = dig(answer, u"actions.0.openPopupAction.popup.multiPageMenuRenderer.header.activeAccountHeaderRenderer").toObject();
+    const auto name = text(header.value(QLatin1String("accountName")));
+    if (name.isEmpty())
+        throw Error(QObject::tr("YouTube Music didn't accept the sign-in. Try again."), 401);
+    const auto pictures = dig(header, u"accountPhoto.thumbnails").toArray();
+    return {{"name", name},
+            {"handle", text(header.value(QLatin1String("channelHandle")))},
+            {"picture", pictures.isEmpty() ? QString() : pictures.last().toObject().value(QLatin1String("url")).toString()}};
+}
+
 // Home ----------------------------------------------------------------------
 
 QVariantMap home(const QString &params, const QString &continuation) {
@@ -742,6 +876,38 @@ QVariantMap home(const QString &params, const QString &continuation) {
 QVariantMap explore() {
     const auto answer = call(QStringLiteral("browse"), {{"browseId", "FEmusic_explore"}});
     return {{"shelves", shelvesOf(sectionList(answer).value(QLatin1String("contents")).toArray())}};
+}
+
+QVariantMap charts(const QString &country) {
+    const auto at = country.size() == 2 ? country.toUpper() : QStringLiteral("ZZ");
+    const auto answer = call(QStringLiteral("browse"),
+                             {{"browseId", kCharts}, {"params", "sgYPRkVtdXNpY19leHBsb3Jl"},
+                              {"formData", QJsonObject{{"selectedValues", QJsonArray{at}}}}});
+    // The countries that have charts, by name; the world's come first.
+    QVariantList places;
+    for (const auto &m : dig(answer, u"frameworkUpdates.entityBatchUpdate.mutations").toArray()) {
+        const auto code = dig(m.toObject(), u"payload.musicFormBooleanChoice.opaqueToken").toString();
+        if (code.size() != 2)
+            continue;
+        const auto name = code == QLatin1String("ZZ") ? QObject::tr("Global") : QLocale::territoryToString(QLocale::codeToTerritory(code));
+        places.append(QVariantMap{{"value", code}, {"label", name}});
+    }
+    std::sort(places.begin(), places.end(), [](const QVariant &a, const QVariant &b) {
+        const auto x = a.toMap(), y = b.toMap();
+        const bool world = x.value("value") == QLatin1String("ZZ");
+        if (world || y.value("value") == QLatin1String("ZZ"))
+            return world && x != y;
+        return x.value("label").toString().localeAwareCompare(y.value("label").toString()) < 0;
+    });
+    return {{"kind", QStringLiteral("page")},
+            {"title", text(dig(answer, u"header.musicHeaderRenderer.title"))},
+            {"subtitle", QString()},
+            {"description", QString()},
+            {"songs", QVariantList()},
+            {"tabs", QVariantList()},
+            {"shelves", shelvesOf(sectionList(answer).value(QLatin1String("contents")).toArray())},
+            {"place", at},
+            {"places", places}};
 }
 
 // Albums, artists, playlists ------------------------------------------------
@@ -786,6 +952,8 @@ QVariantMap open(const QVariantMap &raw, const QString &continuation) {
     const auto browseId = raw.value("browseId").toString();
     if (browseId.isEmpty())
         throw Error(QStringLiteral("Nothing to open."));
+    if (browseId == kCharts)
+        return charts(raw.value("country").toString());
     QJsonObject body{{"browseId", browseId}};
     if (const auto p = raw.value("params").toString(); !p.isEmpty())
         body.insert(QStringLiteral("params"), p);
@@ -1059,78 +1227,200 @@ QVariantMap related(const QString &videoId) {
     return {{"shelves", shelvesOf(sectionList(answer).value(QLatin1String("contents")).toArray())}};
 }
 
+// The account's library ------------------------------------------------------
+
+void like(const QString &videoId, bool on) {
+    if (videoId.isEmpty() || !signedIn())
+        return;
+    call(on ? QStringLiteral("like/like") : QStringLiteral("like/removelike"), {{"target", QJsonObject{{"videoId", videoId}}}});
+}
+
+void keep(const QVariantMap &raw, bool on) {
+    const auto id = raw.value("browseId").toString();
+    if (id.isEmpty() || !signedIn())
+        return;
+    if (raw.value("kind") == QLatin1String("artist")) {
+        call(on ? QStringLiteral("subscription/subscribe") : QStringLiteral("subscription/unsubscribe"), {{"channelIds", QJsonArray{id}}});
+        return;
+    }
+    // An album is kept as the playlist of its songs.
+    auto list = id.startsWith(QLatin1String("VL")) ? id.mid(2) : raw.value("playlistId").toString();
+    if (list.isEmpty())
+        list = open({{"browseId", id}, {"kind", raw.value("kind")}}, {}).value("playlistId").toString();
+    if (!list.isEmpty())
+        call(on ? QStringLiteral("like/like") : QStringLiteral("like/removelike"), {{"target", QJsonObject{{"playlistId", list}}}});
+}
+
+void remember(const QString &videoId) {
+    if (videoId.isEmpty() || !signedIn())
+        return;
+    const auto answer = call(QStringLiteral("player"), {{"videoId", videoId}});
+    QUrl url(dig(answer, u"playbackTracking.videostatsPlaybackUrl.baseUrl").toString());
+    // The account's cookies go to YouTube's own servers, nowhere else.
+    const auto theirs = [](const QUrl &u) {
+        return u.scheme() == QLatin1String("https") && (u.host() == QLatin1String("youtube.com") || u.host().endsWith(QLatin1String(".youtube.com")));
+    };
+    if (!theirs(url))
+        return;
+    static const QString letters = QStringLiteral("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_");
+    QString once;
+    for (int i = 0; i < 16; ++i)
+        once += letters.at(QRandomGenerator::global()->bounded(letters.size()));
+    QUrlQuery query(url);
+    for (const auto &p : {qMakePair(QStringLiteral("ver"), QStringLiteral("2")), qMakePair(QStringLiteral("c"), QStringLiteral("WEB_REMIX")), qMakePair(QStringLiteral("cpn"), once)}) {
+        query.removeAllQueryItems(p.first);
+        query.addQueryItem(p.first, p.second);
+    }
+    url.setQuery(query);
+    const auto who = current();
+    Request request;
+    request.url = url;
+    request.ownCookies = true;
+    request.headers = {{"User-Agent", kWebAgent}, {"Origin", kMusic.toLatin1()}, {"Referer", (kMusic + QLatin1Char('/')).toLatin1()}, {"Cookie", who.cookie},
+                       {"Authorization", signature(who.cookie, QDateTime::currentSecsSinceEpoch())}};
+    request.guard = [theirs](const QUrl &u) { return theirs(u) ? QString() : QStringLiteral("elsewhere"); };
+    Http::send(request);
+}
+
+QVariantMap library() {
+    QVariantList songs, items;
+    // Long lists come a hundred at a time; no more than a few thousand.
+    auto page = open({{"browseId", "VLLM"}, {"kind", "playlist"}}, {});
+    songs = page.value("songs").toList();
+    for (int i = 0; i < 40 && !page.value("next").toString().isEmpty() && !CancelScope::cancelled(); ++i) {
+        page = open({}, page.value("next").toString());
+        const auto more = page.value("songs").toList();
+        if (more.isEmpty())
+            break;
+        songs += more;
+    }
+    for (const auto *what : {"FEmusic_liked_playlists", "FEmusic_liked_albums", "FEmusic_library_corpus_artists"}) {
+        const auto list = sectionList(call(QStringLiteral("browse"), {{"browseId", QLatin1String(what)}}));
+        for (const auto &shelf : shelvesOf(list.value(QLatin1String("contents")).toArray())) {
+            auto part = shelf.toMap();
+            for (int i = 0; i < 20; ++i) {
+                for (const auto &v : part.value("items").toList()) {
+                    auto it = v.toMap();
+                    const auto id = it.value("raw").toMap().value("browseId").toString();
+                    // Its own "Liked music" and "New playlist" are not lists to keep.
+                    if (id.isEmpty() || id == QLatin1String("VLLM") || id == QLatin1String("VLSE"))
+                        continue;
+                    items.append(it);
+                }
+                const auto next = part.value("next").toString();
+                if (next.isEmpty() || CancelScope::cancelled())
+                    break;
+                const auto answer = call(QStringLiteral("browse"), {{"continuation", next}});
+                const auto grid = answer.value(QLatin1String("continuationContents")).toObject();
+                const auto o = grid.isEmpty() ? QJsonObject() : grid.begin().value().toObject();
+                part = {{"items", itemsOf(o.value(o.contains(QLatin1String("items")) ? QLatin1String("items") : QLatin1String("contents")).toArray())},
+                        {"next", nextOf(o)}};
+            }
+        }
+    }
+    return {{"songs", songs}, {"items", items}};
+}
+
+// Of the user's own ---------------------------------------------------------
+
+QVariantMap mine(const QVariantList &songs, const QVariantList &artists, const std::function<void(const QVariantMap &)> &so) {
+    QVariantList because, fresh, mixes, alike;
+    QSet<QString> seen;
+    const auto told = [&] {
+        QVariantList shelves;
+        const auto add = [&](const QString &title, const QVariantList &items, const QString &kind) {
+            if (items.size() >= 2)
+                shelves.append(QVariantMap{{"title", title}, {"subtitle", QString()}, {"kind", kind}, {"items", items}, {"wide", false}, {"more", QVariant()}});
+        };
+        add(QObject::tr("Your mixes"), mixes, QStringLiteral("items"));
+        add(QObject::tr("New from your artists"), fresh, QStringLiteral("items"));
+        shelves.append(because);
+        add(QObject::tr("Artists like yours"), alike, QStringLiteral("items"));
+        return QVariantMap{{"shelves", shelves}};
+    };
+    const auto step = [&](const auto &work) {
+        if (CancelScope::cancelled())
+            throw Error(QStringLiteral("Cancelled"), 499);
+        try {
+            work();
+        } catch (const Error &e) {
+            if (e.status() == 499)
+                throw;
+            return;
+        }
+        if (so)
+            so(told());
+    };
+    const auto once = [&](const QVariantMap &item) {
+        const auto id = item.value("id").toString();
+        if (id.isEmpty() || seen.contains(id))
+            return false;
+        seen.insert(id);
+        return true;
+    };
+    for (const auto &value : artists)
+        seen.insert(Key + QStringLiteral("|artist|") + value.toMap().value("id").toString());
+    for (const auto &value : artists) {
+        const auto artist = value.toMap();
+        step([&] {
+            const auto page = open({{"browseId", artist.value("id")}, {"kind", "artist"}}, {});
+            const auto name = page.value("title").toString();
+            const auto cover = page.value("cover").toString().isEmpty() ? page.value("banner") : page.value("cover");
+            if (const auto radio = page.value("radio").toMap(); !radio.value("playlistId").toString().isEmpty())
+                mixes.append(QVariantMap{{"kind", "mix"}, {"id", Key + QStringLiteral("|mix|") + radio.value("playlistId").toString()},
+                                         {"title", name}, {"subtitle", QObject::tr("Radio")}, {"cover", cover}, {"wide", false}, {"round", false},
+                                         {"source", Key}, {"sourceName", Name}, {"raw", radio}});
+            // An artist's albums and singles are listed the latest first.
+            const auto year = QDate::currentDate().year();
+            for (const auto &s : page.value("shelves").toList()) {
+                int taken = 0;
+                for (const auto &v : s.toMap().value("items").toList()) {
+                    const auto it = v.toMap();
+                    const auto kind = it.value("kind").toString(), line = it.value("subtitle").toString();
+                    if (kind == QLatin1String("artist") && alike.size() < 12 && once(it))
+                        alike.append(it);
+                    if ((kind != QLatin1String("album") && kind != QLatin1String("single")) || taken == 2
+                        || !(line.contains(QString::number(year)) || line.contains(QString::number(year - 1))) || !once(it))
+                        continue;
+                    ++taken;
+                    auto entry = it;
+                    // (One with and one without the strong words are one.)
+                    const auto twin = [&](const QVariant &f) { return f.toMap().value("title") == entry.value("title"); };
+                    if (std::any_of(fresh.cbegin(), fresh.cend(), twin))
+                        continue;
+                    entry.insert("subtitle", name + QStringLiteral(" · ") + line);
+                    fresh.append(entry);
+                }
+            }
+        });
+    }
+    for (const auto &value : songs) {
+        const auto song = value.toMap();
+        step([&] {
+            for (const auto &s : related(song.value("raw").toMap().value("videoId").toString()).value("shelves").toList()) {
+                auto shelf = s.toMap();
+                if (shelf.value("kind") != QLatin1String("songs"))
+                    continue;
+                QVariantList items;
+                for (const auto &v : shelf.value("items").toList())
+                    if (once(v.toMap()))
+                        items.append(v);
+                if (items.size() < 4)
+                    continue;
+                shelf.insert("items", items);
+                shelf.insert("title", QObject::tr("Because you played %1").arg(cleanTitle(song.value("title").toString())));
+                shelf.insert("subtitle", QString());
+                because.append(shelf);
+                break;
+            }
+        });
+    }
+    return told();
+}
+
 // Lyrics --------------------------------------------------------------------
 
 namespace {
-
-QString norm(const QString &s) {
-    QString out;
-    for (const auto c : s.normalized(QString::NormalizationForm_KD).toLower())
-        if (c.isLetterOrNumber())
-            out.append(c);
-    return out;
-}
-
-// Whether an answer is the song: its title and artist agree, and its length
-// is within a few seconds.
-bool fits(const QString &title, const QString &artist, double duration, const QString &theirTitle, const QString &theirArtist,
-          double theirDuration) {
-    const auto a = norm(cleanTitle(title)), b = norm(cleanTitle(theirTitle));
-    if (a.isEmpty() || b.isEmpty() || !(a.contains(b) || b.contains(a)))
-        return false;
-    const auto x = norm(artist), y = norm(theirArtist);
-    if (!x.isEmpty() && !y.isEmpty() && !(x.contains(y) || y.contains(x)))
-        return false;
-    return duration <= 0 || theirDuration <= 0 || std::abs(duration - theirDuration) <= 4;
-}
-
-QVariantMap lrclib(const QString &title, const QString &artist, const QString &album, double duration) {
-    const Headers headers{{"User-Agent", "SCANCORE (https://github.com/medium-gh/scancore)"}};
-    auto answerOf = [](const QJsonObject &o) -> QVariantMap {
-        const auto synced = o.value(QLatin1String("syncedLyrics")).toString();
-        const auto plain = o.value(QLatin1String("plainLyrics")).toString();
-        if (o.value(QLatin1String("instrumental")).toBool())
-            return {{"found", true}, {"instrumental", true}, {"source", QStringLiteral("LRCLIB")}};
-        if (synced.trimmed().isEmpty() && plain.trimmed().isEmpty())
-            return {};
-        return {{"found", true}, {"lrc", synced}, {"plain", synced.trimmed().isEmpty() ? plain : QString()}, {"source", QStringLiteral("LRCLIB")}};
-    };
-    QUrl get(QStringLiteral("https://lrclib.net/api/get"));
-    QUrlQuery q{{"track_name", cleanTitle(title)}, {"artist_name", artist}};
-    if (!album.isEmpty())
-        q.addQueryItem(QStringLiteral("album_name"), album);
-    if (duration > 0)
-        q.addQueryItem(QStringLiteral("duration"), QString::number(qRound(duration)));
-    get.setQuery(q);
-    const auto exact = Http::get(get, headers, 12000);
-    if (exact.ok()) {
-        const auto o = exact.json().object();
-        if (fits(title, artist, duration, o.value(QLatin1String("trackName")).toString(), o.value(QLatin1String("artistName")).toString(),
-                 o.value(QLatin1String("duration")).toDouble()))
-            if (const auto a = answerOf(o); !a.isEmpty())
-                return a;
-    }
-    QUrl search(QStringLiteral("https://lrclib.net/api/search"));
-    search.setQuery(QUrlQuery{{"track_name", cleanTitle(title)}, {"artist_name", artist}});
-    const auto found = Http::get(search, headers, 12000);
-    if (!found.ok())
-        return {};
-    QJsonObject best;
-    double gap = 1e9;
-    for (const auto &value : found.json().array()) {
-        const auto o = value.toObject();
-        const double d = o.value(QLatin1String("duration")).toDouble();
-        if (!fits(title, artist, duration, o.value(QLatin1String("trackName")).toString(), o.value(QLatin1String("artistName")).toString(), d))
-            continue;
-        // Synced ones first, then the closest length.
-        const double score = std::abs(d - duration) + (o.value(QLatin1String("syncedLyrics")).toString().isEmpty() ? 100 : 0);
-        if (score < gap) {
-            gap = score;
-            best = o;
-        }
-    }
-    return best.isEmpty() ? QVariantMap() : answerOf(best);
-}
 
 // YouTube Music's own timed lyrics (its Android app's), as LRC.
 QString timedLyrics(const QString &browseId) {
@@ -1174,7 +1464,10 @@ QVariantMap lyrics(const QVariantMap &song, double duration) {
             lyricsId = around(videoId).lyrics;
     } catch (const Error &) {
     }
-    // 1. YouTube Music's timed lyrics.
+    // 1. Word by word, where someone has timed them.
+    if (const auto words = lyrics::wordByWord(title, artist, duration); !words.isEmpty())
+        return {{"found", true}, {"lines", words.value("lines")}, {"source", words.value("credit")}};
+    // 2. YouTube Music's timed lyrics.
     if (!lyricsId.isEmpty()) {
         try {
             const auto lrc = timedLyrics(lyricsId);
@@ -1183,16 +1476,16 @@ QVariantMap lyrics(const QVariantMap &song, double duration) {
         } catch (const Error &) {
         }
     }
-    // 2. LRCLIB, checked against the song.
+    // 3. LRCLIB, checked against the song.
     if (!title.isEmpty() && !artist.isEmpty()) {
         try {
-            const auto found = lrclib(title, artist, song.value("album").toString(), duration);
+            const auto found = lyrics::lrclib(title, artist, song.value("album").toString(), duration);
             if (!found.isEmpty())
                 return found;
         } catch (const Error &) {
         }
     }
-    // 3. YouTube Music's plain text.
+    // 4. YouTube Music's plain text.
     if (!lyricsId.isEmpty()) {
         const auto answer = call(QStringLiteral("browse"), {{"browseId", lyricsId}});
         const auto shelfValue = find(answer, QStringLiteral("musicDescriptionShelfRenderer"));
@@ -1208,12 +1501,135 @@ QVariantMap lyrics(const QVariantMap &song, double duration) {
 namespace {
 QMutex streamLock;
 QHash<QString, QPair<qint64, QVariantMap>> streams;
-} // namespace
+// Whether the links in this answer are let through: to the end, since some
+// give the first megabyte and no more.
+bool linksWork(const QJsonObject &answer) {
+    for (const auto &value : dig(answer, u"streamingData.adaptiveFormats").toArray()) {
+        const auto format = value.toObject();
+        const auto url = format.value(QLatin1String("url")).toString();
+        const auto size = std::max<qint64>(format.value(QLatin1String("contentLength")).toString().toLongLong(), 2);
+        if (url.isEmpty() || QUrlQuery(QUrl(url)).hasQueryItem(QStringLiteral("n")))
+            continue;
+        Request first;
+        first.url = QUrl(url);
+        first.ownCookies = true;
+        first.headers = {{"User-Agent", kWebAgent}, {"Range", "bytes=" + QByteArray::number(size - 2) + '-' + QByteArray::number(size - 1)}};
+        first.timeoutMs = 8000;
+        first.repeatable = true;
+        first.addressBound = true;
+        try {
+            return Http::send(first).status != 403;
+        } catch (const Error &error) {
+            return error.status() != 403;
+        }
+    }
+    return true;
+}
 
-QVariantMap stream(const QString &videoId, bool again) {
+// What YouTube's player says of a video that plays. YouTube refuses (403)
+// most of every song to some visitor ids, so one is tried before it is kept.
+// `again`: a link did not play, so it is tried once more.
+QJsonObject playerOf(const QString &videoId, bool again = false) {
     static const QRegularExpression idPattern(QStringLiteral("^[A-Za-z0-9_-]{11}$"));
     if (!idPattern.match(videoId).hasMatch())
         throw Error(QObject::tr("This song can't be played."));
+    const QJsonObject body{{"videoId", videoId}, {"contentCheckOk", true}, {"racyCheckOk", true}};
+    QString refused;
+    for (int left = 6;; --left) {
+        const auto visitor = visitorForPlayback(refused);
+        const auto answer = visionPost(QStringLiteral("player"), body, visitor);
+        const auto status = dig(answer, u"playabilityStatus.status").toString();
+        const auto reason = dig(answer, u"playabilityStatus.reason").toString();
+        if (status != QLatin1String("OK")) {
+            // A bot check: someone new is let through.
+            if (left > 4 && reason.contains(QLatin1String("bot"), Qt::CaseInsensitive)) {
+                refused = visitor;
+                continue;
+            }
+            throw Error(reason.isEmpty() ? QObject::tr("This song can't be played.") : reason);
+        }
+        {
+            QMutexLocker lock(&visitorLock);
+            if (visionProven && visionVisitor == visitor && !again)
+                return answer;
+        }
+        if (linksWork(answer)) {
+            QMutexLocker lock(&visitorLock);
+            if (visionVisitor == visitor && !visionProven) {
+                visionProven = true;
+                lock.unlock();
+                Database::setPref(kPlaybackVisitor, visitor);
+            }
+            return answer;
+        }
+        if (left <= 1)
+            return answer;
+        refused = visitor;
+    }
+}
+
+// A title or name as its words alone: "NUMB (feat. X)" is "numb".
+QString wordsOf(const QString &t) {
+    static const QRegularExpression guests(QStringLiteral("[(\\[]?\\b(feat|ft)\\b.*$"), QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression other(QStringLiteral("[^\\p{L}\\p{N}]+"));
+    auto out = cleanTitle(t).normalized(QString::NormalizationForm_KD).toLower();
+    out.removeIf([](QChar c) { return c.isMark(); });
+    out.remove(guests);
+    return out.replace(other, QStringLiteral(" ")).trimmed();
+}
+
+} // namespace
+
+QString videoAmong(const QVariantList &videos, const QVariantMap &song) {
+    static const QRegularExpression apart(QStringLiteral("\\b(lyrics?|live|cover|karaoke|remix|reaction|slowed|sped|nightcore|8d|instrumental)\\b"),
+                                          QRegularExpression::CaseInsensitiveOption);
+    const auto title = wordsOf(song.value("title").toString());
+    QStringList artists;
+    for (const auto &a : song.value("artists").toStringList())
+        if (const auto w = wordsOf(a); !w.isEmpty())
+            artists.append(w);
+    if (title.isEmpty() || artists.isEmpty())
+        return {};
+    const bool plain = !song.value("title").toString().contains(apart);
+    QString other;
+    for (const auto &v : videos) {
+        const auto m = v.toMap();
+        const auto name = QLatin1Char(' ') + wordsOf(m.value("title").toString()) + QLatin1Char(' ');
+        const auto by = QLatin1Char(' ') + wordsOf(m.value("artists").toStringList().join(QLatin1Char(' '))) + QLatin1Char(' ');
+        // "Artist - Title", or the title under the artist's own name.
+        const bool same = std::any_of(artists.cbegin(), artists.cend(), [&](const QString &a) {
+            const auto one = QLatin1Char(' ') + a + QLatin1Char(' ');
+            if (name.trimmed() == title)
+                return by.contains(one);
+            return name.startsWith(one) && name.trimmed().endsWith(QLatin1Char(' ') + title);
+        });
+        if (!same || (plain && m.value("title").toString().contains(apart)))
+            continue;
+        const auto id = m.value("raw").toMap().value("videoId").toString();
+        if (m.value("official").toBool())
+            return id;
+        if (other.isEmpty())
+            other = id;
+    }
+    return other;
+}
+
+QVariantMap video(const QVariantMap &song) {
+    auto id = song.value("raw").toMap().value("videoId").toString();
+    if (!song.value("isVideo").toBool()) {
+        const auto asked = song.value("artists").toStringList().value(0) + QLatin1Char(' ') + song.value("title").toString();
+        id = videoAmong(search(asked.simplified(), kVideos, {}).value("items").toList(), song);
+        if (id.isEmpty())
+            throw Error(QObject::tr("This song has no video."));
+    }
+    // Picture and sound in one, in every size it has.
+    const auto url = dig(playerOf(id), u"streamingData.hlsManifestUrl").toString();
+    if (url.isEmpty())
+        throw Error(QObject::tr("This song has no video."));
+    return {{"id", id}, {"url", url}};
+}
+
+QVariantMap stream(const QString &videoId, bool again) {
     const auto now = QDateTime::currentSecsSinceEpoch();
     {
         QMutexLocker lock(&streamLock);
@@ -1223,18 +1639,7 @@ QVariantMap stream(const QString &videoId, bool again) {
         if (it != streams.constEnd() && it->first > now)
             return it->second;
     }
-    const QJsonObject body{{"videoId", videoId}, {"contentCheckOk", true}, {"racyCheckOk", true}};
-    auto answer = visionPost(QStringLiteral("player"), body, visitorForPlayback(false));
-    auto status = dig(answer, u"playabilityStatus.status").toString();
-    auto reason = dig(answer, u"playabilityStatus.reason").toString();
-    // A bot check: one fresh visitor id, one more try.
-    if (status != QLatin1String("OK") && reason.contains(QLatin1String("bot"), Qt::CaseInsensitive)) {
-        answer = visionPost(QStringLiteral("player"), body, visitorForPlayback(true));
-        status = dig(answer, u"playabilityStatus.status").toString();
-        reason = dig(answer, u"playabilityStatus.reason").toString();
-    }
-    if (status != QLatin1String("OK"))
-        throw Error(reason.isEmpty() ? QObject::tr("This song can't be played.") : reason);
+    const auto answer = playerOf(videoId, again);
     // The best audio that plays as it is (no "n" left to solve).
     QJsonObject best, plain;
     const auto better = [](const QJsonObject &f, const QJsonObject &than) {

@@ -6,6 +6,7 @@
 #include <QStringList>
 #include <QUrl>
 
+#include <atomic>
 #include <functional>
 
 namespace sc::video {
@@ -29,6 +30,12 @@ public:
     // Whether `url` is worth relaying: anything but files players read as
     // they are (.mp4, .mkv, ...), whose servers need nothing undone.
     static bool wanted(const QUrl &url);
+    // Whether `url` is a song's file on YouTube's servers. The relay passes
+    // it on in parts, each asked for again when it is refused or stuck.
+    static bool song(const QUrl &url);
+    // The most lines a song's video is played in: a TV shows it on all of
+    // its screen, everything else in the player.
+    inline static std::atomic<int> songLines = 720;
 };
 
 // What an address in a playlist names: another playlist, a part to undress,

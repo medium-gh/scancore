@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.28)
 
 project(SCANCORE
-    VERSION 4.0.1
+    VERSION 4.1.0
     DESCRIPTION "Read comics and novels and watch anime, entirely on your own machine"
     HOMEPAGE_URL "https://github.com/medium-gh/scancore"
     LANGUAGES C CXX)
@@ -47,6 +47,10 @@ set(SCANCORE_SHIKIMORI_CLIENT_ID "" CACHE STRING "Shikimori OAuth application id
 set(SCANCORE_SHIKIMORI_CLIENT_SECRET "" CACHE STRING "Shikimori OAuth application secret, for tracking")
 set(SCANCORE_MANGABAKA_CLIENT_ID "$ENV{SCANCORE_MANGABAKA_CLIENT_ID}" CACHE STRING "MangaBaka OAuth client id (public, PKCE), for tracking")
 set(SCANCORE_SIMKL_CLIENT_ID "$ENV{SCANCORE_SIMKL_CLIENT_ID}" CACHE STRING "Simkl API client id, for tracking")
+# Last.fm (songs played, told to it): its API key and secret, both shipped,
+# as it asks of apps. Empty hides it; ListenBrainz needs neither.
+set(SCANCORE_LASTFM_KEY "$ENV{SCANCORE_LASTFM_KEY}" CACHE STRING "Last.fm API key, for scrobbling")
+set(SCANCORE_LASTFM_SECRET "$ENV{SCANCORE_LASTFM_SECRET}" CACHE STRING "Last.fm API secret, for scrobbling")
 # TMDB: search and details for TV shows and movies. Empty hides them.
 set(SCANCORE_TMDB_API_KEY "$ENV{SCANCORE_TMDB_API_KEY}" CACHE STRING "TMDB API key, for TV and movie search")
 

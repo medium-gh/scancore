@@ -363,6 +363,14 @@
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:exported="false" />
 
+        <!-- Google's sign-in for YouTube Music. -->
+        <activity
+            android:name="com.mediumdev.scancore.SignIn"
+            android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+            android:excludeFromRecents="true"
+            android:exported="false" />
+
         <!-- The home-screen widget: Continue, and new chapters. -->
         <receiver
             android:name="com.mediumdev.scancore.HomeWidget"

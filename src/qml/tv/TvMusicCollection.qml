@@ -69,6 +69,15 @@ TvStage {
         return { key: key, title: it.title, sub: song ? (it.artists || []).join(", ") : it.subtitle || "", poster: it.cover || "", round: !!it.round || it.kind === "artist", song: song ? it : null, item: it }
     }
 
+    // The charts of another country; what is there stays until they are.
+    property var placeTask: null
+    function chartsOf(place) {
+        const t = Music.appOpen(Object.assign({}, item, { raw: Object.assign({}, item.raw, { country: place }) }), "")
+        placeTask = t
+        t.finished.connect(() => { if (page.placeTask === t) { page.task = t; App.setSetting("ytmCharts", place) } })
+        t.failed.connect(e => { if (page.placeTask === t) Router.toast(e, "error") })
+    }
+
     readonly property var save: ytm && info ? info.save : null
     readonly property bool saved: { App.dependOn(Music.ytmRevision); return !!save && Music.ytmIsSaved(save.id) }
     function toggleSaved() {
@@ -97,7 +106,7 @@ TvStage {
     // "buttons", "tabs", "parts" or "list".
     property string zone: "buttons"
     property int button: 0
-    readonly property var stops: [playButton, shuffleButton, radioButton, saveButton].filter(b => b.visible)
+    readonly property var stops: [placeButton, playButton, shuffleButton, radioButton, saveButton, keepButton].filter(b => b.visible)
     function focusIn() {
         if (zone === "buttons" && !stops.length) zone = "list"
         if (zone === "list" && !list.length && !cards.length) zone = failed ? "again" : stops.length ? "buttons" : "wait"
@@ -193,11 +202,28 @@ TvStage {
         Item { width: 1; height: 28 }
         Row {
             spacing: 12
+            TvButton {
+                id: placeButton
+                readonly property var places: page.info && page.info.places ? page.info.places : []
+                visible: places.length > 0
+                text: visible ? (places.find(p => p.value === page.info.place) || places[0]).label : ""
+                icon: "globe"
+                onActivated: page.tv.ask({ kicker: page.info.title, title: qsTr("Country"), selected: page.info.place, options: places, onPick: (v) => page.chartsOf(v) })
+            }
             TvButton { id: playButton; visible: page.songs.length > 0; text: qsTr("Play"); icon: "play"; kind: "primary"; onActivated: MusicQueue.playList(page.songs, 0, page.item) }
             TvButton { id: shuffleButton; visible: page.songs.length > 1 || page.round && page.ytm && !!page.info && !!page.info.shuffle; icon: "shuffle"; Accessible.name: qsTr("Shuffle"); onActivated: page.shuffleAll() }
             TvButton { id: radioButton; visible: page.hasRadio; icon: "radio"; Accessible.name: qsTr("Radio"); onActivated: page.startRadio() }
             TvButton { id: saveButton; visible: !!page.save; on: page.saved; icon: page.round ? (page.saved ? "user-check" : "user-plus") : page.saved ? "bookmark-check" : "bookmark-plus"
                        Accessible.name: page.saved ? qsTr("Remove from library") : qsTr("Save to library"); onActivated: page.toggleSaved() }
+            TvButton {
+                id: keepButton
+                readonly property string kept: { App.dependOn(KeptSongs.revision); return KeptSongs.stateOfAll(page.songs) }
+                visible: page.songs.length > 0 && !page.round && !page.people && page.songs.some(s => KeptSongs.can(s))
+                on: kept === "kept"
+                icon: kept === "kept" ? "check" : kept ? "loader-circle" : "download"
+                Accessible.name: kept === "kept" ? qsTr("Remove downloads") : kept ? qsTr("Stop downloading") : qsTr("Download")
+                onActivated: kept ? KeptSongs.drop(page.songs.filter(s => kept === "kept" || KeptSongs.stateOf(s.id) !== "kept").map(s => s.id)) : KeptSongs.keep(page.songs)
+            }
         }
     }
 

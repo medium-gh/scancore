@@ -15,6 +15,7 @@
 #include "app/Presence.h"
 #include "app/CrashLog.h"
 #include "app/HomeWidget.h"
+#include "app/KeptSongs.h"
 #include "app/Library.h"
 #include "app/Notifications.h"
 #include "app/Playlists.h"
@@ -368,7 +369,7 @@ void openStorage() {
                 id IN (SELECT series_id FROM progress GROUP BY series_id ORDER BY MAX(updated_at) DESC LIMIT 200)))"));
         for (const auto &row : rows)
             urls.append(row.toMap().value(QStringLiteral("cover")).toString());
-        return urls;
+        return urls + KeptSongs::covers();
     });
     registerPdf();
 #ifdef SCANCORE_MAL_CLIENT_ID

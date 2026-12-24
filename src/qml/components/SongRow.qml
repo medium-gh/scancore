@@ -17,6 +17,8 @@ AbstractButton {
     property color ink: Theme.text
     // The one playing; over a picture, where the accent can be seen on it.
     readonly property color lit: Theme.retro ? Theme.tile : ink === Theme.text ? Theme.accent : PlayerLook.accent
+    // Kept here to play offline, or on its way.
+    readonly property string kept: { App.dependOn(KeptSongs.revision); return KeptSongs.stateOf(item.id || "") }
     readonly property bool isCurrent: MusicQueue.current !== null && MusicQueue.current.id === item.id
     // In a page's own rows of them: its cover, its name and who sings it;
     // the menu is a long press or a right click away.
@@ -55,7 +57,9 @@ AbstractButton {
                 ? { text: qsTr("Remove from library"), icon: "heart", run: () => Music.setSaved(row.item, false) }
                 : { text: qsTr("Save to library"), icon: "heart", run: () => { Music.setSaved(row.item, true); Router.toast(qsTr("Saved to your library"), "success") } },
             track.source === ":soundcloud" ? null : { text: qsTr("Add to playlist"), icon: "list-music", run: () => Router.addToPlaylist([track]) },
-            track.source === ":soundcloud" || track.source === ":ytm" ? null : { text: qsTr("Watch the video"), icon: "tv", enabled: !!track.video, run: () => Router.openNowPlaying(track, true) },
+            !KeptSongs.can(track) ? null : KeptSongs.stateOf(track.id) ? { text: qsTr("Remove download"), icon: "trash", run: () => KeptSongs.drop([track.id]) }
+                : { text: qsTr("Download"), icon: "download", run: () => KeptSongs.keep([track]) },
+            track.source === ":soundcloud" ? null : { text: qsTr("Watch the video"), icon: "tv", enabled: !!track.video || track.source === ":ytm", run: () => Router.openNowPlaying(track, true) },
             MusicQueue.appSources[track.source] ? { text: qsTr("Start radio"), icon: "radio", run: () => { MusicQueue.playList([track], 0); MusicQueue.radioFrom(track, true) } } : null,
             { text: qsTr("Play from another source"), icon: "arrow-right-left", run: () => { MusicQueue.askFrom = true; Router.openNowPlaying(track) } }
         ], lists, track.source === ":ytm" ? ytmLinks(track) : []))
@@ -89,7 +93,15 @@ AbstractButton {
             radius: Theme.retro ? 0 : row.plain ? Theme.radiusMd : Theme.radiusSm
             source: visible ? row.item.cover || "" : ""
             readonly property bool initials: row.item.source === ":soundcloud" && (!source || failed)
-            title: initials ? "" : row.item.anime || row.item.title || ""
+            // Too small for a title: a note, where there is no picture.
+            title: ""
+            Icon {
+                anchors.centerIn: parent
+                visible: !art.initials && (!art.source || art.failed)
+                name: "music"
+                size: 18
+                color: Theme.textFaint
+            }
             Loader {
                 anchors.fill: parent
                 active: art.initials
@@ -166,8 +178,23 @@ AbstractButton {
                     width: 6; height: 6; radius: 3
                     color: row.sourceColor
                 }
+            Icon {
+                id: here
+                visible: row.kept.length > 0
+                anchors.verticalCenter: parent.verticalCenter
+                name: row.kept === "kept" ? "circle-check" : "download"
+                size: 13
+                color: Theme.alpha(row.ink, 0.65)
+                SequentialAnimation on opacity {
+                    running: row.kept === "running" && here.visible && !Motion.reduced
+                    loops: Animation.Infinite
+                    onRunningChanged: if (!running) here.opacity = 1
+                    NumberAnimation { to: 0.3; duration: 600 }
+                    NumberAnimation { to: 1; duration: 600 }
+                }
+            }
             Text {
-                width: parent.width - (row.sourceName.length > 0 ? 12 : 0)
+                width: parent.width - (row.sourceName.length > 0 ? 12 : 0) - (here.visible ? 19 : 0)
                 text: row.plain ? (row.item.artists || []).join(", ") || row.item.anime || row.item.album || "" : [row.sourceName, (row.item.artists || []).join(", "),
                        row.showAnime ? row.item.anime || row.item.album : "",
                        (row.item.label || "") + (row.item.episodes ? " · " + qsTr("Episodes %1").arg(row.item.episodes) : ""),
