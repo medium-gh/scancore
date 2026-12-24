@@ -108,6 +108,16 @@ SettingsPane {
                 onPicked: v => App.setSetting("trackerUpdates", v)
             }
         }
+        SettingRow {
+            visible: Trackers.anyConnected && App.settings.trackerUpdates !== "none"
+            iconName: "cloud"
+            title: qsTr("Bring progress back")
+            description: qsTr("What you read or watched elsewhere")
+            Toggle {
+                checked: App.settings.trackerPull === true
+                onToggled: { App.setSetting("trackerPull", checked); if (checked) Trackers.pull() }
+            }
+        }
     }
 
     // ------------------------------------------------------------ songs played

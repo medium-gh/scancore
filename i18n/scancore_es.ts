@@ -3631,6 +3631,14 @@
             <translation>Catálogo de anime</translation>
         </message>
         <message>
+            <source>Bring progress back</source>
+            <translation>Traer el progreso</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>Lo que leíste o viste en otro lugar</translation>
+        </message>
+        <message>
             <source>Songs you play</source>
             <translation>Canciones que escuchas</translation>
         </message>
@@ -12702,6 +12710,10 @@
             <translation>Este libro está vinculado a un dispositivo (DRM), así que SCANCORE no puede abrirlo.</translation>
         </message>
         <message>
+            <source>%1 could not be opened.</source>
+            <translation>No se pudo abrir %1.</translation>
+        </message>
+        <message>
             <source>This version of SCANCORE cannot open PDF files.</source>
             <translation>Esta versión de SCANCORE no puede abrir archivos PDF.</translation>
         </message>
@@ -12736,6 +12748,10 @@
         <message>
             <source>ListenBrainz doesn't know this token.</source>
             <translation>ListenBrainz no reconoce este token.</translation>
+        </message>
+        <message>
+            <source>%1 is locked with a password.</source>
+            <translation>%1 está protegido con contraseña.</translation>
         </message>
     </context>
     <context>
@@ -19480,6 +19496,14 @@
         <message>
             <source>Tracking</source>
             <translation>Seguimiento</translation>
+        </message>
+        <message>
+            <source>Bring progress back</source>
+            <translation>Traer el progreso</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>Lo que leíste o viste en otro lugar</translation>
         </message>
         <message>
             <source>Songs you play</source>

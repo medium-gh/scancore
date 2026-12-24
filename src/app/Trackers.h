@@ -2,6 +2,7 @@
 
 #include "core/Task.h"
 
+#include <QElapsedTimer>
 #include <QObject>
 #include <QPointer>
 #include <QQmlEngine>
@@ -107,6 +108,9 @@ public:
     Q_INVOKABLE void scrobble(const QString &seriesId, const QString &action, double percent, int episode);
     // Simkl: what was watched there comes here (also every few hours).
     Q_INVOKABLE void pullSimkl();
+    // The others: how far their entries for the library's series are, and
+    // what that finishes here (Settings → Connections, off at first).
+    Q_INVOKABLE void pull();
 
     // A chapter or episode of this series was finished (Library).
     static void unitFinished(const QString &seriesId);
@@ -130,6 +134,7 @@ private:
     // Closes that page once the sign-in task ends.
     void watch(sc::Task *task);
 
+    QElapsedTimer m_pulled;
     QPointer<QTcpServer> m_redirect;
     std::shared_ptr<void> m_pending;
     QString m_state;

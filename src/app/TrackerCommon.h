@@ -1,5 +1,7 @@
 #pragma once
 
+#include "TrackerRules.h"
+
 #include <QJsonObject>
 #include <QStringList>
 #include <QVariantMap>
@@ -57,6 +59,9 @@ struct Service {
     // Finds the entry straight from ids the series carries (IMDb, TMDB),
     // before any search by title. Optional; an invalid id when it has none.
     std::function<QVariant(const QJsonObject &extra, const QString &media)> lookup;
+    // How far the account is with the entries `ids` of one media; an entry it
+    // does not have is left out. Optional.
+    std::function<Standings(const QStringList &ids, const QString &media)> standings;
 };
 const QList<Service> &services();
 // services() and one for each of the reader's Komga and Kavita servers
@@ -88,6 +93,14 @@ void simklScrobble(const QString &seriesId, const QString &action, double percen
 // when nothing changed (one small request). Blocking. Returns the number of
 // series changed.
 int simklPull();
+
+// Progress made elsewhere, for the library's linked series (Settings →
+// Connections): where a tracker is ahead since the last look, the chapters
+// or episodes up to there are finished here too. Returns how many series
+// changed. `refused` hears of a service that signed SCANCORE out. Blocking.
+int pullProgress(const std::function<void(const QString &service, const QString &label)> &refused);
+// SCANCORE told the service of this progress itself: nothing to bring back.
+void sawProgress(const QString &seriesId, const QString &service, int progress);
 
 // The connected MangaBaka account's library: [{id, title, titles, cover,
 // media ("comic" or "novel"), state, progress, anilist, mal, updatedAt}].

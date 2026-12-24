@@ -3647,6 +3647,14 @@
             <translation>कुछ नहीं</translation>
         </message>
         <message>
+            <source>Bring progress back</source>
+            <translation>प्रगति वापस लाएँ</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>जो आपने कहीं और पढ़ा या देखा</translation>
+        </message>
+        <message>
             <source>Songs you play</source>
             <translation>आपके बजाए गाने</translation>
         </message>
@@ -12702,6 +12710,10 @@
             <translation>यह किताब एक डिवाइस पर लॉक है (DRM), इसलिए SCANCORE इसे नहीं खोल सकता।</translation>
         </message>
         <message>
+            <source>%1 could not be opened.</source>
+            <translation>%1 खोला नहीं जा सका।</translation>
+        </message>
+        <message>
             <source>This version of SCANCORE cannot open PDF files.</source>
             <translation>SCANCORE का यह वर्शन PDF फ़ाइलें नहीं खोल सकता।</translation>
         </message>
@@ -12736,6 +12748,10 @@
         <message>
             <source>ListenBrainz doesn't know this token.</source>
             <translation>ListenBrainz इस टोकन को नहीं पहचानता।</translation>
+        </message>
+        <message>
+            <source>%1 is locked with a password.</source>
+            <translation>%1 पासवर्ड से लॉक है।</translation>
         </message>
     </context>
     <context>
@@ -19480,6 +19496,14 @@
         <message>
             <source>Tracking</source>
             <translation>ट्रैकिंग</translation>
+        </message>
+        <message>
+            <source>Bring progress back</source>
+            <translation>प्रगति वापस लाएँ</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>जो आपने कहीं और पढ़ा या देखा</translation>
         </message>
         <message>
             <source>Songs you play</source>

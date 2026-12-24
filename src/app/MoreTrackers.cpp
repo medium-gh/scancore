@@ -56,6 +56,10 @@ const QString kNovelListApi = QStringLiteral("https://novellist-be-960019704910.
 
 QMutex g_refreshMutex;
 
+// A service that is asked about one title at a time is asked about this many
+// (those read last) in one go.
+constexpr qsizetype kOneByOne = 25;
+
 QVariantMap account(const QString &key) { return Database::pref(QStringLiteral("tracker.") + key).toMap(); }
 void setAccount(const QString &key, const QVariantMap &value) { Database::setPref(QStringLiteral("tracker.") + key, value); }
 
@@ -195,6 +199,20 @@ void kitsuPush(const QVariant &id, const QString &media, int progress, int) {
                                          {kind, QJsonObject{{"data", QJsonObject{{"type", kind}, {"id", id.toString()}}}}}}}}}});
 }
 
+Standings kitsuProgress(const QStringList &ids, const QString &media) {
+    Standings out;
+    const auto kind = media == QLatin1String("anime") ? QStringLiteral("anime") : QStringLiteral("manga");
+    for (qsizetype from = 0; from < ids.size() && !CancelScope::cancelled(); from += 40) {
+        const auto page = kitsuCall("GET", QStringLiteral("/library-entries?filter[userId]=%1&filter[%2Id]=%3&page[limit]=40&include=%2"
+                                                          "&fields[libraryEntries]=progress,progressedAt,updatedAt,%2&fields[%2]=slug")
+                                               .arg(account(QStringLiteral("kitsu")).value("userId").toString(), kind, ids.mid(from, 40).join(QLatin1Char(','))));
+        if (!page.ok())
+            throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("Kitsu")).arg(page.status), page.status);
+        kitsuStandings(json(page), kind, out);
+    }
+    return out;
+}
+
 QVariantMap kitsuSignIn(const QString &user, const QString &password) {
     const auto response = Http::postForm(QUrl(kKitsu + QStringLiteral("/oauth/token")),
                                          {{"grant_type", "password"},
@@ -282,6 +300,21 @@ void muPush(const QVariant &id, const QString &, int progress, int) {
     const int list = entry.value("list_id").toInt() == 1 ? 0 : entry.value("list_id").toInt();
     muCall("POST", QStringLiteral("/lists/series/update"),
            QJsonArray{QJsonObject{{"series", series}, {"list_id", list}, {"status", QJsonObject{{"chapter", progress}}}}});
+}
+
+// (One request for each: MangaUpdates lists no progress in bulk.)
+Standings muProgress(const QStringList &ids, const QString &) {
+    Standings out;
+    for (const auto &id : ids.first(std::min<qsizetype>(ids.size(), kOneByOne))) {
+        if (CancelScope::cancelled())
+            break;
+        const auto entry = muCall("GET", QStringLiteral("/lists/series/") + id);
+        if (entry.ok())
+            out.insert(id, {json(entry).value("status").toObject().value("chapter").toInt(), 0});
+        else if (entry.status != 404)
+            throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("MangaUpdates")).arg(entry.status), entry.status);
+    }
+    return out;
 }
 
 QVariantMap muSignIn(const QString &user, const QString &password) {
@@ -386,6 +419,17 @@ void shikimoriPush(const QVariant &id, const QString &media, int progress, int) 
     shikimoriCall("POST", QStringLiteral("/v2/user_rates"), {{"user_rate", rate}});
 }
 
+Standings shikimoriProgress(const QStringList &, const QString &media) {
+    Standings out;
+    const auto rates = shikimoriCall("GET", QStringLiteral("/v2/user_rates?user_id=%1&target_type=%2")
+                                                .arg(account(QStringLiteral("shikimori")).value("userId").toString(),
+                                                     media == QLatin1String("anime") ? QStringLiteral("Anime") : QStringLiteral("Manga")));
+    if (!rates.ok())
+        throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("Shikimori")).arg(rates.status), rates.status);
+    shikimoriStandings(rates.json().array(), out);
+    return out;
+}
+
 // ---------------------------------------------------------------- Bangumi
 
 Response bangumiCall(const QByteArray &method, const QString &path, const QJsonValue &body = {}) {
@@ -461,6 +505,21 @@ void bangumiPush(const QVariant &id, const QString &media, int progress, int) {
     }
     if (!ids.isEmpty())
         bangumiCall("PATCH", path + QStringLiteral("/episodes"), QJsonObject{{"episode_id", ids}, {"type", 2}});
+}
+
+Standings bangumiProgress(const QStringList &ids, const QString &) {
+    Standings out;
+    for (const auto &id : ids.first(std::min<qsizetype>(ids.size(), kOneByOne))) {
+        if (CancelScope::cancelled())
+            break;
+        const auto entry = bangumiCall("GET", QStringLiteral("/v0/users/%1/collections/%2")
+                                                  .arg(encoded(account(QStringLiteral("bangumi")).value("user").toString()), id));
+        if (entry.ok())
+            bangumiStandings({json(entry)}, out);
+        else if (entry.status != 404)
+            throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("Bangumi")).arg(entry.status), entry.status);
+    }
+    return out;
 }
 
 // -------------------------------------------------------------- MangaBaka
@@ -581,6 +640,15 @@ void mangabakaPush(const QVariant &linked, const QString &, int progress, int) {
     const auto response = mangabakaCall(entry.isEmpty() ? "POST" : "PATCH", path, body);
     if (!response.ok())
         throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("MangaBaka")).arg(response.status), response.status);
+}
+
+Standings mangabakaProgress(const QStringList &, const QString &) {
+    Standings out;
+    for (const auto &value : mangabakaLibrary()) {
+        const auto entry = value.toMap();
+        out.insert(entry.value("id").toString(), {entry.value("progress").toInt(), momentOf(entry.value("updatedAt").toString())});
+    }
+    return out;
 }
 
 QVariantMap mangabakaSignIn(const QString &pasted) {
@@ -769,6 +837,20 @@ void novelListPush(const QVariant &id, const QString &, int progress, int) {
         throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("NovelList")).arg(written.status), written.status);
 }
 
+Standings novelListProgress(const QStringList &ids, const QString &) {
+    Standings out;
+    for (const auto &id : ids.first(std::min<qsizetype>(ids.size(), kOneByOne))) {
+        if (CancelScope::cancelled())
+            break;
+        const auto entry = novelListCall("GET", QStringLiteral("/users/current/reading-list/") + encoded(id));
+        if (entry.ok())
+            out.insert(id, {json(entry).value("chapter_count").toInt(), 0});
+        else if (entry.status != 404)
+            throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("NovelList")).arg(entry.status), entry.status);
+    }
+    return out;
+}
+
 // The JWT in the site's sign-in cookie: "novellist" (split into
 // "novellist.0", "novellist.1"… once it is long) holds "base64-" and a
 // URL-safe base64 session, whose access_token is the JWT. Its refresh
@@ -815,11 +897,19 @@ const QList<Service> &services() {
         {QStringLiteral("novellist"), QStringLiteral("NovelList"), {"novel"}, [] { return true; }, novelListSearch, novelListPush},
         {QStringLiteral("mangabaka"), QStringLiteral("MangaBaka"), {"comic", "novel"}, [] { return true; }, mangabakaSearch, mangabakaPush},
     };
-    for (auto &s : list)
+    for (auto &s : list) {
         if (s.key == QLatin1String("simkl"))
             s.lookup = simklLookup;
         else if (s.key == QLatin1String("mangabaka"))
             s.lookup = mangabakaLookup;
+        s.standings = s.key == QLatin1String("kitsu")          ? kitsuProgress
+                      : s.key == QLatin1String("mangaupdates") ? muProgress
+                      : s.key == QLatin1String("shikimori")    ? shikimoriProgress
+                      : s.key == QLatin1String("bangumi")      ? bangumiProgress
+                      : s.key == QLatin1String("novellist")    ? novelListProgress
+                      : s.key == QLatin1String("mangabaka")    ? mangabakaProgress
+                                                               : nullptr;
+    }
     return list;
     }();
     return list;

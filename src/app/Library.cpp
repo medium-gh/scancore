@@ -1482,6 +1482,27 @@ void Library::markUnits(const QVariantMap &series, const QVariantList &units, bo
     notifyChanged();
 }
 
+void Library::finishedElsewhere(const QString &seriesId, const QVariantList &units, qint64 when) {
+    const auto now = Database::now() - 1;
+    const auto at = when > 0 ? std::min<qint64>(when, now) : now;
+    Database::transaction([&] {
+        QStringList keys;
+        for (const auto &value : units)
+            keys.append(value.toMap().value(QStringLiteral("key")).toString());
+        readNew(seriesId, keys);
+        for (const auto &value : units) {
+            const auto u = value.toMap();
+            Database::query(QStringLiteral(R"(
+                INSERT INTO progress(series_id, unit_key, unit_title, unit_number, unit_url, percent, completed, updated_at)
+                VALUES(?, ?, ?, ?, ?, 1, 1, ?)
+                ON CONFLICT(series_id, unit_key) DO UPDATE SET completed = 1, percent = 1, updated_at = MAX(updated_at, excluded.updated_at)
+            )"),
+                            {seriesId, u.value(QStringLiteral("key")).toString(), u.value(QStringLiteral("title")).toString(),
+                             u.value(QStringLiteral("number")).toString(), u.value(QStringLiteral("url")).toString(), at});
+        }
+    });
+}
+
 // Completion across groups is opt-in for this series. Never infer a match
 // for unlabelled copies or repeated numbering within the same group.
 void Library::markCopiesRead(const QString &seriesId, const QStringList &keys) {

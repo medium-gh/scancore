@@ -3647,6 +3647,14 @@
             <translation>なし</translation>
         </message>
         <message>
+            <source>Bring progress back</source>
+            <translation>進捗を取り込む</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>ほかの場所で読んだり見たりしたもの</translation>
+        </message>
+        <message>
             <source>Songs you play</source>
             <translation>再生した曲</translation>
         </message>
@@ -12701,6 +12709,10 @@
             <translation>この本は特定のデバイスにロックされている（DRM）ため、SCANCORE では開けません。</translation>
         </message>
         <message>
+            <source>%1 could not be opened.</source>
+            <translation>%1 を開けませんでした。</translation>
+        </message>
+        <message>
             <source>This version of SCANCORE cannot open PDF files.</source>
             <translation>この SCANCORE では PDF ファイルを開けません。</translation>
         </message>
@@ -12735,6 +12747,10 @@
         <message>
             <source>ListenBrainz doesn't know this token.</source>
             <translation>ListenBrainz はこのトークンを認識しません。</translation>
+        </message>
+        <message>
+            <source>%1 is locked with a password.</source>
+            <translation>%1 はパスワードで保護されています。</translation>
         </message>
     </context>
     <context>
@@ -19479,6 +19495,14 @@
         <message>
             <source>Tracking</source>
             <translation>トラッキング</translation>
+        </message>
+        <message>
+            <source>Bring progress back</source>
+            <translation>進捗を取り込む</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>ほかの場所で読んだり見たりしたもの</translation>
         </message>
         <message>
             <source>Songs you play</source>

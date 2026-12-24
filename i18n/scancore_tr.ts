@@ -3647,6 +3647,14 @@
             <translation>Hiçbir şey</translation>
         </message>
         <message>
+            <source>Bring progress back</source>
+            <translation>İlerlemeyi geri getir</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>Başka yerde okudukların ve izlediklerin</translation>
+        </message>
+        <message>
             <source>Songs you play</source>
             <translation>Çaldığın şarkılar</translation>
         </message>
@@ -12701,6 +12709,10 @@
             <translation>Bu kitap bir cihaza kilitli (DRM), bu yüzden SCANCORE açamıyor.</translation>
         </message>
         <message>
+            <source>%1 could not be opened.</source>
+            <translation>%1 açılamadı.</translation>
+        </message>
+        <message>
             <source>This version of SCANCORE cannot open PDF files.</source>
             <translation>Bu SCANCORE sürümü PDF dosyalarını açamıyor.</translation>
         </message>
@@ -12735,6 +12747,10 @@
         <message>
             <source>ListenBrainz doesn't know this token.</source>
             <translation>ListenBrainz bu belirteci tanımıyor.</translation>
+        </message>
+        <message>
+            <source>%1 is locked with a password.</source>
+            <translation>%1 bir parolayla kilitli.</translation>
         </message>
     </context>
     <context>
@@ -19479,6 +19495,14 @@
         <message>
             <source>Tracking</source>
             <translation>Takip</translation>
+        </message>
+        <message>
+            <source>Bring progress back</source>
+            <translation>İlerlemeyi geri getir</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>Başka yerde okudukların ve izlediklerin</translation>
         </message>
         <message>
             <source>Songs you play</source>

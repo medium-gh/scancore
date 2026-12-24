@@ -18,6 +18,12 @@
   "file": "Apache-2.0.txt"
  },
  {
+  "name": "libarchive and liblzma",
+  "use": "Comics in RAR, 7z and tar files",
+  "licence": "BSD-2-Clause, 0BSD",
+  "file": "libarchive.txt"
+ },
+ {
   "name": "DM Sans, Space Grotesk, Literata, Selawik",
   "use": "Fonts",
   "licence": "OFL-1.1",

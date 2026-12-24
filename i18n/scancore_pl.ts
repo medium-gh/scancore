@@ -3647,6 +3647,14 @@
             <translation>Nic</translation>
         </message>
         <message>
+            <source>Bring progress back</source>
+            <translation>Pobieraj postępy</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>To, co czytasz lub oglądasz gdzie indziej</translation>
+        </message>
+        <message>
             <source>Songs you play</source>
             <translation>Odtwarzane utwory</translation>
         </message>
@@ -12703,6 +12711,10 @@
             <translation>Ta książka jest przypisana do urządzenia (DRM), więc SCANCORE nie może jej otworzyć.</translation>
         </message>
         <message>
+            <source>%1 could not be opened.</source>
+            <translation>Nie udało się otworzyć pliku %1.</translation>
+        </message>
+        <message>
             <source>This version of SCANCORE cannot open PDF files.</source>
             <translation>Ta wersja SCANCORE nie otwiera plików PDF.</translation>
         </message>
@@ -12737,6 +12749,10 @@
         <message>
             <source>ListenBrainz doesn't know this token.</source>
             <translation>ListenBrainz nie zna tego tokenu.</translation>
+        </message>
+        <message>
+            <source>%1 is locked with a password.</source>
+            <translation>Plik %1 jest zabezpieczony hasłem.</translation>
         </message>
     </context>
     <context>
@@ -19481,6 +19497,14 @@
         <message>
             <source>Tracking</source>
             <translation>Śledzenie</translation>
+        </message>
+        <message>
+            <source>Bring progress back</source>
+            <translation>Pobieraj postępy</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>To, co czytasz lub oglądasz gdzie indziej</translation>
         </message>
         <message>
             <source>Songs you play</source>

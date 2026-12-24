@@ -3647,6 +3647,14 @@
             <translation>Wala</translation>
         </message>
         <message>
+            <source>Bring progress back</source>
+            <translation>Ibalik ang progreso</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>Ang nabasa o napanood mo sa iba</translation>
+        </message>
+        <message>
             <source>Songs you play</source>
             <translation>Mga kantang pinapatugtog mo</translation>
         </message>
@@ -12702,6 +12710,10 @@
             <translation>Naka-lock ang aklat na ito sa isang device (DRM) kaya hindi ito mabuksan ng SCANCORE.</translation>
         </message>
         <message>
+            <source>%1 could not be opened.</source>
+            <translation>Hindi mabuksan ang %1.</translation>
+        </message>
+        <message>
             <source>This version of SCANCORE cannot open PDF files.</source>
             <translation>Hindi nakakabukas ng PDF ang bersyong ito ng SCANCORE.</translation>
         </message>
@@ -12736,6 +12748,10 @@
         <message>
             <source>ListenBrainz doesn't know this token.</source>
             <translation>Hindi kilala ng ListenBrainz ang token na ito.</translation>
+        </message>
+        <message>
+            <source>%1 is locked with a password.</source>
+            <translation>Naka-lock gamit ang password ang %1.</translation>
         </message>
     </context>
     <context>
@@ -19480,6 +19496,14 @@
         <message>
             <source>Tracking</source>
             <translation>Pag-track</translation>
+        </message>
+        <message>
+            <source>Bring progress back</source>
+            <translation>Ibalik ang progreso</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>Ang nabasa o napanood mo sa iba</translation>
         </message>
         <message>
             <source>Songs you play</source>

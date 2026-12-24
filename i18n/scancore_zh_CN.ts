@@ -3647,6 +3647,14 @@
             <translation>无</translation>
         </message>
         <message>
+            <source>Bring progress back</source>
+            <translation>取回进度</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>你在别处看过的内容</translation>
+        </message>
+        <message>
             <source>Songs you play</source>
             <translation>你播放的歌曲</translation>
         </message>
@@ -12701,6 +12709,10 @@
             <translation>此书已锁定到某台设备（DRM），SCANCORE 无法打开。</translation>
         </message>
         <message>
+            <source>%1 could not be opened.</source>
+            <translation>无法打开 %1。</translation>
+        </message>
+        <message>
             <source>This version of SCANCORE cannot open PDF files.</source>
             <translation>此版本的 SCANCORE 无法打开 PDF 文件。</translation>
         </message>
@@ -12735,6 +12747,10 @@
         <message>
             <source>ListenBrainz doesn't know this token.</source>
             <translation>ListenBrainz 不认识此令牌。</translation>
+        </message>
+        <message>
+            <source>%1 is locked with a password.</source>
+            <translation>%1 已用密码锁定。</translation>
         </message>
     </context>
     <context>
@@ -19479,6 +19495,14 @@
         <message>
             <source>Tracking</source>
             <translation>追踪</translation>
+        </message>
+        <message>
+            <source>Bring progress back</source>
+            <translation>取回进度</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>你在别处看过的内容</translation>
         </message>
         <message>
             <source>Songs you play</source>

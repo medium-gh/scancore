@@ -3631,6 +3631,14 @@
             <translation>Catalogue d'anime</translation>
         </message>
         <message>
+            <source>Bring progress back</source>
+            <translation>Récupérer la progression</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>Ce que vous avez lu ou vu ailleurs</translation>
+        </message>
+        <message>
             <source>Songs you play</source>
             <translation>Vos écoutes</translation>
         </message>
@@ -12702,6 +12710,10 @@
             <translation>Ce livre est verrouillé sur un appareil (DRM), SCANCORE ne peut donc pas l’ouvrir.</translation>
         </message>
         <message>
+            <source>%1 could not be opened.</source>
+            <translation>Impossible d’ouvrir %1.</translation>
+        </message>
+        <message>
             <source>This version of SCANCORE cannot open PDF files.</source>
             <translation>Cette version de SCANCORE ne peut pas ouvrir les PDF.</translation>
         </message>
@@ -12736,6 +12748,10 @@
         <message>
             <source>ListenBrainz doesn't know this token.</source>
             <translation>ListenBrainz ne connaît pas ce jeton.</translation>
+        </message>
+        <message>
+            <source>%1 is locked with a password.</source>
+            <translation>%1 est protégé par un mot de passe.</translation>
         </message>
     </context>
     <context>
@@ -19480,6 +19496,14 @@
         <message>
             <source>Tracking</source>
             <translation>Suivi</translation>
+        </message>
+        <message>
+            <source>Bring progress back</source>
+            <translation>Récupérer la progression</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>Ce que vous avez lu ou vu ailleurs</translation>
         </message>
         <message>
             <source>Songs you play</source>

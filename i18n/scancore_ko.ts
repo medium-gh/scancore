@@ -3647,6 +3647,14 @@
             <translation>없음</translation>
         </message>
         <message>
+            <source>Bring progress back</source>
+            <translation>진행 상황 가져오기</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>다른 곳에서 읽거나 본 것</translation>
+        </message>
+        <message>
             <source>Songs you play</source>
             <translation>재생한 곡</translation>
         </message>
@@ -12701,6 +12709,10 @@
             <translation>이 책은 기기에 잠겨 있어(DRM) SCANCORE에서 열 수 없습니다.</translation>
         </message>
         <message>
+            <source>%1 could not be opened.</source>
+            <translation>%1을(를) 열 수 없습니다.</translation>
+        </message>
+        <message>
             <source>This version of SCANCORE cannot open PDF files.</source>
             <translation>이 SCANCORE 버전에서는 PDF 파일을 열 수 없습니다.</translation>
         </message>
@@ -12735,6 +12747,10 @@
         <message>
             <source>ListenBrainz doesn't know this token.</source>
             <translation>ListenBrainz에서 알 수 없는 토큰입니다.</translation>
+        </message>
+        <message>
+            <source>%1 is locked with a password.</source>
+            <translation>%1은(는) 비밀번호로 잠겨 있습니다.</translation>
         </message>
     </context>
     <context>
@@ -19479,6 +19495,14 @@
         <message>
             <source>Tracking</source>
             <translation>트래킹</translation>
+        </message>
+        <message>
+            <source>Bring progress back</source>
+            <translation>진행 상황 가져오기</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>다른 곳에서 읽거나 본 것</translation>
         </message>
         <message>
             <source>Songs you play</source>

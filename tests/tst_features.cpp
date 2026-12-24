@@ -76,6 +76,41 @@ private slots:
         QVERIFY(!fromAss.contains("{\\i1}"));
     }
 
+    // Lists as the services answer (the shapes their public lists have).
+    void trackersBringProgressBack() {
+        const auto json = [](const char *text) { return QJsonDocument::fromJson(text); };
+        tracking::Standings ani, mal, kitsu, shiki, bangumi;
+        tracking::anilistStandings(json(R"({"Page":{"media":[{"id":30013,"mediaListEntry":{"progress":1100,"updatedAt":1700000000}},{"id":5,"mediaListEntry":null}]}})").object(), ani);
+        QCOMPARE(ani.size(), 1);
+        QCOMPARE(ani.value("30013").progress, 1100);
+        QCOMPARE(ani.value("30013").at, 1700000000);
+        tracking::malStandings(json(R"({"data":[{"node":{"id":68},"list_status":{"num_chapters_read":14,"updated_at":"2008-10-13T06:44:37+00:00"}},)"
+                                    R"({"node":{"id":48},"list_status":{"num_episodes_watched":26,"updated_at":"2007-03-07T17:49:39+00:00"}}]})").object(), mal);
+        QCOMPARE(mal.value("68").progress, 14);
+        QCOMPARE(mal.value("48").progress, 26);
+        QCOMPARE(mal.value("68").at, 1223880277);
+        tracking::kitsuStandings(json(R"({"data":[{"attributes":{"progress":144,"updatedAt":"2023-08-22T02:49:35.031Z","progressedAt":"2018-10-09T06:49:09.810Z"},)"
+                                      R"("relationships":{"manga":{"data":{"type":"manga","id":"7176"}}}}]})").object(), "manga", kitsu);
+        QCOMPARE(kitsu.value("7176").progress, 144);
+        QCOMPARE(kitsu.value("7176").at, 1539067749);
+        tracking::shikimoriStandings(json(R"([{"target_id":202,"target_type":"Anime","episodes":4,"chapters":0,"updated_at":"2010-11-17T20:53:09.000+03:00"}])").array(), shiki);
+        QCOMPARE(shiki.value("202").progress, 4);
+        tracking::bangumiStandings(json(R"([{"subject_id":557818,"ep_status":3,"updated_at":"2026-10-31T21:38:53+08:00"}])").array(), bangumi);
+        QCOMPARE(bangumi.value("557818").progress, 3);
+
+        // Up to there and no further, without what is finished already, what
+        // the source took away and what has no number.
+        const auto unit = [](const char *key, const char *number, bool removed = false) {
+            return QVariant(QVariantMap{{"key", key}, {"number", number}, {"removed", removed}});
+        };
+        const QVariantList units{unit("a", "1"), unit("b", "2"), unit("c", "2.5"), unit("d", "3"), unit("e", "3.5"), unit("f", ""), unit("g", "2", true)};
+        QStringList keys;
+        for (const auto &u : tracking::unitsUpTo(units, {"a"}, 3))
+            keys.append(u.toMap().value("key").toString());
+        QCOMPARE(keys, (QStringList{"b", "c", "d"}));
+        QVERIFY(tracking::unitsUpTo(units, {}, 0).isEmpty());
+    }
+
     // Caught up with a series still coming out stays "reading" there.
     void trackersKeepOngoingSeriesOpen() {
         const QJsonObject ongoing{{"status", "releasing"}, {"total_chapters", "1202"}};

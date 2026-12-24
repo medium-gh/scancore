@@ -16,6 +16,8 @@ The music update: sign in to YouTube Music, keep songs for offline, watch their 
 - **Charts.** The top songs, videos and artists of 69 places.
 - **Playlists by link.** Paste a link from YouTube, Spotify, Apple Music or Deezer when you make a playlist. Spotify gives the first 100 songs.
 - **Songs you play.** They can be sent to ListenBrainz, under Settings → Connections.
+- **Trackers.** Progress can come back from them too: what you read or watched elsewhere is marked here. Turn it on under Settings → Connections.
+- **Comic files.** CBR, RAR and 7z files open on phones and tablets, and on computers without 7-Zip.
 - **Songs that would not play.** Some YouTube Music songs stopped after about a minute, or never started. They now start in about a second, and a connection that gets stuck is swapped for another.
 - **Home.** Your profile picture is in the corner, at the size it should be, and no longer twice.
 - **When something is wrong.** A page that cannot load says so with a picture of its own, and says when the site itself is down.

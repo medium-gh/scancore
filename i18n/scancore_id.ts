@@ -3631,6 +3631,14 @@
             <translation>Katalog anime</translation>
         </message>
         <message>
+            <source>Bring progress back</source>
+            <translation>Ambil kembali progres</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>Yang Anda baca atau tonton di tempat lain</translation>
+        </message>
+        <message>
             <source>Songs you play</source>
             <translation>Lagu yang Anda putar</translation>
         </message>
@@ -12701,6 +12709,10 @@
             <translation>Buku ini terkunci ke satu perangkat (DRM), jadi SCANCORE tidak dapat membukanya.</translation>
         </message>
         <message>
+            <source>%1 could not be opened.</source>
+            <translation>%1 tidak dapat dibuka.</translation>
+        </message>
+        <message>
             <source>This version of SCANCORE cannot open PDF files.</source>
             <translation>Versi SCANCORE ini tidak dapat membuka berkas PDF.</translation>
         </message>
@@ -12735,6 +12747,10 @@
         <message>
             <source>ListenBrainz doesn't know this token.</source>
             <translation>ListenBrainz tidak mengenali token ini.</translation>
+        </message>
+        <message>
+            <source>%1 is locked with a password.</source>
+            <translation>%1 dikunci dengan kata sandi.</translation>
         </message>
     </context>
     <context>
@@ -19479,6 +19495,14 @@
         <message>
             <source>Tracking</source>
             <translation>Pelacakan</translation>
+        </message>
+        <message>
+            <source>Bring progress back</source>
+            <translation>Ambil kembali progres</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>Yang Anda baca atau tonton di tempat lain</translation>
         </message>
         <message>
             <source>Songs you play</source>

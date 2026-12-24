@@ -3647,6 +3647,14 @@
             <translation>Ничего</translation>
         </message>
         <message>
+            <source>Bring progress back</source>
+            <translation>Возвращать прогресс</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>То, что вы читали или смотрели в другом месте</translation>
+        </message>
+        <message>
             <source>Songs you play</source>
             <translation>Ваши прослушивания</translation>
         </message>
@@ -12703,6 +12711,10 @@
             <translation>Эта книга привязана к устройству (DRM), поэтому SCANCORE не может её открыть.</translation>
         </message>
         <message>
+            <source>%1 could not be opened.</source>
+            <translation>Не удалось открыть %1.</translation>
+        </message>
+        <message>
             <source>This version of SCANCORE cannot open PDF files.</source>
             <translation>Эта версия SCANCORE не открывает файлы PDF.</translation>
         </message>
@@ -12737,6 +12749,10 @@
         <message>
             <source>ListenBrainz doesn't know this token.</source>
             <translation>ListenBrainz не знает этот токен.</translation>
+        </message>
+        <message>
+            <source>%1 is locked with a password.</source>
+            <translation>Файл %1 защищён паролем.</translation>
         </message>
     </context>
     <context>
@@ -19481,6 +19497,14 @@
         <message>
             <source>Tracking</source>
             <translation>Отслеживание</translation>
+        </message>
+        <message>
+            <source>Bring progress back</source>
+            <translation>Возвращать прогресс</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>То, что вы читали или смотрели в другом месте</translation>
         </message>
         <message>
             <source>Songs you play</source>

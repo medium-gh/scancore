@@ -3647,6 +3647,14 @@
             <translation>Nada</translation>
         </message>
         <message>
+            <source>Bring progress back</source>
+            <translation>Trazer o progresso</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>O que leu ou viu noutro lado</translation>
+        </message>
+        <message>
             <source>Songs you play</source>
             <translation>Músicas que ouve</translation>
         </message>
@@ -12702,6 +12710,10 @@
             <translation>Este livro está bloqueado a um dispositivo (DRM), por isso o SCANCORE não pode abri-lo.</translation>
         </message>
         <message>
+            <source>%1 could not be opened.</source>
+            <translation>Não foi possível abrir %1.</translation>
+        </message>
+        <message>
             <source>This version of SCANCORE cannot open PDF files.</source>
             <translation>Esta versão do SCANCORE não consegue abrir ficheiros PDF.</translation>
         </message>
@@ -12736,6 +12748,10 @@
         <message>
             <source>ListenBrainz doesn't know this token.</source>
             <translation>O ListenBrainz não reconhece este token.</translation>
+        </message>
+        <message>
+            <source>%1 is locked with a password.</source>
+            <translation>%1 está protegido por palavra-passe.</translation>
         </message>
     </context>
     <context>
@@ -19480,6 +19496,14 @@
         <message>
             <source>Tracking</source>
             <translation>Acompanhamento</translation>
+        </message>
+        <message>
+            <source>Bring progress back</source>
+            <translation>Trazer o progresso</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>O que leu ou viu noutro lado</translation>
         </message>
         <message>
             <source>Songs you play</source>

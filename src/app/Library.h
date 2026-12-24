@@ -103,6 +103,9 @@ public:
     // would hold up the page being scrolled). Only the latest place counts.
     Q_INVOKABLE void keepPlace(const QVariantMap &series, const QVariantMap &unit, const QVariantMap &position, double percent);
     Q_INVOKABLE void markUnits(const QVariantMap &series, const QVariantList &units, bool completed);
+    // Finished elsewhere, as a tracker says (Trackers): these units of the
+    // series, at `when` (seconds). Any thread; notifyChanged() is the caller's.
+    static void finishedElsewhere(const QString &seriesId, const QVariantList &units, qint64 when);
     // Undo (LibraryUndo.cpp): keep() the series as they are, with what was
     // read of them when that is what changes; make the change; settle(); and
     // putBack() if it was a mistake. Whoever listens hears of one change, and

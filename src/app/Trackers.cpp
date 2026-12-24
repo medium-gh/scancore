@@ -1,6 +1,7 @@
 #include "Trackers.h"
 #include "sources/servers/Servers.h"
 #include "TrackerCommon.h"
+#include "Library.h"
 
 #include "Notifications.h"
 
@@ -646,6 +647,159 @@ void updateComick(const QString &seriesId, const QString &media, const QString &
     comickCall("PUT", path, QJsonObject{{"status", status}, {"progress", QJsonObject{{"number", QString::number(progress)}}}});
 }
 
+namespace {
+
+Standings anilistProgress(const QStringList &ids) {
+    Standings out;
+    const auto token = Database::pref(QStringLiteral("tracker.anilist")).toMap().value("token").toString();
+    for (qsizetype from = 0; from < ids.size() && !CancelScope::cancelled(); from += 50) {
+        QJsonArray some;
+        for (const auto &id : ids.mid(from, 50))
+            some.append(id.toInt());
+        anilistStandings(anilistQuery(QStringLiteral("query ($ids: [Int]) { Page(perPage: 50) { media(id_in: $ids) { id mediaListEntry { progress updatedAt } } } }"),
+                                      {{"ids", some}}, token),
+                         out);
+    }
+    return out;
+}
+
+Standings malProgress(const QString &media) {
+    Standings out;
+    const auto list = media == QLatin1String("anime") ? QStringLiteral("animelist") : QStringLiteral("mangalist");
+    for (int page = 0; page < 20 && !CancelScope::cancelled(); ++page) {
+        const auto response = malCall("GET", QStringLiteral("/users/@me/%1?fields=list_status&nsfw=true&limit=1000&offset=%2").arg(list).arg(page * 1000));
+        if (!response.ok())
+            throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("MyAnimeList")).arg(response.status), response.status);
+        const auto body = response.json().object();
+        malStandings(body, out);
+        if (body.value("paging").toObject().value("next").toString().isEmpty())
+            break;
+    }
+    return out;
+}
+
+Standings comickProgress() {
+    Standings out;
+    for (const auto &value : Trackers::comickLibrary()) {
+        const auto entry = value.toMap();
+        out.insert(entry.value("hid").toString(), {int(entry.value("progress").toMap().value("number").toString().toDouble()),
+                                                   momentOf(entry.value("progressed_at").toString())});
+    }
+    return out;
+}
+
+// How far each service was at the last look: {seriesId: {service: number}}.
+// What is undone here by hand is not brought back by the same number.
+const QString kSeen = QStringLiteral("tracker.seen");
+
+} // namespace
+
+void saw(const QString &service, const QHash<QString, int> &progress) {
+    QMutexLocker lock(&g_linksMutex);
+    auto all = Database::pref(kSeen).toMap();
+    bool news = false;
+    for (auto it = progress.begin(); it != progress.end(); ++it) {
+        auto entry = all.value(it.key()).toMap();
+        if (entry.value(service).toInt() >= it.value())
+            continue;
+        entry.insert(service, it.value());
+        all.insert(it.key(), entry);
+        news = true;
+    }
+    if (news)
+        Database::setPref(kSeen, all);
+}
+
+void sawProgress(const QString &seriesId, const QString &service, int progress) { saw(service, {{seriesId, progress}}); }
+
+int pullProgress(const std::function<void(const QString &, const QString &)> &refused) {
+    // The library's series, those read last first (some services are asked
+    // about a few only).
+    struct Mine {
+        QString id, media;
+    };
+    QList<Mine> library;
+    for (const auto &value : Database::query(QStringLiteral(
+             "SELECT s.id, s.media FROM library l JOIN series s ON s.id = l.series_id"
+             " LEFT JOIN (SELECT series_id, MAX(updated_at) AS at FROM progress GROUP BY series_id) p ON p.series_id = s.id ORDER BY p.at DESC"))) {
+        const auto row = value.toMap();
+        const auto id = row.value("id").toString();
+        if (!id.contains(QLatin1String(":local:")))
+            library.append({id, row.value("media").toString()});
+    }
+    const auto links = allLinks();
+    QSet<QString> changed;
+
+    const auto look = [&](const QString &key, const QString &label, const QStringList &medias,
+                          const std::function<Standings(const QStringList &, const QString &)> &ask) {
+        const auto account = Database::pref(QStringLiteral("tracker.") + key).toMap();
+        if (account.isEmpty() || account.value("expired").toBool())
+            return;
+        try {
+            for (const auto &media : medias) {
+                // An entry may stand for the series on two sources.
+                QHash<QString, QStringList> bound;
+                QStringList ids;
+                for (const auto &mine : library) {
+                    if (mine.media != media || tracking::mediaOf(mine.id, media) != media || !told(mine.id, key))
+                        continue;
+                    auto id = links.value(mine.id).toMap().value(key).toMap().value("id").toString();
+                    if (id.isEmpty() && key == QLatin1String("anilist"))
+                        id = QString::number(anilistIdOf(mine.id));
+                    if (!hasId(id))
+                        continue;
+                    if (!bound.contains(id))
+                        ids.append(id);
+                    bound[id].append(mine.id);
+                }
+                if (ids.isEmpty() || CancelScope::cancelled())
+                    continue;
+                const auto standings = ask(ids, media);
+                const auto seen = Database::pref(kSeen).toMap();
+                QHash<QString, int> now;
+                for (const auto &id : ids) {
+                    const auto there = standings.value(id);
+                    for (const auto &seriesId : bound.value(id)) {
+                        if (there.progress <= 0 || seen.value(seriesId).toMap().value(key).toInt() >= there.progress)
+                            continue;
+                        const auto units = Library::cachedUnits(seriesId);
+                        if (units.isEmpty())
+                            continue; // not opened yet: looked at again once its list is here
+                        if (there.progress > progressOf(seriesId)) {
+                            QSet<QString> done;
+                            for (const auto &row : Database::query(QStringLiteral("SELECT unit_key FROM progress WHERE series_id = ? AND completed = 1"), {seriesId}))
+                                done.insert(row.toMap().value("unit_key").toString());
+                            const auto finished = unitsUpTo(units, done, there.progress);
+                            if (!finished.isEmpty()) {
+                                Library::finishedElsewhere(seriesId, finished, there.at);
+                                changed.insert(seriesId);
+                            }
+                        }
+                        // Its list may not reach that far yet: the rest follows once
+                        // it does.
+                        now.insert(seriesId, std::min(there.progress, std::max(progressOf(seriesId), 0)));
+                    }
+                }
+                saw(key, now);
+            }
+        } catch (const Error &e) {
+            if (e.status() == 401)
+                refused(key, label);
+            qWarning().noquote() << label + QLatin1Char(':') << e.message();
+        }
+    };
+
+    const QStringList all{QStringLiteral("comic"), QStringLiteral("novel"), QStringLiteral("anime")};
+    look(QStringLiteral("anilist"), QStringLiteral("AniList"), all, [](const QStringList &ids, const QString &) { return anilistProgress(ids); });
+    look(QStringLiteral("mal"), QStringLiteral("MyAnimeList"), all, [](const QStringList &, const QString &media) { return malProgress(media); });
+    look(QStringLiteral("comick"), QStringLiteral("Comick"), {QStringLiteral("comic"), QStringLiteral("anime")},
+         [](const QStringList &, const QString &) { return comickProgress(); });
+    for (const auto &service : services())
+        if (service.standings)
+            look(service.key, service.label, service.media, service.standings);
+    return int(changed.size());
+}
+
 } // namespace tracking
 
 using namespace tracking;
@@ -655,12 +809,39 @@ void signedOut(const QString &service, const QString &label);
 }
 
 Trackers::Trackers(QObject *parent) : QObject(parent) {
-    // Simkl's changes: soon after starting, then every three hours.
+    // Simkl's changes, and the others' when they are asked for: soon after
+    // starting, then every three hours.
     auto *timer = new QTimer(this);
     timer->setInterval(3 * 3600 * 1000);
     connect(timer, &QTimer::timeout, this, &Trackers::pullSimkl);
+    connect(timer, &QTimer::timeout, this, &Trackers::pull);
     timer->start();
     QTimer::singleShot(45 * 1000, this, &Trackers::pullSimkl);
+    QTimer::singleShot(20 * 1000, this, &Trackers::pull);
+    // And on coming back to SCANCORE after a while.
+    if (qGuiApp)
+        connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
+            if (state == Qt::ApplicationActive && m_pulled.isValid() && m_pulled.elapsed() > 20 * 60 * 1000)
+                pull();
+        });
+}
+
+void Trackers::pull() {
+    static std::atomic_bool running{false};
+    if (!Database::pref(QStringLiteral("setting.trackerPull")).toBool() || running.exchange(true))
+        return;
+    m_pulled.start();
+    runInBackground([] {
+        try {
+            if (const int changed = tracking::pullProgress(signedOut); changed > 0) {
+                qInfo("Trackers: %d series brought up to date", changed);
+                QMetaObject::invokeMethod(Library::instance(), [] { Library::instance()->notifyChanged(); });
+            }
+        } catch (const Error &e) {
+            qWarning().noquote() << "Trackers:" << e.message();
+        }
+        running = false;
+    });
 }
 
 void Trackers::scrobble(const QString &seriesId, const QString &action, double percent, int episode) {
@@ -1270,24 +1451,30 @@ void Trackers::unitFinished(const QString &seriesId) {
         const auto kind = tracking::mediaOf(seriesId, media);
         if (kind == media) {
             try {
-                if (told(seriesId, QStringLiteral("anilist")))
+                if (told(seriesId, QStringLiteral("anilist"))) {
                     updateAniList(seriesId, media, title, progress);
+                    sawProgress(seriesId, QStringLiteral("anilist"), progress);
+                }
             } catch (const Error &e) {
                 if (e.status() == 401)
                     signedOut(QStringLiteral("anilist"), QStringLiteral("AniList"));
                 qWarning().noquote() << "AniList:" << e.message();
             }
             try {
-                if (told(seriesId, QStringLiteral("mal")))
+                if (told(seriesId, QStringLiteral("mal"))) {
                     updateMal(seriesId, media, title, progress);
+                    sawProgress(seriesId, QStringLiteral("mal"), progress);
+                }
             } catch (const Error &e) {
                 if (e.status() == 401)
                     signedOut(QStringLiteral("mal"), QStringLiteral("MyAnimeList"));
                 qWarning().noquote() << "MyAnimeList:" << e.message();
             }
             try {
-                if (told(seriesId, QStringLiteral("comick")))
+                if (told(seriesId, QStringLiteral("comick"))) {
                     updateComick(seriesId, media, title, progress);
+                    sawProgress(seriesId, QStringLiteral("comick"), progress);
+                }
             } catch (const Error &e) {
                 if (e.status() == 401)
                     signedOut(QStringLiteral("comick"), QStringLiteral("Comick"));
@@ -1296,8 +1483,11 @@ void Trackers::unitFinished(const QString &seriesId) {
         }
         for (const auto &other : tracking::allServices()) {
             try {
-                if (told(seriesId, other.key))
+                if (told(seriesId, other.key)) {
                     update(other, seriesId, kind, title, progress);
+                    if (other.standings)
+                        sawProgress(seriesId, other.key, progress);
+                }
             } catch (const Error &e) {
                 if (e.status() == 401 && !other.own)
                     signedOut(other.key, other.label);

@@ -1,5 +1,6 @@
 # Core: networking, HTML, storage and every source adapter. Kept free of QML
 # so tests link it directly.
+add_subdirectory(third_party)
 add_library(scancore_core STATIC
     core/Cookies.cpp
     core/Database.cpp
@@ -53,6 +54,7 @@ add_library(scancore_core STATIC
     sources/comics/Registry.cpp
     sources/local/AudioTags.cpp
     sources/local/Ebooks.cpp
+    sources/local/Archives.cpp
     sources/local/Local.cpp
     sources/local/ComicExport.cpp
     sources/local/LocalComics.cpp
@@ -86,7 +88,7 @@ target_compile_definitions(scancore_core PRIVATE SCANCORE_VERSION="${SCANCORE_VE
 target_link_libraries(scancore_core
     PUBLIC Qt6::Core Qt6::Network Qt6::Sql Qt6::Concurrent Qt6::Qml
     # QZipReader, for CBZ and EPUB files.
-    PRIVATE scancore_lexbor Qt6::CorePrivate)
+    PRIVATE scancore_lexbor scancore_archive Qt6::CorePrivate)
 
 set(SCANCORE_PLATFORM_SOURCES)
 if(WIN32)

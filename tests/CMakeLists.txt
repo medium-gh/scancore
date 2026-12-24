@@ -236,3 +236,9 @@ foreach(test scancore_tests scancore_opds_tests scancore_catalogue_tests scancor
         set_target_properties(${test} PROPERTIES WIN32_EXECUTABLE FALSE)
     endif()
 endforeach()
+
+# Comics in RAR, 7z and tar files.
+qt_add_executable(scancore_archives_tests tst_archives.cpp)
+target_link_libraries(scancore_archives_tests PRIVATE scancore_core Qt6::Gui Qt6::Test)
+target_compile_definitions(scancore_archives_tests PRIVATE SCANCORE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+add_test(NAME archives COMMAND scancore_archives_tests)

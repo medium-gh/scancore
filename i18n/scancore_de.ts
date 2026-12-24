@@ -3647,6 +3647,14 @@
             <translation>Nichts</translation>
         </message>
         <message>
+            <source>Bring progress back</source>
+            <translation>Fortschritt zurückholen</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>Was du woanders gelesen oder gesehen hast</translation>
+        </message>
+        <message>
             <source>Songs you play</source>
             <translation>Gespielte Titel</translation>
         </message>
@@ -12702,6 +12710,10 @@
             <translation>Dieses Buch ist an ein Gerät gebunden (DRM), daher kann SCANCORE es nicht öffnen.</translation>
         </message>
         <message>
+            <source>%1 could not be opened.</source>
+            <translation>%1 konnte nicht geöffnet werden.</translation>
+        </message>
+        <message>
             <source>This version of SCANCORE cannot open PDF files.</source>
             <translation>Diese SCANCORE-Version kann keine PDF-Dateien öffnen.</translation>
         </message>
@@ -12736,6 +12748,10 @@
         <message>
             <source>ListenBrainz doesn't know this token.</source>
             <translation>ListenBrainz kennt dieses Token nicht.</translation>
+        </message>
+        <message>
+            <source>%1 is locked with a password.</source>
+            <translation>%1 ist mit einem Passwort geschützt.</translation>
         </message>
     </context>
     <context>
@@ -19480,6 +19496,14 @@
         <message>
             <source>Tracking</source>
             <translation>Tracking</translation>
+        </message>
+        <message>
+            <source>Bring progress back</source>
+            <translation>Fortschritt zurückholen</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>Was du woanders gelesen oder gesehen hast</translation>
         </message>
         <message>
             <source>Songs you play</source>

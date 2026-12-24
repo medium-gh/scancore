@@ -115,7 +115,10 @@ TvPage {
             page.choice(qsTr("Comics"), "book-open", "catalogComic", [{ value: "comick", label: "Comick" }, { value: "anilist", label: "AniList" }].concat(page.mal, [page.none]), App.settings.catalogComic || "comick"),
             page.choice(qsTr("Novels"), "book-text", "catalogNovel", [{ value: "anilist", label: "AniList" }, { value: "novelupdates", label: "Novel Updates" }].concat(page.mal, [page.none]), App.settings.catalogNovel || "anilist"),
             page.choice(qsTr("Anime"), "tv", "catalogAnime", [{ value: "anilist", label: "AniList" }].concat(page.mal), App.settings.catalogAnime || "anilist", { shown: Trackers.malAvailable })] },
-        { label: qsTr("Tracking"), rows: Trackers.services.map(page.tracker) },
+        { label: qsTr("Tracking"), rows: Trackers.services.map(page.tracker).concat([
+            { kind: "toggle", label: qsTr("Bring progress back"), icon: "cloud", sub: qsTr("What you read or watched elsewhere"),
+              shown: Trackers.anyConnected && App.settings.trackerUpdates !== "none", on: App.settings.trackerPull === true,
+              set: (v) => { App.setSetting("trackerPull", v); if (v) Trackers.pull() } }]) },
         { label: qsTr("Songs you play"), shown: App.settings.musicSection === true, rows: Scrobbler.services.map(page.player) },
         { label: qsTr("Bring your library"), rows: [
             { kind: "page", label: "AniList", icon: "brand-anilist", tint: page.looks.anilist[1], busy: page.importing === "anilist", run: () => page.pane.openPage(anilistPage) },

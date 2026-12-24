@@ -1,4 +1,5 @@
 #include "Local.h"
+#include "Archives.h"
 #include "ComicExport.h"
 #include <QObject>
 #include <QJsonArray>
@@ -134,9 +135,39 @@ void unpackZip(const QString &archive, const QString &target) {
     }
 }
 
-// RAR and 7z need a program that reads them: bsdtar (built into Windows 10
-// and macOS as tar), unrar or 7-Zip.
-void unpackOther(const QString &archive, const QString &target) {
+bool isPage(const QString &name) { return isImage(name) && !name.contains(QLatin1String("__MACOSX")); }
+
+// RAR, 7z and tar, read in the app (Archives). Pages are written as they
+// come, since going back in such an archive can start it over, and named by
+// their place afterwards.
+void unpackHere(const QString &archive, const QString &target) {
+    // Its name and where it is; two may come out with one name.
+    QList<std::pair<QString, QString>> kept;
+    readArchive(archive, isPage, [&](const QString &name, const QByteArray &data) {
+        if (CancelScope::cancelled())
+            throw Error(QStringLiteral("Cancelled"), 499);
+        const auto part = QStringLiteral("%1/%2.part").arg(target).arg(kept.size());
+        QFile out(part);
+        if (!out.open(QIODevice::WriteOnly) || out.write(data) != data.size())
+            throw Error(QStringLiteral("Could not unpack %1.").arg(QFileInfo(archive).fileName()), 507);
+        kept.append({name, part});
+        return true;
+    });
+    if (kept.isEmpty())
+        throw Error(QObject::tr("%1 could not be opened.").arg(QFileInfo(archive).fileName()));
+    QCollator collator;
+    collator.setNumericMode(true);
+    collator.setCaseSensitivity(Qt::CaseInsensitive);
+    std::stable_sort(kept.begin(), kept.end(), [&](const auto &a, const auto &b) { return collator.compare(a.first, b.first) < 0; });
+    int index = 0;
+    for (const auto &[name, part] : kept)
+        QFile::rename(part, QStringLiteral("%1/%2.%3").arg(target).arg(index++, 4, 10, QLatin1Char('0')).arg(suffix(name)));
+}
+
+#if QT_CONFIG(process) && !defined(Q_OS_ANDROID)
+// With a program that reads them: bsdtar (built into Windows 10 and macOS
+// as tar), unrar or 7-Zip.
+bool unpackWithProgram(const QString &archive, const QString &target) {
     struct Tool {
         QString program;
         QStringList arguments;
@@ -159,21 +190,38 @@ void unpackOther(const QString &archive, const QString &target) {
         if (QFileInfo::exists(path))
             tools.append({path, {QStringLiteral("x"), QStringLiteral("-y"), QStringLiteral("-o") + target, archive}});
 #endif
-    if (tools.isEmpty())
-        throw Error(QStringLiteral("Opening %1 files needs 7-Zip, unrar or bsdtar installed.").arg(suffix(archive).toUpper()));
-#if QT_CONFIG(process)
     for (const auto &tool : tools) {
         QProcess process;
         process.start(tool.program, tool.arguments);
+        // (Nobody answers a question for a password.)
+        process.closeWriteChannel();
         if (process.waitForFinished(180000) && process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0 &&
             !imagesUnder(target, true).isEmpty())
-            return;
+            return true;
         process.kill();
+        process.waitForFinished(2000);
         QDir(target).removeRecursively();
         QDir().mkpath(target);
     }
+    return false;
+}
 #endif
-    throw Error(QStringLiteral("%1 could not be unpacked.").arg(QFileInfo(archive).fileName()));
+
+void unpackOther(const QString &archive, const QString &target) {
+    try {
+        unpackHere(archive, target);
+    } catch (const Error &e) {
+#if QT_CONFIG(process) && !defined(Q_OS_ANDROID)
+        // One the app cannot read may still open with a program that is here.
+        if (e.status() == 0) {
+            QDir(target).removeRecursively();
+            QDir().mkpath(target);
+            if (unpackWithProgram(archive, target))
+                return;
+        }
+#endif
+        throw;
+    }
 }
 
 // The archive's pages, unpacked once into the cache.
@@ -344,6 +392,19 @@ QString cover(const QString &path) {
         const auto images = imagesUnder(cacheFor(info), true);
         if (!images.isEmpty())
             return QUrl::fromLocalFile(images.first()).toString();
+    } else if (kOtherArchives.contains(s)) {
+        try {
+            auto names = archiveEntries(path);
+            names.removeIf([](const QString &name) { return !isPage(name); });
+            naturalSort(names);
+            const auto first = names.value(0);
+            readArchive(path, [&](const QString &name) { return name == first; }, [&](const QString &, const QByteArray &page) {
+                data = page;
+                return false;
+            });
+        } catch (const Error &e) {
+            qInfo().noquote() << "Cover:" << e.message();
+        }
     }
     if (data.isEmpty())
         return {};

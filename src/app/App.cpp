@@ -292,6 +292,8 @@ const QVariantMap kDefaults{
     // What finishing a chapter or an episode is told to trackers of:
     // "all", "linked" (only series linked to one) or "none".
     {"trackerUpdates", "all"},
+    // Progress made elsewhere comes back from them.
+    {"trackerPull", false},
     // Anime: anilist or mal (the Anime page's shelves).
     {"catalogAnime", "anilist"},
     // Content language "All sources" searches; empty for every language.

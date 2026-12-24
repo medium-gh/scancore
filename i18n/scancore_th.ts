@@ -3647,6 +3647,14 @@
             <translation>ไม่มี</translation>
         </message>
         <message>
+            <source>Bring progress back</source>
+            <translation>ดึงความคืบหน้ากลับมา</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>สิ่งที่คุณอ่านหรือดูจากที่อื่น</translation>
+        </message>
+        <message>
             <source>Songs you play</source>
             <translation>เพลงที่คุณเล่น</translation>
         </message>
@@ -12701,6 +12709,10 @@
             <translation>หนังสือนี้ล็อกไว้กับอุปกรณ์ (DRM) SCANCORE จึงเปิดไม่ได้</translation>
         </message>
         <message>
+            <source>%1 could not be opened.</source>
+            <translation>เปิด %1 ไม่ได้</translation>
+        </message>
+        <message>
             <source>This version of SCANCORE cannot open PDF files.</source>
             <translation>SCANCORE เวอร์ชันนี้เปิดไฟล์ PDF ไม่ได้</translation>
         </message>
@@ -12735,6 +12747,10 @@
         <message>
             <source>ListenBrainz doesn't know this token.</source>
             <translation>ListenBrainz ไม่รู้จักโทเค็นนี้</translation>
+        </message>
+        <message>
+            <source>%1 is locked with a password.</source>
+            <translation>%1 ถูกล็อกด้วยรหัสผ่าน</translation>
         </message>
     </context>
     <context>
@@ -19479,6 +19495,14 @@
         <message>
             <source>Tracking</source>
             <translation>การติดตาม</translation>
+        </message>
+        <message>
+            <source>Bring progress back</source>
+            <translation>ดึงความคืบหน้ากลับมา</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>สิ่งที่คุณอ่านหรือดูจากที่อื่น</translation>
         </message>
         <message>
             <source>Songs you play</source>

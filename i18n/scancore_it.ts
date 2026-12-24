@@ -3647,6 +3647,14 @@
             <translation>Niente</translation>
         </message>
         <message>
+            <source>Bring progress back</source>
+            <translation>Riporta i progressi</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>Ciò che hai letto o visto altrove</translation>
+        </message>
+        <message>
             <source>Songs you play</source>
             <translation>Brani che ascolti</translation>
         </message>
@@ -12702,6 +12710,10 @@
             <translation>Questo libro è bloccato su un dispositivo (DRM), quindi SCANCORE non può aprirlo.</translation>
         </message>
         <message>
+            <source>%1 could not be opened.</source>
+            <translation>Impossibile aprire %1.</translation>
+        </message>
+        <message>
             <source>This version of SCANCORE cannot open PDF files.</source>
             <translation>Questa versione di SCANCORE non può aprire file PDF.</translation>
         </message>
@@ -12736,6 +12748,10 @@
         <message>
             <source>ListenBrainz doesn't know this token.</source>
             <translation>ListenBrainz non riconosce questo token.</translation>
+        </message>
+        <message>
+            <source>%1 is locked with a password.</source>
+            <translation>%1 è protetto da una password.</translation>
         </message>
     </context>
     <context>
@@ -19480,6 +19496,14 @@
         <message>
             <source>Tracking</source>
             <translation>Tracciamento</translation>
+        </message>
+        <message>
+            <source>Bring progress back</source>
+            <translation>Riporta i progressi</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>Ciò che hai letto o visto altrove</translation>
         </message>
         <message>
             <source>Songs you play</source>

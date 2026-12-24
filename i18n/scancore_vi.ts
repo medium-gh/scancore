@@ -3647,6 +3647,14 @@
             <translation>Không có</translation>
         </message>
         <message>
+            <source>Bring progress back</source>
+            <translation>Lấy tiến độ về</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>Những gì bạn đã đọc hoặc xem ở nơi khác</translation>
+        </message>
+        <message>
             <source>Songs you play</source>
             <translation>Bài hát bạn nghe</translation>
         </message>
@@ -12701,6 +12709,10 @@
             <translation>Sách này bị khóa vào một thiết bị (DRM) nên SCANCORE không mở được.</translation>
         </message>
         <message>
+            <source>%1 could not be opened.</source>
+            <translation>Không mở được %1.</translation>
+        </message>
+        <message>
             <source>This version of SCANCORE cannot open PDF files.</source>
             <translation>Bản SCANCORE này không mở được tệp PDF.</translation>
         </message>
@@ -12735,6 +12747,10 @@
         <message>
             <source>ListenBrainz doesn't know this token.</source>
             <translation>ListenBrainz không nhận ra mã này.</translation>
+        </message>
+        <message>
+            <source>%1 is locked with a password.</source>
+            <translation>%1 bị khóa bằng mật khẩu.</translation>
         </message>
     </context>
     <context>
@@ -19479,6 +19495,14 @@
         <message>
             <source>Tracking</source>
             <translation>Theo dõi</translation>
+        </message>
+        <message>
+            <source>Bring progress back</source>
+            <translation>Lấy tiến độ về</translation>
+        </message>
+        <message>
+            <source>What you read or watched elsewhere</source>
+            <translation>Những gì bạn đã đọc hoặc xem ở nơi khác</translation>
         </message>
         <message>
             <source>Songs you play</source>
