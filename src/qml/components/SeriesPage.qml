@@ -646,13 +646,13 @@ Item {
         anchors.topMargin: page.side ? 0 : -page.inset
         anchors.bottom: parent.bottom
         flickDeceleration: Motion.flickDeceleration
-        WheelScroll {}
+        WheelScroll { onWheel: list.touched = true }
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         maximumFlickVelocity: Motion.flickVelocity
         cacheBuffer: 1200
         reuseItems: true
-        ScrollBar.vertical: ScScrollBar {}
+        ScrollBar.vertical: ScScrollBar { onPressedChanged: if (pressed) list.touched = true }
         // Where the row of tabs belongs, in the content's coordinates (the
         // header is above the first row, which is at 0).
         readonly property real slotTop: headerItem ? headerItem.y + headerItem.slotY : 0
@@ -676,6 +676,8 @@ Item {
         // The header grows as details and pictures arrive; until the
         // reader scrolls, the page stays at its top.
         property bool touched: false
+        function staysAtTop() { if (!touched && contentY !== originY) contentY = originY }
+        onOriginYChanged: staysAtTop()
         onMovementStarted: {
             touched = true
             holdTabs = false
@@ -746,6 +748,9 @@ Item {
             readonly property BookHead head: headSlot.item
             width: list.width
             onHeightChanged: {
+                // At once, or a frame in between shows the page moved down
+                // by what arrived; and again when the rest is laid out.
+                list.staysAtTop()
                 if (!list.touched) Qt.callLater(() => { if (!list.touched) list.positionViewAtBeginning() })
                 else if (list.holdTabs) Qt.callLater(list.placeTabs)
             }

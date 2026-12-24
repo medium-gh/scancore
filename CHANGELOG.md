@@ -7,6 +7,7 @@ Downloads for the current version are listed on the [releases page](https://gith
 Titles open even when none of your sources has them, covers in searches load faster, and you can pick the app’s icon.
 
 - **Titles without a source.** A comic or novel that none of your sources has now opens anyway: what it is about, who wrote it, its genres, the discussion and titles like it. Find a source looks again from there.
+- **Title pages.** Comics and novels no longer jump for a moment when more about them arrives.
 - **Moving to another source.** Look on the same source again when a title’s address there changed or stopped working. It is found by its name, and your progress is kept.
 - **Covers.** In a search over many sources, a slow one no longer holds up the covers of the others, and covers already on your device show at once.
 - **App icon.** Pick one of eight under Settings → Theme. On Android the icon now takes the shape of your other icons and can follow the system’s colours.

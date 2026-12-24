@@ -435,6 +435,8 @@ ApplicationWindow {
                 const to = shell.backTo, view = to.page ? to.page.scroller : null
                 if (!view || elapsedTime > 4 || view.moving) { shell.backTo = null; return }
                 if (view.contentHeight < to.y + view.height) return
+                // (A title's page goes back to its top until it was moved.)
+                if (view.touched === false && to.y > 0) view.touched = true
                 view.contentY = view.originY + to.y
                 shell.backTo = null
             }
