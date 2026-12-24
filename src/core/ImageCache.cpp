@@ -144,6 +144,17 @@ QString ImageCache::cachedPath(const QString &url) {
     return QFileInfo::exists(cached) ? cached : QString();
 }
 
+QString ImageCache::siteFor(const QString &url, const QString &referer) {
+    if (url.startsWith(QLatin1String("file:")) || url.startsWith(QLatin1String("content:")) || url.startsWith(QLatin1Char('/')) ||
+        url.startsWith(QLatin1String("pdfpage:")) || !cachedPath(url).isEmpty())
+        return {};
+    if (writerFor(url))
+        return url.section(QLatin1Char(':'), 0, 2);
+    if (refererWriterFor(referer))
+        return referer;
+    return QUrl(url).host();
+}
+
 void ImageCache::setSchemeWriter(const QString &scheme, Writer writer) {
     QMutexLocker lock(&g_writersMutex);
     g_writers.insert(scheme, std::move(writer));

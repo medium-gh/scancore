@@ -3,6 +3,7 @@
 #include "core/Database.h"
 #include "core/Http.h"
 #include "core/Html.h"
+#include "core/Text.h"
 #include <QObject>
 #include <QSet>
 #include "core/Parallel.h"
@@ -78,6 +79,22 @@ QStringList cleanTitles(QStringList titles) {
     titles.removeAll(QString());
     titles.removeDuplicates();
     return titles;
+}
+
+// What `known` says of a title and `entry` does not. (Lists cut what a
+// title is about: the longer one is kept.)
+void complete(Entry &entry, const Entry &known) {
+    if (known.description.size() > entry.description.size())
+        entry.description = known.description;
+    for (const auto field : {&Entry::cover, &Entry::type, &Entry::status, &Entry::lastChapter, &Entry::rating, &Entry::author, &Entry::slug, &Entry::url})
+        if ((entry.*field).isEmpty())
+            entry.*field = known.*field;
+    if (!entry.year)
+        entry.year = known.year;
+    entry.titles = cleanTitles(entry.titles + known.titles);
+    for (auto it = known.ids.begin(); it != known.ids.end(); ++it)
+        if (!entry.ids.contains(it.key()))
+            entry.ids.insert(it.key(), it.value());
 }
 
 // A page of a shelf's whole list ("See all").
@@ -217,6 +234,17 @@ public:
         return cleanTitles(titles);
     }
 
+    bool fill(Entry &entry, QStringList &genres) override {
+        if (entry.id.isEmpty())
+            return false;
+        const auto response = Http::get(QUrl(QStringLiteral("https://api.comick.dev/v1.0/comic/%1/").arg(entry.id)), kComickHeaders);
+        const auto all = response.ok() ? response.json().object() : QJsonObject();
+        if (!all.contains(QStringLiteral("comic")))
+            return false;
+        complete(entry, comickPage(all, genres));
+        return true;
+    }
+
 private:
     // The lists in /top (3.7 MB of JSON), read at most once each half hour;
     // the last copy when Comick is unreachable.
@@ -277,8 +305,36 @@ QJsonObject anilist(const QString &query, const QJsonObject &variables) {
     return data;
 }
 
+// AniList's words on a title: by its id, else by searching its name, when
+// what it finds goes by that very name.
+bool fromAniList(Entry &entry, QStringList &genres) {
+    const int id = entry.ids.value(QStringLiteral("anilist")).toInt();
+    const auto fields = QString::fromLatin1(kAniListCardFields) + QStringLiteral(" genres");
+    const auto data = id > 0
+        ? anilist(QStringLiteral("query ($id: Int) { Page(perPage: 1) { media(id: $id) { %1 } } }").arg(fields), {{"id", id}})
+        : anilist(QStringLiteral("query ($search: String) { Page(perPage: 6) { media(type: MANGA, search: $search, %1) { %2 } } }")
+                      .arg(entry.media == QLatin1String("novel") ? QStringLiteral("format: NOVEL") : QStringLiteral("format_not_in: [NOVEL]"), fields),
+                  {{"search", entry.title.simplified().left(100)}});
+    QSet<QString> names;
+    for (const auto &title : entry.titles + QStringList{entry.title})
+        names.insert(normalizedTitle(title));
+    names.remove(QString());
+    for (const auto &value : data.value("Page").toObject().value("media").toArray()) {
+        const auto m = value.toObject();
+        const auto known = anilistEntry(m);
+        if (id <= 0 && std::none_of(known.titles.cbegin(), known.titles.cend(), [&names](const QString &t) { return names.contains(normalizedTitle(t)); }))
+            continue;
+        complete(entry, known);
+        if (genres.isEmpty())
+            genres = m.value("genres").toVariant().toStringList();
+        return true;
+    }
+    return false;
+}
+
 class AniList : public Catalogue {
 public:
+    bool fill(Entry &entry, QStringList &genres) override { return fromAniList(entry, genres); }
     QString key() const override { return QStringLiteral("anilist"); }
     QString label() const override { return QStringLiteral("AniList"); }
     bool supports(const QString &media) const override {
@@ -526,6 +582,23 @@ public:
         return entries(call(QStringLiteral("/manga"), {{"q", query.left(64)}, {"limit", "40"}, {"fields", kMalFields}}, mature), media);
     }
 
+    bool fill(Entry &entry, QStringList &genres) override {
+        if (entry.id.isEmpty())
+            return false;
+        const auto m = ask(QStringLiteral("/manga/") + entry.id,
+                           {{"fields", QString::fromLatin1(kMalFields) + QStringLiteral(",genres,authors{first_name,last_name}")}}, false);
+        auto known = malEntry(m);
+        for (const auto &value : m.value("authors").toArray()) {
+            const auto person = value.toObject().value("node").toObject();
+            known.author = QStringLiteral("%1 %2").arg(person.value("first_name").toString(), person.value("last_name").toString()).simplified();
+            break;
+        }
+        complete(entry, known);
+        for (const auto &g : m.value("genres").toArray())
+            genres.append(g.toObject().value("name").toString());
+        return true;
+    }
+
 private:
     // Its shelves, and the rankings they are.
     static QList<QPair<QString, QString>> rankings(const QString &media) {
@@ -534,8 +607,7 @@ private:
         return {{"top", "manga"}, {"popular", "bypopularity"}, {"manhwa", "manhwa"}, {"manhua", "manhua"}};
     }
 
-    // `more`, when given, is set to whether a next page follows.
-    static QJsonArray call(const QString &path, QList<QPair<QString, QString>> params, bool mature, bool *more = nullptr) {
+    static QJsonObject ask(const QString &path, QList<QPair<QString, QString>> params, bool mature) {
         QString id;
         {
             QMutexLocker lock(&g_malMutex);
@@ -551,7 +623,12 @@ private:
         const auto response = Http::get(url, {{"X-MAL-CLIENT-ID", id.toUtf8()}, {"Accept", "application/json"}});
         if (!response.ok())
             throw Error(QObject::tr("%1 is unavailable right now (%2).").arg(QStringLiteral("MyAnimeList")).arg(response.status), response.status);
-        const auto body = response.json().object();
+        return response.json().object();
+    }
+
+    // `more`, when given, is set to whether a next page follows.
+    static QJsonArray call(const QString &path, const QList<QPair<QString, QString>> &params, bool mature, bool *more = nullptr) {
+        const auto body = ask(path, params, mature);
         if (more)
             *more = body.value("paging").toObject().contains("next");
         return body.value("data").toArray();
@@ -671,6 +748,28 @@ Entry comickEntry(const QJsonObject &c) {
     e.adult = rating != QLatin1String("safe") && rating != QLatin1String("suggestive");
     if (!e.id.isEmpty())
         e.ids.insert(QStringLiteral("comick"), e.id);
+    return e;
+}
+
+Entry comickPage(const QJsonObject &page, QStringList &genres) {
+    const auto comic = page.value("comic").toObject();
+    auto e = comickEntry(comic);
+    QStringList authors;
+    // ("Name (이름)": without the second.)
+    for (const auto &a : page.value("authors").toArray())
+        authors.append(a.toObject().value("name").toString().section(QStringLiteral(" ("), 0, 0).trimmed());
+    e.author = cleanTitles(authors).mid(0, 2).join(QStringLiteral(", "));
+    const auto links = comic.value("links").toObject();
+    for (const auto &[from, to] : {std::pair{"al", "anilist"}, std::pair{"mal", "mal"}})
+        if (const int id = links.value(QLatin1String(from)).toVariant().toInt(); id > 0)
+            e.ids.insert(QString::fromLatin1(to), id);
+    for (const auto &g : comic.value("md_comic_md_genres").toArray()) {
+        const auto genre = g.toObject().value("md_genres").toObject();
+        // (Formats: "Full Color", "Long Strip".)
+        if (genre.value("group").toString() != QLatin1String("Format"))
+            genres.append(genre.value("name").toString());
+    }
+    genres = cleanTitles(genres);
     return e;
 }
 
@@ -884,6 +983,72 @@ QStringList readingLinks(int anilistId) {
         return {};
     }
     Database::cachePut(cacheKey, out.join(QLatin1Char('\n')).toUtf8(), 7 * 86400);
+    return out;
+}
+
+QVariantMap about(const Entry &asked) {
+    const auto cacheKey = QStringLiteral("catalog-about:%1:%2").arg(asked.catalog, asked.id);
+    if (!asked.id.isEmpty())
+        if (const auto cached = Database::cacheGet(cacheKey))
+            return QJsonDocument::fromJson(*cached).toVariant().toMap();
+    auto entry = asked;
+    QStringList genres;
+    bool known = false;
+    const auto ask = [&known](const std::function<bool()> &fill) {
+        try {
+            known = fill() || known;
+        } catch (const Error &) {
+            // Unreachable or without it: what is known already will do.
+        }
+    };
+    if (const auto own = byKey(entry.catalog))
+        ask([&] { return own->fill(entry, genres); });
+    if (entry.catalog != QLatin1String("anilist") && (entry.description.isEmpty() || genres.isEmpty()))
+        ask([&] { return fromAniList(entry, genres); });
+    auto map = entry.toMap();
+    map.insert(QStringLiteral("genres"), genres);
+    if (known && !asked.id.isEmpty())
+        Database::cachePut(cacheKey, QJsonDocument::fromVariant(map).toJson(QJsonDocument::Compact), 86400);
+    return map;
+}
+
+QVariantMap openCard(const QString &media, int anilistId, const QString &title) {
+    const auto name = title.simplified().left(100);
+    if (anilistId <= 0 && name.isEmpty())
+        return {};
+    const auto cacheKey = QStringLiteral("anilist-card:%1:%2").arg(media, anilistId > 0 ? QString::number(anilistId) : QLatin1Char('=') + name.toLower());
+    if (const auto cached = Database::cacheGet(cacheKey))
+        return QJsonDocument::fromJson(*cached).toVariant().toMap();
+    QVariantMap out;
+    try {
+        const auto fields = QStringLiteral("isAdult siteUrl title { romaji english native } synonyms coverImage { extraLarge large }");
+        const auto data = anilistId > 0
+            ? anilist(QStringLiteral("query ($id: Int) { Page(perPage: 1) { media(id: $id) { %1 } } }").arg(fields), {{"id", anilistId}})
+            : anilist(QStringLiteral("query ($search: String) { Page(perPage: 6) { media(search: $search, %1) { %2 } } }")
+                          .arg(media == QLatin1String("anime")   ? QStringLiteral("type: ANIME")
+                               : media == QLatin1String("novel") ? QStringLiteral("type: MANGA, format: NOVEL")
+                                                                 : QStringLiteral("type: MANGA, format_not_in: [NOVEL]"),
+                               fields),
+                      {{"search", name}});
+        const auto wanted = normalizedTitle(name);
+        for (const auto &value : data.value("Page").toObject().value("media").toArray()) {
+            const auto m = value.toObject();
+            auto names = m.value("synonyms").toVariant().toStringList();
+            for (const auto &n : m.value("title").toObject())
+                names.append(n.toString());
+            if (anilistId <= 0 && std::none_of(names.cbegin(), names.cend(), [&wanted](const QString &n) { return normalizedTitle(n) == wanted; }))
+                continue;
+            if (!m.value("isAdult").toBool())
+{
+                const auto covers = m.value("coverImage").toObject();
+                out = {{"cover", covers.value(covers.contains("extraLarge") ? "extraLarge" : "large").toString()}, {"link", m.value("siteUrl").toString()}};
+            }
+            break;
+        }
+        Database::cachePut(cacheKey, QJsonDocument::fromVariant(out).toJson(QJsonDocument::Compact), 7 * 86400);
+    } catch (const Error &) {
+        // Unreachable: SCANCORE's own picture.
+    }
     return out;
 }
 

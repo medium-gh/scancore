@@ -90,7 +90,7 @@ Item {
         // Darker for the held button's labels, which sit over the page.
         color: Qt.rgba(0, 0, 0, bar.moreOpen ? 0.75 : 0.45)
         Behavior on opacity { NumberAnimation { duration: Motion.fast } }
-        TapHandler { onTapped: { bar.expanded = false; bar.moreOpen = false } }
+        MouseArea { anchors.fill: parent; enabled: bar.expanded || bar.moreOpen; onClicked: { bar.expanded = false; bar.moreOpen = false } }
     }
 
     // The open part grows upwards from the bar.

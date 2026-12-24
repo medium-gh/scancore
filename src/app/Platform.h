@@ -184,4 +184,10 @@ bool matchVideo(double framesPerSecond);
 // switch or menu under the finger and the page did not move.
 void setUpTouch();
 
+// Phones: the icon on the home screen (resources/branding/icons), as the
+// system has it, and another one; empty and false where there is none to
+// choose (a computer's window takes the picture itself, App::setAppIcon).
+QString appIcon();
+bool setAppIcon(const QString &key);
+
 } // namespace sc::platform

@@ -81,10 +81,9 @@ public final class HomeWidget extends AppWidgetProvider {
         Intent intent;
         if (uri != null) {
             intent = new Intent(Intent.ACTION_VIEW, uri);
-            intent.setClassName(context, "org.qtproject.qt.android.bindings.QtActivity");
+            intent.setClass(context, Main.class);
         } else {
-            intent = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
-            if (intent == null) intent = new Intent();
+            intent = Main.open(context);
         }
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         return PendingIntent.getActivity(context, code, intent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);

@@ -83,6 +83,9 @@ public:
                                 const QVariantMap &filters) = 0;
     // Every name of a title; shelf entries can carry only one.
     virtual QStringList names(const Entry &entry) { return entry.titles; }
+    // Adds what the lists leave out of a title: what it is about, who wrote
+    // it, its genres. False when this catalogue cannot say.
+    virtual bool fill(Entry &, QStringList & /*genres*/) { return false; }
 };
 
 // The catalogue the user browses a media with (settings "catalogComic" and
@@ -101,6 +104,15 @@ QStringList readingLinks(int anilistId);
 // `mature`. Cached for a day; empty when AniList is unreachable or does
 // not know the title.
 QList<Entry> related(const QString &media, int anilistId, const QString &title, bool mature);
+// All that is known of a title, for its page while no source has it: its own
+// catalogue's words, AniList's where that has none, and only what the entry
+// says already when neither answers. The entry's map with its genres; kept
+// for a day.
+QVariantMap about(const Entry &entry);
+// AniList's cover and page of a title ("comic", "novel" or "anime"), by its
+// id there or its very name: {cover, link}, for showing it elsewhere. Empty
+// for one it does not know and for adult ones. Kept for a week.
+QVariantMap openCard(const QString &media, int anilistId, const QString &title);
 // The catalogue for a media: the chosen one when it has that media, else
 // AniList. Null when the user chose none.
 std::shared_ptr<Catalogue> forMedia(const QString &chosen, const QString &media);
@@ -118,6 +130,8 @@ QUrlQuery comickQuery(const QString &query, const QVariantMap &filters, bool mat
 // Parsers, public for the offline tests.
 Entry comickEntry(const QJsonObject &comic);
 QList<Entry> comickEntries(const QJsonArray &array, bool mature);
+// A title's own page on Comick ({comic, authors, …}), its genres apart.
+Entry comickPage(const QJsonObject &page, QStringList &genres);
 Entry anilistEntry(const QJsonObject &media);
 Entry malEntry(const QJsonObject &node);
 // The lists in Comick's /top answer by shelf key, the lists by period as

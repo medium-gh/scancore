@@ -4,12 +4,18 @@ import Scancore
 
 // A comic's or a novel's page: its cover in the corner with its name beside
 // it (wide windows: a column of its own), and under one row of tabs its
-// chapters, what is known of it and what is said of it.
+// chapters, what is known of it and what is said of it. A catalogue's title
+// that no source has is without the chapters (`url` empty, `summary` its
+// entry).
 Item {
     id: page
     property string media: "comic"
     property string url
     property var summary: ({})
+    readonly property bool sourceless: url.length === 0
+    // Why there are no chapters.
+    property string note: ""
+    function findSource() { readFrom.get().start(Object.assign({}, series, { extra: undefined }), false, true) }
     property bool autoResume: false
     // With autoResume: this chapter, not where the reader left off.
     property string startKey: ""
@@ -36,11 +42,13 @@ Item {
         if (finding) { finding = false; return true }
         return false
     }
-    readonly property var carriesOn: ({
+    readonly property var carriesOn: sourceless ? ({
+        icon: "search", title: qsTr("Find a source"), short: qsTr("Find a source"), detail: "", share: -1, busy: false, run: () => page.findSource()
+    }) : ({
         icon: media === "novel" ? "book-text" : "book-open", title: resumeInfo.label, short: resumeInfo.brief, detail: resumeInfo.detail,
         share: resumeInfo.share, busy: busy, run: () => page.openAt(page.resumeInfo.index)
     })
-    readonly property bool busy: !!task && task.loading && chapters.length === 0
+    readonly property bool busy: !sourceless && !!task && task.loading && chapters.length === 0
 
     property var task: load()
     property string filter: ""
@@ -58,6 +66,7 @@ Item {
         const kind = partOptions.length > 1 ? partOptions.find(o => o.value === part) : null
         const out = [{ key: "chapters", label: kind ? kind.name : qsTr("Chapters"), count: kind ? kind.count : chapters.length, choice: !!kind },
                      { key: "about", label: qsTr("About") }]
+        if (sourceless) out.shift()
         if (!local) out.push({ key: "talk", label: qsTr("Discussion"), count: talkCount })
         return out
     }
@@ -84,6 +93,7 @@ Item {
     }
 
     function load() {
+        if (sourceless) return Comics.about(summary)
         return media === "novel" ? Novels.book(url, summary) : Comics.series(url, summary)
     }
 
@@ -93,7 +103,7 @@ Item {
         const got = task && task.ok ? task.result : task ? task.partial : null
         return got && got.series ? Object.assign(base, got.series) : base
     }
-    readonly property string seriesId: series.id || (media === "novel" ? Novels.seriesId(url) : Comics.seriesId(url))
+    readonly property string seriesId: sourceless ? "" : series.id || (media === "novel" ? Novels.seriesId(url) : Comics.seriesId(url))
     // With the reader's own title, cover and details over the source's.
     readonly property var shown: { App.dependOn(page.libraryRevision); return Library.shown(Object.assign({}, series, { id: seriesId })) }
     // Until the site answers, the chapter list saved last time (if any).
@@ -182,7 +192,9 @@ Item {
     }
     // What is done most with one of these, in this order: the first of them
     // that there is has a button, the rest are under the dots.
-    readonly property var quick: [
+    readonly property var quick: sourceless ? [
+        { visible: !!summary.catalogUrl, icon: "external-link", text: qsTr("Open on the website"), run: () => openWebsite() }
+    ] : [
         // Novels: listen without the reader (it goes on with the screen
         // off, and the mini player has it).
         { visible: !onlineOnly && media === "novel" && Speech.available && chapters.length > 0, icon: "mic-vocal", text: qsTr("Listen"), run: () => listen() },
@@ -191,6 +203,10 @@ Item {
               : { icon: "external-link", text: qsTr("Open on the website"), run: () => openWebsite() }
     ]
     function openMore(anchor) {
+        if (sourceless) return moreMenu.openAt(anchor, [
+            quick[0], Router.recommendEntry(Object.assign({}, series)),
+            { icon: "refresh-cw", text: qsTr("Refresh"), run: () => { task = load() } }
+        ])
         const novel = media === "novel"
         const pinned = Theme.retro && Retro.isPinned(seriesId)
         const builtIn = !!series.source && !(novel ? Novels.isExtension(series.source) : Comics.isExtension(series.source))
@@ -220,6 +236,7 @@ Item {
         ])
     }
     function openWebsite() {
+        if (sourceless) return App.openUrl(summary.catalogUrl)
         if (/^https?:/.test(url)) return App.openUrl(url)
         // Extensions' and plugins' links are their own paths.
         const found = media === "novel" ? Novels.webUrl(url) : Comics.webUrl(url)
@@ -536,7 +553,8 @@ Item {
         // A value from here on, not a binding that follows every change.
         libraryRevision = Library.revision
         loadTime()
-        fresh = !local && !saved && !begun
+        fresh = !local && !sourceless && !saved && !begun
+        if (sourceless) tab = "about"
         // Opening a series sees its new chapters (the badges go) without
         // marking any read.
         if (seriesId) Library.markSeen(seriesId)
@@ -607,11 +625,11 @@ Item {
             library: ({ id: page.seriesId, media: page.media })
             quick: page.quick
             iconName: page.carriesOn.icon
-            primaryText: page.resumeInfo.label
-            primaryDetail: page.resumeInfo.detail
-            share: page.resumeInfo.share
+            primaryText: page.carriesOn.title
+            primaryDetail: page.carriesOn.detail
+            share: page.carriesOn.share
             busy: page.busy
-            onPrimary: page.openAt(page.resumeInfo.index)
+            onPrimary: page.carriesOn.run()
             onToggled: page.toggleSave()
             onMore: (anchor) => page.openMore(anchor)
         }
@@ -749,14 +767,14 @@ Item {
                     waiting: !!page.task && page.task.loading
                     ownPlay: !page.carried
                     iconName: page.carriesOn.icon
-                    primaryText: page.resumeInfo.label
-                    primaryDetail: page.resumeInfo.detail
-                    share: page.resumeInfo.share
+                    primaryText: page.carriesOn.title
+                    primaryDetail: page.carriesOn.detail
+                    share: page.carriesOn.share
                     busy: page.busy
                     scrolled: list.contentY - list.originY
                     inset: page.inset
                     barHeight: bar.height
-                    onPrimary: page.openAt(page.resumeInfo.index)
+                    onPrimary: page.carriesOn.run()
                     onToggled: page.toggleSave()
                     onMore: (anchor) => page.openMore(anchor)
                 }
@@ -791,6 +809,13 @@ Item {
                     font.pixelSize: Math.round(15 * Theme.textScale)
                 }
                 Item { width: 1; height: 14 }
+            }
+
+            NoticeRow {
+                visible: page.note.length > 0
+                iconName: "circle-alert"
+                tone: Theme.textMuted
+                text: page.note
             }
 
             Item { id: slot; width: 1; height: tabRow.height }
@@ -884,9 +909,9 @@ Item {
                     summary: !page.side && !page.fresh
                     facts: page.side ? [] : page.facts
                     rows: [
-                        { visible: !page.local && Trackers.anyConnected, icon: "link", label: qsTr("Tracking"), value: Router.trackedOn(page.seriesId) || qsTr("Off"), run: () => tracking.open() },
+                        { visible: !page.local && !page.sourceless && Trackers.anyConnected, icon: "link", label: qsTr("Tracking"), value: Router.trackedOn(page.seriesId) || qsTr("Off"), run: () => tracking.open() },
                         Router.friendsRow(page.media, [page.series.title]),
-                        { icon: "pencil", label: qsTranslate("SeriesNotes", "Your notes"), value: page.noteCount > 0 ? String(page.noteCount) : "",
+                        { visible: !page.sourceless, icon: "pencil", label: qsTranslate("SeriesNotes", "Your notes"), value: page.noteCount > 0 ? String(page.noteCount) : "",
                           run: () => Router.push("pages/NotesPage.qml", { seriesId: page.seriesId, media: page.media, chapters: page.chapters,
                                                                          series: Object.assign({}, page.shown, { id: page.seriesId, media: page.media, sourceUrl: page.url }) }) },
                         { visible: page.saved, icon: "arrow-right-left", label: qsTr("Other editions"), value: page.editions > 0 ? String(page.editions) : "",

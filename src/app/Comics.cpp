@@ -523,6 +523,12 @@ Task *Comics::comickTags(bool all) {
     });
 }
 
+Task *Comics::about(const QVariantMap &entry) {
+    return Task::run([entry]() -> QVariant {
+        return QVariantMap{{"series", catalogue::about(catalogue::Entry::fromMap(entry))}, {"chapters", QVariantList()}};
+    });
+}
+
 Task *Comics::related(const QVariantMap &series, const QString &media) {
     const bool mature = App::instance()->settings().value(QStringLiteral("showNsfwSources")).toBool();
     const auto extra = series.value(QStringLiteral("extra")).toMap();

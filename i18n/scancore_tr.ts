@@ -3655,10 +3655,6 @@
             <translation>Discord uygulaması gerekir</translation>
         </message>
         <message>
-            <source>Show what you read and watch on Discord</source>
-            <translation>Ne okuduğunu ve izlediğini Discord'da göster</translation>
-        </message>
-        <message>
             <source>Off</source>
             <translation>Kapalı</translation>
         </message>
@@ -3829,6 +3825,10 @@
         <message>
             <source>Your server</source>
             <translation>Kendi sunucun</translation>
+        </message>
+        <message>
+            <source>Show what you read, watch and play on Discord</source>
+            <translation>Ne okuduğunu, izlediğini ve dinlediğini Discord'da göster</translation>
         </message>
         <message>
             <source>“Reading a comic”</source>
@@ -7638,8 +7638,20 @@
             <translation>Şuraya taşı</translation>
         </message>
         <message>
+            <source>Look on %1 again</source>
+            <translation>%1 üzerinde yeniden ara</translation>
+        </message>
+        <message>
             <source>Looking…</source>
             <translation>Aranıyor…</translation>
+        </message>
+        <message>
+            <source>Nothing has changed there.</source>
+            <translation>Orada hiçbir şey değişmemiş.</translation>
+        </message>
+        <message>
+            <source>Not found there by its name.</source>
+            <translation>Orada bu adla bulunamadı.</translation>
         </message>
         <message>
             <source>Not found on your other sources</source>
@@ -12582,6 +12594,13 @@
         </message>
     </context>
     <context>
+        <name>ReadFromDialog</name>
+        <message>
+            <source>None of your sources has it yet.</source>
+            <translation>Kaynaklarının hiçbirinde henüz yok.</translation>
+        </message>
+    </context>
+    <context>
         <name>ReadFromSheet</name>
         <message>
             <source>Pick an extension to look in</source>
@@ -12634,6 +12653,10 @@
         <message>
             <source>Back</source>
             <translation>Geri</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>Ayrıntılar</translation>
         </message>
         <message>
             <source>My extensions</source>
@@ -14893,6 +14916,10 @@
         <message>
             <source>Remove bookmark</source>
             <translation>Yer imini kaldır</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>Kaynak bul</translation>
         </message>
         <message>
             <source>About</source>
@@ -18007,6 +18034,22 @@
             <translation>Paneller</translation>
         </message>
         <message>
+            <source>App icon</source>
+            <translation>Uygulama simgesi</translation>
+        </message>
+        <message>
+            <source>White</source>
+            <translation>Beyaz</translation>
+        </message>
+        <message>
+            <source>Blue</source>
+            <translation>Mavi</translation>
+        </message>
+        <message>
+            <source>Dots</source>
+            <translation>Noktalar</translation>
+        </message>
+        <message>
             <source>Window transparency</source>
             <translation>Pencere saydamlığı</translation>
         </message>
@@ -18968,6 +19011,10 @@
         <message>
             <source>Comic</source>
             <translation>Çizgi roman</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>Kaynak bul</translation>
         </message>
         <message>
             <source>Try again</source>
@@ -20929,6 +20976,10 @@
         <message>
             <source>My extensions</source>
             <translation>Uzantılarım</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>Ayrıntılar</translation>
         </message>
         <message>
             <source>Look in another language</source>

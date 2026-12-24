@@ -96,15 +96,13 @@ public final class Notify {
         Intent open;
         if (!link.isEmpty()) {
             open = new Intent(Intent.ACTION_VIEW, Uri.parse(link));
-            open.setClassName(context, "org.qtproject.qt.android.bindings.QtActivity");
+            open.setClass(context, Main.class);
             open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         } else {
-            open = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
-            if (open != null) open.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            open = Main.open(context).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         }
-        if (open != null)
-            builder.setContentIntent(PendingIntent.getActivity(context, link.isEmpty() ? 0 : link.hashCode(), open,
-                                                               PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+        builder.setContentIntent(PendingIntent.getActivity(context, link.isEmpty() ? 0 : link.hashCode(), open,
+                                                           PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         if (!picture.isEmpty()) {
             Bitmap cover = BitmapFactory.decodeFile(picture);
             if (cover != null) builder.setLargeIcon(cover);

@@ -3655,10 +3655,6 @@
             <translation>ต้องมีแอป Discord</translation>
         </message>
         <message>
-            <source>Show what you read and watch on Discord</source>
-            <translation>แสดงสิ่งที่คุณอ่านและดูบน Discord</translation>
-        </message>
-        <message>
             <source>Off</source>
             <translation>ปิด</translation>
         </message>
@@ -3829,6 +3825,10 @@
         <message>
             <source>Your server</source>
             <translation>เซิร์ฟเวอร์ของคุณ</translation>
+        </message>
+        <message>
+            <source>Show what you read, watch and play on Discord</source>
+            <translation>แสดงสิ่งที่คุณอ่าน ดู และฟังบน Discord</translation>
         </message>
         <message>
             <source>“Reading a comic”</source>
@@ -7638,8 +7638,20 @@
             <translation>ย้ายไปที่</translation>
         </message>
         <message>
+            <source>Look on %1 again</source>
+            <translation>ค้นหาใน %1 อีกครั้ง</translation>
+        </message>
+        <message>
             <source>Looking…</source>
             <translation>กำลังค้นหา…</translation>
+        </message>
+        <message>
+            <source>Nothing has changed there.</source>
+            <translation>ไม่มีอะไรเปลี่ยนแปลงที่นั่น</translation>
+        </message>
+        <message>
+            <source>Not found there by its name.</source>
+            <translation>ไม่พบที่นั่นด้วยชื่อนี้</translation>
         </message>
         <message>
             <source>Not found on your other sources</source>
@@ -12582,6 +12594,13 @@
         </message>
     </context>
     <context>
+        <name>ReadFromDialog</name>
+        <message>
+            <source>None of your sources has it yet.</source>
+            <translation>ยังไม่มีแหล่งของคุณที่มีเรื่องนี้</translation>
+        </message>
+    </context>
+    <context>
         <name>ReadFromSheet</name>
         <message>
             <source>Pick an extension to look in</source>
@@ -12634,6 +12653,10 @@
         <message>
             <source>Back</source>
             <translation>ย้อนกลับ</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>รายละเอียด</translation>
         </message>
         <message>
             <source>My extensions</source>
@@ -14889,6 +14912,10 @@
         <message>
             <source>Remove bookmark</source>
             <translation>นำบุ๊กมาร์กออก</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>ค้นหาแหล่งที่มา</translation>
         </message>
         <message>
             <source>About</source>
@@ -18007,6 +18034,22 @@
             <translation>แผง</translation>
         </message>
         <message>
+            <source>App icon</source>
+            <translation>ไอคอนแอป</translation>
+        </message>
+        <message>
+            <source>White</source>
+            <translation>ขาว</translation>
+        </message>
+        <message>
+            <source>Blue</source>
+            <translation>น้ำเงิน</translation>
+        </message>
+        <message>
+            <source>Dots</source>
+            <translation>จุด</translation>
+        </message>
+        <message>
             <source>Window transparency</source>
             <translation>ความโปร่งใสของหน้าต่าง</translation>
         </message>
@@ -18968,6 +19011,10 @@
         <message>
             <source>Comic</source>
             <translation>การ์ตูน</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>ค้นหาแหล่งที่มา</translation>
         </message>
         <message>
             <source>Try again</source>
@@ -20929,6 +20976,10 @@
         <message>
             <source>My extensions</source>
             <translation>ส่วนขยายของฉัน</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>รายละเอียด</translation>
         </message>
         <message>
             <source>Look in another language</source>

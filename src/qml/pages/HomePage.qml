@@ -374,7 +374,7 @@ Item {
                             id: corner
                             x: parent.width - width - Theme.gutter
                             anchors.verticalCenter: parent.verticalCenter
-                            spacing: 8
+                            spacing: page.width < 380 ? 5 : 8
                             RoundButton {
                                 visible: !Theme.compact
                                 iconName: "sliders-horizontal"
@@ -391,11 +391,10 @@ Item {
                                 tip: qsTr("Settings")
                                 onClicked: Router.go("settings")
                             }
-                            // The account: its picture with its frame. (A
-                            // narrow phone has it behind ⋯ only.)
+                            // The account: its picture with its frame.
                             AbstractButton {
                                 id: account
-                                visible: Account.signedIn && (!Theme.compact || page.width >= 410)
+                                visible: Account.signedIn
                                 width: 44
                                 height: 44
                                 hoverEnabled: !Theme.touch

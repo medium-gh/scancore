@@ -6,7 +6,8 @@ import Scancore
 // every name its catalogue knows), lets the reader pick where it goes, and
 // moves it there with its progress, library list and tracking. One series
 // shows every match and a preview; several get the best match each, which
-// the reader can change, and move one after another.
+// the reader can change, and move one after another. One series can also be
+// looked for on its own source again: a site may give it another address.
 Dialog {
     id: dialog
     // [{id, media, title, cover, source, sourceUrl, extra}]
@@ -21,6 +22,10 @@ Dialog {
     // One series: the match picked, its chapters once loaded.
     property var preview: null
     property var previewTask: null
+    // Its own source, asked again: "looking", then "same" (listed at the
+    // address it has), "none", or what went wrong.
+    property string again: ""
+    property int run: 0
 
     readonly property bool batch: entries.length > 1
     readonly property int movable: rows.filter(r => r.state === "found").length
@@ -45,6 +50,8 @@ Dialog {
         rows = list.map(() => ({ state: "finding", matches: [], pick: 0 }))
         preview = null
         previewTask = null
+        again = ""
+        ++run
         moving = false
         progress = true
         keepOld = false
@@ -111,6 +118,28 @@ Dialog {
                 settle()
             })
         }
+    }
+
+    function sourceOf(entry) { return !entry ? "" : entry.source || Library.seriesRow(entry.id || "").source || "" }
+    function askAgain() {
+        if (again === "looking") return
+        const entry = entries[0]
+        const from = entry.media === "novel" ? Novels : Comics
+        const source = sourceOf(entry)
+        // (Not by its catalogue's id: what was found for that is kept a day.)
+        const item = Object.assign(itemFor(entry), { catalog: "", catalogId: "", hid: "" })
+        if (entry.originalTitle) item.titles.unshift(entry.originalTitle)
+        const mine = run
+        again = "looking"
+        const task = hold(from === Novels ? Novels.resolve(item, source) : Comics.resolve(item, "", source))
+        task.finished.connect((result) => {
+            if (!dialog.visible || mine !== run) return
+            const all = result.matches || []
+            const found = all.find(m => from.seriesId(m.url) !== entry.id)
+            again = found ? "" : all.length ? "same" : "none"
+            if (found && !preview) choose(found)
+        })
+        task.failed.connect((message) => { if (mine === run) again = message })
     }
 
     // How many chapters will count as read: everything up to the furthest
@@ -359,6 +388,71 @@ Dialog {
                                 color: Theme.textFaint
                             }
                         }
+                    }
+                }
+            }
+
+            AbstractButton {
+                id: ownSource
+                readonly property var entry: dialog.entries[0]
+                readonly property string key: dialog.batch ? "" : dialog.sourceOf(entry)
+                visible: !dialog.batch && !dialog.preview && key.length > 0 && key !== "local"
+                width: parent.width
+                height: 54
+                hoverEnabled: true
+                Accessible.name: ownName.text
+                onClicked: dialog.askAgain()
+                background: Rectangle {
+                    radius: Theme.radiusMd
+                    color: ownSource.hovered ? Theme.surface2 : "transparent"
+                    border.width: 1
+                    border.color: ownSource.visualFocus ? Theme.text : Theme.border
+                }
+                contentItem: Item {
+                    Column {
+                        x: 14
+                        width: parent.width - 52
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 2
+                        Text {
+                            id: ownName
+                            width: parent.width
+                            text: qsTr("Look on %1 again").arg((ownSource.entry || {}).sourceLabel || Comics.sourceLabel(ownSource.key) || ownSource.key)
+                            textFormat: Text.PlainText
+                            color: Theme.text
+                            font.family: Theme.fontSans
+                            font.pixelSize: Theme.textMd
+                            font.weight: Font.DemiBold
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            width: parent.width
+                            visible: text.length > 0
+                            text: dialog.again === "" ? "" : dialog.again === "looking" ? qsTr("Looking…")
+                                : dialog.again === "same" ? qsTr("Nothing has changed there.")
+                                : dialog.again === "none" ? qsTr("Not found there by its name.") : dialog.again
+                            textFormat: Text.PlainText
+                            color: Theme.textMuted
+                            font.family: Theme.fontSans
+                            font.pixelSize: Theme.textSm
+                            elide: Text.ElideRight
+                        }
+                    }
+                    Icon {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 14
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: dialog.again !== "looking"
+                        name: "refresh-cw"
+                        size: 16
+                        color: Theme.textMuted
+                    }
+                    Spinner {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 13
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: dialog.again === "looking"
+                        size: 18
                     }
                 }
             }

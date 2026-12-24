@@ -108,7 +108,7 @@ FocusScope {
                   summary: props.summary || {}, autoResume: !!props.autoResume, playEpisode: props.playEpisode || null }
         } else if (path === "pages/ComicDetails.qml" || path === "pages/NovelDetails.qml") {
             url = "TvBook.qml"
-            p = { media: path === "pages/NovelDetails.qml" ? "novel" : "comic", url: props.url || "", summary: props.summary || {}, autoResume: !!props.autoResume }
+            p = { media: path === "pages/NovelDetails.qml" ? "novel" : "comic", url: props.url || "", summary: props.summary || {}, note: props.note || "", autoResume: !!props.autoResume }
         } else if (path === "pages/MusicCollection.qml") {
             url = "TvMusicCollection.qml"
             p = { item: props.item || {} }

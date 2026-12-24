@@ -17,8 +17,10 @@
 #include "app/HomeWidget.h"
 #include "app/Library.h"
 #include "app/Notifications.h"
+#include "app/Playlists.h"
 #include "app/SingleInstance.h"
 #include "app/Sync.h"
+#include "app/Trackers.h"
 #include "app/Updater.h"
 #include "core/Cookies.h"
 #include "core/Database.h"
@@ -797,6 +799,11 @@ int main(int argc, char *argv[]) {
     Sync::instance();
     HomeWidget::instance()->start();
     auto *appState = App::instance();
+    // Used by background jobs too: made here, or the first job to need one
+    // makes it on its own thread, and the first page to show it ends the app.
+    Trackers::instance();
+    Playlists::instance();
+    Notifications::instance();
     platform::setNoticeTapped(&Notifications::carryOut);
     QTimer::singleShot(0, appState, &Notifications::carryOut);
     Customize::applyLanguage();
@@ -819,6 +826,7 @@ int main(int argc, char *argv[]) {
     if (const auto accent = appState->settings().value(QStringLiteral("accent")).toString(); accent.startsWith(QLatin1String("metro-")))
         appState->setSetting(QStringLiteral("accent"), QStringLiteral("retro-") + accent.mid(6));
 #ifndef SCANCORE_PHONE
+    appState->showAppIcon();
     QSystemTrayIcon tray(QApplication::windowIcon());
     QMenu trayMenu;
     trayMenu.addAction(QStringLiteral("Open SCANCORE"), appState, &App::activateRequested);

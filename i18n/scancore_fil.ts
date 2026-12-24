@@ -3655,10 +3655,6 @@
             <translation>Kailangan ang Discord app</translation>
         </message>
         <message>
-            <source>Show what you read and watch on Discord</source>
-            <translation>Ipakita sa Discord ang binabasa at pinapanood mo</translation>
-        </message>
-        <message>
             <source>Off</source>
             <translation>Off</translation>
         </message>
@@ -3829,6 +3825,10 @@
         <message>
             <source>Your server</source>
             <translation>Ang server mo</translation>
+        </message>
+        <message>
+            <source>Show what you read, watch and play on Discord</source>
+            <translation>Ipakita sa Discord ang binabasa, pinapanood at pinapakinggan mo</translation>
         </message>
         <message>
             <source>“Reading a comic”</source>
@@ -7639,8 +7639,20 @@
             <translation>Ilipat ito sa</translation>
         </message>
         <message>
+            <source>Look on %1 again</source>
+            <translation>Hanapin ulit sa %1</translation>
+        </message>
+        <message>
             <source>Looking…</source>
             <translation>Naghahanap…</translation>
+        </message>
+        <message>
+            <source>Nothing has changed there.</source>
+            <translation>Walang nagbago roon.</translation>
+        </message>
+        <message>
+            <source>Not found there by its name.</source>
+            <translation>Hindi nahanap doon sa pangalan nito.</translation>
         </message>
         <message>
             <source>Not found on your other sources</source>
@@ -12583,6 +12595,13 @@
         </message>
     </context>
     <context>
+        <name>ReadFromDialog</name>
+        <message>
+            <source>None of your sources has it yet.</source>
+            <translation>Wala pa nito ang alinman sa mga source mo.</translation>
+        </message>
+    </context>
+    <context>
         <name>ReadFromSheet</name>
         <message>
             <source>Pick an extension to look in</source>
@@ -12635,6 +12654,10 @@
         <message>
             <source>Back</source>
             <translation>Bumalik</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>Mga detalye</translation>
         </message>
         <message>
             <source>My extensions</source>
@@ -14890,6 +14913,10 @@
         <message>
             <source>Remove bookmark</source>
             <translation>Alisin ang bookmark</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>Humanap ng source</translation>
         </message>
         <message>
             <source>About</source>
@@ -18008,6 +18035,22 @@
             <translation>Mga panel</translation>
         </message>
         <message>
+            <source>App icon</source>
+            <translation>Icon ng app</translation>
+        </message>
+        <message>
+            <source>White</source>
+            <translation>Puti</translation>
+        </message>
+        <message>
+            <source>Blue</source>
+            <translation>Asul</translation>
+        </message>
+        <message>
+            <source>Dots</source>
+            <translation>Tuldok</translation>
+        </message>
+        <message>
             <source>Window transparency</source>
             <translation>Transparency ng window</translation>
         </message>
@@ -18969,6 +19012,10 @@
         <message>
             <source>Comic</source>
             <translation>Komiks</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>Humanap ng source</translation>
         </message>
         <message>
             <source>Try again</source>
@@ -20930,6 +20977,10 @@
         <message>
             <source>My extensions</source>
             <translation>Mga extension ko</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>Mga detalye</translation>
         </message>
         <message>
             <source>Look in another language</source>

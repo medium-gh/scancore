@@ -42,9 +42,10 @@ TitleButton {
     readonly property string subject: String(item.id || item.title || "")
     readonly property bool choosing: chosenFor !== subject
     readonly property bool pictured: !choosing && wide.length > 0 && !wideArt.failed
-    onSubjectChanged: choose(false)
+    // (Later: what hangs on the title has its new value then.)
+    onSubjectChanged: Qt.callLater(choose, false)
     function choose(late) {
-        if (!choosing) return
+        if (chosenFor === subject) return
         const found = logo.found
         if (show && found.wide === undefined && !found.none && !late) { patience.restart(); return }
         patience.stop()

@@ -1,12 +1,14 @@
 #include "Presence.h"
 
 #include "App.h"
+#include "../core/DiscordActivity.h"
+#include "../core/Task.h"
+#include "../sources/catalogue/Catalogue.h"
 
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
 #include <QFileInfo>
-#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QUuid>
@@ -26,6 +28,9 @@ const QString kAppId = QStringLiteral(SCANCORE_DISCORD_APP_ID);
 // runtime or temporary folder elsewhere (also inside Flatpak and Snap).
 QStringList discordSockets() {
     QStringList out;
+    // The tests' own Discord.
+    if (const auto own = qEnvironmentVariable("SCANCORE_DISCORD_SOCKET"); !own.isEmpty())
+        return {own};
 #ifdef Q_OS_WIN
     for (int i = 0; i < 10; ++i)
         out.append(QStringLiteral("discord-ipc-%1").arg(i));
@@ -53,19 +58,32 @@ Presence::Presence(QObject *parent) : QObject(parent) {
     m_retry.setSingleShot(true);
     m_retry.setInterval(30000);
     connect(&m_retry, &QTimer::timeout, this, &Presence::connectToDiscord);
+    // Discord takes a few changes in 20 seconds: several at once go as one.
+    m_soon.setSingleShot(true);
+    m_soon.setInterval(1200);
+    connect(&m_soon, &QTimer::timeout, this, &Presence::say);
     connect(&m_socket, &QLocalSocket::connected, this, [this] {
         send(0, QJsonObject{{"v", 1}, {"client_id", kAppId}});
     });
     connect(&m_socket, &QLocalSocket::readyRead, this, [this] {
         m_buffer += m_socket.readAll();
         while (m_buffer.size() >= 8) {
+            const auto opcode = qFromLittleEndian<qint32>(m_buffer.constData());
             const auto length = qFromLittleEndian<qint32>(m_buffer.constData() + 4);
+            if (length < 0 || length > 1 << 20) {
+                m_socket.abort();
+                return;
+            }
             if (m_buffer.size() < 8 + length)
                 break;
             const auto message = QJsonDocument::fromJson(m_buffer.mid(8, length)).object();
             m_buffer.remove(0, 8 + length);
-            if (message.value("evt").toString() == QLatin1String("READY")) {
+            // Asked whether anyone is there.
+            if (opcode == 3)
+                send(4, message);
+            else if (message.value("evt").toString() == QLatin1String("READY")) {
                 m_ready = true;
+                m_told = false;
                 emit changed();
                 publish();
             }
@@ -91,7 +109,7 @@ Presence::Presence(QObject *parent) : QObject(parent) {
         if (enabled() && m_socket.state() == QLocalSocket::UnconnectedState)
             connectToDiscord();
         else if (!enabled() && m_socket.state() != QLocalSocket::UnconnectedState) {
-            clear();
+            // (Discord takes the status off with it.)
             m_socket.disconnectFromServer();
         } else
             publish();
@@ -110,7 +128,7 @@ Presence *Presence::instance() {
 }
 
 bool Presence::available() const {
-#ifdef Q_OS_ANDROID
+#if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
     return false; // Discord on phones has no local socket to talk to
 #else
     return !kAppId.isEmpty();
@@ -140,15 +158,58 @@ void Presence::send(int opcode, const QJsonObject &payload) {
     m_socket.write(frame + body);
 }
 
-void Presence::show(const QString &media, const QString &title, const QString &unit) {
+void Presence::show(const QString &media, const QString &title, const QString &unit, const QVariantMap &more) {
     // Incognito: nothing shows on Discord either.
     if (App::instance()->incognito()) {
         clear();
         return;
     }
-    if (m_current.value("title").toString() != title || m_current.value("media").toString() != media)
-        m_startedAt = QDateTime::currentSecsSinceEpoch();
-    m_current = {{"media", media}, {"title", title}, {"unit", unit}};
+    const bool same = m_current.value("title").toString() == title && m_current.value("media").toString() == media;
+    // Reading counts on over the chapters; a video says its own time (at).
+    const auto start = same && media != QLatin1String("anime") ? m_current.value("start").toLongLong()
+                       : media == QLatin1String("anime")       ? 0
+                                                                : QDateTime::currentMSecsSinceEpoch();
+    m_current = {{"media", media}, {"title", title}, {"unit", unit}, {"start", start}, {"cover", more.value("cover")}, {"anilist", more.value("anilist")}};
+    lookUp();
+    publish();
+}
+
+void Presence::setTimes(QVariantMap &what, bool playing, double position, double duration) {
+    // (Not known yet how long: it is still opening.)
+    what.insert("paused", !playing && duration > 0);
+    const auto start = QDateTime::currentMSecsSinceEpoch() - qint64(position * 1000);
+    // The same run still, give or take: no news for Discord.
+    const auto before = what.value("start").toLongLong();
+    if (!playing || before <= 0 || qAbs(start - before) > 2500)
+        what.insert("start", playing ? start : 0);
+    what.insert("end", playing && duration > 0 ? what.value("start").toLongLong() + qint64(duration) * 1000 : 0);
+}
+
+void Presence::at(bool playing, double position, double duration) {
+    if (m_current.isEmpty())
+        return;
+    setTimes(m_current, playing, position, duration);
+    publish();
+}
+
+void Presence::listen(const QVariantMap &song, bool playing, double position, double duration) {
+    // Paused songs leave, as they do with other players.
+    if (song.isEmpty() || !playing || App::instance()->incognito()) {
+        m_song.clear();
+        publish();
+        return;
+    }
+    const auto title = song.value("title").toString();
+    const auto artists = song.value("artists").toStringList().join(QStringLiteral(", "));
+    if (m_song.value("title").toString() != title || m_song.value("unit").toString() != artists)
+        m_song = {{"media", "music"}, {"title", title}, {"unit", artists}};
+    const auto album = song.value("album").toString();
+    m_song.insert("album", album.isEmpty() ? song.value("anime").toString() : album);
+    m_song.insert("cover", song.value("cover"));
+    const auto id = song.value("raw").toMap().value("videoId").toString();
+    if (song.value("source").toString() == QLatin1String(":ytm") && !id.isEmpty())
+        m_song.insert("link", QString(QStringLiteral("https://music.youtube.com/watch?v=") + id));
+    setTimes(m_song, true, position, duration);
     publish();
 }
 
@@ -157,30 +218,52 @@ void Presence::clear() {
     publish();
 }
 
+// A comic or novel read from a source has the source's own cover: AniList's
+// is shown on Discord, with its page there.
+void Presence::lookUp() {
+    if (!enabled() || App::instance()->settings().value(QStringLiteral("discordHideTitles")).toBool())
+        return;
+    const auto media = m_current.value("media").toString(), title = m_current.value("title").toString();
+    const int id = m_current.value("anilist").toInt();
+    const QString key = media + QLatin1Char('\n') + title;
+    if (title.isEmpty() || m_known.contains(key))
+        return;
+    m_known.insert(key, {});
+    runInBackground([this, media, title, id, key] {
+        const auto found = catalogue::openCard(media, id, title);
+        QMetaObject::invokeMethod(this, [this, key, found] {
+            m_known.insert(key, found);
+            publish();
+        });
+    });
+}
+
 void Presence::publish() {
+    if (m_ready && !m_soon.isActive())
+        m_soon.start();
+}
+
+void Presence::say() {
     if (!m_ready)
         return;
-    QJsonValue activity = QJsonValue::Null;
-    if (!m_current.isEmpty()) {
-        const auto media = m_current.value("media").toString();
-        const bool watching = media == QLatin1String("anime");
+    QJsonObject activity;
+    auto what = m_current.isEmpty() ? m_song : m_current;
+    if (!what.isEmpty()) {
+        const auto known = m_known.value(what.value("media").toString() + QLatin1Char('\n') + what.value("title").toString());
+        if (discord::publicCover(what.value("cover").toString()).isEmpty())
+            what.insert("cover", known.value("cover"));
+        if (!what.contains("link"))
+            what.insert("link", known.value("link"));
         const bool hide = App::instance()->settings().value(QStringLiteral("discordHideTitles")).toBool();
-        const auto kind = watching ? QStringLiteral("anime") : media == QLatin1String("novel") ? QStringLiteral("a novel")
-                                                                                               : QStringLiteral("a comic");
-        QJsonObject object{
-            {"type", watching ? 3 : 0},
-            {"details", hide ? (watching ? QStringLiteral("Watching ") : QStringLiteral("Reading ")) + kind
-                             : m_current.value("title").toString().left(128)},
-            {"timestamps", QJsonObject{{"start", m_startedAt}}},
-            {"assets", QJsonObject{{"large_image", "logo"}, {"large_text", "SCANCORE"}}},
-            {"buttons", QJsonArray{QJsonObject{{"label", "Get SCANCORE"}, {"url", "https://scancore.onl"}}}},
-        };
-        if (!hide && !m_current.value("unit").toString().isEmpty())
-            object.insert(QStringLiteral("state"), m_current.value("unit").toString().left(128));
-        activity = object;
+        activity = discord::activity(what, hide);
     }
+    if (m_told && activity == m_said)
+        return;
+    m_told = true;
+    m_said = activity;
     send(1, QJsonObject{{"cmd", "SET_ACTIVITY"},
-                        {"args", QJsonObject{{"pid", qint64(QCoreApplication::applicationPid())}, {"activity", activity}}},
+                        {"args", QJsonObject{{"pid", qint64(QCoreApplication::applicationPid())},
+                                             {"activity", activity.isEmpty() ? QJsonValue(QJsonValue::Null) : QJsonValue(activity)}}},
                         {"nonce", QUuid::createUuid().toString(QUuid::WithoutBraces)}});
 }
 

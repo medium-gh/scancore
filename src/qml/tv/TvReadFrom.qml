@@ -29,7 +29,9 @@ TvBox {
                 { shown: !page.picking, rows: page.core.matches.map(m => ({ kind: "page", label: page.core.named(m), sub: m.title || "", icon: "book-open", run: () => page.core.show(m) })) },
                 { shown: page.picking, label: qsTr("My extensions"), rows: page.core.extensionList.slice(0, 80).map(x => ({ kind: "page", label: x.name, sub: x.languageName, letter: (x.name || "?").slice(0, 1), picture: x.icon || "", run: () => page.core.lookOn(x) })) },
                 { shown: page.core.mode === "sources", rows: [
+                    { kind: "page", label: qsTr("Details"), icon: "info", shown: !page.core.fromPage, run: () => page.core.details("") },
                     { kind: "page", label: qsTr("My extensions"), icon: "puzzle", shown: page.core.hasExtensions, run: () => page.core.pickExtension() },
+                    { kind: "page", label: qsTranslate("FeedPage", "Open Extensions"), icon: "puzzle", shown: !page.core.hasExtensions, run: () => { page.core.close(); Router.openExtensions() } },
                     { kind: "choice", label: qsTr("Look in another language"), icon: "languages", shown: !page.looking && page.core.otherLanguages.length > 0, options: page.core.otherLanguages, at: page.core.language, set: (v) => page.core.lookIn(v) }] }
             ]
         }

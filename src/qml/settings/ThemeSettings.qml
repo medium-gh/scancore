@@ -304,6 +304,74 @@ SettingsPane {
         }
     }
 
+    // SCANCORE's icon: on a phone's home screen, on a computer's window
+    // while it is open.
+    SettingsGroup {
+        visible: App.appIcon.length > 0
+        title: qsTr("App icon")
+        Flow {
+            x: 14
+            width: parent.width - 28
+            topPadding: 14
+            bottomPadding: 14
+            // As many across as fit, spread over the width.
+            readonly property int across: Math.max(1, Math.min(App.appIcons.length, Math.floor((width + 6) / 70)))
+            spacing: 6
+            Repeater {
+                model: App.appIcons
+                AbstractButton {
+                    id: iconTile
+                    required property string modelData
+                    readonly property bool selected: App.appIcon === modelData
+                    readonly property string label: ({ black: qsTr("Black"), white: qsTr("White"), paper: qsTr("Paper"), red: Router.shade("red"), blue: qsTr("Blue"),
+                                                       yellow: Router.shade("yellow"), dots: qsTr("Dots"), comic: qsTr("Panels") })[modelData] || modelData
+                    width: Math.min(84, Math.floor((parent.width - 6 * (parent.across - 1)) / parent.across))
+                    height: 88
+                    hoverEnabled: true
+                    Accessible.name: label
+                    Accessible.checkable: true
+                    Accessible.checked: selected
+                    onClicked: App.appIcon = modelData
+                    contentItem: Item {
+                        Rectangle {
+                            id: iconRing
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            width: 64
+                            height: 64
+                            radius: 19
+                            color: "transparent"
+                            border.width: 2
+                            border.color: iconTile.selected || iconTile.visualFocus ? Theme.text : iconTile.hovered ? Theme.borderStrong : "transparent"
+                            Behavior on border.color { ColorAnimation { duration: Motion.fast } }
+                            Cover {
+                                anchors.centerIn: parent
+                                width: 54
+                                height: 54
+                                radius: 14
+                                source: "qrc:/branding/icons/" + iconTile.modelData + ".svg"
+                                scale: iconTile.pressed ? 0.93 : 1
+                                Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
+                            }
+                        }
+                        Text {
+                            anchors.top: iconRing.bottom
+                            anchors.topMargin: 5
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            width: Math.min(implicitWidth, iconTile.width)
+                            text: iconTile.label
+                            elide: Text.ElideRight
+                            color: iconTile.selected ? Theme.text : Theme.textMuted
+                            font.family: Theme.fontSans
+                            font.pixelSize: Theme.textXs + 1
+                            font.weight: iconTile.selected ? Font.DemiBold : Font.Normal
+                        }
+                    }
+                    background: null
+                }
+            }
+        }
+    }
+
     // ------------------------------------------------------------ custom
 
     SettingsGroup {

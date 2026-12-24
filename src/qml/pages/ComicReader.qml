@@ -239,7 +239,7 @@ Rectangle {
         task = chapterTasks[ci]
         nextTask = null
         currentPanel = panel
-        Presence.show("comic", series.title || "", chapters[ci].title || "")
+        Presence.show("comic", series.title || "", chapters[ci].title || "", { cover: series.cover || "", anilist: Number((series.extra || {}).anilist) || 0 })
     }
     // A zero percentage keeps the existing fixed pixel preference.
     readonly property int widthPercent: Math.max(0, Math.min(100, opt("readerWidthPercent", 0)))
@@ -798,7 +798,7 @@ Rectangle {
         // (Its first page is not a place read to.)
         saveRest.stop()
         showControls()
-        Presence.show("comic", series.title || "", chapters[i].title || "")
+        Presence.show("comic", series.title || "", chapters[i].title || "", { cover: series.cover || "", anilist: Number((series.extra || {}).anilist) || 0 })
     }
     property int nextFor: -1
 

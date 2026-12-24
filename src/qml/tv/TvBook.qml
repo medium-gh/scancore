@@ -12,10 +12,13 @@ TvStage {
     property string url
     property var summary: ({})
     property bool autoResume: false
+    // On no source here: what its catalogue knows (SeriesPage).
+    readonly property bool sourceless: url.length === 0
+    property string note: ""
 
     // ------------------------------------------------------------ data
     property var task: load()
-    function load() { return media === "novel" ? Novels.book(url, summary) : Comics.series(url, summary) }
+    function load() { return sourceless ? Comics.about(summary) : media === "novel" ? Novels.book(url, summary) : Comics.series(url, summary) }
     readonly property bool local: String(url).startsWith("file:")
     readonly property bool onlineOnly: series.source === "wtr-lab"
     readonly property var series: {
@@ -24,13 +27,13 @@ TvStage {
         const got = task && task.ok ? task.result : task ? task.partial : null
         return got && got.series ? Object.assign(base, got.series) : base
     }
-    readonly property string seriesId: series.id || (media === "novel" ? Novels.seriesId(url) : Comics.seriesId(url))
+    readonly property string seriesId: sourceless ? "" : series.id || (media === "novel" ? Novels.seriesId(url) : Comics.seriesId(url))
     // As the library knows it, for a menu or an Undo.
     readonly property var item: Object.assign({}, series, { id: seriesId, media: media, sourceUrl: url })
     readonly property var shown: { App.dependOn(page.libraryRevision); return Library.shown(item) }
     readonly property var stored: Library.storedUnits(seriesId)
     readonly property var chapters: task && task.ok ? task.result.chapters : stored
-    readonly property bool loading: !(task && task.done) && !chapters.length
+    readonly property bool loading: !sourceless && !(task && task.done) && !chapters.length
 
     property int libraryRevision: Library.revision
     Connections { target: Library; function onChanged() { if (page.visible) page.libraryRevision = Library.revision } }
@@ -131,6 +134,7 @@ TvStage {
         libraryRevision = Library.revision
         if (seriesId) Library.markSeen(seriesId)
         if (task && task.done) loadRelated(); else relatedWait.start()
+        if (sourceless) tab = "more"
         enter(0)
         if (autoResume && stored.length > 0) { autoResume = false; Qt.callLater(openResume) }
     }
@@ -184,6 +188,7 @@ TvStage {
         } })
     }
     function more() {
+        if (sourceless) return tv.link(shown.title || "", summary.catalogUrl)
         const unread = chapters.filter(c => !isRead(c))
         const missing = unread.filter(c => !(downloads[c.key] && downloads[c.key].status === "done"))
         tv.ask({ kicker: partNames.chapter, title: shown.title || "", options: [
@@ -224,9 +229,9 @@ TvStage {
     property string tab: "chapters"
     property int buttonAt: 0
     property int tabAt: 0
-    readonly property var buttonItems: [playButton, saveButton, moreButton, retryButton].filter(b => b.visible)
+    readonly property var buttonItems: [findButton, playButton, saveButton, moreButton, retryButton].filter(b => b.visible)
     readonly property bool hasMore: moreCards.length > 0
-    readonly property var tabs: hasMore ? ["chapters", "more"] : []
+    readonly property var tabs: hasMore && !sourceless ? ["chapters", "more"] : []
     // Places to jump to in a long list.
     readonly property int rangeSize: [50, 100, 200, 250, 500, 1000, 2000].find(n => rows.length / n <= 8) || 5000
     readonly property var ranges: {
@@ -387,8 +392,17 @@ TvStage {
                     onActivated: page.openResume()
                 }
                 TvButton {
+                    id: findButton
+                    visible: page.sourceless
+                    kind: "primary"
+                    icon: "search"
+                    text: qsTr("Find a source")
+                    onActiveFocusChanged: if (activeFocus) { page.zone = "buttons"; page.buttonAt = page.buttonItems.indexOf(findButton) }
+                    onActivated: readFrom.get().start(Object.assign({}, page.series, { extra: undefined }), false, true)
+                }
+                TvButton {
                     id: retryButton
-                    visible: !!page.task && page.task.done && !page.chapters.length
+                    visible: !page.sourceless && !!page.task && page.task.done && !page.chapters.length
                     kind: "primary"
                     icon: "refresh-cw"
                     text: qsTr("Try again")
@@ -398,6 +412,7 @@ TvStage {
                 }
                 TvButton {
                     id: saveButton
+                    visible: !page.sourceless
                     kind: "glassy"
                     icon: page.saved ? "bookmark-check" : "bookmark"
                     text: page.saved ? qsTr("In library") : qsTr("Add to library")
@@ -410,8 +425,9 @@ TvStage {
                 }
                 TvButton {
                     id: moreButton
+                    visible: !page.sourceless || !!page.summary.catalogUrl
                     kind: "glassy"
-                    icon: "ellipsis"
+                    icon: page.sourceless ? "external-link" : "ellipsis"
                     onActiveFocusChanged: if (activeFocus) { page.zone = "buttons"; page.buttonAt = page.buttonItems.indexOf(moreButton) }
                     onActivated: page.more()
                 }
@@ -419,8 +435,8 @@ TvStage {
             Item { width: 1; height: 24 }
             Text {
                 width: 860
-                visible: retryButton.visible
-                text: page.task && page.task.error ? page.task.error : qsTr("No chapters available")
+                visible: retryButton.visible || page.note.length > 0
+                text: page.note || (page.task && page.task.error ? page.task.error : qsTr("No chapters available"))
                 color: Tv.textMuted
                 font.family: Tv.sans
                 font.pixelSize: 24
@@ -442,7 +458,7 @@ TvStage {
                 visible: page.tabs.length === 0
                 anchors.verticalCenter: parent.verticalCenter
                 rightPadding: 16
-                text: qsTr("Chapters")
+                text: page.sourceless ? qsTr("More like this") : qsTr("Chapters")
                 color: Tv.text
                 font.family: Tv.display
                 font.pixelSize: 32
@@ -543,7 +559,7 @@ TvStage {
                 items: page.moreCards
                 Behavior on y { NumberAnimation { duration: Tv.ms(420); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
                 onActiveFocusChanged: if (activeFocus) page.zone = "more"
-                onLeaving: (d) => { if (d === "up") page.to("tabs") }
+                onLeaving: (d) => { if (d === "up") page.to(page.sourceless ? "buttons" : "tabs") }
                 onOpened: (card) => readFrom.get().start(card.item)
             }
         }

@@ -51,6 +51,11 @@ class App : public QObject {
     // Android: battery optimisation is on for SCANCORE, so the system stops
     // it soon after it leaves the screen. Checked again on every return.
     Q_PROPERTY(bool batteryRestricted READ batteryRestricted NOTIFY batteryChanged)
+    // SCANCORE's icon, one of appIcons (resources/branding/icons): on the
+    // home screen of a phone, on the window and in the tray of a computer.
+    // Empty where it cannot be changed.
+    Q_PROPERTY(QString appIcon READ appIcon WRITE setAppIcon NOTIFY appIconChanged)
+    Q_PROPERTY(QStringList appIcons READ appIcons CONSTANT)
     // The on-screen keyboard, a moment after the system reports it: QML
     // bound to Qt.inputMethod runs inside Qt's Android keyboard callback,
     // where a frame drawn meanwhile aborts the app (QTBUG-141579).
@@ -96,6 +101,9 @@ public:
     int manifestVersion() const;
     bool webEngine() const;
     bool batteryRestricted() const { return m_batteryRestricted; }
+    QString appIcon() const;
+    void setAppIcon(const QString &key);
+    static QStringList appIcons();
     bool keyboardVisible() const { return m_keyboardVisible; }
     QRectF keyboardRect() const { return m_keyboardRect; }
     bool tv() const;
@@ -302,6 +310,8 @@ public:
     // needed to start goes back too (nothing on the thread that draws).
     Q_INVOKABLE void restSoon();
     void setTrayIcon(QSystemTrayIcon *tray);
+    // A computer's windows and tray in the chosen icon.
+    void showAppIcon();
 
 signals:
     void settingsChanged();
@@ -318,6 +328,7 @@ signals:
     // site's check now (Main.qml); its request waits for it.
     void browserCheckWanted(const QString &url);
     void batteryChanged();
+    void appIconChanged();
     void keyboardChanged();
     // Android: the player's web view is ready to load (see prepareWebPlayer).
     void webPlayerPrepared();
@@ -360,6 +371,7 @@ private:
     bool m_running = false;
     bool m_applyingLook = false;
     QSystemTrayIcon *m_tray = nullptr;
+    mutable QString m_appIcon;
     QString m_trayLink;
     bool m_pip = false;
     bool m_pipReady = false;

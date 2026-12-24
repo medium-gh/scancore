@@ -283,12 +283,8 @@ public final class ReadAloudService extends Service {
             channel.setShowBadge(false);
             manager.createNotificationChannel(channel);
         }
-        Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
-        PendingIntent tap = null;
-        if (open != null) {
-            open.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            tap = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        }
+        Intent open = Main.open(this).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent tap = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, channelId) : new Notification.Builder(this);
         if (art != null && artUrl.equals(cover)) b.setLargeIcon(art);
         b.setSmallIcon(R.drawable.ic_notification)

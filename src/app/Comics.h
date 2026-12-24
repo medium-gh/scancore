@@ -45,6 +45,10 @@ public:
     // That catalogue's shelves: {catalog, label, shelves: [{key, items,
     // more, periods}]}; `more`: catalogList has the whole list.
     Q_INVOKABLE sc::Task *catalogFeeds(bool mature = false, bool refresh = false);
+    // A catalogue's title (comic or novel) for its page while no source has
+    // it: {series: the entry with its description, author and genres,
+    // chapters: []}. What the entry says already when nothing answers.
+    Q_INVOKABLE sc::Task *about(const QVariantMap &entry);
     // Titles readers of `series` went on to (AniList's recommendations, by
     // the AniList id it carries or its name), as catalogue entries for
     // ReadFromDialog. `media`: "comic" or "novel".

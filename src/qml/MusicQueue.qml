@@ -507,12 +507,19 @@ QtObject {
         listenedFrom = on ? Date.now() : 0
         listenedSong = on ? current : null
     }
-    onCurrentChanged: countListening()
+    onCurrentChanged: { countListening(); tellPresence() }
+
+    // The song on Discord (Settings → Connections).
+    function tellPresence() {
+        if (Presence.available) Presence.listen(current || {}, AudioPlayer.playing, AudioPlayer.position, AudioPlayer.duration)
+    }
+    // (A jump to another place; Presence leaves out what changes nothing.)
+    property Timer presenceBeat: Timer { interval: 5000; repeat: true; running: AudioPlayer.playing && Presence.connected; onTriggered: queue.tellPresence() }
     property Timer listening: Timer {
         interval: 15000
         repeat: true
         running: AudioPlayer.playing && queue.current !== null
-        onRunningChanged: queue.countListening()
+        onRunningChanged: { queue.countListening(); queue.tellPresence() }
         onTriggered: queue.countListening()
     }
 
@@ -523,6 +530,7 @@ QtObject {
             if (queue.hasNext) queue.next()
         }
         function onAdvanced() { queue.wentOn() }
+        function onDurationChanged() { queue.tellPresence() }
         function onFailed() { queue.wontPlay(qsTr("%1 can't be played").arg(queue.current ? queue.current.title : "")) }
         function onWanted() { if (queue.current && !queue.resolving && !queue.finding) queue.go(queue.index, queue.waitsAt) }
         function onDeviceRefused(name) { queue.wontPlay(qsTr("%1 can't play this song").arg(name)) }

@@ -3655,10 +3655,6 @@
             <translation>Richiede l'app Discord</translation>
         </message>
         <message>
-            <source>Show what you read and watch on Discord</source>
-            <translation>Mostra su Discord cosa leggi e guardi</translation>
-        </message>
-        <message>
             <source>Off</source>
             <translation>Disattivato</translation>
         </message>
@@ -3829,6 +3825,10 @@
         <message>
             <source>Your server</source>
             <translation>Il tuo server</translation>
+        </message>
+        <message>
+            <source>Show what you read, watch and play on Discord</source>
+            <translation>Mostra su Discord cosa leggi, guardi e ascolti</translation>
         </message>
         <message>
             <source>“Reading a comic”</source>
@@ -7639,8 +7639,20 @@
             <translation>Spostala su</translation>
         </message>
         <message>
+            <source>Look on %1 again</source>
+            <translation>Cerca di nuovo su %1</translation>
+        </message>
+        <message>
             <source>Looking…</source>
             <translation>Ricerca…</translation>
+        </message>
+        <message>
+            <source>Nothing has changed there.</source>
+            <translation>Lì non è cambiato nulla.</translation>
+        </message>
+        <message>
+            <source>Not found there by its name.</source>
+            <translation>Non trovato lì con questo nome.</translation>
         </message>
         <message>
             <source>Not found on your other sources</source>
@@ -12583,6 +12595,13 @@
         </message>
     </context>
     <context>
+        <name>ReadFromDialog</name>
+        <message>
+            <source>None of your sources has it yet.</source>
+            <translation>Nessuna delle tue fonti ce l'ha ancora.</translation>
+        </message>
+    </context>
+    <context>
         <name>ReadFromSheet</name>
         <message>
             <source>Pick an extension to look in</source>
@@ -12635,6 +12654,10 @@
         <message>
             <source>Back</source>
             <translation>Indietro</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>Dettagli</translation>
         </message>
         <message>
             <source>My extensions</source>
@@ -14894,6 +14917,10 @@
         <message>
             <source>Remove bookmark</source>
             <translation>Rimuovi segnalibro</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>Trova una fonte</translation>
         </message>
         <message>
             <source>About</source>
@@ -18008,6 +18035,22 @@
             <translation>Pannelli</translation>
         </message>
         <message>
+            <source>App icon</source>
+            <translation>Icona dell'app</translation>
+        </message>
+        <message>
+            <source>White</source>
+            <translation>Bianco</translation>
+        </message>
+        <message>
+            <source>Blue</source>
+            <translation>Blu</translation>
+        </message>
+        <message>
+            <source>Dots</source>
+            <translation>Puntini</translation>
+        </message>
+        <message>
             <source>Window transparency</source>
             <translation>Trasparenza della finestra</translation>
         </message>
@@ -18969,6 +19012,10 @@
         <message>
             <source>Comic</source>
             <translation>Fumetto</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>Trova una fonte</translation>
         </message>
         <message>
             <source>Try again</source>
@@ -20930,6 +20977,10 @@
         <message>
             <source>My extensions</source>
             <translation>Le mie estensioni</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>Dettagli</translation>
         </message>
         <message>
             <source>Look in another language</source>

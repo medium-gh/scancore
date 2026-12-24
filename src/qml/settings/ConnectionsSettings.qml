@@ -119,7 +119,7 @@ SettingsPane {
         SettingRow {
             iconName: "message-circle"
             iconTint: Theme.dark ? "#8c9eff" : "#5865f2"
-            title: qsTr("Show what you read and watch on Discord")
+            title: qsTr("Show what you read, watch and play on Discord")
             description: App.settings.discordPresence !== true ? qsTr("Off") : Presence.connected ? qsTr("Connected to Discord") : qsTr("Discord is not running")
             Toggle { checked: App.settings.discordPresence === true; onToggled: App.setSetting("discordPresence", checked) }
         }

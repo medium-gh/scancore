@@ -490,7 +490,7 @@ Rectangle {
             reveal()
         }
         if (task.done) Qt.callLater(arrived)
-        Presence.show("novel", series.title || "", chapters[i].title || "")
+        Presence.show("novel", series.title || "", chapters[i].title || "", { cover: series.cover || "", anilist: Number((series.extra || {}).anilist) || 0 })
     }
 
     // The screen stays on while reading (a setting, on by default).

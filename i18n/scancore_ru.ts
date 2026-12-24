@@ -3655,10 +3655,6 @@
             <translation>Нужно приложение Discord</translation>
         </message>
         <message>
-            <source>Show what you read and watch on Discord</source>
-            <translation>Показывать в Discord, что вы читаете и смотрите</translation>
-        </message>
-        <message>
             <source>Off</source>
             <translation>Выкл.</translation>
         </message>
@@ -3829,6 +3825,10 @@
         <message>
             <source>Your server</source>
             <translation>Ваш сервер</translation>
+        </message>
+        <message>
+            <source>Show what you read, watch and play on Discord</source>
+            <translation>Показывать в Discord, что вы читаете, смотрите и слушаете</translation>
         </message>
         <message>
             <source>“Reading a comic”</source>
@@ -7640,8 +7640,20 @@
             <translation>Перенести в</translation>
         </message>
         <message>
+            <source>Look on %1 again</source>
+            <translation>Искать снова на %1</translation>
+        </message>
+        <message>
             <source>Looking…</source>
             <translation>Поиск…</translation>
+        </message>
+        <message>
+            <source>Nothing has changed there.</source>
+            <translation>Там ничего не изменилось.</translation>
+        </message>
+        <message>
+            <source>Not found there by its name.</source>
+            <translation>Там не найдено по названию.</translation>
         </message>
         <message>
             <source>Not found on your other sources</source>
@@ -12584,6 +12596,13 @@
         </message>
     </context>
     <context>
+        <name>ReadFromDialog</name>
+        <message>
+            <source>None of your sources has it yet.</source>
+            <translation>Пока ни в одном вашем источнике его нет.</translation>
+        </message>
+    </context>
+    <context>
         <name>ReadFromSheet</name>
         <message>
             <source>Pick an extension to look in</source>
@@ -12636,6 +12655,10 @@
         <message>
             <source>Back</source>
             <translation>Назад</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>Подробности</translation>
         </message>
         <message>
             <source>My extensions</source>
@@ -14895,6 +14918,10 @@
         <message>
             <source>Remove bookmark</source>
             <translation>Убрать закладку</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>Найти источник</translation>
         </message>
         <message>
             <source>About</source>
@@ -18009,6 +18036,22 @@
             <translation>Панели</translation>
         </message>
         <message>
+            <source>App icon</source>
+            <translation>Значок приложения</translation>
+        </message>
+        <message>
+            <source>White</source>
+            <translation>Белый</translation>
+        </message>
+        <message>
+            <source>Blue</source>
+            <translation>Синий</translation>
+        </message>
+        <message>
+            <source>Dots</source>
+            <translation>Точки</translation>
+        </message>
+        <message>
             <source>Window transparency</source>
             <translation>Прозрачность окна</translation>
         </message>
@@ -18970,6 +19013,10 @@
         <message>
             <source>Comic</source>
             <translation>Комикс</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>Найти источник</translation>
         </message>
         <message>
             <source>Try again</source>
@@ -20931,6 +20978,10 @@
         <message>
             <source>My extensions</source>
             <translation>Мои расширения</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>Подробности</translation>
         </message>
         <message>
             <source>Look in another language</source>

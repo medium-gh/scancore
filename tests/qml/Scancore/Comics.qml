@@ -14,10 +14,10 @@ QtObject {
             property var partial: null
             property bool cancelled: false
             signal finished(var result)
-            signal failed()
+            signal failed(string message)
             function cancel() { cancelled = true; loading = false }
             function succeed(value) { result = value; loading = false; ok = true; finished(value) }
-            function fail(message, url) { error = message; verifyUrl = url || ""; loading = false; failed() }
+            function fail(message, url) { error = message; verifyUrl = url || ""; loading = false; failed(message) }
         }
     }
     function task() { return factory.createObject(service) }
@@ -25,6 +25,10 @@ QtObject {
     function reset() { calls = [] }
     function browse(source, kind, page) { const t = task(); calls = calls.concat([{source, kind, page, task:t}]); return t }
     function search(query, source) { const t = task(); calls = calls.concat([{query, source, task:t}]); return t }
+    function resolve(item, language, scope) { const t = task(); calls = calls.concat([{item, language, scope, task:t}]); return t }
+    function series(url, summary) { const t = task(); calls = calls.concat([{url, summary, task:t}]); return t }
+    function seriesId(url) { return "comic:alpha:" + url }
+    function sourceLabel(key) { return key === "alpha" ? "Alpha" : key }
     function catalog(query, filters, catalogKey) { const t = task(); calls = calls.concat([{query, source:"catalog", catalogKey:catalogKey || "", task:t}]); return t }
     signal forYouChanged()
     function forYou() { const t = task(); t.succeed([]); return t }
@@ -38,6 +42,7 @@ QtObject {
     function sources() { return [{key:"alpha",label:"Alpha",enabled:true,canBrowse:true},{key:"beta",label:"Beta",enabled:true,canBrowse:true},{key:"search-only",label:"Search only",enabled:true,canBrowse:false},{key:"local",label:"On this device",enabled:true}] }
     function sourceForUrl(url) { return "" }
     function imageReferer(url) { return "" }
-    function hasExtensions() { return false }
+    property bool extensions: false
+    function hasExtensions() { return extensions }
     function otherLanguages() { return [] }
 }

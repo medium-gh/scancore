@@ -3655,10 +3655,6 @@
             <translation>Discord 앱이 필요합니다</translation>
         </message>
         <message>
-            <source>Show what you read and watch on Discord</source>
-            <translation>읽고 보는 것을 Discord에 표시</translation>
-        </message>
-        <message>
             <source>Off</source>
             <translation>끔</translation>
         </message>
@@ -3829,6 +3825,10 @@
         <message>
             <source>Your server</source>
             <translation>내 서버</translation>
+        </message>
+        <message>
+            <source>Show what you read, watch and play on Discord</source>
+            <translation>읽고 보고 듣는 것을 Discord에 표시</translation>
         </message>
         <message>
             <source>“Reading a comic”</source>
@@ -7638,8 +7638,20 @@
             <translation>옮길 곳</translation>
         </message>
         <message>
+            <source>Look on %1 again</source>
+            <translation>%1에서 다시 찾기</translation>
+        </message>
+        <message>
             <source>Looking…</source>
             <translation>찾는 중…</translation>
+        </message>
+        <message>
+            <source>Nothing has changed there.</source>
+            <translation>그곳에서 바뀐 것이 없습니다.</translation>
+        </message>
+        <message>
+            <source>Not found there by its name.</source>
+            <translation>그곳에서 이 이름으로 찾지 못했습니다.</translation>
         </message>
         <message>
             <source>Not found on your other sources</source>
@@ -12582,6 +12594,13 @@
         </message>
     </context>
     <context>
+        <name>ReadFromDialog</name>
+        <message>
+            <source>None of your sources has it yet.</source>
+            <translation>아직 내 소스 중 어디에도 없습니다.</translation>
+        </message>
+    </context>
+    <context>
         <name>ReadFromSheet</name>
         <message>
             <source>Pick an extension to look in</source>
@@ -12634,6 +12653,10 @@
         <message>
             <source>Back</source>
             <translation>뒤로</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>자세히</translation>
         </message>
         <message>
             <source>My extensions</source>
@@ -14893,6 +14916,10 @@
         <message>
             <source>Remove bookmark</source>
             <translation>북마크 제거</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>소스 찾기</translation>
         </message>
         <message>
             <source>About</source>
@@ -18007,6 +18034,22 @@
             <translation>패널</translation>
         </message>
         <message>
+            <source>App icon</source>
+            <translation>앱 아이콘</translation>
+        </message>
+        <message>
+            <source>White</source>
+            <translation>화이트</translation>
+        </message>
+        <message>
+            <source>Blue</source>
+            <translation>블루</translation>
+        </message>
+        <message>
+            <source>Dots</source>
+            <translation>도트</translation>
+        </message>
+        <message>
             <source>Window transparency</source>
             <translation>창 투명도</translation>
         </message>
@@ -18968,6 +19011,10 @@
         <message>
             <source>Comic</source>
             <translation>만화</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>소스 찾기</translation>
         </message>
         <message>
             <source>Try again</source>
@@ -20929,6 +20976,10 @@
         <message>
             <source>My extensions</source>
             <translation>내 확장 프로그램</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>자세히</translation>
         </message>
         <message>
             <source>Look in another language</source>

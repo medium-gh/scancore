@@ -1,9 +1,12 @@
 // Adapted from darkshadows34391/scancore e89d887 (GPL-3.0).
 #include "core/ChapterMerge.h"
+#include "core/DiscordActivity.h"
 #include "app/SourceFilter.h"
 #include "app/TrackerRules.h"
 #include "core/SubtitleConvert.h"
 
+#include <QJsonArray>
+#include <QJsonDocument>
 #include <QTest>
 
 using namespace sc;
@@ -11,7 +14,51 @@ using namespace sc;
 class FeatureTests : public QObject {
     Q_OBJECT
 
+    static QJsonValue inside(const QJsonObject &o, const char *part, const char *key) { return o.value(QLatin1String(part)).toObject().value(QLatin1String(key)); }
 private slots:
+    void discordShowsTheSong() {
+        const QVariantMap song{{"media", "music"}, {"title", "Idol"}, {"unit", "YOASOBI"}, {"album", "Idol (Single)"},
+                               {"cover", "https://lh3.googleusercontent.com/abc=w120-h120-l90-rj"}, {"link", "https://music.youtube.com/watch?v=ZRtdQ81jPUQ"},
+                               {"start", 1000000LL}, {"end", 1213000LL}};
+        const auto a = sc::discord::activity(song, false);
+        QCOMPARE(a["type"].toInt(), 2);
+        QCOMPARE(a["details"].toString(), "Idol");
+        QCOMPARE(a["state"].toString(), "YOASOBI");
+        QCOMPARE(a["status_display_type"].toInt(), 2);
+        QCOMPARE(inside(a, "timestamps", "start").toInteger(), 1000000);
+        QCOMPARE(inside(a, "timestamps", "end").toInteger(), 1213000);
+        QCOMPARE(inside(a, "assets", "large_image").toString(), "https://lh3.googleusercontent.com/abc=w512-h512-l90-rj");
+        QCOMPARE(inside(a, "assets", "large_text").toString(), "Idol (Single)");
+        QCOMPARE(inside(a, "assets", "small_image").toString(), "logo");
+        QCOMPARE(a["buttons"].toArray().size(), 2);
+        QCOMPARE(a["buttons"].toArray()[0].toObject()["url"].toString(), "https://music.youtube.com/watch?v=ZRtdQ81jPUQ");
+        // Kept private: nothing of it is left, the cover and links neither.
+        const auto hidden = QJsonDocument(sc::discord::activity(song, true)).toJson();
+        for (const auto *word : {"Idol", "YOASOBI", "googleusercontent", "youtube"})
+            QVERIFY2(!hidden.contains(word), word);
+        QVERIFY(hidden.contains("Listening to music"));
+    }
+    void discordShowsVideosAndBooks() {
+        QVariantMap show{{"media", "anime"}, {"title", "Frieren"}, {"unit", "Episode 5"}, {"start", 5000LL}, {"end", 9000LL}, {"paused", true}};
+        auto a = sc::discord::activity(show, false);
+        QCOMPARE(a["type"].toInt(), 3);
+        QCOMPARE(a["state"].toString(), QString::fromUtf8("Episode 5 · Paused"));
+        QVERIFY(!a.contains("timestamps"));
+        show["paused"] = false;
+        QCOMPARE(inside(sc::discord::activity(show, false), "timestamps", "end").toInteger(), 9000);
+        // A source's own cover stays on the device; a book has no end.
+        const QVariantMap book{{"media", "novel"}, {"title", "X"}, {"cover", "https://some.site/cover.jpg"}, {"start", 5000LL}};
+        a = sc::discord::activity(book, false);
+        QCOMPARE(a["type"].toInt(), 0);
+        QVERIFY(a["details"].toString().size() >= 2);
+        QVERIFY(!a.contains("state"));
+        QCOMPARE(inside(a, "assets", "large_image").toString(), "logo");
+        QVERIFY(!a["timestamps"].toObject().contains("end"));
+        QVERIFY(sc::discord::activity({{"title", QString(300, 'a')}}, false)["details"].toString().size() <= 128);
+        for (const auto *no : {"http://s4.anilist.co/a.jpg", "https://evilanilist.co/a.jpg", "https://anilist.co.evil.com/a.jpg", "file:///c:/a.jpg", ""})
+            QVERIFY2(sc::discord::publicCover(no).isEmpty(), no);
+        QCOMPARE(sc::discord::publicCover("https://s4.anilist.co/a.jpg"), "https://s4.anilist.co/a.jpg");
+    }
     void convertsVttAndAssToSrt() {
         const QByteArray vtt = "WEBVTT\n\n00:00:01.000 --> 00:00:02.500\nHello\n";
         const auto srt = subs::toSrt(vtt);

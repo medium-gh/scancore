@@ -3655,10 +3655,6 @@
             <translation>Cần ứng dụng Discord</translation>
         </message>
         <message>
-            <source>Show what you read and watch on Discord</source>
-            <translation>Hiển thị trên Discord những gì bạn đọc và xem</translation>
-        </message>
-        <message>
             <source>Off</source>
             <translation>Tắt</translation>
         </message>
@@ -3829,6 +3825,10 @@
         <message>
             <source>Your server</source>
             <translation>Máy chủ của bạn</translation>
+        </message>
+        <message>
+            <source>Show what you read, watch and play on Discord</source>
+            <translation>Hiển thị trên Discord những gì bạn đọc, xem và nghe</translation>
         </message>
         <message>
             <source>“Reading a comic”</source>
@@ -7638,8 +7638,20 @@
             <translation>Chuyển sang</translation>
         </message>
         <message>
+            <source>Look on %1 again</source>
+            <translation>Tìm lại trên %1</translation>
+        </message>
+        <message>
             <source>Looking…</source>
             <translation>Đang tìm…</translation>
+        </message>
+        <message>
+            <source>Nothing has changed there.</source>
+            <translation>Ở đó không có gì thay đổi.</translation>
+        </message>
+        <message>
+            <source>Not found there by its name.</source>
+            <translation>Không tìm thấy ở đó theo tên.</translation>
         </message>
         <message>
             <source>Not found on your other sources</source>
@@ -12582,6 +12594,13 @@
         </message>
     </context>
     <context>
+        <name>ReadFromDialog</name>
+        <message>
+            <source>None of your sources has it yet.</source>
+            <translation>Chưa nguồn nào của bạn có nó.</translation>
+        </message>
+    </context>
+    <context>
         <name>ReadFromSheet</name>
         <message>
             <source>Pick an extension to look in</source>
@@ -12634,6 +12653,10 @@
         <message>
             <source>Back</source>
             <translation>Quay lại</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>Chi tiết</translation>
         </message>
         <message>
             <source>My extensions</source>
@@ -14893,6 +14916,10 @@
         <message>
             <source>Remove bookmark</source>
             <translation>Bỏ dấu trang</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>Tìm nguồn</translation>
         </message>
         <message>
             <source>About</source>
@@ -18007,6 +18034,22 @@
             <translation>Bảng</translation>
         </message>
         <message>
+            <source>App icon</source>
+            <translation>Biểu tượng ứng dụng</translation>
+        </message>
+        <message>
+            <source>White</source>
+            <translation>Trắng</translation>
+        </message>
+        <message>
+            <source>Blue</source>
+            <translation>Xanh dương</translation>
+        </message>
+        <message>
+            <source>Dots</source>
+            <translation>Chấm</translation>
+        </message>
+        <message>
             <source>Window transparency</source>
             <translation>Độ trong suốt cửa sổ</translation>
         </message>
@@ -18968,6 +19011,10 @@
         <message>
             <source>Comic</source>
             <translation>Truyện tranh</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>Tìm nguồn</translation>
         </message>
         <message>
             <source>Try again</source>
@@ -20929,6 +20976,10 @@
         <message>
             <source>My extensions</source>
             <translation>Tiện ích của tôi</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>Chi tiết</translation>
         </message>
         <message>
             <source>Look in another language</source>

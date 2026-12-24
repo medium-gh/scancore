@@ -7,7 +7,8 @@ import Scancore
 // straight away when exactly one source in the content language has it, and
 // otherwise asks, content language first. Installed extensions are only
 // asked when the reader picks one under "My extensions": one tap must not
-// wait on every extension. On phones it is a sheet from the bottom.
+// wait on every extension. On phones it is a sheet from the bottom. A title
+// that no source has opens its page without one (SeriesPage).
 Item {
     id: logic
     property var item: ({})
@@ -22,6 +23,9 @@ Item {
     // Opened to read it from an extension (a title found on a built-in
     // source): there is no built-in list to go back to.
     property bool extensionsOnly: false
+    // Asked from the title's own page, which has no source: what is found
+    // takes that page's place.
+    property bool fromPage: false
     property string query: ""
     readonly property bool novel: item.media === "novel"
     // A match's source, with its language when that is not the user's.
@@ -92,8 +96,9 @@ Item {
         return "with:" + rows.slice(0, 8).map(r => r.key).join(",")
     }
 
-    function start(entry, onlyExtensions) {
+    function start(entry, onlyExtensions, onItsPage) {
         item = entry
+        fromPage = onItsPage === true
         language = ""
         choosing = false
         query = ""
@@ -108,7 +113,17 @@ Item {
             sourcesTask = entry.media === "novel" ? Novels.resolve(entry, helperScope()) : Comics.resolve(entry, "", helperScope())
             task = sourcesTask
         }
-        open()
+        // Without extensions the answer is there at once: no sheet for it.
+        if (hasExtensions || extensionsOnly || fromPage) open()
+        else soon.restart()
+    }
+    Timer { id: soon; interval: 120; onTriggered: logic.open() }
+
+    // Its page, without a source.
+    function details(note) {
+        soon.stop()
+        close()
+        Router.openUnsourced(Object.assign({}, item, { extra: extraOf(item) }), note)
     }
 
     function pickExtension() {
@@ -142,16 +157,23 @@ Item {
         task = sourcesTask
     }
 
-    function show(match) {
-        close()
-        // The catalogue entry travels with the series (and is stored with it),
-        // so comments, reviews and tracking know which title this is.
-        const it = logic.item
+    // The catalogue entry travels with the series (and is stored with it),
+    // so comments, reviews and tracking know which title this is.
+    function extraOf(it) {
         const ids = it.ids || {}
         const extra = { catalog: it.catalog || "comick", catalogId: it.catalogId || it.hid || "", hid: it.hid || "",
                         catalogTitle: it.title || "", titles: (it.titles || []).slice(0, 20), year: it.year || 0 }
         if (ids.anilist) extra.anilist = ids.anilist
         if (ids.mal) extra.mal = ids.mal
+        return extra
+    }
+
+    function show(match) {
+        soon.stop()
+        close()
+        const it = logic.item
+        const extra = extraOf(it)
+        if (fromPage) Router.back()
         Router.openSeries({ media: logic.novel ? "novel" : "comic", source: match.source, sourceUrl: match.url, title: match.title,
                             cover: match.cover || it.cover, description: it.description || "",
                             status: it.status || "", type: it.type || "", rating: it.rating || "",
@@ -161,11 +183,17 @@ Item {
     Connections {
         target: logic.task
         function onFinished(result) {
+            // (Closed while it looked: not wanted any more.)
+            if (!logic.shown && !soon.running) return
             const preferred = result.matches.filter(m => m.preferred)
             if (logic.mode === "extension" && result.matches.length === 1) logic.show(result.matches[0])
             else if (logic.mode !== "sources") return
             else if (preferred.length === 1) logic.show(preferred[0])
             else if (result.matches.length === 1) logic.show(result.matches[0])
+            else if (!result.matches.length && !logic.fromPage && !logic.language) logic.details(qsTr("None of your sources has it yet."))
+        }
+        function onFailed(error) {
+            if (logic.mode === "sources" && !logic.fromPage && !logic.language && (logic.shown || soon.running)) logic.details(error)
         }
     }
 

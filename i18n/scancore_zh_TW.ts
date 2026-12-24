@@ -3655,10 +3655,6 @@
             <translation>需要 Discord 應用程式</translation>
         </message>
         <message>
-            <source>Show what you read and watch on Discord</source>
-            <translation>在 Discord 上顯示你在讀和在看的內容</translation>
-        </message>
-        <message>
             <source>Off</source>
             <translation>關閉</translation>
         </message>
@@ -3829,6 +3825,10 @@
         <message>
             <source>Your server</source>
             <translation>你的伺服器</translation>
+        </message>
+        <message>
+            <source>Show what you read, watch and play on Discord</source>
+            <translation>在 Discord 上顯示你在讀、在看和在聽的內容</translation>
         </message>
         <message>
             <source>“Reading a comic”</source>
@@ -7638,8 +7638,20 @@
             <translation>遷移到</translation>
         </message>
         <message>
+            <source>Look on %1 again</source>
+            <translation>在 %1 上重新尋找</translation>
+        </message>
+        <message>
             <source>Looking…</source>
             <translation>尋找中…</translation>
+        </message>
+        <message>
+            <source>Nothing has changed there.</source>
+            <translation>那裡沒有變化。</translation>
+        </message>
+        <message>
+            <source>Not found there by its name.</source>
+            <translation>那裡找不到同名作品。</translation>
         </message>
         <message>
             <source>Not found on your other sources</source>
@@ -12582,6 +12594,13 @@
         </message>
     </context>
     <context>
+        <name>ReadFromDialog</name>
+        <message>
+            <source>None of your sources has it yet.</source>
+            <translation>你的來源暫時都沒有。</translation>
+        </message>
+    </context>
+    <context>
         <name>ReadFromSheet</name>
         <message>
             <source>Pick an extension to look in</source>
@@ -12634,6 +12653,10 @@
         <message>
             <source>Back</source>
             <translation>返回</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>詳情</translation>
         </message>
         <message>
             <source>My extensions</source>
@@ -14893,6 +14916,10 @@
         <message>
             <source>Remove bookmark</source>
             <translation>移除書籤</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>尋找來源</translation>
         </message>
         <message>
             <source>About</source>
@@ -18007,6 +18034,22 @@
             <translation>面板</translation>
         </message>
         <message>
+            <source>App icon</source>
+            <translation>應用程式圖示</translation>
+        </message>
+        <message>
+            <source>White</source>
+            <translation>白色</translation>
+        </message>
+        <message>
+            <source>Blue</source>
+            <translation>藍色</translation>
+        </message>
+        <message>
+            <source>Dots</source>
+            <translation>圓點</translation>
+        </message>
+        <message>
             <source>Window transparency</source>
             <translation>視窗透明度</translation>
         </message>
@@ -18968,6 +19011,10 @@
         <message>
             <source>Comic</source>
             <translation>漫畫</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>尋找來源</translation>
         </message>
         <message>
             <source>Try again</source>
@@ -20929,6 +20976,10 @@
         <message>
             <source>My extensions</source>
             <translation>我的擴充功能</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>詳情</translation>
         </message>
         <message>
             <source>Look in another language</source>

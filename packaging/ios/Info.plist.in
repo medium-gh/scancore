@@ -37,9 +37,62 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<!-- The icons tools/ios/icons.sh draws (build/ios-icons). -->
+	<!-- The icons tools/ios/icons.sh draws (build/ios-icons): the first,
+	     and the others to choose from (platform::setAppIcon). -->
 	<key>CFBundleIcons</key>
 	<dict>
+		<key>CFBundleAlternateIcons</key>
+		<dict>
+			<key>white</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-white60x60</string>
+				</array>
+			</dict>
+			<key>paper</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-paper60x60</string>
+				</array>
+			</dict>
+			<key>red</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-red60x60</string>
+				</array>
+			</dict>
+			<key>blue</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-blue60x60</string>
+				</array>
+			</dict>
+			<key>yellow</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-yellow60x60</string>
+				</array>
+			</dict>
+			<key>dots</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-dots60x60</string>
+				</array>
+			</dict>
+			<key>comic</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-comic60x60</string>
+				</array>
+			</dict>
+		</dict>
 		<key>CFBundlePrimaryIcon</key>
 		<dict>
 			<key>CFBundleIconFiles</key>
@@ -50,6 +103,72 @@
 	</dict>
 	<key>CFBundleIcons~ipad</key>
 	<dict>
+		<key>CFBundleAlternateIcons</key>
+		<dict>
+			<key>white</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-white60x60</string>
+					<string>AppIcon-white76x76</string>
+					<string>AppIcon-white83.5x83.5</string>
+				</array>
+			</dict>
+			<key>paper</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-paper60x60</string>
+					<string>AppIcon-paper76x76</string>
+					<string>AppIcon-paper83.5x83.5</string>
+				</array>
+			</dict>
+			<key>red</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-red60x60</string>
+					<string>AppIcon-red76x76</string>
+					<string>AppIcon-red83.5x83.5</string>
+				</array>
+			</dict>
+			<key>blue</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-blue60x60</string>
+					<string>AppIcon-blue76x76</string>
+					<string>AppIcon-blue83.5x83.5</string>
+				</array>
+			</dict>
+			<key>yellow</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-yellow60x60</string>
+					<string>AppIcon-yellow76x76</string>
+					<string>AppIcon-yellow83.5x83.5</string>
+				</array>
+			</dict>
+			<key>dots</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-dots60x60</string>
+					<string>AppIcon-dots76x76</string>
+					<string>AppIcon-dots83.5x83.5</string>
+				</array>
+			</dict>
+			<key>comic</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-comic60x60</string>
+					<string>AppIcon-comic76x76</string>
+					<string>AppIcon-comic83.5x83.5</string>
+				</array>
+			</dict>
+		</dict>
 		<key>CFBundlePrimaryIcon</key>
 		<dict>
 			<key>CFBundleIconFiles</key>

@@ -3655,10 +3655,6 @@
             <translation>Discord ऐप चाहिए</translation>
         </message>
         <message>
-            <source>Show what you read and watch on Discord</source>
-            <translation>Discord पर दिखाएं कि आप क्या पढ़ और देख रहे हैं</translation>
-        </message>
-        <message>
             <source>Off</source>
             <translation>बंद</translation>
         </message>
@@ -3829,6 +3825,10 @@
         <message>
             <source>Your server</source>
             <translation>आपका सर्वर</translation>
+        </message>
+        <message>
+            <source>Show what you read, watch and play on Discord</source>
+            <translation>Discord पर दिखाएं कि आप क्या पढ़, देख और सुन रहे हैं</translation>
         </message>
         <message>
             <source>“Reading a comic”</source>
@@ -7639,8 +7639,20 @@
             <translation>इसे यहां ले जाएं</translation>
         </message>
         <message>
+            <source>Look on %1 again</source>
+            <translation>%1 पर फिर से खोजें</translation>
+        </message>
+        <message>
             <source>Looking…</source>
             <translation>खोजा जा रहा है…</translation>
+        </message>
+        <message>
+            <source>Nothing has changed there.</source>
+            <translation>वहाँ कुछ नहीं बदला है।</translation>
+        </message>
+        <message>
+            <source>Not found there by its name.</source>
+            <translation>वहाँ इस नाम से नहीं मिला।</translation>
         </message>
         <message>
             <source>Not found on your other sources</source>
@@ -12583,6 +12595,13 @@
         </message>
     </context>
     <context>
+        <name>ReadFromDialog</name>
+        <message>
+            <source>None of your sources has it yet.</source>
+            <translation>आपके किसी स्रोत में यह अभी नहीं है।</translation>
+        </message>
+    </context>
+    <context>
         <name>ReadFromSheet</name>
         <message>
             <source>Pick an extension to look in</source>
@@ -12635,6 +12654,10 @@
         <message>
             <source>Back</source>
             <translation>पीछे</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>विवरण</translation>
         </message>
         <message>
             <source>My extensions</source>
@@ -14890,6 +14913,10 @@
         <message>
             <source>Remove bookmark</source>
             <translation>बुकमार्क हटाएं</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>स्रोत ढूँढें</translation>
         </message>
         <message>
             <source>About</source>
@@ -18008,6 +18035,22 @@
             <translation>पैनल</translation>
         </message>
         <message>
+            <source>App icon</source>
+            <translation>ऐप आइकन</translation>
+        </message>
+        <message>
+            <source>White</source>
+            <translation>सफ़ेद</translation>
+        </message>
+        <message>
+            <source>Blue</source>
+            <translation>नीला</translation>
+        </message>
+        <message>
+            <source>Dots</source>
+            <translation>बिंदु</translation>
+        </message>
+        <message>
             <source>Window transparency</source>
             <translation>विंडो पारदर्शिता</translation>
         </message>
@@ -18969,6 +19012,10 @@
         <message>
             <source>Comic</source>
             <translation>कॉमिक</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>स्रोत ढूँढें</translation>
         </message>
         <message>
             <source>Try again</source>
@@ -20930,6 +20977,10 @@
         <message>
             <source>My extensions</source>
             <translation>मेरे एक्सटेंशन</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>विवरण</translation>
         </message>
         <message>
             <source>Look in another language</source>

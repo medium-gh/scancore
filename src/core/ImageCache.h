@@ -25,6 +25,9 @@ public:
     // Blocking; returns the image bytes from disk or the network.
     static QByteArray fetch(const QString &url, const QString &referer);
     static QString cachedPath(const QString &url);
+    // Who a picture is waited for: its site, or the extension or server it
+    // comes through. Empty for one that is here already.
+    static QString siteFor(const QString &url, const QString &referer);
     // Drops what is kept for `url` (it could not be decoded), so the next
     // fetch downloads it again.
     static void forget(const QString &url);

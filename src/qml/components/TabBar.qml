@@ -224,6 +224,8 @@ Item {
         docked = false
         playerOpen = true
         sheetBeat.restart()
+        sheetFresh = true
+        freshBeat.restart()
     }
     function closePlayer() {
         if (!playerOpen) return
@@ -232,6 +234,11 @@ Item {
         playerOpen = false
         if (folded) dockBeat.restart()
     }
+    // Just opened: its seek bar comes up where the small player was, right
+    // under a second tap on that, and moved the song. For a moment the
+    // sheet takes none.
+    property bool sheetFresh: false
+    Timer { id: freshBeat; interval: 450; onTriggered: bar.sheetFresh = false }
     // What is on the sheet comes once it has opened out (design: 220 ms).
     property bool sheetIn: false
     Timer { id: sheetBeat; interval: Math.max(1, Motion.ms(220)); onTriggered: bar.sheetIn = bar.playerOpen }
@@ -756,7 +763,10 @@ Item {
                     Accessible.role: Accessible.Button
                     Accessible.name: title ? qsTr("Now playing: %1").arg(title) : ""
 
-                    TapHandler { enabled: !bar.playerOpen; onTapped: bar.openPlayer() }
+                    // Every touch on it ends here: a tap that was only
+                    // listened to went on to the page behind and started the
+                    // song lying there.
+                    MouseArea { anchors.fill: parent; onClicked: if (!bar.playerOpen) bar.openPlayer() }
                     // Up opens the sheet; down closes it.
                     DragHandler {
                         target: null
@@ -899,6 +909,7 @@ Item {
                     }
 
                     // ---- the sheet
+                    MouseArea { anchors.fill: parent; z: 1; visible: bar.playerOpen && bar.sheetFresh }
                     Item {
                         width: player.width
                         height: bar.sheetH
@@ -1113,8 +1124,16 @@ Item {
                 readonly property var now: bar.going
                 onNowChanged: if (now) way = now
                 readonly property real from: capsule.x + capsule.width + bar.gap
-                // Gone at once for the search, and from a page without one.
-                property real stays: (bar.goes || !bar.shrunk) && !bar.searching ? 1 : 0
+                // It stays while the capsule pushes it out of sight, and goes at
+                // once for the search or from a page without one. Only where it
+                // was: a bar opening on any other page has none to push.
+                property bool kept: false
+                readonly property bool asked: bar.goes && !bar.searching
+                readonly property bool leaves: bar.searching || (bar.capFolded && !bar.goes)
+                onAskedChanged: if (asked) kept = true; else if (!visible) kept = false
+                onLeavesChanged: if (leaves) kept = false
+                onVisibleChanged: if (!visible && !asked) kept = false
+                property real stays: asked || kept ? 1 : 0
                 Behavior on stays { enabled: !Motion.reduced; NumberAnimation { duration: Motion.fast } }
                 active: bar.goes || opacity > 0
                 x: from
@@ -1267,9 +1286,14 @@ Item {
                 // (Glass: a lens in the surface under all this.)
                 Rectangle {
                     visible: !Theme.glass
-                    x: bar.pad + Math.min(pillL.value, pillR.value) + lean.value
+                    // Inside the capsule, which opens slower than the pill
+                    // runs to a far tab: its end was cut off flat.
+                    readonly property real wide: Math.abs(pillR.value - pillL.value)
+                    readonly property real ends: Math.min(Math.max(pillL.value, pillR.value) + lean.value, capsule.width - 2 * bar.pad)
+                    readonly property real begins: Math.min(Math.min(pillL.value, pillR.value) + lean.value, ends - Math.min(wide, height))
+                    x: bar.pad + begins
                     y: bar.pad
-                    width: Math.max(0, Math.abs(pillR.value - pillL.value))
+                    width: Math.max(0, ends - begins)
                     height: bar.barH - 2 * bar.pad
                     radius: bar.innerRadius
                     color: bar.pillColor

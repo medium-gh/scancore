@@ -11,6 +11,7 @@
 #include <QCache>
 #include <QGuiApplication>
 #include <QFile>
+#include <QHash>
 #include <QImageReader>
 #include <QMutex>
 #include <QSemaphore>
@@ -22,6 +23,7 @@
 #include <QSGRendererInterface>
 #include <QSGTexture>
 #include <QSvgRenderer>
+#include <QThread>
 #include <QThreadPool>
 #include <QtEndian>
 #include <QtMath>
@@ -41,13 +43,84 @@ namespace sc {
 
 namespace {
 
+// Covers that are on the device: read and decoded, nothing to wait for.
 QThreadPool &coverPool() {
     static QThreadPool *pool = [] {
         auto *p = new QThreadPool;
-        p->setMaxThreadCount(8);
+        p->setMaxThreadCount(std::clamp(QThread::idealThreadCount() - 2, 2, 6));
         return p;
     }();
     return *pool;
+}
+
+// Covers still to be fetched. Each site (or extension) has a line of its
+// own, and the lines take turns: in a search over many sources, one that is
+// slow or down used to hold every thread, and the others' covers with it.
+class CoverLines {
+public:
+    // (More at once brings nothing: measured on one connection.)
+    static constexpr int kPerSite = 6;
+    static constexpr int kAtOnce = 32;
+
+    static CoverLines &instance() {
+        static auto *lines = new CoverLines;
+        return *lines;
+    }
+
+    void add(const QString &site, std::function<void()> job) {
+        QMutexLocker lock(&m_mutex);
+        if (!m_lines.contains(site))
+            m_turns.append(site);
+        m_lines[site].waiting.append(std::move(job));
+        next();
+    }
+
+private:
+    struct Line {
+        QList<std::function<void()>> waiting;
+        int running = 0;
+    };
+
+    CoverLines() { m_pool.setMaxThreadCount(kAtOnce); }
+
+    // (With the mutex held.)
+    void next() {
+        for (int tried = 0; m_running < kAtOnce && tried < m_turns.size();) {
+            const auto site = m_turns.takeFirst();
+            m_turns.append(site);
+            auto &line = m_lines[site];
+            if (line.waiting.isEmpty() || line.running >= kPerSite) {
+                ++tried;
+                continue;
+            }
+            tried = 0;
+            ++line.running;
+            ++m_running;
+            m_pool.start([this, site, job = line.waiting.takeFirst()] {
+                job();
+                QMutexLocker lock(&m_mutex);
+                --m_running;
+                if (auto &done = m_lines[site]; --done.running == 0 && done.waiting.isEmpty()) {
+                    m_lines.remove(site);
+                    m_turns.removeOne(site);
+                }
+                next();
+            });
+        }
+    }
+
+    QMutex m_mutex;
+    QThreadPool m_pool;
+    QHash<QString, Line> m_lines;
+    QStringList m_turns;
+    int m_running = 0;
+};
+
+// Many covers arrive at once, but only so many are decoded at a time: the
+// interface needs the processor too.
+QSemaphore &coverDecodes() {
+    static auto *few = new QSemaphore(std::clamp(QThread::idealThreadCount() - 2, 2, 6));
+    return *few;
 }
 
 QThreadPool &panelPool() {
@@ -337,13 +410,13 @@ private:
     CancelFlag m_cancel;
 };
 
-class RemoteJob : public QRunnable {
+class RemoteJob {
 public:
     RemoteJob(QString url, QString referer, QSize size, bool soft, std::shared_ptr<RemoteState> state, CancelFlag cancel)
         : m_url(std::move(url)), m_referer(std::move(referer)), m_size(soft ? QSize(2 * kSoftWidth, 0) : size), m_soft(soft),
           m_state(std::move(state)), m_cancel(std::move(cancel)) {}
 
-    void run() override {
+    void run() {
         QImage image;
         QString error;
         if (m_cancel->load()) {
@@ -359,6 +432,8 @@ public:
                     data = ImageCache::fetch(m_url, m_referer);
                     if (m_cancel->load())
                         break;
+                    coverDecodes().acquire();
+                    const QSemaphoreReleaser done(coverDecodes());
                     image = decode(data, m_size, 0, nullptr, {}, m_cancel);
                 } catch (const Error &e) {
                     error = e.message();
@@ -444,8 +519,13 @@ QQuickImageResponse *RemoteImageProvider::requestImageResponse(const QString &id
     auto state = std::make_shared<RemoteState>();
     auto cancel = std::make_shared<std::atomic_bool>(false);
     auto *response = new RemoteResponse(state, cancel);
-    coverPool().start(new RemoteJob(unb64(parts.value(0)), unb64(parts.value(1)), requestedSize,
-                                    parts.value(2) == QLatin1String("soft"), state, cancel));
+    const auto url = unb64(parts.value(0)), referer = unb64(parts.value(1));
+    const auto job = std::make_shared<RemoteJob>(url, referer, requestedSize, parts.value(2) == QLatin1String("soft"), state, cancel);
+    const auto site = ImageCache::siteFor(url, referer);
+    if (site.isEmpty())
+        coverPool().start([job] { job->run(); });
+    else
+        CoverLines::instance().add(site, [job] { job->run(); });
     return response;
 }
 

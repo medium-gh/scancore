@@ -67,6 +67,7 @@ constexpr auto kPowerClass = "com/mediumdev/scancore/Power";
 constexpr auto kNotifyClass = "com/mediumdev/scancore/Notify";
 constexpr auto kWebPlayerClass = "com/mediumdev/scancore/WebPlayer";
 constexpr auto kScreenClass = "com/mediumdev/scancore/Screen";
+constexpr auto kAppIconClass = "com/mediumdev/scancore/AppIcon";
 constexpr auto kVolumeKeysClass = "com/mediumdev/scancore/VolumeKeys";
 constexpr auto kImagesClass = "com/mediumdev/scancore/Images";
 constexpr auto kExternalPlayerClass = "com/mediumdev/scancore/ExternalPlayer";
@@ -774,6 +775,40 @@ void tick() {
     }();
     if (generator)
         reinterpret_cast<void (*)(id, SEL)>(objc_msgSend)(generator, sel_registerName("selectionChanged"));
+#endif
+}
+
+QString appIcon() {
+#if defined(Q_OS_ANDROID)
+    return QJniObject::callStaticObjectMethod(kAppIconClass, "current", "(Landroid/content/Context;)Ljava/lang/String;",
+                                              QNativeInterface::QAndroidApplication::context().object()).toString();
+#elif defined(Q_OS_IOS)
+    // UIApplication's alternate icons, named in Info.plist by the same keys.
+    const auto app = reinterpret_cast<id (*)(id, SEL)>(objc_msgSend)(reinterpret_cast<id>(objc_getClass("UIApplication")), sel_registerName("sharedApplication"));
+    if (!app || !reinterpret_cast<BOOL (*)(id, SEL)>(objc_msgSend)(app, sel_registerName("supportsAlternateIcons")))
+        return {};
+    const auto name = reinterpret_cast<id (*)(id, SEL)>(objc_msgSend)(app, sel_registerName("alternateIconName"));
+    return name ? QString::fromUtf8(reinterpret_cast<const char *(*)(id, SEL)>(objc_msgSend)(name, sel_registerName("UTF8String"))) : QStringLiteral("black");
+#else
+    return {};
+#endif
+}
+
+bool setAppIcon(const QString &key) {
+#if defined(Q_OS_ANDROID)
+    return QJniObject::callStaticMethod<jboolean>(kAppIconClass, "use", "(Landroid/content/Context;Ljava/lang/String;)Z",
+                                                  QNativeInterface::QAndroidApplication::context().object(), QJniObject::fromString(key).object<jstring>());
+#elif defined(Q_OS_IOS)
+    if (appIcon().isEmpty())
+        return false;
+    const auto app = reinterpret_cast<id (*)(id, SEL)>(objc_msgSend)(reinterpret_cast<id>(objc_getClass("UIApplication")), sel_registerName("sharedApplication"));
+    const id name = key == QLatin1String("black") ? nullptr
+        : reinterpret_cast<id (*)(id, SEL, const char *)>(objc_msgSend)(reinterpret_cast<id>(objc_getClass("NSString")), sel_registerName("stringWithUTF8String:"), key.toUtf8().constData());
+    reinterpret_cast<void (*)(id, SEL, id, id)>(objc_msgSend)(app, sel_registerName("setAlternateIconName:completionHandler:"), name, nullptr);
+    return true;
+#else
+    Q_UNUSED(key)
+    return false;
 #endif
 }
 

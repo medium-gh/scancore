@@ -499,8 +499,21 @@ Rectangle {
             watchFrom.start(media, App.settings.animeTrackerPlayer !== "ask")
         }
         if (publishAnimeActivity)
-            Presence.show("anime", series.title || "", episodeLine)
+            tellPresence()
     }
+    // The show and episode on Discord, and how far the video is.
+    function tellPresence() {
+        if (!publishAnimeActivity || !Presence.available) return
+        Presence.show("anime", series.title || "", film ? "" : episodeTag + (episodeName ? " · " + episodeName : ""),
+                      { cover: series.cover || media.cover || "", anilist: knownId })
+        presenceTime()
+    }
+    function presenceTime() { if (publishAnimeActivity && Presence.available) Presence.at(playingNow, position, duration) }
+    onEpisodeTagChanged: Qt.callLater(tellPresence)
+    onEpisodeNameChanged: Qt.callLater(tellPresence)
+    onDurationChanged: presenceTime()
+    // (A jump to another place; Presence leaves out what changes nothing.)
+    Timer { interval: 5000; repeat: true; running: watch.playingNow && Presence.connected; onTriggered: watch.presenceTime() }
 
     // The screen stays on while the episode plays: SCANCORE's player says
     // so, a web player while its ticks keep coming and it is not paused.
@@ -824,7 +837,7 @@ Rectangle {
         if (Party.hosting && knownId)
             Party.report(partyAnime, knownNumber, playingNow, position)
     }
-    onPlayingNowChanged: reportParty()
+    onPlayingNowChanged: { reportParty(); presenceTime() }
     function followParty() {
         if (!following) return
         const s = Party.state

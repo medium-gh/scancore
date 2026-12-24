@@ -2,6 +2,22 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 4.0.1 — 2026-12-24
+
+Titles open even when none of your sources has them, covers in searches load faster, and you can pick the app’s icon.
+
+- **Titles without a source.** A comic or novel that none of your sources has now opens anyway: what it is about, who wrote it, its genres, the discussion and titles like it. Find a source looks again from there.
+- **Moving to another source.** Look on the same source again when a title’s address there changed or stopped working. It is found by its name, and your progress is kept.
+- **Covers.** In a search over many sources, a slow one no longer holds up the covers of the others, and covers already on your device show at once.
+- **App icon.** Pick one of eight under Settings → Theme. On Android the icon now takes the shape of your other icons and can follow the system’s colours.
+- **Home.** A title new in Continue shows its picture straight away instead of only a blur. Your profile picture is back at the top on phones.
+- **First start.** The opening shows the whole SC mark. Three of its four pieces were missing in 4.0.0.
+- **Floating bar.** No more pale patch in the wrong place while it folds and opens.
+- **Music.** Tapping the song in the floating bar opens the player and nothing else. The tap also reached the page behind it and could start another song. Swiping SCANCORE away while music plays or a book is read aloud no longer keeps it from opening again on Android.
+- **Discord.** Show what you read, watch and listen to on your Discord profile, with the cover, chapter or episode and the time. On computers, under Settings → Connections. Titles can stay private.
+- **Trackers.** Finishing a chapter from Home and then opening a title no longer closes SCANCORE for people with a tracker connected.
+- **Reports.** When SCANCORE stops answering on Android, its report now says what it was waiting for ([#69](https://github.com/medium-gh/scancore/issues/69)).
+
 ## 4.0.0 — 2026-12-24
 
 The biggest update yet: every page is redrawn, everything opens faster, and there is a new video player, a new page-by-page comic reader, friends, casting to speakers and TVs, and two-step sign-in.

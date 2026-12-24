@@ -80,7 +80,7 @@ private:
 
 Limiter &limiter(Lane lane) {
     static Limiter pages(4, 12);
-    static Limiter images(6, 18);
+    static Limiter images(6, 32);
     return lane == Lane::Images ? images : pages;
 }
 

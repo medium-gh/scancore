@@ -3635,10 +3635,6 @@
             <translation>Discord</translation>
         </message>
         <message>
-            <source>Show what you read and watch on Discord</source>
-            <translation>Tampilkan yang Anda baca dan tonton di Discord</translation>
-        </message>
-        <message>
             <source>Off</source>
             <translation>Mati</translation>
         </message>
@@ -3829,6 +3825,10 @@
         <message>
             <source>Needs the Discord app</source>
             <translation>Butuh aplikasi Discord</translation>
+        </message>
+        <message>
+            <source>Show what you read, watch and play on Discord</source>
+            <translation>Tampilkan yang Anda baca, tonton, dan putar di Discord</translation>
         </message>
         <message>
             <source>“Reading a comic”</source>
@@ -7638,8 +7638,20 @@
             <translation>Pindahkan ke</translation>
         </message>
         <message>
+            <source>Look on %1 again</source>
+            <translation>Cari lagi di %1</translation>
+        </message>
+        <message>
             <source>Looking…</source>
             <translation>Mencari…</translation>
+        </message>
+        <message>
+            <source>Nothing has changed there.</source>
+            <translation>Tidak ada yang berubah di sana.</translation>
+        </message>
+        <message>
+            <source>Not found there by its name.</source>
+            <translation>Tidak ditemukan di sana dengan namanya.</translation>
         </message>
         <message>
             <source>Not found on your other sources</source>
@@ -12582,6 +12594,13 @@
         </message>
     </context>
     <context>
+        <name>ReadFromDialog</name>
+        <message>
+            <source>None of your sources has it yet.</source>
+            <translation>Belum ada sumber Anda yang memilikinya.</translation>
+        </message>
+    </context>
+    <context>
         <name>ReadFromSheet</name>
         <message>
             <source>Pick an extension to look in</source>
@@ -12634,6 +12653,10 @@
         <message>
             <source>Back</source>
             <translation>Kembali</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>Detail</translation>
         </message>
         <message>
             <source>My extensions</source>
@@ -14893,6 +14916,10 @@
         <message>
             <source>Remove bookmark</source>
             <translation>Hapus penanda</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>Cari sumber</translation>
         </message>
         <message>
             <source>About</source>
@@ -18007,6 +18034,22 @@
             <translation>Panel</translation>
         </message>
         <message>
+            <source>App icon</source>
+            <translation>Ikon aplikasi</translation>
+        </message>
+        <message>
+            <source>White</source>
+            <translation>Putih</translation>
+        </message>
+        <message>
+            <source>Blue</source>
+            <translation>Biru</translation>
+        </message>
+        <message>
+            <source>Dots</source>
+            <translation>Titik</translation>
+        </message>
+        <message>
             <source>Window transparency</source>
             <translation>Transparansi jendela</translation>
         </message>
@@ -18968,6 +19011,10 @@
         <message>
             <source>Comic</source>
             <translation>Komik</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>Cari sumber</translation>
         </message>
         <message>
             <source>Try again</source>
@@ -20929,6 +20976,10 @@
         <message>
             <source>My extensions</source>
             <translation>Ekstensi saya</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>Detail</translation>
         </message>
         <message>
             <source>Look in another language</source>

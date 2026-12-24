@@ -102,6 +102,8 @@ jobs:
           ls "$APP" | head -40
           test -e "$APP/LaunchScreen.storyboardc"
           test -e "$APP/AppIcon60x60@2x.png"
+          test -e "$APP/AppIcon-red60x60@3x.png"
+          plutil -extract CFBundleIcons.CFBundleAlternateIcons raw "$APP/Info.plist"
           mkdir -p dist/Payload
           cp -R "$APP" dist/Payload/SCANCORE.app
           (cd dist && zip -qry "SCANCORE-$VERSION-ios-unsigned.ipa" Payload && rm -rf Payload)

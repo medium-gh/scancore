@@ -86,6 +86,21 @@ private slots:
         Database::open(m_dir.filePath(QStringLiteral("test.db")));
     }
 
+    // Comick's page of a title: its writers without their names in Korean,
+    // the trackers it links to, and its genres without the formats.
+    void comickPageShapes() {
+        QStringList genres;
+        const auto e = catalogue::comickPage(QJsonDocument::fromJson(R"j({"comic":{"hid":"abc","slug":"quiet-harbour","title":"The Quiet Harbour","desc":"A port town.",
+            "links":{"al":"105398","mal":"121496","mu":"x"},"md_comic_md_genres":[{"md_genres":{"name":"Drama","group":"Genre"}},
+            {"md_genres":{"name":"Full Color","group":"Format"}},{"md_genres":{"name":"Drama","group":"Genre"}}]},
+            "authors":[{"name":"Mina Seo (서미나)"},{"name":"Mina Seo"},{"name":"Jun"}]})j").object(), genres);
+        QCOMPARE(e.title, QStringLiteral("The Quiet Harbour"));
+        QCOMPARE(e.author, QStringLiteral("Mina Seo, Jun"));
+        QCOMPARE(e.ids.value(QStringLiteral("anilist")).toInt(), 105398);
+        QCOMPARE(e.ids.value(QStringLiteral("mal")).toInt(), 121496);
+        QCOMPARE(genres, QStringList{QStringLiteral("Drama")});
+    }
+
     // TMDB's answers in SCANCORE's shape: people and other kinds left out,
     // the IMDb id from external_ids, regular seasons before specials.
     void tmdbShapes() {

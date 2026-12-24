@@ -6,6 +6,7 @@ add_library(scancore_core STATIC
     core/Profiles.cpp
     core/Html.cpp
     core/Migration.cpp
+    core/DiscordActivity.cpp
     core/Http.cpp
     core/ImageCache.cpp
     core/Parallel.cpp
@@ -270,7 +271,10 @@ else()
     message(STATUS "Qt Linguist tools not found; building without translations")
 endif()
 
-file(GLOB SCANCORE_ICONS RELATIVE ${PROJECT_SOURCE_DIR} CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/resources/icons/*.svg)
+file(GLOB SCANCORE_ICONS RELATIVE ${PROJECT_SOURCE_DIR} CONFIGURE_DEPENDS
+    ${PROJECT_SOURCE_DIR}/resources/icons/*.svg
+    # The app's own icons to choose from (tools/icons/app-icons.mjs).
+    ${PROJECT_SOURCE_DIR}/resources/branding/icons/*.svg)
 qt_add_resources(scancore assets
     PREFIX /
     BASE ${PROJECT_SOURCE_DIR}/resources

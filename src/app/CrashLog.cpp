@@ -38,6 +38,7 @@
 #include <fcntl.h>
 #include <pthread.h>
 #if defined(__aarch64__) && defined(__linux__)
+#include <sys/uio.h>
 #include <ucontext.h>
 #endif
 #include <unistd.h>
@@ -550,6 +551,15 @@ const int kStackSignal = SIGRTMIN + 5;
 const int kStackSignal = SIGUSR2;
 #endif
 
+#if defined(__aarch64__) && defined(__linux__)
+// Newer processors keep a signature in the upper bits of return addresses.
+uintptr_t plainAddress(uintptr_t address) {
+    register uintptr_t x30 __asm__("x30") = address;
+    __asm__("hint #7" : "+r"(x30)); // xpaclri; nothing on older ones
+    return x30;
+}
+#endif
+
 void onStackSignal(int, siginfo_t *, void *context) {
     const int fd = g_hangFd.load();
     if (fd >= 0) {
@@ -561,7 +571,7 @@ void onStackSignal(int, siginfo_t *, void *context) {
         // reports had the handler's frame alone (issue #40).
         const auto &regs = static_cast<const ucontext_t *>(context)->uc_mcontext;
         putFrame(&walk, uintptr_t(regs.pc));
-        const auto lr = uintptr_t(regs.regs[30]);
+        const auto lr = plainAddress(uintptr_t(regs.regs[30]));
         if (lr)
             putFrame(&walk, lr);
         auto fp = uintptr_t(regs.regs[29]);
@@ -569,13 +579,15 @@ void onStackSignal(int, siginfo_t *, void *context) {
         // Only frame records on this stack, each above the last.
         // An interrupted library may use x29 for something else. Read
         // through the kernel so an unmapped address just ends the trace.
-        const int memory = ::open("/proc/self/mem", O_RDONLY | O_CLOEXEC);
-        while (memory >= 0 && walk.frame < 64 && fp >= sp && fp - sp < 8 * 1024 * 1024 && fp % 16 == 0) {
+        // (Not from /proc/self/mem: a released Android app may not open it,
+        // and its reports ended after two frames, issue #69.)
+        while (walk.frame < 64 && fp >= sp && fp - sp < 8 * 1024 * 1024 && fp % 16 == 0) {
             uintptr_t record[2];
-            if (::pread(memory, record, sizeof record, off_t(fp)) != sizeof record)
+            const iovec here{record, sizeof record}, there{reinterpret_cast<void *>(fp), sizeof record};
+            if (::syscall(SYS_process_vm_readv, ::getpid(), &here, 1ul, &there, 1ul, 0ul) != long(sizeof record))
                 break;
             const auto next = record[0];
-            const auto ret = record[1];
+            const auto ret = plainAddress(record[1]);
             if (!ret)
                 break;
             if (!(walk.frame == 2 && ret == lr))
@@ -584,8 +596,6 @@ void onStackSignal(int, siginfo_t *, void *context) {
                 break;
             fp = next;
         }
-        if (memory >= 0)
-            ::close(memory);
 #else
         Q_UNUSED(context)
         _Unwind_Backtrace(onFrame, &walk);

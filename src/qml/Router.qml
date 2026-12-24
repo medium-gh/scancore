@@ -518,6 +518,13 @@ QtObject {
             shell.push("pages/ComicDetails.qml", { url: item.sourceUrl || item.url, summary: item }, fromCover, item.cover)
     }
 
+    // A catalogue's title that is on no source here: its page all the same,
+    // with what is known of it. `note`: why there are no chapters.
+    function openUnsourced(entry, note, fromCover) {
+        if (shell) shell.push(entry.media === "novel" ? "pages/NovelDetails.qml" : "pages/ComicDetails.qml",
+                              { url: "", summary: entry, note: note || "" }, fromCover || null, entry.cover)
+    }
+
     // The chapters a reader goes through from `index`: the series' group
     // filters apply (one group picked, groups hidden), and of the copies of
     // a chapter number by different groups only one is read: that of the

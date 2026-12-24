@@ -268,6 +268,21 @@ Dialog {
                 onClicked: core.back()
             }
             ScButton {
+                visible: core.mode === "sources" && !core.fromPage
+                text: qsTr("Details")
+                iconName: "info"
+                variant: "ghost"
+                onClicked: core.details("")
+            }
+            // Nothing to look on: where sources come from.
+            ScButton {
+                visible: core.mode === "sources" && !core.hasExtensions
+                text: qsTranslate("FeedPage", "Open Extensions")
+                iconName: "puzzle"
+                variant: "ghost"
+                onClicked: { core.close(); Router.openExtensions() }
+            }
+            ScButton {
                 visible: core.mode === "sources" && core.hasExtensions
                 text: qsTr("My extensions")
                 iconName: "puzzle"

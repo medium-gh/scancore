@@ -91,6 +91,8 @@
 #ifdef Q_OS_ANDROID
 #include <QJniObject>
 #elif !defined(Q_OS_IOS)
+#include <QApplication>
+#include <QPainter>
 #include <QSystemTrayIcon>
 #endif
 #include <QVersionNumber>
@@ -102,6 +104,8 @@ namespace {
 const QVariantMap kDefaults{
     {"theme", "dark"},
     {"accent", "mono"},
+    // A computer's icon (App.appIcon); a phone keeps its own.
+    {"appIcon", "black"},
     {"reducedMotion", false},
     // E-ink screens: black and white, no motion, a flash on comic page
     // turns (einkFlash), novels paged by taps.
@@ -1083,6 +1087,63 @@ void App::finishSiteCheck(const QString &url) {
 }
 
 void App::askBatteryUnrestricted() const { platform::askBatteryUnrestricted(); }
+
+QStringList App::appIcons() {
+    return {"black", "white", "paper", "red", "blue", "yellow", "dots", "comic"};
+}
+
+QString App::appIcon() const {
+#if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
+    // The system's own answer, asked for once.
+    if (m_appIcon.isEmpty() && !tv())
+        m_appIcon = platform::appIcon();
+    return m_appIcon;
+#else
+    const auto key = m_settings.value(QStringLiteral("appIcon")).toString();
+    return appIcons().contains(key) ? key : appIcons().constFirst();
+#endif
+}
+
+void App::setAppIcon(const QString &key) {
+    if (!appIcons().contains(key) || key == appIcon())
+        return;
+#if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
+    if (!platform::setAppIcon(key))
+        return;
+    m_appIcon = key;
+#else
+    setSetting(QStringLiteral("appIcon"), key);
+    showAppIcon();
+#endif
+    emit appIconChanged();
+}
+
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+void App::showAppIcon() {
+    QIcon icon(QStringLiteral(":/branding/scancore.svg"));
+    if (const auto key = appIcon(); key != appIcons().constFirst()) {
+        // The square ones, with the logo's own round corners.
+        QImageReader reader(QStringLiteral(":/branding/icons/%1.svg").arg(key));
+        reader.setScaledSize(QSize(512, 512));
+        const auto square = reader.read();
+        icon = QIcon();
+        for (const int size : {16, 24, 32, 48, 64, 128, 256, 512}) {
+            QPixmap picture(size, size);
+            picture.fill(Qt::transparent);
+            QPainter painter(&picture);
+            painter.setRenderHint(QPainter::Antialiasing);
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(square.scaled(size, size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
+            painter.drawRoundedRect(QRectF(0, 0, size, size), size * 0.21875, size * 0.21875);
+            painter.end();
+            icon.addPixmap(picture);
+        }
+    }
+    QApplication::setWindowIcon(icon);
+    if (m_tray)
+        m_tray->setIcon(icon);
+}
+#endif
 
 void App::prepareWebPlayer() const { platform::prepareWebPlayer(); }
 bool App::closeWebPlayerMenu() const { return platform::closeWebPlayerMenu(); }

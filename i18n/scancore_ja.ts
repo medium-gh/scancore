@@ -3655,10 +3655,6 @@
             <translation>Discord アプリが必要です</translation>
         </message>
         <message>
-            <source>Show what you read and watch on Discord</source>
-            <translation>読んでいる・見ているものを Discord に表示</translation>
-        </message>
-        <message>
             <source>Off</source>
             <translation>オフ</translation>
         </message>
@@ -3829,6 +3825,10 @@
         <message>
             <source>Your server</source>
             <translation>自分のサーバー</translation>
+        </message>
+        <message>
+            <source>Show what you read, watch and play on Discord</source>
+            <translation>読んでいる・見ている・聴いているものを Discord に表示</translation>
         </message>
         <message>
             <source>“Reading a comic”</source>
@@ -7638,8 +7638,20 @@
             <translation>移動先</translation>
         </message>
         <message>
+            <source>Look on %1 again</source>
+            <translation>%1 でもう一度探す</translation>
+        </message>
+        <message>
             <source>Looking…</source>
             <translation>検索中…</translation>
+        </message>
+        <message>
+            <source>Nothing has changed there.</source>
+            <translation>変更はありませんでした。</translation>
+        </message>
+        <message>
+            <source>Not found there by its name.</source>
+            <translation>この名前では見つかりませんでした。</translation>
         </message>
         <message>
             <source>Not found on your other sources</source>
@@ -12582,6 +12594,13 @@
         </message>
     </context>
     <context>
+        <name>ReadFromDialog</name>
+        <message>
+            <source>None of your sources has it yet.</source>
+            <translation>まだどのソースにもありません。</translation>
+        </message>
+    </context>
+    <context>
         <name>ReadFromSheet</name>
         <message>
             <source>Pick an extension to look in</source>
@@ -12634,6 +12653,10 @@
         <message>
             <source>Back</source>
             <translation>戻る</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>詳細</translation>
         </message>
         <message>
             <source>My extensions</source>
@@ -14893,6 +14916,10 @@
         <message>
             <source>Remove bookmark</source>
             <translation>ブックマークを外す</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>ソースを探す</translation>
         </message>
         <message>
             <source>About</source>
@@ -18007,6 +18034,22 @@
             <translation>パネル</translation>
         </message>
         <message>
+            <source>App icon</source>
+            <translation>アプリのアイコン</translation>
+        </message>
+        <message>
+            <source>White</source>
+            <translation>ホワイト</translation>
+        </message>
+        <message>
+            <source>Blue</source>
+            <translation>ブルー</translation>
+        </message>
+        <message>
+            <source>Dots</source>
+            <translation>ドット</translation>
+        </message>
+        <message>
             <source>Window transparency</source>
             <translation>ウィンドウの透明度</translation>
         </message>
@@ -18968,6 +19011,10 @@
         <message>
             <source>Comic</source>
             <translation>コミック</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>ソースを探す</translation>
         </message>
         <message>
             <source>Try again</source>
@@ -20929,6 +20976,10 @@
         <message>
             <source>My extensions</source>
             <translation>自分の拡張機能</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>詳細</translation>
         </message>
         <message>
             <source>Look in another language</source>

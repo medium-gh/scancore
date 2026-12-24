@@ -152,11 +152,8 @@ public final class DownloadWork extends BroadcastReceiver {
             .setOnlyAlertOnce(true)
             .setOngoing(true)
             .setShowWhen(false);
-        Intent open = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
-        if (open != null) {
-            open.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            builder.setContentIntent(PendingIntent.getActivity(context, 1, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
-        }
+        Intent open = Main.open(context).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        builder.setContentIntent(PendingIntent.getActivity(context, 1, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         PendingIntent pause = PendingIntent.getBroadcast(context, 0, new Intent(PAUSE).setClass(context, DownloadWork.class), PendingIntent.FLAG_IMMUTABLE);
         builder.addAction(new Notification.Action.Builder(Icon.createWithResource(context, R.drawable.ic_notification), pauseLabel, pause).build());
         if (Build.VERSION.SDK_INT >= 31) builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
