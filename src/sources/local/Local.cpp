@@ -8,7 +8,6 @@
 #include "core/Http.h"
 
 #include <QBuffer>
-#include <QCollator>
 #include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
@@ -66,9 +65,7 @@ QStringList imagesUnder(const QString &dir, bool recursive) {
         for (const auto &entry : entries(dir))
             if (!entry.dir && isImage(entry.name))
                 images.append(entry);
-        QCollator collator;
-        collator.setNumericMode(true);
-        collator.setCaseSensitivity(Qt::CaseInsensitive);
+        const auto collator = naturalOrder();
         std::sort(images.begin(), images.end(), [&](const Entry &a, const Entry &b) { return collator.compare(a.name, b.name) < 0; });
         for (const auto &entry : images)
             found.append(entry.path);
@@ -80,9 +77,7 @@ QStringList imagesUnder(const QString &dir, bool recursive) {
         if (isImage(path) && !path.contains(QLatin1String("__MACOSX")))
             found.append(path);
     }
-    QCollator collator;
-    collator.setNumericMode(true);
-    collator.setCaseSensitivity(Qt::CaseInsensitive);
+    const auto collator = naturalOrder();
     std::sort(found.begin(), found.end(), [&](const QString &a, const QString &b) { return collator.compare(a, b) < 0; });
     return found;
 }
@@ -155,9 +150,7 @@ void unpackHere(const QString &archive, const QString &target) {
     });
     if (kept.isEmpty())
         throw Error(QObject::tr("%1 could not be opened.").arg(QFileInfo(archive).fileName()));
-    QCollator collator;
-    collator.setNumericMode(true);
-    collator.setCaseSensitivity(Qt::CaseInsensitive);
+    const auto collator = naturalOrder();
     std::stable_sort(kept.begin(), kept.end(), [&](const auto &a, const auto &b) { return collator.compare(a.first, b.first) < 0; });
     int index = 0;
     for (const auto &[name, part] : kept)
@@ -306,10 +299,18 @@ bool isPagesFile(const QString &name) {
 
 bool isEpub(const QString &name) { return suffix(name) == QLatin1String("epub"); }
 
-void naturalSort(QStringList &names) {
-    QCollator collator;
+QCollator naturalOrder() {
+    QLocale locale;
+    if (locale.language() == QLocale::C)
+        locale = QLocale(QLocale::English);
+    QCollator collator(locale);
     collator.setNumericMode(true);
     collator.setCaseSensitivity(Qt::CaseInsensitive);
+    return collator;
+}
+
+void naturalSort(QStringList &names) {
+    const auto collator = naturalOrder();
     std::sort(names.begin(), names.end(), [&](const QString &a, const QString &b) { return collator.compare(a, b) < 0; });
 }
 

@@ -7,6 +7,7 @@
 
 #include <QFileInfo>
 #include <QImage>
+#include <QLocale>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
@@ -94,6 +95,16 @@ private slots:
         QCOMPARE(colour(pages[1]), QColor(40, 200, 40));
         QCOMPARE(colour(pages[2]), QColor(40, 40, 200));
         QCOMPARE(colour(cover), QColor(200, 40, 40));
+    }
+
+    // Page 2 before page 10 without a language too.
+    void countsWithoutALanguage() {
+        const QLocale before;
+        QLocale::setDefault(QLocale::c());
+        QStringList names{QStringLiteral("10.jpg"), QStringLiteral("2.jpg"), QStringLiteral("1.jpg")};
+        local::naturalSort(names);
+        QLocale::setDefault(before);
+        QCOMPARE(names, (QStringList{QStringLiteral("1.jpg"), QStringLiteral("2.jpg"), QStringLiteral("10.jpg")}));
     }
 
     void saysWhatIsWrong() {

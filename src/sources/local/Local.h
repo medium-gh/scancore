@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QByteArray>
+#include <QCollator>
 #include <QHash>
 #include <QList>
 #include <QString>
@@ -37,7 +38,9 @@ bool isImage(const QString &name);
 bool isPagesFile(const QString &name);
 bool isEpub(const QString &name);
 
-// "Chapter 2" before "Chapter 10".
+// "Chapter 2" before "Chapter 10", also on a computer set to no language
+// at all (the "C" of plain Linux), where numbers are not looked at.
+QCollator naturalOrder();
 void naturalSort(QStringList &names);
 // A file or folder name as a title: no extension, underscores as spaces.
 QString titleFrom(const QString &path);

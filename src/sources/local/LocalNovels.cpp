@@ -4,7 +4,6 @@
 
 #include "core/Html.h"
 
-#include <QCollator>
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFileInfo>
@@ -258,9 +257,7 @@ QList<Entry> bookFiles() {
             }
         }
     }
-    QCollator collator;
-    collator.setNumericMode(true);
-    collator.setCaseSensitivity(Qt::CaseInsensitive);
+    const auto collator = naturalOrder();
     std::sort(files.begin(), files.end(), [&](const Entry &a, const Entry &b) { return collator.compare(a.name, b.name) < 0; });
     return files;
 }

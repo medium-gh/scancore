@@ -6,7 +6,6 @@
 #include "core/Http.h"
 #include "core/Text.h"
 
-#include <QCollator>
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QFileInfo>
@@ -44,12 +43,7 @@ QString dec(const QString &s) { return QUrl::fromPercentEncoding(s.toUtf8()); }
 QString addressOf(const QString &path) {
     return path.startsWith(QLatin1String("content:")) || path.startsWith(QLatin1String("file:")) ? path : QUrl::fromLocalFile(path).toString();
 }
-QCollator byName() {
-    QCollator collator;
-    collator.setNumericMode(true);
-    collator.setCaseSensitivity(Qt::CaseInsensitive);
-    return collator;
-}
+QCollator byName() { return naturalOrder(); }
 
 // A name without the marks around it: the group's tag, quality, codecs, and
 // dots or underscores for spaces.
