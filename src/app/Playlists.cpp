@@ -9,7 +9,9 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
+#include <QHash>
 #include <QJsonDocument>
+#include <QMutex>
 #include <QRegularExpression>
 #include <QSet>
 #include <QUuid>
@@ -78,12 +80,76 @@ QVariantList taken(const QVariantList &songs, QSet<QString> have = {}) {
     return out;
 }
 
-void store(const QString &id, const QVariantList &songs) {
-    Database::query(QStringLiteral("UPDATE playlists SET songs = ?, changed_at = ? WHERE id = ?"), {jsonOf(songs), Database::now(), id});
+// What the texts say, so that one of thousands of songs isn't read again at
+// every look: a little of each list, and the songs of the last one looked at.
+// Each goes by its text, so whoever changes that needs to tell nobody.
+struct Text {
+    qsizetype size = -1;
+    quint64 mark = 0;
+    Text() = default;
+    explicit Text(const QString &t) : size(t.size()), mark(quint64(qHash(t, 1)) ^ (quint64(qHash(t, 2)) << 32)) {}
+    bool operator==(const Text &) const = default;
+};
+struct Glance {
+    Text text;
+    qsizetype count = 0;
+    double seconds = 0;
+    QStringList covers;
+};
+QMutex looks;
+QHash<QString, Glance> glances;
+struct {
+    QString id;
+    Text text;
+    QVariantList songs;
+} last;
+
+QVariantList songsIn(const QString &id, const QString &text) {
+    const Text now(text);
+    {
+        const QMutexLocker lock(&looks);
+        if (last.id == id && last.text == now)
+            return last.songs;
+    }
+    const auto songs = songsOf(text);
+    const QMutexLocker lock(&looks);
+    last = {id, now, songs};
+    return songs;
+}
+
+Glance glanceAt(const QString &id, const QString &text) {
+    const Text now(text);
+    {
+        const QMutexLocker lock(&looks);
+        if (const auto it = glances.constFind(id); it != glances.cend() && it->text == now)
+            return *it;
+    }
+    const auto songs = songsIn(id, text);
+    Glance out{now, songs.size(), secondsIn(songs), {}};
+    for (const auto &s : songs) {
+        const auto cover = s.toMap().value("cover").toString();
+        if (!cover.isEmpty() && !out.covers.contains(cover))
+            out.covers.append(cover);
+        if (out.covers.size() == 4)
+            break;
+    }
+    const QMutexLocker lock(&looks);
+    glances.insert(id, out);
+    return out;
+}
+
+// `read`: the songs are as load() gives them.
+void store(const QString &id, const QVariantList &songs, bool read = false) {
+    const auto text = jsonOf(songs);
+    if (read) {
+        const QMutexLocker lock(&looks);
+        last = {id, Text(text), songs};
+    }
+    Database::query(QStringLiteral("UPDATE playlists SET songs = ?, changed_at = ? WHERE id = ?"), {text, Database::now(), id});
 }
 
 QVariantList load(const QString &id) {
-    return songsOf(Database::scalar(QStringLiteral("SELECT songs FROM playlists WHERE id = ? AND removed = 0"), {id}));
+    return songsIn(id, Database::scalar(QStringLiteral("SELECT songs FROM playlists WHERE id = ? AND removed = 0"), {id}).toString());
 }
 
 // A song only its name is known of: found on a source when it plays.
@@ -170,21 +236,13 @@ QVariantList Playlists::all() const {
     QVariantList out;
     for (const auto &value : Database::query(QStringLiteral("SELECT id, title, songs, changed_at FROM playlists WHERE removed = 0 ORDER BY changed_at DESC, rowid DESC"))) {
         const auto row = value.toMap();
-        const auto songs = songsOf(row.value("songs"));
-        QStringList covers;
-        for (const auto &s : songs) {
-            const auto cover = s.toMap().value("cover").toString();
-            if (!cover.isEmpty() && !covers.contains(cover))
-                covers.append(cover);
-            if (covers.size() == 4)
-                break;
-        }
+        const auto glance = glanceAt(row.value("id").toString(), row.value("songs").toString());
         out.append(QVariantMap{{"id", row.value("id")},
                                {"title", row.value("title")},
-                               {"count", songs.size()},
-                               {"seconds", secondsIn(songs)},
-                               {"cover", covers.value(0)},
-                               {"covers", covers},
+                               {"count", glance.count},
+                               {"seconds", glance.seconds},
+                               {"cover", glance.covers.value(0)},
+                               {"covers", glance.covers},
                                {"changed", row.value("changed_at")}});
     }
     return out;
@@ -194,7 +252,7 @@ QVariantMap Playlists::read(const QString &id) {
     const auto rows = Database::query(QStringLiteral("SELECT title, songs FROM playlists WHERE id = ? AND removed = 0"), {id});
     if (rows.isEmpty())
         return {};
-    const auto songs = songsOf(rows.first().toMap().value("songs"));
+    const auto songs = songsIn(id, rows.first().toMap().value("songs").toString());
     return {{"id", id}, {"title", rows.first().toMap().value("title")}, {"songs", songs}, {"seconds", secondsIn(songs)}};
 }
 
@@ -240,7 +298,7 @@ int Playlists::add(const QString &id, const QVariantList &songs) {
     const auto fresh = taken(songs, have);
     if (fresh.isEmpty())
         return 0;
-    store(id, all + fresh);
+    store(id, all + songsOf(jsonOf(fresh)), true);
     touched();
     return int(fresh.size());
 }
@@ -254,7 +312,7 @@ void Playlists::remove(const QString &id, const QString &songId) {
     auto all = load(id);
     if (!all.removeIf([&](const QVariant &s) { return idOf(s) == songId; }))
         return;
-    store(id, all);
+    store(id, all, true);
     touched();
 }
 
@@ -263,7 +321,7 @@ void Playlists::move(const QString &id, int from, int to) {
     if (from == to || from < 0 || to < 0 || from >= all.size() || to >= all.size())
         return;
     all.move(from, to);
-    store(id, all);
+    store(id, all, true);
     touched();
 }
 

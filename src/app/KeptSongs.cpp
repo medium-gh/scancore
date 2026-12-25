@@ -82,6 +82,8 @@ void KeptSongs::read() {
             if (QFileInfo::exists(m_folder + QLatin1Char('/') + v.toMap().value("file").toString()))
                 m_kept.append(v);
         m_waiting = o.value(QLatin1String("waiting")).toArray().toVariantList();
+        for (const auto &v : std::as_const(m_waiting))
+            m_due.insert(v.toMap().value("id").toString());
     }
     touched();
 }
@@ -146,24 +148,28 @@ QString KeptSongs::stateOf(const QString &id) const {
         return QStringLiteral("kept");
     if (m_running.contains(id))
         return QStringLiteral("running");
-    for (const auto &v : m_waiting)
-        if (v.toMap().value("id").toString() == id)
-            return QStringLiteral("waiting");
-    return {};
+    return m_due.contains(id) ? QStringLiteral("waiting") : QString();
 }
 
-QString KeptSongs::stateOfAll(const QVariantList &songs) const {
-    int able = 0, here = 0;
+QStringList KeptSongs::idsOf(const QVariantList &songs) const {
+    QStringList out;
     for (const auto &v : songs) {
         const auto song = v.toMap();
-        const auto state = stateOf(song.value("id").toString());
-        if (state == QLatin1String("running") || state == QLatin1String("waiting"))
-            return QStringLiteral("running");
-        const bool kept = !state.isEmpty();
-        able += kept || can(song);
-        here += kept;
+        const auto id = song.value("id").toString();
+        if (can(song) || !stateOf(id).isEmpty())
+            out.append(id);
     }
-    return able > 0 && here == able ? QStringLiteral("kept") : QString();
+    return out;
+}
+
+QString KeptSongs::stateOfAll(const QStringList &ids) const {
+    qsizetype here = 0;
+    for (const auto &id : ids) {
+        if (m_running.contains(id) || m_due.contains(id))
+            return QStringLiteral("running");
+        here += m_places.contains(id);
+    }
+    return here > 0 && here == ids.size() ? QStringLiteral("kept") : QString();
 }
 
 QVariantList KeptSongs::songs() const {
@@ -180,6 +186,7 @@ void KeptSongs::keep(const QVariantList &songs) {
         if (!can(song) || !stateOf(song.value("id").toString()).isEmpty())
             continue;
         m_waiting.append(plainSong(song));
+        m_due.insert(song.value("id").toString());
         more = true;
     }
     if (!more)
@@ -190,8 +197,10 @@ void KeptSongs::keep(const QVariantList &songs) {
     touched();
 }
 
-void KeptSongs::drop(const QStringList &ids) {
+void KeptSongs::drop(const QStringList &list) {
+    const QSet<QString> ids(list.begin(), list.end());
     m_waiting.removeIf([&](const QVariant &v) { return ids.contains(v.toMap().value("id").toString()); });
+    m_due.subtract(ids);
     for (const auto &id : ids)
         if (const auto task = m_running.take(id))
             task->cancel();
@@ -226,6 +235,7 @@ void KeptSongs::pump() {
     while (m_running.size() < kAtOnce && !m_waiting.isEmpty()) {
         const auto song = m_waiting.takeFirst().toMap();
         const auto id = song.value("id").toString();
+        m_due.remove(id);
         auto *task = Task::run([song, folder = m_folder]() -> QVariant { return fetch(song, folder); });
         task->setProperty("song", song);
         QJSEngine::setObjectOwnership(task, QJSEngine::CppOwnership);

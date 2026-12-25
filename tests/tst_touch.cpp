@@ -156,6 +156,16 @@ private slots:
         // Held still, then thrown: what came before the wait does not count.
         QVERIFY(std::abs(fling::fingerSpeed({{0, 0}, {10, 90}, {80, 90}, {88, 98}, {96, 106}, {104, 114}}, 105) - 1000) < 1);
     }
+    void systemsSpeed() {
+        QCOMPARE(fling::closer(2700, 3100), 3100.0);
+        QCOMPARE(fling::closer(-2700, -3100), -3100.0);
+        // None known, another way, or far off: another finger's.
+        QCOMPARE(fling::closer(2700, 0), 2700.0);
+        QCOMPARE(fling::closer(2700, -3100), 2700.0);
+        QCOMPARE(fling::closer(500, 3100), 500.0);
+        QCOMPARE(fling::closer(3100, 500), 3100.0);
+        QCOMPARE(fling::closer(0, 3100), 0.0);
+    }
 
     void thrown() {
         m_page->setProperty("contentY", 1000);

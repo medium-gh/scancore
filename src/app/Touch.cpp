@@ -11,6 +11,11 @@
 #include <QStyleHints>
 #include <QTouchEvent>
 
+#ifdef Q_OS_ANDROID
+#include <QJniEnvironment>
+#include <QJniObject>
+#endif
+
 #ifdef SCANCORE_QUICK_PRIVATE
 #include <private/qquickflickable_p.h>
 #include <private/qquickflickable_p_p.h>
@@ -264,6 +269,29 @@ private:
 #endif
     }
 
+#ifdef SCANCORE_QUICK_PRIVATE
+    // The finger's speed as the system has it, the way the list scrolls. On
+    // Android Qt says where a finger was but not when: the times are those
+    // of the events coming in, and hard flicks came out up to a fifth off.
+    static QPointF systemSpeed(QQuickFlickable *list) {
+#ifdef Q_OS_ANDROID
+        const auto answer = QJniObject::callStaticObjectMethod("com/mediumdev/scancore/Main", "fingerSpeed", "()[F");
+        jfloat pixels[2] = {0, 0};
+        QJniEnvironment env;
+        if (!answer.isValid() || !list->window())
+            return {};
+        env->GetFloatArrayRegion(answer.object<jfloatArray>(), 0, 2, pixels);
+        if (env.checkAndClearExceptions())
+            return {};
+        const QPointF speed = QPointF(pixels[0], pixels[1]) / list->window()->devicePixelRatio();
+        return list->mapFromScene(QPointF()) - list->mapFromScene(speed);
+#else
+        Q_UNUSED(list)
+        return {};
+#endif
+    }
+#endif
+
     void letGo(QTouchEvent *touch, QPointF moved, int slop) {
 #ifdef SCANCORE_QUICK_PRIVATE
         const auto path = std::exchange(m_path, {});
@@ -288,15 +316,16 @@ private:
             ys.append({place.ms, -p.y()});
         }
         const bool addsUp = now - m_pressed < 250 && list == m_last && list->property("flingsAddUp") != false;
-        const auto speed = [&](const QList<fling::Sample> &samples, double carried) {
-            double v = std::clamp(fling::fingerSpeed(samples, now), -fling::kFastest, fling::kFastest);
+        const auto system = systemSpeed(list);
+        const auto speed = [&](const QList<fling::Sample> &samples, double exact, double carried) {
+            double v = std::clamp(fling::closer(fling::fingerSpeed(samples, now), exact), -fling::kFastest, fling::kFastest);
             // One quick flick after another through a long list: faster and
             // faster, as in Chrome.
             if (addsUp && v * carried > 0 && std::min(std::abs(v), std::abs(carried)) > 1000)
                 v = std::clamp(v + carried, -2 * fling::kFastest, 2 * fling::kFastest);
             return std::abs(v) < fling::kSlowest ? 0 : v;
         };
-        const QPointF thrown(across ? speed(xs, m_carried.x()) : 0, down ? speed(ys, m_carried.y()) : 0);
+        const QPointF thrown(across ? speed(xs, system.x(), m_carried.x()) : 0, down ? speed(ys, system.y(), m_carried.y()) : 0);
         const double since = std::clamp(now - path.last().ms, 0.0, 40.0) / 1000;
         QElapsedTimer waited;
         waited.start();

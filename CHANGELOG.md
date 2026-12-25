@@ -2,6 +2,25 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 4.2.0 — 2026-12-26
+
+Shows get a watch order, titles and sources are easy to put right after a move to another device, the readers remember ways of reading, and the player shows the buttons you choose.
+
+- **Watch Order.** A new tab on shows that belong to a series: its seasons, films, OVAs and specials in the order to watch them, with what you have seen, what comes next and what can be skipped. Where the story runs in another order than the releases, you can switch. It is there for combined seasons, shows from your sources and films too, on TV as well, and without a connection once it was opened.
+- **Sources that are missing.** After restoring a backup, titles stay on their own source. One whose extension is not installed here says so and offers to install it, on the title’s page, in Library health and in Settings → Sources.
+- **Moving many titles.** Those that were not found or did not move can be tried again together, and each can get another match.
+- **Reading held sideways.** The comic and the novel reader can turn to landscape by themselves on phones and tablets, whatever the phone is set to.
+- **Ways of reading.** Save how a comic or novel reads under a name, such as strip or pages, width, colours and text, and pick it for one title or for all manga, manhwa or webtoons.
+- **Sorting.** Each list in Library keeps its own order, on phones, computers and TV. A list you never changed follows the general one.
+- **Player buttons.** Choose which buttons the player shows and in which order, under Settings → Shows, with a way back to the usual ones.
+- **Subtitles from add-ons.** Streams show at once instead of waiting for subtitles. All add-ons are asked together, about the very file you picked.
+- **Comic strip.** Its scroll bar can be turned off, next to the page bar’s switch.
+- **Pages that went empty.** After loading a page again, or trying again after an error, its content could disappear some seconds later, or never arrive. Fixed everywhere.
+- **Long lists.** A library of 5,000 titles and a playlist of 5,000 songs answer much faster, and downloading a long playlist or adding it to the queue no longer stops the app.
+- **Episodes marked together.** Library shows the last of them, not the first.
+- **Hard swipes.** On Android they now carry as far as in the phone’s other apps.
+- **Dark pages in the novel reader.** The phone’s clock and icons stay readable on black and dark pages, and the sentence being read aloud has its right colour there.
+
 ## 4.1.1 — 2026-12-25
 
 Scrolling is redone on phones and tablets, videos with sharpening no longer stop the app while they open, and the player can change speed in steps of 0.05.

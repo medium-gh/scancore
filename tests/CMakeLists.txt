@@ -88,6 +88,13 @@ if(UNIX AND NOT APPLE AND NOT ANDROID)
         -DOPT_IN=SCANCORE_FRAME_BUDGET
         -P ${CMAKE_CURRENT_SOURCE_DIR}/app/run.cmake)
     set_tests_properties(frame_times PROPERTIES TIMEOUT 900 SKIP_REGULAR_EXPRESSION "Skipped: set")
+    # Reader presets in the readers, and each library list's own order.
+    add_test(NAME reader_presets COMMAND ${CMAKE_COMMAND}
+        -DAPP=$<TARGET_FILE:scancore> -DPROBE=${CMAKE_CURRENT_SOURCE_DIR}/app/ReaderPresets.qml
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/reader-presets
+        "-DSTART=\"fixtures\":\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures\"" -DLIMIT=120
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/app/run.cmake)
+    set_tests_properties(reader_presets PROPERTIES TIMEOUT 180)
     # A comic and a book from tests/fixtures open in their readers (the
     # release workflow's smoke run also plays a video on Windows and macOS).
     add_test(NAME smoke COMMAND ${CMAKE_COMMAND}
@@ -122,6 +129,18 @@ target_link_libraries(scancore_catalogue_tests PRIVATE scancore_core Qt6::Test)
 add_test(NAME catalogue COMMAND scancore_catalogue_tests)
 target_compile_definitions(scancore_catalogue_tests PRIVATE SCANCORE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 
+# The order to watch a family of shows in, from stored AniList answers.
+qt_add_executable(scancore_watchorder_tests tst_watchorder.cpp)
+target_link_libraries(scancore_watchorder_tests PRIVATE scancore_core Qt6::Test)
+target_compile_definitions(scancore_watchorder_tests PRIVATE SCANCORE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+add_test(NAME watchorder COMMAND scancore_watchorder_tests)
+
+# What pages keep of their tasks.
+qt_add_executable(scancore_task_tests tst_task.cpp ${PROJECT_SOURCE_DIR}/src/core/Task.cpp)
+target_include_directories(scancore_task_tests PRIVATE ${PROJECT_SOURCE_DIR}/src)
+target_link_libraries(scancore_task_tests PRIVATE scancore_core Qt6::Qml Qt6::QmlPrivate Qt6::Test)
+add_test(NAME task COMMAND scancore_task_tests)
+
 # The library on a scratch database: moving series between sources.
 qt_add_executable(scancore_library_tests tst_library.cpp
     ${PROJECT_SOURCE_DIR}/src/app/Playlists.cpp ${PROJECT_SOURCE_DIR}/src/app/Playlists.h
@@ -141,6 +160,10 @@ add_test(NAME opds COMMAND scancore_opds_tests)
 qt_add_executable(scancore_jellyfin_tests tst_jellyfin.cpp)
 target_link_libraries(scancore_jellyfin_tests PRIVATE scancore_core Qt6::Test)
 add_test(NAME jellyfin COMMAND scancore_jellyfin_tests)
+
+qt_add_executable(scancore_addons_tests tst_addons.cpp)
+target_link_libraries(scancore_addons_tests PRIVATE scancore_core Qt6::Test)
+add_test(NAME addons COMMAND scancore_addons_tests)
 
 # FB2 and MOBI books for the novel reader.
 qt_add_executable(scancore_ebooks_tests tst_ebooks.cpp)

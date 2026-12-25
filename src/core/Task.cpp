@@ -7,6 +7,11 @@
 #include <QJsonDocument>
 #include <QMetaMethod>
 #include <QThreadPool>
+#if __has_include(<QtQml/private/qqmldata_p.h>)
+#include <QtQml/private/qqmldata_p.h>
+#include <QtQml/private/qqmlguard_p.h>
+#define SCANCORE_QML_DATA
+#endif
 
 namespace sc {
 
@@ -48,7 +53,19 @@ bool Task::waitAll(int msecs) { return pool().waitForDone(msecs); }
 
 Task::Task(QObject *parent) : QObject(parent), m_cancel(std::make_shared<std::atomic_bool>(false)) {}
 
-Task::~Task() { m_cancel->store(true); }
+// Qt watches the object in a page's "var" property and empties the property
+// when that object goes. Compiled pages write there without telling it (up
+// to Qt 6.12 at least): it still watched the first one, and with that one
+// the page lost the new task, answered or still running. A task goes when
+// nobody holds it any more, so nobody has to hear of it.
+Task::~Task() {
+    m_cancel->store(true);
+#ifdef SCANCORE_QML_DATA
+    if (auto *data = QQmlData::get(this))
+        while (data->guards)
+            data->guards->setObject(nullptr);
+#endif
+}
 
 Task *Task::run(Work work) { return run(std::move(work), {}); }
 

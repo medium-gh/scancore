@@ -126,11 +126,14 @@ QtObject {
         songs = list
         shuffleOrder()
     }
+    // One song or a list of them.
     function addToQueue(song) {
-        if (!compatible(song)) return Router.toast(qsTr("Keep SoundCloud tracks in a separate queue."), "info")
-        if (!active) return playSong(song)
-        songs = songs.concat([song])
-        order = order.concat([songs.length - 1])
+        const more = song.length === undefined ? [song] : Array.from(song)
+        if (!active) return playList(more, 0)
+        const fit = more.filter(s => compatible(s)), n = songs.length
+        if (!fit.length) return Router.toast(qsTr("Keep SoundCloud tracks in a separate queue."), "info")
+        songs = songs.concat(fit)
+        order = order.concat(fit.map((_, i) => n + i))
     }
     function removeAt(i) {
         if (i === index || i < 0 || i >= songs.length) return

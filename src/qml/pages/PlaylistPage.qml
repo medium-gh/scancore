@@ -52,7 +52,7 @@ Item {
     function openMenu(from) {
         menu.openAt(from, from.width / 2, from.height, [
             { text: qsTr("Rename"), icon: "pencil", run: () => Router.renamePlaylist(page.info) },
-            page.songs.length ? { text: qsTr("Add to queue"), icon: "list", run: () => { for (const s of page.songs) MusicQueue.addToQueue(s) } } : null,
+            page.songs.length ? { text: qsTr("Add to queue"), icon: "list", run: () => MusicQueue.addToQueue(page.songs) } : null,
             page.songs.length ? { text: qsTr("Save as a file"), icon: "download", run: () => { saver.active = true; saver.item.show() } } : null,
             { text: qsTr("Delete"), icon: "trash", danger: true, run: () => page.drop() }
         ].filter(x => x))
@@ -106,7 +106,8 @@ Item {
     ListView {
         id: list
         anchors.fill: parent
-        model: page.songs
+        // (How many, not the songs: thousands would be copied at each change.)
+        model: page.songs.length
         clip: true
         interactive: !hold.on
         maximumFlickVelocity: Motion.flickVelocity
@@ -217,8 +218,8 @@ Item {
 
         delegate: Item {
             id: slot
-            required property var modelData
             required property int index
+            readonly property var modelData: page.songs[index] || ({})
             readonly property bool held: hold.on && hold.from === index
             width: list.width
             height: 64

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.28)
 
 project(SCANCORE
-    VERSION 4.1.1
+    VERSION 4.2.0
     DESCRIPTION "Read comics and novels and watch anime, entirely on your own machine"
     HOMEPAGE_URL "https://github.com/medium-gh/scancore"
     LANGUAGES C CXX)
@@ -61,10 +61,12 @@ find_package(Qt6 6.9 REQUIRED COMPONENTS
 set(QT_NO_PRIVATE_MODULE_WARNING ON)
 find_package(Qt6 REQUIRED COMPONENTS CorePrivate)
 # Lists that glide as the phone's own do (Touch.cpp) and comic pages sent to
-# the graphics chip ahead of time (Images.cpp): phones need these.
+# the graphics chip ahead of time (Images.cpp): phones need these. Pages keep
+# their tasks with QmlPrivate (Task.cpp).
 if(ANDROID OR IOS)
-    find_package(Qt6 REQUIRED COMPONENTS GuiPrivate QuickPrivate)
+    find_package(Qt6 REQUIRED COMPONENTS GuiPrivate QuickPrivate QmlPrivate)
 else()
+    find_package(Qt6 REQUIRED COMPONENTS QmlPrivate)
     find_package(Qt6 QUIET OPTIONAL_COMPONENTS GuiPrivate QuickPrivate)
 endif()
 qt_standard_project_setup(REQUIRES 6.8)

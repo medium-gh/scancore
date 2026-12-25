@@ -842,10 +842,11 @@ Task *Library::entries(const QString &media, bool brief) {
         const bool compact = brief && profiles::maturity() == profiles::All;
         const auto rows = Database::query((compact ? kBriefSelect : kEntrySelect) + kLibraryCounts + QStringLiteral(R"(
             FROM library l JOIN series s ON s.id = l.series_id
-            LEFT JOIN progress p ON p.series_id = s.id AND p.updated_at =
-                (SELECT MAX(updated_at) FROM progress WHERE series_id = s.id)
+            LEFT JOIN progress p ON p.rowid = (
+                -- (As lastProgress: the furthest of those marked together.)
+                SELECT rowid FROM progress WHERE series_id = s.id
+                ORDER BY updated_at DESC, CAST(unit_number AS REAL) DESC, completed DESC, rowid DESC LIMIT 1)
             WHERE (? = '' OR s.media = ?)
-            GROUP BY s.id
             ORDER BY l.new_units > 0 DESC, COALESCE(p.updated_at, l.added_at) DESC
         )"),
                                           {media.isNull() ? QStringLiteral("") : media, media.isNull() ? QStringLiteral("") : media});

@@ -42,6 +42,13 @@ inline double fingerSpeed(const QList<Sample> &samples, double now) {
     return n >= 2 && flat > 1e-12 ? (n * p1 - t1 * p0) / flat : 0;
 }
 
+// `own` as reckoned here, or what the system says where the two are about
+// the same thing (its answer could be another finger's).
+inline double closer(double own, double system) {
+    const bool fits = own * system > 0 && std::abs(system) < 2.5 * std::abs(own) && std::abs(own) < 2.5 * std::abs(system);
+    return fits ? system : own;
+}
+
 class Throw {
 public:
     Throw() = default;

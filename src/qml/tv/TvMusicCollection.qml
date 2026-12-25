@@ -217,12 +217,13 @@ TvStage {
                        Accessible.name: page.saved ? qsTr("Remove from library") : qsTr("Save to library"); onActivated: page.toggleSaved() }
             TvButton {
                 id: keepButton
-                readonly property string kept: { App.dependOn(KeptSongs.revision); return KeptSongs.stateOfAll(page.songs) }
-                visible: page.songs.length > 0 && !page.round && !page.people && page.songs.some(s => KeptSongs.can(s))
+                readonly property var ids: page.round || page.people ? [] : KeptSongs.idsOf(page.songs)
+                readonly property string kept: { App.dependOn(KeptSongs.revision); return KeptSongs.stateOfAll(ids) }
+                visible: ids.length > 0
                 on: kept === "kept"
                 icon: kept === "kept" ? "check" : kept ? "loader-circle" : "download"
                 Accessible.name: kept === "kept" ? qsTr("Remove downloads") : kept ? qsTr("Stop downloading") : qsTr("Download")
-                onActivated: kept ? KeptSongs.drop(page.songs.filter(s => kept === "kept" || KeptSongs.stateOf(s.id) !== "kept").map(s => s.id)) : KeptSongs.keep(page.songs)
+                onActivated: kept ? KeptSongs.drop(ids.filter(id => kept === "kept" || KeptSongs.stateOf(id) !== "kept")) : KeptSongs.keep(page.songs)
             }
         }
     }

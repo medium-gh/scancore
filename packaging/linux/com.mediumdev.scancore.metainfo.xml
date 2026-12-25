@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="4.2.0" date="2026-12-26">
+      <description>
+        <p>Shows get a watch order, sources that are missing can be installed again and many titles moved at once, the readers keep ways of reading under a name, every list in Library keeps its own order, the player shows the buttons you choose, subtitles from add-ons no longer hold a video back, and pages no longer lose their content after loading again.</p>
+      </description>
+    </release>
     <release version="4.1.1" date="2026-12-25">
       <description>
         <p>Scrolling feels natural on phones and tablets, videos with sharpening no longer stop the app while they open, the player can change speed in steps of 0.05, pages in the comic strip stay where they are while others load, the bars in the comic reader no longer jump by accident, and crash reports say more.</p>

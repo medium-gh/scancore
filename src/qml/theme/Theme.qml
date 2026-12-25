@@ -214,7 +214,8 @@ QtObject {
     }
 
     // Relative luminance (WCAG), 0 for black to 1 for white.
-    function luminance(c) {
+    function luminance(value) {
+        const c = typeof value === "string" ? Qt.color(value) : value
         const f = (v) => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
         return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b)
     }

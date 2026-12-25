@@ -5,6 +5,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.PowerManager;
+import android.view.MotionEvent;
+import android.view.VelocityTracker;
 
 import org.qtproject.qt.android.bindings.QtActivity;
 
@@ -26,6 +28,34 @@ public final class Main extends QtActivity {
         if (intent != null && intent.getComponent() != null)
             setIntent(new Intent(intent).setComponent(new ComponentName(this, Main.class)));
         super.onCreate(savedInstanceState);
+    }
+
+    // How fast the finger was as it left the screen, as Android's own lists
+    // reckon it (src/app/Touch.cpp).
+    private VelocityTracker tracker;
+    private static volatile float acrossSpeed, downSpeed;
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        final int what = event.getActionMasked();
+        if (what == MotionEvent.ACTION_DOWN) {
+            if (tracker == null) tracker = VelocityTracker.obtain();
+            else tracker.clear();
+        }
+        if (tracker != null) {
+            tracker.addMovement(event);
+            if (what == MotionEvent.ACTION_UP) {
+                tracker.computeCurrentVelocity(1000);
+                acrossSpeed = tracker.getXVelocity();
+                downSpeed = tracker.getYVelocity();
+            }
+        }
+        return super.dispatchTouchEvent(event);
+    }
+
+    // {across, down}, in pixels a second. (Any thread.)
+    public static float[] fingerSpeed() {
+        return new float[] {acrossSpeed, downSpeed};
     }
 
     // Another screen was opened from here (a picker, the browser to sign in):

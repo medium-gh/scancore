@@ -2,6 +2,7 @@
 
 #include "Http.h"
 
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QDeadlineTimer>
 #include <QFile>
@@ -22,6 +23,7 @@
 
 #include <atomic>
 #include <memory>
+#include <mutex>
 #include <utility>
 #include <vector>
 
@@ -581,6 +583,10 @@ bool isWrite(const QString &sql) {
 } // namespace
 
 void Database::open(const QString &path) {
+    // A further connection may still be on its way as the process ends: Qt's
+    // database drivers must not be asked for once the application is gone.
+    static std::once_flag atEnd;
+    std::call_once(atEnd, [] { qAddPostRoutine([] { Links::all().finish(5000); }); });
     if (g_path != path) {
         Links::all().startOver(path);
         g_path = path;

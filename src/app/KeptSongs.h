@@ -7,6 +7,7 @@
 #include <QObject>
 #include <QPointer>
 #include <QQmlEngine>
+#include <QSet>
 #include <QStringList>
 #include <QVariantList>
 
@@ -36,13 +37,15 @@ public:
     Q_INVOKABLE bool can(const QVariantMap &song) const;
     // "kept", "running", "waiting" or "".
     Q_INVOKABLE QString stateOf(const QString &id) const;
+    // Of these songs, those that can be here or are, by their ids.
+    Q_INVOKABLE QStringList idsOf(const QVariantList &songs) const;
     // Of many: "kept" when all of them are, "running" while one is on its
     // way, else "".
-    Q_INVOKABLE QString stateOfAll(const QVariantList &songs) const;
+    Q_INVOKABLE QString stateOfAll(const QStringList &ids) const;
     // The songs that are here, the latest first.
     Q_INVOKABLE QVariantList songs() const;
     Q_INVOKABLE void keep(const QVariantList &songs);
-    Q_INVOKABLE void drop(const QStringList &ids);
+    Q_INVOKABLE void drop(const QStringList &list);
     Q_INVOKABLE void dropAll();
 
     // Where a kept song plays from ({url, loudness}) and its lyrics (as
@@ -73,6 +76,7 @@ private:
     QVariantList m_kept;
     QHash<QString, int> m_places;
     QVariantList m_waiting;
+    QSet<QString> m_due;   // the ids of m_waiting
     QHash<QString, QPointer<Task>> m_running;
     int m_revision = 0;
     int m_came = 0;

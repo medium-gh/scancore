@@ -105,11 +105,14 @@ Item {
             case 12:
                 check(early?.series.description === "What the source said" && early.series.author === "Someone", "known words at once")
                 check(task.result.series.description === "What the source said" && task.result.chapters.length === 3, "and the answer after")
+                // Marked together they share a time: the library is at the last.
+                Library.markUnits(comic, units, true)
                 task = Library.entries("comic", true)
                 step = 6
                 break
             case 6: {
                 check(task.result[0]?.availableUnits === 3 && task.result[0].downloaded === 0, "library counts")
+                check(task.result[0]?.unitKey === units[2].key, "at the last of those marked together: " + task.result[0]?.unitKey)
                 const source = Qt.createComponent("qrc:/qt/qml/Scancore/qml/pages/NovelReader.qml")
                 reader = source.createObject(probe, {width:390, height:800, series:{id:"novel:local:selection", media:"novel", title:"Book"},
                     chapters:[{key:"one",title:"Chapter 1",url:"file:///example.fb2#ch=0"}]})
