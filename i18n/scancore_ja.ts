@@ -2767,6 +2767,10 @@
             <translation>見開き</translation>
         </message>
         <message>
+            <source>Landscape</source>
+            <translation>横向き</translation>
+        </message>
+        <message>
             <source>Trim white or black borders</source>
             <translation>白または黒の余白を切り取る</translation>
         </message>
@@ -7737,6 +7741,10 @@
             <translation>キャンセル</translation>
         </message>
         <message>
+            <source>Try %1 again</source>
+            <translation>%1 件をもう一度試す</translation>
+        </message>
+        <message>
             <source>Move %1</source>
             <translation>%1件を移す</translation>
         </message>
@@ -9131,6 +9139,10 @@
         <message>
             <source>Side margins · %1</source>
             <translation>左右の余白 · %1</translation>
+        </message>
+        <message>
+            <source>Landscape</source>
+            <translation>横向き</translation>
         </message>
         <message>
             <source>Justify text</source>
@@ -13594,6 +13606,10 @@
             <source>Reading mode</source>
             <translation>読書モード</translation>
         </message>
+        <message>
+            <source>Scroll bar in the vertical strip</source>
+            <translation>縦読みのスクロールバー</translation>
+        </message>
     </context>
     <context>
         <name>ReadingTools</name>
@@ -17432,6 +17448,18 @@
         <message>
             <source>Add</source>
             <translation>追加</translation>
+        </message>
+        <message>
+            <source>Unknown extension</source>
+            <translation>不明な拡張機能</translation>
+        </message>
+        <message>
+            <source>Not installed</source>
+            <translation>未インストール</translation>
+        </message>
+        <message>
+            <source>Progress is kept. Install them to keep reading.</source>
+            <translation>進み具合は残ります。続きを読むにはインストールしてください。</translation>
         </message>
         <message>
             <source>English only</source>
@@ -21989,6 +22017,10 @@
             <source>The extension</source>
             <translation>拡張機能</translation>
         </message>
+        <message>
+            <source>First button</source>
+            <translation>最初のボタン</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
@@ -24966,6 +24998,51 @@
         <message>
             <source>YouTube Music didn't accept the sign-in. Try again.</source>
             <translation>YouTube Music がサインインを受け付けませんでした。もう一度お試しください。</translation>
+        </message>
+    </context>
+    <context>
+        <name>WatchOrder</name>
+        <message>
+            <source>Watch Order</source>
+            <translation>視聴順</translation>
+        </message>
+        <message>
+            <source>Release order</source>
+            <translation>公開順</translation>
+        </message>
+        <message>
+            <source>Story order</source>
+            <translation>物語の順</translation>
+        </message>
+    </context>
+    <context>
+        <name>PresetPicker</name>
+        <message>
+            <source>Preset</source>
+            <translation>プリセット</translation>
+        </message>
+        <message>
+            <source>New preset…</source>
+            <translation>新しいプリセット…</translation>
+        </message>
+        <message>
+            <source>New preset</source>
+            <translation>新しいプリセット</translation>
+        </message>
+        <message>
+            <source>For every webtoon</source>
+            <translation>すべてのウェブトゥーンに使う</translation>
+        </message>
+        <message>
+            <source>For every manga</source>
+            <translation>すべてのマンガに使う</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlayerButtonsSheet</name>
+        <message>
+            <source>Player buttons</source>
+            <translation>プレーヤーのボタン</translation>
         </message>
     </context>
 </TS>

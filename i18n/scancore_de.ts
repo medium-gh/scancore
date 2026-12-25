@@ -2767,6 +2767,10 @@
             <translation>Zwei Seiten</translation>
         </message>
         <message>
+            <source>Landscape</source>
+            <translation>Querformat</translation>
+        </message>
+        <message>
             <source>Trim white or black borders</source>
             <translation>Weiße oder schwarze Ränder abschneiden</translation>
         </message>
@@ -7738,6 +7742,10 @@
             <translation>Abbrechen</translation>
         </message>
         <message>
+            <source>Try %1 again</source>
+            <translation>%1 erneut versuchen</translation>
+        </message>
+        <message>
             <source>Move %1</source>
             <translation>%1 verschieben</translation>
         </message>
@@ -9132,6 +9140,10 @@
         <message>
             <source>Side margins · %1</source>
             <translation>Seitenränder · %1</translation>
+        </message>
+        <message>
+            <source>Landscape</source>
+            <translation>Querformat</translation>
         </message>
         <message>
             <source>Justify text</source>
@@ -13595,6 +13607,10 @@
             <source>Reading mode</source>
             <translation>Lesemodus</translation>
         </message>
+        <message>
+            <source>Scroll bar in the vertical strip</source>
+            <translation>Bildlaufleiste im vertikalen Streifen</translation>
+        </message>
     </context>
     <context>
         <name>ReadingTools</name>
@@ -17433,6 +17449,18 @@
         <message>
             <source>Add</source>
             <translation>Hinzufügen</translation>
+        </message>
+        <message>
+            <source>Unknown extension</source>
+            <translation>Unbekannte Erweiterung</translation>
+        </message>
+        <message>
+            <source>Not installed</source>
+            <translation>Nicht installiert</translation>
+        </message>
+        <message>
+            <source>Progress is kept. Install them to keep reading.</source>
+            <translation>Der Fortschritt bleibt. Installiere sie, um weiterzulesen.</translation>
         </message>
         <message>
             <source>English only</source>
@@ -21990,6 +22018,10 @@
             <source>The extension</source>
             <translation>Die Erweiterung</translation>
         </message>
+        <message>
+            <source>First button</source>
+            <translation>Erste Taste</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
@@ -24967,6 +24999,51 @@
         <message>
             <source>YouTube Music didn't accept the sign-in. Try again.</source>
             <translation>YouTube Music hat die Anmeldung nicht angenommen. Versuche es noch einmal.</translation>
+        </message>
+    </context>
+    <context>
+        <name>WatchOrder</name>
+        <message>
+            <source>Watch Order</source>
+            <translation>Reihenfolge</translation>
+        </message>
+        <message>
+            <source>Release order</source>
+            <translation>Nach Erscheinen</translation>
+        </message>
+        <message>
+            <source>Story order</source>
+            <translation>Nach Handlung</translation>
+        </message>
+    </context>
+    <context>
+        <name>PresetPicker</name>
+        <message>
+            <source>Preset</source>
+            <translation>Vorlage</translation>
+        </message>
+        <message>
+            <source>New preset…</source>
+            <translation>Neue Vorlage…</translation>
+        </message>
+        <message>
+            <source>New preset</source>
+            <translation>Neue Vorlage</translation>
+        </message>
+        <message>
+            <source>For every webtoon</source>
+            <translation>Für alle Webtoons</translation>
+        </message>
+        <message>
+            <source>For every manga</source>
+            <translation>Für alle Mangas</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlayerButtonsSheet</name>
+        <message>
+            <source>Player buttons</source>
+            <translation>Tasten im Player</translation>
         </message>
     </context>
 </TS>

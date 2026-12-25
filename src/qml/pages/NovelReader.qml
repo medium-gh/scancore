@@ -21,14 +21,14 @@ Rectangle {
     readonly property bool hasNext: index < chapters.length - 1
     property var task: null
     property var previousTask: null
-    readonly property bool runsBack: App.settings.novelContinuous !== false && !translating && hasPrev && blocks.length > 0
+    readonly property bool runsBack: opt("novelContinuous") !== false && !translating && hasPrev && blocks.length > 0
     property var nextTask: null
     property int nextFor: -1
     // Continuous reading (on by default): the next chapter runs on below this
     // one, its title and first paragraphs, and becomes the chapter shown as
     // its title reaches the top, where it is on screen. Not while
     // translating (its text would change as it is translated).
-    readonly property bool runsOn: App.settings.novelContinuous !== false && !translating && hasNext
+    readonly property bool runsOn: opt("novelContinuous") !== false && !translating && hasNext
     readonly property bool nextReady: runsOn && nextTask !== null && nextFor === index + 1 && nextTask.ok
                                       && (nextTask.result.blocks || []).length > 0
     // Where the chapter's first line sits on screen with the list at its top.
@@ -185,7 +185,7 @@ Rectangle {
         font.weight: paragraph.kind === "heading" ? Font.DemiBold : reader.fontWeight
         font.italic: paragraph.kind === "quote"
         wrapMode: TextEdit.Wrap
-        horizontalAlignment: App.settings.novelJustify === true ? TextEdit.AlignJustify : TextEdit.AlignLeft
+        horizontalAlignment: reader.justified ? TextEdit.AlignJustify : TextEdit.AlignLeft
         function matches(m) {
             return m.key === chapterKey && m.block === blockIndex && m.start >= 0 && m.end > m.start
                 && m.end + indentSize <= length && getText(m.start + indentSize, m.end + indentSize) === m.quote
@@ -383,15 +383,27 @@ Rectangle {
     property bool finished: false
 
     readonly property var themes: Theme.readingThemes
-    readonly property var look: Theme.readingLook(App.settings.novelTheme)
-    readonly property int fontSize: App.settings.novelSize || 19
-    readonly property real lineHeight: App.settings.novelLineHeight || 1.5
-    readonly property int margin: App.settings.novelMargin === undefined ? 32 : App.settings.novelMargin
-    readonly property int columnWidth: Math.min(width - 2 * margin, App.settings.novelWidth || 720)
-    readonly property string fontFamily: App.bundledFont(App.settings.novelFont || Theme.fontSerif)
-    readonly property int fontWeight: App.settings.novelWeight || Font.Normal
-    readonly property real paragraphSpacing: App.settings.novelParagraphSpacing === undefined ? 0.9 : App.settings.novelParagraphSpacing
-    readonly property bool indent: App.settings.novelIndent === true
+    // The preset picked for this novel, if any, before the general settings.
+    readonly property ReadingPreset preset: ReadingPreset { series: reader.series; media: "novel" }
+    function opt(name) { return preset.prefs && preset.prefs[name] !== undefined ? preset.prefs[name] : App.settings[name] }
+    function setOpt(name, value) { if (preset.current) preset.set({ [name]: value }); else App.setSetting(name, value) }
+    function newPreset(name) {
+        const prefs = {}
+        for (const key of ["novelTheme", "novelFont", "novelWeight", "novelSize", "novelLineHeight", "novelParagraphSpacing", "novelWidth", "novelMargin",
+                           "novelLandscape", "novelJustify", "novelIndent", "novelContinuous", "novelDim", "novelAutoScrollSpeed"])
+            if (opt(key) !== undefined) prefs[key] = opt(key)
+        preset.add(name, prefs)
+    }
+    readonly property var look: Theme.readingLook(opt("novelTheme"))
+    readonly property int fontSize: opt("novelSize") || 19
+    readonly property real lineHeight: opt("novelLineHeight") || 1.5
+    readonly property int margin: opt("novelMargin") === undefined ? 32 : opt("novelMargin")
+    readonly property int columnWidth: Math.min(width - 2 * margin, opt("novelWidth") || 720)
+    readonly property string fontFamily: App.bundledFont(opt("novelFont") || Theme.fontSerif)
+    readonly property int fontWeight: opt("novelWeight") || Font.Normal
+    readonly property real paragraphSpacing: opt("novelParagraphSpacing") === undefined ? 0.9 : opt("novelParagraphSpacing")
+    readonly property bool indent: opt("novelIndent") === true
+    readonly property bool justified: opt("novelJustify") === true
 
     // Reading aloud (ReadAloud, which goes on when the reader closes):
     // whether it is this chapter, and the paragraph being spoken (-1 for
@@ -497,13 +509,21 @@ Rectangle {
     readonly property bool keepScreenOn: App.settings.readerKeepAwake !== false && Qt.application.state === Qt.ApplicationActive
     onKeepScreenOnChanged: App.keepAwake("reader", keepScreenOn)
 
+    // On its side while reading (a phone or tablet), however it is held.
+    readonly property bool turns: App.mobile && !App.tv
+    readonly property bool sideways: turns && opt("novelLandscape") === true
+    readonly property bool turned: sideways && visible
+    onTurnedChanged: App.setOrientation(turned ? "landscape" : "")
+
     Component.onCompleted: {
+        if (turned) App.setOrientation("landscape")
         load(index)
         App.keepAwake("reader", keepScreenOn)
         Activity.setMedia("novel", reader.series.id || "")
     }
     Component.onDestruction: {
         App.tidySoon()
+        if (turned) App.setOrientation("")
         App.setSystemBars(true)
         App.keepAwake("reader", false)
         // Reading aloud goes on without the reader (the mini player has it).
@@ -604,7 +624,7 @@ Rectangle {
                 reader.autoScrolling = false
                 return
             }
-            flick.contentY += (Number(App.settings.novelAutoScrollSpeed) || 40) * frameTime
+            flick.contentY += (Number(reader.opt("novelAutoScrollSpeed")) || 40) * frameTime
         }
     }
 
@@ -730,8 +750,8 @@ Rectangle {
     Shortcut { sequences: Keymap.sequences("reader.first", reader.keyProfile); enabled: reader.keysHere; onActivated: flick.contentY = flick.originY }
     Shortcut { sequences: Keymap.sequences("reader.last", reader.keyProfile); enabled: reader.keysHere; onActivated: flick.positionViewAtEnd() }
     Shortcut { sequences: Keymap.sequences("reader.fullscreen", reader.keyProfile); enabled: reader.keysHere; onActivated: reader.toggleFullScreen() }
-    Shortcut { sequences: Keymap.sequences("reader.wider", reader.keyProfile); enabled: reader.keysHere; onActivated: App.setSetting("novelSize", Math.min(34, reader.fontSize + 1)) }
-    Shortcut { sequences: Keymap.sequences("reader.narrower", reader.keyProfile); enabled: reader.keysHere; onActivated: App.setSetting("novelSize", Math.max(13, reader.fontSize - 1)) }
+    Shortcut { sequences: Keymap.sequences("reader.wider", reader.keyProfile); enabled: reader.keysHere; onActivated: reader.setOpt("novelSize", Math.min(34, reader.fontSize + 1)) }
+    Shortcut { sequences: Keymap.sequences("reader.narrower", reader.keyProfile); enabled: reader.keysHere; onActivated: reader.setOpt("novelSize", Math.max(13, reader.fontSize - 1)) }
 
     // The chapter as a list of its paragraphs, so only those near the
     // screen exist: a chapter of thousands of paragraphs opens and scrolls
@@ -1103,7 +1123,7 @@ Rectangle {
     Rectangle {
         anchors.fill: parent
         color: "black"
-        opacity: Math.min(0.8, Number(App.settings.novelDim) || 0)
+        opacity: Math.min(0.8, Number(reader.opt("novelDim")) || 0)
         visible: opacity > 0
     }
 
@@ -1620,6 +1640,13 @@ Rectangle {
         property Item reader
         spacing: 12
 
+        OptionLabel { text: qsTranslate("PresetPicker", "Preset") }
+        PresetPicker {
+            width: parent.width
+            preset: opts.reader.preset
+            onPicked: (id) => opts.reader.preset.pick(id)
+            onNamed: (name) => opts.reader.newPreset(name)
+        }
         OptionLabel { text: qsTr("Theme") }
         Flow {
             width: parent.width
@@ -1633,15 +1660,15 @@ Rectangle {
                     height: 44
                     radius: 22
                     color: colors.bg
-                    border.width: (App.settings.novelTheme || "app") === modelData ? 2 : 1
-                    border.color: (App.settings.novelTheme || "app") === modelData ? Theme.accent : Theme.borderStrong
+                    border.width: (opts.reader.opt("novelTheme") || "app") === modelData ? 2 : 1
+                    border.color: (opts.reader.opt("novelTheme") || "app") === modelData ? Theme.accent : Theme.borderStrong
                     Text { anchors.centerIn: parent; text: "Aa"; color: parent.colors.text; font.family: App.bundledFont(Theme.fontSerif); font.pixelSize: 15 }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: App.setSetting("novelTheme", parent.modelData) }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: opts.reader.setOpt("novelTheme", parent.modelData) }
                 }
             }
         }
         Row {
-            visible: App.settings.novelTheme === "custom"
+            visible: opts.reader.opt("novelTheme") === "custom"
             spacing: 8
             ScButton { compact: true; text: qsTr("Page colour"); onClicked: { bgPicker.edit(Theme.readingLook("custom").bg); bgPicker.open() } }
             ScButton { compact: true; text: qsTr("Text colour"); onClicked: { textPicker.edit(Theme.readingLook("custom").text); textPicker.open() } }
@@ -1656,31 +1683,32 @@ Rectangle {
                 .concat((App.bundledFont("Selawik"), Qt.fontFamilies()).filter(f => ["Literata", "DM Sans", "Space Grotesk"].indexOf(f) < 0 && !f.startsWith("."))
                 .map(f => ({ value: f, label: f, font: f })))
             value: opts.reader.fontFamily
-            onPicked: (v) => App.setSetting("novelFont", v)
+            onPicked: (v) => opts.reader.setOpt("novelFont", v)
         }
         Segmented {
             options: [{ value: 300, label: qsTr("Light") }, { value: 400, label: qsTr("Regular") }, { value: 500, label: qsTr("Medium") }, { value: 600, label: qsTr("Bold") }]
             value: opts.reader.fontWeight
-            onPicked: (v) => App.setSetting("novelWeight", v)
+            onPicked: (v) => opts.reader.setOpt("novelWeight", v)
         }
 
         OptionLabel { text: qsTr("Size · %1").arg(opts.reader.fontSize) }
-        ScSlider { width: parent.width; from: 13; to: 40; stepSize: 1; value: opts.reader.fontSize; onMoved: App.setSetting("novelSize", value) }
+        ScSlider { width: parent.width; from: 13; to: 40; stepSize: 1; value: opts.reader.fontSize; onMoved: opts.reader.setOpt("novelSize", value) }
         OptionLabel { text: qsTr("Line spacing · %1").arg(opts.reader.lineHeight.toFixed(2)) }
-        ScSlider { width: parent.width; from: 1.1; to: 2.6; stepSize: 0.05; value: opts.reader.lineHeight; onMoved: App.setSetting("novelLineHeight", Math.round(value * 100) / 100) }
+        ScSlider { width: parent.width; from: 1.1; to: 2.6; stepSize: 0.05; value: opts.reader.lineHeight; onMoved: opts.reader.setOpt("novelLineHeight", Math.round(value * 100) / 100) }
         OptionLabel { text: qsTr("Paragraph spacing · %1").arg(opts.reader.paragraphSpacing.toFixed(1)) }
-        ScSlider { width: parent.width; from: 0; to: 2.5; stepSize: 0.1; value: opts.reader.paragraphSpacing; onMoved: App.setSetting("novelParagraphSpacing", Math.round(value * 10) / 10) }
+        ScSlider { width: parent.width; from: 0; to: 2.5; stepSize: 0.1; value: opts.reader.paragraphSpacing; onMoved: opts.reader.setOpt("novelParagraphSpacing", Math.round(value * 10) / 10) }
         OptionLabel { text: qsTr("Width · %1").arg(opts.reader.columnWidth) }
-        ScSlider { width: parent.width; from: 400; to: 1400; stepSize: 10; value: App.settings.novelWidth || 720; onMoved: App.setSetting("novelWidth", value) }
+        ScSlider { width: parent.width; from: 400; to: 1400; stepSize: 10; value: opts.reader.opt("novelWidth") || 720; onMoved: opts.reader.setOpt("novelWidth", value) }
         OptionLabel { text: qsTr("Side margins · %1").arg(opts.reader.margin) }
-        ScSlider { width: parent.width; from: 8; to: 120; stepSize: 2; value: opts.reader.margin; onMoved: App.setSetting("novelMargin", value) }
-        OptionSwitch { text: qsTr("Justify text"); checked: App.settings.novelJustify === true; onToggled: (c) => App.setSetting("novelJustify", c) }
-        OptionSwitch { text: qsTr("Indent paragraphs"); checked: opts.reader.indent; onToggled: (c) => App.setSetting("novelIndent", c) }
-        OptionSwitch { text: qsTr("Run on into the next chapter"); checked: App.settings.novelContinuous !== false; onToggled: (c) => App.setSetting("novelContinuous", c) }
-        OptionLabel { text: qsTr("Dim the page · %1%").arg(Math.round((Number(App.settings.novelDim) || 0) * 100)) }
-        ScSlider { width: parent.width; from: 0; to: 0.8; stepSize: 0.05; value: Number(App.settings.novelDim) || 0; onMoved: App.setSetting("novelDim", Math.round(value * 100) / 100) }
-        OptionLabel { text: qsTr("Auto-scroll speed · %1").arg(Number(App.settings.novelAutoScrollSpeed) || 40) }
-        ScSlider { width: parent.width; from: 10; to: 200; stepSize: 5; value: Number(App.settings.novelAutoScrollSpeed) || 40; onMoved: App.setSetting("novelAutoScrollSpeed", value) }
+        ScSlider { width: parent.width; from: 8; to: 120; stepSize: 2; value: opts.reader.margin; onMoved: opts.reader.setOpt("novelMargin", value) }
+        OptionSwitch { visible: opts.reader.turns; text: qsTr("Landscape"); checked: opts.reader.sideways; onToggled: (c) => opts.reader.setOpt("novelLandscape", c) }
+        OptionSwitch { text: qsTr("Justify text"); checked: opts.reader.opt("novelJustify") === true; onToggled: (c) => opts.reader.setOpt("novelJustify", c) }
+        OptionSwitch { text: qsTr("Indent paragraphs"); checked: opts.reader.indent; onToggled: (c) => opts.reader.setOpt("novelIndent", c) }
+        OptionSwitch { text: qsTr("Run on into the next chapter"); checked: opts.reader.opt("novelContinuous") !== false; onToggled: (c) => opts.reader.setOpt("novelContinuous", c) }
+        OptionLabel { text: qsTr("Dim the page · %1%").arg(Math.round((Number(opts.reader.opt("novelDim")) || 0) * 100)) }
+        ScSlider { width: parent.width; from: 0; to: 0.8; stepSize: 0.05; value: Number(opts.reader.opt("novelDim")) || 0; onMoved: opts.reader.setOpt("novelDim", Math.round(value * 100) / 100) }
+        OptionLabel { text: qsTr("Auto-scroll speed · %1").arg(Number(opts.reader.opt("novelAutoScrollSpeed")) || 40) }
+        ScSlider { width: parent.width; from: 10; to: 200; stepSize: 5; value: Number(opts.reader.opt("novelAutoScrollSpeed")) || 40; onMoved: opts.reader.setOpt("novelAutoScrollSpeed", value) }
 
         // Key profiles (Settings → Keyboard), once there are any.
         OptionLabel { visible: keysSelect.visible; text: qsTr("Keys for this series") }

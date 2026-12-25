@@ -118,6 +118,8 @@ const QVariantMap kDefaults{
     {"readerWidth", 820},
     {"readerWidthPercent", 0},
     {"animeCardStatus", true},
+    // A show's family by release, or as its "story" goes.
+    {"watchOrder", "release"},
     {"wtrBookmark", ""},
     {"readerGap", 0},
     {"readerDirection", "ltr"},
@@ -127,6 +129,8 @@ const QVariantMap kDefaults{
     {"readerProgressBar", true},
     // Its width in pixels: 3, 6 or 10.
     {"readerProgressWidth", 3},
+    // The vertical strip's scroll bar.
+    {"readerStripBar", true},
     // Its colours: pages not read yet, pages read, the page you are on.
     {"readerRailUnread", "#e4e4e7"},
     {"readerRailRead", "#8b8b94"},
@@ -191,6 +195,9 @@ const QVariantMap kDefaults{
     {"playerDoubleTapSeek", true},
     {"playerPip", true},
     {"playerHoldSpeed", true},
+    // The player's buttons as the user has them: {left, right, top: their
+    // order, off: the hidden ones} (VideoPrefs.buttons).
+    {"playerButtons", QVariantMap()},
     {"autoSkip", false},
     {"autoSkipEndings", false},
     // The next episode is never a filler, in every show.
@@ -234,6 +241,10 @@ const QVariantMap kDefaults{
     // Tap zones in the vertical strip too (on touch screens).
     {"readerStripTaps", false},
     {"readerVolumeKeys", false},
+    // The readers' settings under a name, [{id, name, media, prefs}], and
+    // the one each kind of comic uses, {strip: id, paged: id} (ReadingPreset).
+    {"readerPresets", QVariantList()},
+    {"readerPresetFor", QVariantMap()},
     // Privacy: incognito (nothing recorded) and when the app lock asks
     // again (minutes away, or -1 for only at start; see Lock).
     {"incognito", false},
@@ -276,7 +287,13 @@ const QVariantMap kDefaults{
     {"chapterList", "list"},
     // The screen stays on while a reader is open.
     {"readerKeepAwake", true},
+    // Phones and tablets: the comic and the novel reader on their side.
+    {"readerLandscape", false},
+    {"novelLandscape", false},
     {"librarySort", "updates"},
+    // Lists sorted their own way: {media: sort, "media/list": sort}.
+    {"librarySorts", QVariantMap()},
+    {"tvLibrarySorts", QVariantMap()},
     // Library filters: "" (off), "only" or "not".
     {"libraryDownloaded", ""},
     {"libraryUnread", ""},
@@ -1558,7 +1575,7 @@ bool recoveryName(const QString &file) {
     return pattern.match(file).hasMatch();
 }
 
-// Copy only reading data. Construct an empty schema rather than writing a
+// Copy only reading data and the extensions it needs. Construct an empty schema rather than writing a
 // whole database (including credentials) into the user's chosen directory.
 void writeRecovery(const QString &path) {
     const auto name = QUuid::createUuid().toString();
@@ -1600,6 +1617,8 @@ void writeRecovery(const QString &path) {
                            "changed_at FROM original.series_settings s "
                            "WHERE series_id IN (SELECT id FROM main.series) AND json_valid(value) AND "
                            "(json_extract(value,'$.note') IS NOT NULL OR json_extract(value,'$.pageMarks') IS NOT NULL)"));
+    // Without its extensions a restored library could not be read.
+    ext::Manager::copySetup(db);
     execute(QStringLiteral("COMMIT"));
 }
 } // namespace
@@ -1875,12 +1894,14 @@ void App::startBackgroundWork() {
             ImageCache::trim();
             Database::cachePrune();
         });
+        runInBackground([] { ext::Manager::restoreMissing(); });
     });
     // Repositories are read again twice a day (a conditional request each,
     // so usually a few bytes), and trusted updates installed.
     const auto checkExtensions = [this] {
         const bool install = m_settings.value(QStringLiteral("autoUpdateExtensions")).toBool();
         runInBackground([install] {
+            ext::Manager::restoreMissing();
             ext::Manager::refreshAll();
             // Updated by themselves: said, so it is not a surprise.
             const auto updated = install ? ext::Manager::installTrustedUpdates() : QList<ext::Installed>();

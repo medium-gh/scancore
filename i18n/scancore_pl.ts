@@ -2767,6 +2767,10 @@
             <translation>Dwie strony</translation>
         </message>
         <message>
+            <source>Landscape</source>
+            <translation>Poziomo</translation>
+        </message>
+        <message>
             <source>Trim white or black borders</source>
             <translation>Przycinaj białe lub czarne marginesy</translation>
         </message>
@@ -7739,6 +7743,10 @@
             <translation>Anuluj</translation>
         </message>
         <message>
+            <source>Try %1 again</source>
+            <translation>Ponów %1</translation>
+        </message>
+        <message>
             <source>Move %1</source>
             <translation>Przenieś %1</translation>
         </message>
@@ -9133,6 +9141,10 @@
         <message>
             <source>Side margins · %1</source>
             <translation>Marginesy boczne · %1</translation>
+        </message>
+        <message>
+            <source>Landscape</source>
+            <translation>Poziomo</translation>
         </message>
         <message>
             <source>Justify text</source>
@@ -13596,6 +13608,10 @@
             <source>Reading mode</source>
             <translation>Tryb czytania</translation>
         </message>
+        <message>
+            <source>Scroll bar in the vertical strip</source>
+            <translation>Pasek przewijania w pionowym pasku</translation>
+        </message>
     </context>
     <context>
         <name>ReadingTools</name>
@@ -17434,6 +17450,18 @@
         <message>
             <source>Add</source>
             <translation>Dodaj</translation>
+        </message>
+        <message>
+            <source>Unknown extension</source>
+            <translation>Nieznane rozszerzenie</translation>
+        </message>
+        <message>
+            <source>Not installed</source>
+            <translation>Niezainstalowane</translation>
+        </message>
+        <message>
+            <source>Progress is kept. Install them to keep reading.</source>
+            <translation>Postęp zostaje. Zainstaluj je, aby czytać dalej.</translation>
         </message>
         <message>
             <source>English only</source>
@@ -21991,6 +22019,10 @@
             <source>The extension</source>
             <translation>Rozszerzenie</translation>
         </message>
+        <message>
+            <source>First button</source>
+            <translation>Pierwszy przycisk</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
@@ -24968,6 +25000,51 @@
         <message>
             <source>YouTube Music didn't accept the sign-in. Try again.</source>
             <translation>YouTube Music nie przyjęło logowania. Spróbuj ponownie.</translation>
+        </message>
+    </context>
+    <context>
+        <name>WatchOrder</name>
+        <message>
+            <source>Watch Order</source>
+            <translation>Kolejność oglądania</translation>
+        </message>
+        <message>
+            <source>Release order</source>
+            <translation>Kolejność premier</translation>
+        </message>
+        <message>
+            <source>Story order</source>
+            <translation>Kolejność fabularna</translation>
+        </message>
+    </context>
+    <context>
+        <name>PresetPicker</name>
+        <message>
+            <source>Preset</source>
+            <translation>Zestaw ustawień</translation>
+        </message>
+        <message>
+            <source>New preset…</source>
+            <translation>Nowy zestaw…</translation>
+        </message>
+        <message>
+            <source>New preset</source>
+            <translation>Nowy zestaw</translation>
+        </message>
+        <message>
+            <source>For every webtoon</source>
+            <translation>Dla wszystkich webtoonów</translation>
+        </message>
+        <message>
+            <source>For every manga</source>
+            <translation>Dla wszystkich mang</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlayerButtonsSheet</name>
+        <message>
+            <source>Player buttons</source>
+            <translation>Przyciski odtwarzacza</translation>
         </message>
     </context>
 </TS>

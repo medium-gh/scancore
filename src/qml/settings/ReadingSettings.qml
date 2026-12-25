@@ -335,6 +335,10 @@ SettingsPane {
             }
         }
         SettingRow {
+            title: qsTr("Scroll bar in the vertical strip")
+            Toggle { checked: App.settings.readerStripBar !== false; onToggled: App.setSetting("readerStripBar", checked) }
+        }
+        SettingRow {
             visible: pane.barOn
             title: qsTr("Edge")
             Segmented {

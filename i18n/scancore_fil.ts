@@ -2767,6 +2767,10 @@
             <translation>Dalawang pahina</translation>
         </message>
         <message>
+            <source>Landscape</source>
+            <translation>Pahiga</translation>
+        </message>
+        <message>
             <source>Trim white or black borders</source>
             <translation>Tanggalin ang puti o itim na gilid</translation>
         </message>
@@ -7738,6 +7742,10 @@
             <translation>Kanselahin</translation>
         </message>
         <message>
+            <source>Try %1 again</source>
+            <translation>Subukan ulit ang %1</translation>
+        </message>
+        <message>
             <source>Move %1</source>
             <translation>Ilipat ang %1</translation>
         </message>
@@ -9132,6 +9140,10 @@
         <message>
             <source>Side margins · %1</source>
             <translation>Gilid · %1</translation>
+        </message>
+        <message>
+            <source>Landscape</source>
+            <translation>Pahiga</translation>
         </message>
         <message>
             <source>Justify text</source>
@@ -13595,6 +13607,10 @@
             <source>Reading mode</source>
             <translation>Mode ng pagbabasa</translation>
         </message>
+        <message>
+            <source>Scroll bar in the vertical strip</source>
+            <translation>Scroll bar sa patayong strip</translation>
+        </message>
     </context>
     <context>
         <name>ReadingTools</name>
@@ -17433,6 +17449,18 @@
         <message>
             <source>Add</source>
             <translation>Idagdag</translation>
+        </message>
+        <message>
+            <source>Unknown extension</source>
+            <translation>Hindi kilalang extension</translation>
+        </message>
+        <message>
+            <source>Not installed</source>
+            <translation>Hindi naka-install</translation>
+        </message>
+        <message>
+            <source>Progress is kept. Install them to keep reading.</source>
+            <translation>Mananatili ang progress. I-install ang mga ito para magpatuloy sa pagbabasa.</translation>
         </message>
         <message>
             <source>English only</source>
@@ -21990,6 +22018,10 @@
             <source>The extension</source>
             <translation>Ang extension</translation>
         </message>
+        <message>
+            <source>First button</source>
+            <translation>Unang button</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
@@ -24967,6 +24999,51 @@
         <message>
             <source>YouTube Music didn't accept the sign-in. Try again.</source>
             <translation>Hindi tinanggap ng YouTube Music ang pag-sign in. Subukan ulit.</translation>
+        </message>
+    </context>
+    <context>
+        <name>WatchOrder</name>
+        <message>
+            <source>Watch Order</source>
+            <translation>Ayos ng panonood</translation>
+        </message>
+        <message>
+            <source>Release order</source>
+            <translation>Ayon sa paglabas</translation>
+        </message>
+        <message>
+            <source>Story order</source>
+            <translation>Ayon sa kuwento</translation>
+        </message>
+    </context>
+    <context>
+        <name>PresetPicker</name>
+        <message>
+            <source>Preset</source>
+            <translation>Preset</translation>
+        </message>
+        <message>
+            <source>New preset…</source>
+            <translation>Bagong preset…</translation>
+        </message>
+        <message>
+            <source>New preset</source>
+            <translation>Bagong preset</translation>
+        </message>
+        <message>
+            <source>For every webtoon</source>
+            <translation>Para sa lahat ng webtoon</translation>
+        </message>
+        <message>
+            <source>For every manga</source>
+            <translation>Para sa lahat ng manga</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlayerButtonsSheet</name>
+        <message>
+            <source>Player buttons</source>
+            <translation>Mga button ng player</translation>
         </message>
     </context>
 </TS>

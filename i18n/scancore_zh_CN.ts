@@ -2767,6 +2767,10 @@
             <translation>双页</translation>
         </message>
         <message>
+            <source>Landscape</source>
+            <translation>横屏</translation>
+        </message>
+        <message>
             <source>Trim white or black borders</source>
             <translation>裁掉白色或黑色边框</translation>
         </message>
@@ -7737,6 +7741,10 @@
             <translation>取消</translation>
         </message>
         <message>
+            <source>Try %1 again</source>
+            <translation>重试 %1 个</translation>
+        </message>
+        <message>
             <source>Move %1</source>
             <translation>迁移 %1 个</translation>
         </message>
@@ -9131,6 +9139,10 @@
         <message>
             <source>Side margins · %1</source>
             <translation>左右边距 · %1</translation>
+        </message>
+        <message>
+            <source>Landscape</source>
+            <translation>横屏</translation>
         </message>
         <message>
             <source>Justify text</source>
@@ -13594,6 +13606,10 @@
             <source>Reading mode</source>
             <translation>阅读模式</translation>
         </message>
+        <message>
+            <source>Scroll bar in the vertical strip</source>
+            <translation>竖向滚动时的滚动条</translation>
+        </message>
     </context>
     <context>
         <name>ReadingTools</name>
@@ -17432,6 +17448,18 @@
         <message>
             <source>Add</source>
             <translation>添加</translation>
+        </message>
+        <message>
+            <source>Unknown extension</source>
+            <translation>未知扩展</translation>
+        </message>
+        <message>
+            <source>Not installed</source>
+            <translation>未安装</translation>
+        </message>
+        <message>
+            <source>Progress is kept. Install them to keep reading.</source>
+            <translation>进度会保留。安装后即可继续阅读。</translation>
         </message>
         <message>
             <source>English only</source>
@@ -21989,6 +22017,10 @@
             <source>The extension</source>
             <translation>由扩展决定</translation>
         </message>
+        <message>
+            <source>First button</source>
+            <translation>第一个按钮</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
@@ -24966,6 +24998,51 @@
         <message>
             <source>YouTube Music didn't accept the sign-in. Try again.</source>
             <translation>YouTube Music 未接受登录。请重试。</translation>
+        </message>
+    </context>
+    <context>
+        <name>WatchOrder</name>
+        <message>
+            <source>Watch Order</source>
+            <translation>观看顺序</translation>
+        </message>
+        <message>
+            <source>Release order</source>
+            <translation>按发行顺序</translation>
+        </message>
+        <message>
+            <source>Story order</source>
+            <translation>按剧情顺序</translation>
+        </message>
+    </context>
+    <context>
+        <name>PresetPicker</name>
+        <message>
+            <source>Preset</source>
+            <translation>预设</translation>
+        </message>
+        <message>
+            <source>New preset…</source>
+            <translation>新建预设…</translation>
+        </message>
+        <message>
+            <source>New preset</source>
+            <translation>新建预设</translation>
+        </message>
+        <message>
+            <source>For every webtoon</source>
+            <translation>用于所有条漫</translation>
+        </message>
+        <message>
+            <source>For every manga</source>
+            <translation>用于所有日漫</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlayerButtonsSheet</name>
+        <message>
+            <source>Player buttons</source>
+            <translation>播放器按钮</translation>
         </message>
     </context>
 </TS>

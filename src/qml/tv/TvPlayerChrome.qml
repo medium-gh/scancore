@@ -72,7 +72,10 @@ FocusScope {
     // "video" (nothing lit), "skip", "bar" or "row".
     property string zone: "video"
     property int at: 3
-    readonly property var rowStops: [epsButton, subsButton, backButton, playButton, forwardButton, nextButton]
+    // (The two at the left as the user has them.)
+    readonly property bool subsFirst: { const all = VideoPrefs.buttons("right"); return all.indexOf("settings") < all.indexOf("episodes") }
+    readonly property var rowStops: subsFirst ? [subsButton, epsButton, backButton, playButton, forwardButton, nextButton]
+                                              : [epsButton, subsButton, backButton, playButton, forwardButton, nextButton]
     function stopVisible(i) { const s = rowStops[i]; return !!s && s.visible }
     function focusRow(i) {
         let n = Math.max(0, Math.min(rowStops.length - 1, i))
@@ -610,27 +613,31 @@ FocusScope {
             Row {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 16
+                layoutDirection: chrome.subsFirst ? Qt.RightToLeft : Qt.LeftToRight
                 TvButton {
                     id: epsButton
                     kind: "glassy"
                     icon: "list"
-                    visible: !!chrome.watch && chrome.watch.episodes.length > 1
-                    onActiveFocusChanged: if (activeFocus) { chrome.zone = "row"; chrome.at = 0 }
+                    visible: !!chrome.watch && chrome.watch.episodes.length > 1 && VideoPrefs.hasButton("episodes")
+                    onActiveFocusChanged: if (activeFocus) { chrome.zone = "row"; chrome.at = chrome.subsFirst ? 1 : 0 }
                     onActivated: chrome.openEpisodes()
                 }
                 TvButton {
                     id: subsButton
                     kind: "glassy"
                     icon: "captions"
-                    onActiveFocusChanged: if (activeFocus) { chrome.zone = "row"; chrome.at = 1 }
+                    onActiveFocusChanged: if (activeFocus) { chrome.zone = "row"; chrome.at = chrome.subsFirst ? 0 : 1 }
                     onActivated: chrome.openSettings()
                 }
             }
             Row {
                 anchors.centerIn: parent
                 spacing: 28
+                // (Play stays in the middle when one of its two is left out.)
+                Item { visible: !backButton.visible && forwardButton.visible; width: forwardButton.width; height: 1 }
                 TvButton {
                     id: backButton
+                    visible: VideoPrefs.hasButton("back")
                     anchors.verticalCenter: parent.verticalCenter
                     kind: "plain"
                     icon: "rotate-ccw"
@@ -683,12 +690,14 @@ FocusScope {
                 }
                 TvButton {
                     id: forwardButton
+                    visible: VideoPrefs.hasButton("ahead")
                     anchors.verticalCenter: parent.verticalCenter
                     kind: "plain"
                     icon: "rotate-cw"
                     onActiveFocusChanged: if (activeFocus) { chrome.zone = "row"; chrome.at = 4 }
                     onActivated: chrome.seekBy(10)
                 }
+                Item { visible: backButton.visible && !forwardButton.visible; width: backButton.width; height: 1 }
             }
         }
 
@@ -705,7 +714,7 @@ FocusScope {
             text: chrome.offerNext && chrome.watch.askContinue ? qsTr("Play next") : qsTr("Next episode")
             icon: "skip-forward"
             iconAfter: true
-            visible: !!chrome.watch && chrome.watch.hasNext && opacity > 0.01
+            visible: !!chrome.watch && chrome.watch.hasNext && opacity > 0.01 && (chrome.offerNext || VideoPrefs.hasButton("next"))
             opacity: floating ? 1 : chrome.shown && !chrome.episodesOpen ? chrome.rise(120) : 0
             Behavior on opacity { enabled: !chrome.shown || chrome.episodesOpen; NumberAnimation { duration: Tv.ms(300) } }
             onActiveFocusChanged: if (activeFocus) { chrome.zone = "row"; chrome.at = 5 }

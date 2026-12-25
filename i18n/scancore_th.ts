@@ -2767,6 +2767,10 @@
             <translation>สองหน้า</translation>
         </message>
         <message>
+            <source>Landscape</source>
+            <translation>แนวนอน</translation>
+        </message>
+        <message>
             <source>Trim white or black borders</source>
             <translation>ตัดขอบขาวหรือดำ</translation>
         </message>
@@ -7737,6 +7741,10 @@
             <translation>ยกเลิก</translation>
         </message>
         <message>
+            <source>Try %1 again</source>
+            <translation>ลองอีกครั้ง %1 รายการ</translation>
+        </message>
+        <message>
             <source>Move %1</source>
             <translation>ย้าย %1</translation>
         </message>
@@ -9131,6 +9139,10 @@
         <message>
             <source>Side margins · %1</source>
             <translation>ขอบด้านข้าง · %1</translation>
+        </message>
+        <message>
+            <source>Landscape</source>
+            <translation>แนวนอน</translation>
         </message>
         <message>
             <source>Justify text</source>
@@ -13594,6 +13606,10 @@
             <source>Reading mode</source>
             <translation>โหมดการอ่าน</translation>
         </message>
+        <message>
+            <source>Scroll bar in the vertical strip</source>
+            <translation>แถบเลื่อนในโหมดแนวตั้ง</translation>
+        </message>
     </context>
     <context>
         <name>ReadingTools</name>
@@ -17432,6 +17448,18 @@
         <message>
             <source>Add</source>
             <translation>เพิ่ม</translation>
+        </message>
+        <message>
+            <source>Unknown extension</source>
+            <translation>ส่วนขยายที่ไม่รู้จัก</translation>
+        </message>
+        <message>
+            <source>Not installed</source>
+            <translation>ไม่ได้ติดตั้ง</translation>
+        </message>
+        <message>
+            <source>Progress is kept. Install them to keep reading.</source>
+            <translation>ความคืบหน้ายังอยู่ ติดตั้งเพื่ออ่านต่อ</translation>
         </message>
         <message>
             <source>English only</source>
@@ -21989,6 +22017,10 @@
             <source>The extension</source>
             <translation>ส่วนขยาย</translation>
         </message>
+        <message>
+            <source>First button</source>
+            <translation>ปุ่มแรก</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
@@ -24966,6 +24998,51 @@
         <message>
             <source>YouTube Music didn't accept the sign-in. Try again.</source>
             <translation>YouTube Music ไม่ยอมรับการลงชื่อเข้าใช้ ลองอีกครั้ง</translation>
+        </message>
+    </context>
+    <context>
+        <name>WatchOrder</name>
+        <message>
+            <source>Watch Order</source>
+            <translation>ลำดับการดู</translation>
+        </message>
+        <message>
+            <source>Release order</source>
+            <translation>ตามลำดับที่ออกฉาย</translation>
+        </message>
+        <message>
+            <source>Story order</source>
+            <translation>ตามลำดับเนื้อเรื่อง</translation>
+        </message>
+    </context>
+    <context>
+        <name>PresetPicker</name>
+        <message>
+            <source>Preset</source>
+            <translation>ค่าที่ตั้งไว้</translation>
+        </message>
+        <message>
+            <source>New preset…</source>
+            <translation>ค่าใหม่…</translation>
+        </message>
+        <message>
+            <source>New preset</source>
+            <translation>ค่าใหม่</translation>
+        </message>
+        <message>
+            <source>For every webtoon</source>
+            <translation>ใช้กับเว็บตูนทุกเรื่อง</translation>
+        </message>
+        <message>
+            <source>For every manga</source>
+            <translation>ใช้กับมังงะทุกเรื่อง</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlayerButtonsSheet</name>
+        <message>
+            <source>Player buttons</source>
+            <translation>ปุ่มในเครื่องเล่น</translation>
         </message>
     </context>
 </TS>

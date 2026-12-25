@@ -56,14 +56,24 @@ Rectangle {
         }
         seriesRevision++
     }
+    // Without settings of its own, the preset that is on (its own pick, or
+    // its kind's) comes before the general ones.
+    readonly property ReadingPreset preset: ReadingPreset {
+        series: reader.series
+        readonly property string kept: reader.series.id ? Library.seriesSettings(reader.series.id).readerKind || "" : ""
+        kind: { const k = reader.kind || kept || ReadingTools.comicKind(reader.series); return k === "strip" ? "strip" : k ? "paged" : "" }
+    }
+    readonly property bool presetOn: !seriesPrefs && preset.current !== null
     function opt(name, fallback) {
         if (seriesPrefs && seriesPrefs[name] !== undefined) return seriesPrefs[name]
-        const value = App.settings[name]
+        const mine = presetOn ? preset.prefs : null
+        const value = mine && mine[name] !== undefined ? mine[name] : App.settings[name]
         return value === undefined || value === null ? fallback : value
     }
     function setOpt(name, value) {
         if (!seriesPrefs) {
-            App.setSetting(name, value)
+            if (presetOn) preset.set({ [name]: value })
+            else App.setSetting(name, value)
             return
         }
         const mine = Object.assign({}, seriesPrefs)
@@ -71,19 +81,48 @@ Rectangle {
         storeSeriesPrefs(mine)
     }
     function setSeriesOnly(on) {
-        if (on)
+        if (on && presetOn)
+            storeSeriesPrefs(snapshot())
+        else if (on)
             storeSeriesPrefs({ readerMode: mode, readerDirection: direction, readerWidth: opt("readerWidth", 820),
                                readerWidthPercent: widthPercent,
-                               readerGap: gap, readerSpread: opt("readerSpread", "single"), readerCrop: crop })
+                               readerGap: gap, readerSpread: opt("readerSpread", "single"), readerCrop: crop,
+                               readerLandscape: sideways })
         else
             storeSeriesPrefs(null)
+    }
+    // What a new preset is made of: everything about how it is read now.
+    function snapshot() {
+        return { readerMode: mode, readerDirection: direction, readerWidth: opt("readerWidth", 820), readerWidthPercent: widthPercent,
+                 readerGap: gap, readerSpread: opt("readerSpread", "single"), readerCrop: crop, readerLandscape: opt("readerLandscape", false) === true,
+                 readerSplitWide: splitWide, readerGuided: opt("readerGuided", false) === true, readerContinuous: opt("readerContinuous", true) !== false,
+                 readerBrightness: brightness, readerWarmth: warmth, readerGrey: opt("readerGrey", false) === true, readerInvert: opt("readerInvert", false) === true,
+                 readerSharpen: sharpen, readerTapZones: tapZones, readerTapInvert: tapInvert, readerStripTaps: stripTaps,
+                 readerVolumeKeys: opt("readerVolumeKeys", false) === true }
+    }
+    // One picked for this title: strip or pages comes with it. Back to none,
+    // it is read as what it is again.
+    function usePreset(id) {
+        if (id === preset.id && !seriesPrefs) return
+        const next = preset.all.find(p => p.id === id), way = next ? (next.prefs || {}).readerMode : ""
+        if (way) keepKind(way === "strip" ? "strip" : next.prefs.readerDirection === "rtl" ? "rtl" : "ltr")
+        else if (!next && ReadingTools.comicKind(series)) keepKind(ReadingTools.comicKind(series))
+        if (seriesPrefs) storeSeriesPrefs(null)
+        preset.pick(id)
+    }
+    function newPreset(name) {
+        const prefs = snapshot()
+        keepKind(mode === "strip" ? "strip" : direction)
+        if (seriesPrefs) storeSeriesPrefs(null)
+        preset.add(name, prefs)
     }
 
     // "auto": a webtoon as a strip, a manga as pages. Worked out once for
     // each comic and kept with it ("readerKind": strip, rtl or ltr pages, or
     // paged, the general direction), so it never changes under the reader;
-    // a choice made here changes only that.
-    readonly property bool autoMode: ["strip", "paged"].indexOf(opt("readerMode", "auto")) < 0
+    // a choice made here changes only that. With a preset too: one for every
+    // webtoon would turn over all of them.
+    readonly property bool autoMode: presetOn || ["strip", "paged"].indexOf(opt("readerMode", "auto")) < 0
     property string kind: ""
     readonly property bool judging: autoMode && !kind
     readonly property string mode: (autoMode ? kind : opt("readerMode", "auto")) === "strip" || judging ? "strip" : "paged"
@@ -92,14 +131,20 @@ Rectangle {
         kind = next
         if (series.id && next) Library.setSeriesSetting(series.id, "readerKind", next)
     }
-    function setMode(next) { if (autoMode) keepKind(next === "strip" ? "strip" : ReadingTools.comicKind(series) === "rtl" ? "rtl" : "paged"); else setOpt("readerMode", next) }
-    function setDirection(next) { if (autoMode) keepKind(next === "rtl" ? "rtl" : "ltr"); else setOpt("readerDirection", next) }
+    function setMode(next) { if (autoMode) turnTo(next === "strip" ? "strip" : ReadingTools.comicKind(series) === "rtl" ? "rtl" : "paged"); else setOpt("readerMode", next) }
+    function setDirection(next) { if (autoMode) turnTo(next === "rtl" ? "rtl" : "ltr"); else setOpt("readerDirection", next) }
+    // (A preset picked for this very title learns it.)
+    function turnTo(next) {
+        keepKind(next)
+        if (presetOn && preset.own === preset.id) preset.set({ readerMode: mode, readerDirection: direction })
+    }
     // As it opens: what was kept; a comic begun before there was "auto"
     // stays the strip it was; else what it is called. Not known: its first
     // pages say (they are measured, then shown).
     function startKind() {
         const kept = series.id ? Library.seriesSettings(series.id).readerKind || "" : ""
         if (kept) kind = kept
+        else if (presetOn && ReadingTools.comicKind(series)) keepKind(ReadingTools.comicKind(series))
         else if (series.id && Library.lastProgress(series.id).unitKey) keepKind("strip")
         else keepKind(ReadingTools.comicKind(series))
     }
@@ -806,7 +851,14 @@ Rectangle {
     readonly property bool keepScreenOn: App.settings.readerKeepAwake !== false && Qt.application.state === Qt.ApplicationActive
     onKeepScreenOnChanged: App.keepAwake("reader", keepScreenOn)
 
+    // On its side while reading (a phone or tablet), however it is held.
+    readonly property bool turns: App.mobile && !App.tv
+    readonly property bool sideways: turns && opt("readerLandscape", false) === true
+    readonly property bool turned: sideways && visible
+    onTurnedChanged: App.setOrientation(turned ? "landscape" : "")
+
     Component.onCompleted: {
+        if (turned) App.setOrientation("landscape")
         if (autoMode) startKind()
         load(index)
         App.keepAwake("reader", keepScreenOn)
@@ -815,6 +867,7 @@ Rectangle {
     }
     Component.onDestruction: {
         App.tidySoon()
+        if (turned) App.setOrientation("")
         App.setSystemBars(true)
         App.keepAwake("reader", false)
         App.setVolumeKeys(false)
@@ -1508,7 +1561,7 @@ Rectangle {
         Timer { id: stripRest; interval: 1200 }
         Connections { target: strip; enabled: App.mobile; function onMovementEnded() { stripRest.restart() } }
         readonly property bool shown: drag.pressed || drag.containsMouse || stripHold.touching || stripRest.running || reader.controlsShown || strip.moving || stripWheel.ease.running
-        visible: reader.mode === "strip" && rows > 1
+        visible: reader.mode === "strip" && rows > 1 && App.settings.readerStripBar !== false
         // The reader's edge: the strip itself is smaller by its zoom.
         anchors.right: parent.right
         anchors.top: parent.top
@@ -2922,6 +2975,15 @@ Rectangle {
                 spacing: 16
                 component Heading: Text { color: "#9a9aa2"; font.family: Theme.fontSans; font.pixelSize: Theme.textXs; font.capitalization: Font.AllUppercase; font.letterSpacing: 1 }
                 component Label: Text { anchors.verticalCenter: parent.verticalCenter; color: "#d4d4d8"; font.family: Theme.fontSans; font.pixelSize: Theme.textSm }
+                Heading { text: qsTranslate("PresetPicker", "Preset") }
+                PresetPicker {
+                    width: parent.width
+                    preset: reader.preset
+                    overruled: reader.seriesPrefs !== null
+                    ink: "#d4d4d8"
+                    onPicked: (id) => reader.usePreset(id)
+                    onNamed: (name) => reader.newPreset(name)
+                }
                 Heading { text: qsTr("Layout") }
                 Segmented {
                     width: parent.width
@@ -2945,6 +3007,15 @@ Rectangle {
                     options: [{ value: "single", label: qsTr("One page") }, { value: "double", label: qsTr("Two pages") }]
                     value: reader.opt("readerSpread", "single")
                     onPicked: (v) => reader.setOpt("readerSpread", v)
+                }
+                Row {
+                    visible: reader.turns
+                    spacing: 10
+                    Toggle {
+                        checked: reader.sideways
+                        onToggled: reader.setOpt("readerLandscape", checked)
+                    }
+                    Label { text: qsTr("Landscape") }
                 }
                 Row {
                     visible: reader.mode === "paged"
@@ -3184,6 +3255,15 @@ Rectangle {
                     options: [{ value: "left", label: qsTr("Left") }, { value: "right", label: qsTr("Right") }, { value: "bottom", label: qsTr("Bottom") }]
                     value: App.settings.readerProgressEdge || "left"
                     onPicked: (v) => App.setSetting("readerProgressEdge", v)
+                }
+                Row {
+                    visible: reader.mode === "strip"
+                    spacing: 10
+                    Toggle {
+                        checked: App.settings.readerStripBar !== false
+                        onToggled: App.setSetting("readerStripBar", checked)
+                    }
+                    Label { text: qsTranslate("ReadingSettings", "Scroll bar in the vertical strip") }
                 }
                 Row {
                     spacing: 10

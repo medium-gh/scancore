@@ -93,7 +93,15 @@ SettingsPane {
             title: qsTr("Skip filler episodes automatically")
             Toggle { checked: App.settings.skipFiller === true; onToggled: App.setSetting("skipFiller", checked) }
         }
+        SettingRow {
+            visible: Anime.nativePlayerAvailable
+            iconName: "sliders-horizontal"
+            title: qsTranslate("PlayerButtonsSheet", "Player buttons")
+            clickable: true
+            onClicked: playerButtons.open()
+        }
     }
+    PlayerButtonsSheet { id: playerButtons }
 
     // Anime opened from AniList or MyAnimeList: where they play.
     readonly property string trackerPlayer: App.settings.animeTrackerPlayer === "ask" ? "ask" : "extensions"

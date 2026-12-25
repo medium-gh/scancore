@@ -2767,6 +2767,10 @@
             <translation>Hai trang</translation>
         </message>
         <message>
+            <source>Landscape</source>
+            <translation>Màn hình ngang</translation>
+        </message>
+        <message>
             <source>Trim white or black borders</source>
             <translation>Cắt viền trắng hoặc đen</translation>
         </message>
@@ -7737,6 +7741,10 @@
             <translation>Hủy</translation>
         </message>
         <message>
+            <source>Try %1 again</source>
+            <translation>Thử lại %1</translation>
+        </message>
+        <message>
             <source>Move %1</source>
             <translation>Chuyển %1</translation>
         </message>
@@ -9131,6 +9139,10 @@
         <message>
             <source>Side margins · %1</source>
             <translation>Lề hai bên · %1</translation>
+        </message>
+        <message>
+            <source>Landscape</source>
+            <translation>Màn hình ngang</translation>
         </message>
         <message>
             <source>Justify text</source>
@@ -13594,6 +13606,10 @@
             <source>Reading mode</source>
             <translation>Chế độ đọc</translation>
         </message>
+        <message>
+            <source>Scroll bar in the vertical strip</source>
+            <translation>Thanh cuộn ở chế độ cuộn dọc</translation>
+        </message>
     </context>
     <context>
         <name>ReadingTools</name>
@@ -17432,6 +17448,18 @@
         <message>
             <source>Add</source>
             <translation>Thêm</translation>
+        </message>
+        <message>
+            <source>Unknown extension</source>
+            <translation>Tiện ích không rõ</translation>
+        </message>
+        <message>
+            <source>Not installed</source>
+            <translation>Chưa cài</translation>
+        </message>
+        <message>
+            <source>Progress is kept. Install them to keep reading.</source>
+            <translation>Tiến độ được giữ lại. Cài đặt để đọc tiếp.</translation>
         </message>
         <message>
             <source>English only</source>
@@ -21989,6 +22017,10 @@
             <source>The extension</source>
             <translation>Tiện ích</translation>
         </message>
+        <message>
+            <source>First button</source>
+            <translation>Nút đầu tiên</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
@@ -24966,6 +24998,51 @@
         <message>
             <source>YouTube Music didn't accept the sign-in. Try again.</source>
             <translation>YouTube Music không chấp nhận đăng nhập. Hãy thử lại.</translation>
+        </message>
+    </context>
+    <context>
+        <name>WatchOrder</name>
+        <message>
+            <source>Watch Order</source>
+            <translation>Thứ tự xem</translation>
+        </message>
+        <message>
+            <source>Release order</source>
+            <translation>Theo thứ tự phát hành</translation>
+        </message>
+        <message>
+            <source>Story order</source>
+            <translation>Theo thứ tự cốt truyện</translation>
+        </message>
+    </context>
+    <context>
+        <name>PresetPicker</name>
+        <message>
+            <source>Preset</source>
+            <translation>Thiết lập sẵn</translation>
+        </message>
+        <message>
+            <source>New preset…</source>
+            <translation>Thiết lập mới…</translation>
+        </message>
+        <message>
+            <source>New preset</source>
+            <translation>Thiết lập mới</translation>
+        </message>
+        <message>
+            <source>For every webtoon</source>
+            <translation>Cho mọi webtoon</translation>
+        </message>
+        <message>
+            <source>For every manga</source>
+            <translation>Cho mọi manga</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlayerButtonsSheet</name>
+        <message>
+            <source>Player buttons</source>
+            <translation>Các nút của trình phát</translation>
         </message>
     </context>
 </TS>

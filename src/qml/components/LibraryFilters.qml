@@ -74,7 +74,7 @@ SheetDialog {
                 required property var modelData
                 text: modelData.label
                 selected: sheet.library.sort === modelData.value
-                onClicked: sheet.library.pick("librarySort", modelData.value)
+                onClicked: sheet.library.pickSort(modelData.value)
             }
         }
     }

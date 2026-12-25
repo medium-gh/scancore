@@ -45,7 +45,7 @@ Item {
         { value: "extraLarge", label: qsTr("Extra large covers") }
     ]
 
-    readonly property string sort: App.settings.librarySort || "updates"
+    readonly property string sort: Router.sortOf("librarySort", media, category) || "updates"
     readonly property var categories: Router.libraryCategories(media)
     // The app's own lists show once something is on them (or while open).
     readonly property var lists: categories.filter(c => c.custom || counts[c.value] > 0 || c.value === category)
@@ -178,13 +178,17 @@ Item {
     // Nothing is shown before the filters have been asked once: a whole
     // library that shrinks a moment later reads as a glitch.
     readonly property bool unsifted: ruled && (!sifted || sifted.media !== media)
-    function passes(e) { return !ruled || (!unsifted && sifted.ids[e.id] === true) }
-    readonly property var inMedia: all.filter(e => e.media === media && passes(e)
-        && (downloadedFilter === "" || ((e.downloaded || 0) > 0) === (downloadedFilter === "only"))
-        && (unreadFilter === "" || ((e.unread || 0) > 0) === (unreadFilter === "only")))
+    // (Rows are not handed to functions of the page here: each such call
+    // copies the whole row, and thousands of them held the page up.)
+    readonly property var inMedia: {
+        const of = media, ids = !ruled ? null : unsifted ? {} : sifted.ids
+        const here = downloadedFilter, left = unreadFilter
+        return all.filter(e => e.media === of && (!ids || ids[e.id] === true)
+            && (here === "" || ((e.downloaded || 0) > 0) === (here === "only"))
+            && (left === "" || ((e.unread || 0) > 0) === (left === "only")))
+    }
     // Lists kept out of All: their series show only under their own chip.
     readonly property var outOfAll: Array.from(App.settings.libraryOutOfAll || [])
-    function inAll(e) { return !Router.onAny(e, outOfAll) }
     function setOutOfAll(id, out) {
         const next = outOfAll.filter(x => x !== id)
         if (out) next.push(id)
@@ -192,25 +196,34 @@ Item {
     }
     // How many series each chip holds.
     readonly property var counts: {
-        const c = { all: 0, favourites: 0, new: 0 }
+        const c = { all: 0, favourites: 0, new: 0 }, out = outOfAll
         for (const e of inMedia) {
-            if (inAll(e)) c.all += 1
-            if (e.newUnits > 0) c.new += 1
             const on = [e.category || "reading"].concat(e.lists ? e.lists.split(",") : [])
+            if (!out.length || !on.some(k => out.indexOf(k) >= 0)) c.all += 1
+            if (e.newUnits > 0) c.new += 1
             for (const k of on) if (k) c[k] = (c[k] || 0) + 1
             if (e.favourite) c.favourites += 1
         }
         return c
     }
     readonly property var entries: {
-        const f = filter.trim().toLowerCase()
-        const out = inMedia.filter(e => ((category === "all" && inAll(e)) || (category === "favourites" ? !!e.favourite : category === "new" ? e.newUnits > 0 : Router.onList(e, category)))
-                                        && (!f || (e.title || "").toLowerCase().includes(f) || (sifted && sifted.media === media && sifted.text === find && sifted.named[e.id])))
+        const f = filter.trim().toLowerCase(), list = category, off = outOfAll.map(id => "," + id + ","), mark = "," + list + ","
+        const named = f && sifted && sifted.media === media && sifted.text === find ? sifted.named : null
+        const out = inMedia.filter(e => {
+            if (list === "favourites") { if (!e.favourite) return false }
+            else if (list === "new") { if (!(e.newUnits > 0)) return false }
+            else if (list !== "all" || off.length) {
+                const on = "," + (e.category || "reading") + "," + (e.lists || "")
+                if (list === "all" ? off.some(k => on.indexOf(k) >= 0) : on.indexOf(mark) < 0) return false
+            }
+            return !f || (e.title || "").toLowerCase().includes(f) || (!!named && !!named[e.id])
+        })
         // "updates" keeps the stored order: new chapters first, then recent.
-        if (sort === "recent") out.sort((a, b) => (b.progressAt || 0) - (a.progressAt || 0))
-        else if (sort === "added") out.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0))
-        else if (sort === "title") out.sort((a, b) => String(a.title || "").localeCompare(String(b.title || "")))
-        else if (sort === "unread") out.sort((a, b) => (b.unread || 0) - (a.unread || 0) || (b.progressAt || 0) - (a.progressAt || 0))
+        // (What it goes by is read once for each, not at every comparison.)
+        if (sort === "title") return out.map(e => [String(e.title || ""), e]).sort((a, b) => a[0].localeCompare(b[0])).map(r => r[1])
+        if (sort === "recent") return out.map(e => [e.progressAt || 0, e]).sort((a, b) => b[0] - a[0]).map(r => r[1])
+        if (sort === "added") return out.map(e => [e.addedAt || 0, e]).sort((a, b) => b[0] - a[0]).map(r => r[1])
+        if (sort === "unread") return out.map(e => [e.unread || 0, e.progressAt || 0, e]).sort((a, b) => b[0] - a[0] || b[1] - a[1]).map(r => r[2])
         return out
     }
     // Shows' logos, there before their pages are.
@@ -236,6 +249,8 @@ Item {
         // Out of a saved view: its filters go with it.
         slide.turn(Math.sign(to - from), () => { if (leaves) clearFilters(); App.setSetting(key, value) })
     }
+    // Each list in its own order.
+    function pickSort(value) { if (value !== sort) slide.turn(0, () => Router.setSortOf("librarySort", media, category, value)) }
     readonly property string categoryLabel: category === "favourites" ? qsTr("Favourites") : category === "new" ? qsTr("New")
         : (categories.find(c => c.value === category) || { label: "" }).label
 

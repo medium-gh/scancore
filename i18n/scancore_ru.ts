@@ -2767,6 +2767,10 @@
             <translation>Две страницы</translation>
         </message>
         <message>
+            <source>Landscape</source>
+            <translation>Альбомная ориентация</translation>
+        </message>
+        <message>
             <source>Trim white or black borders</source>
             <translation>Обрезать белые или чёрные поля</translation>
         </message>
@@ -7739,6 +7743,10 @@
             <translation>Отмена</translation>
         </message>
         <message>
+            <source>Try %1 again</source>
+            <translation>Повторить (%1)</translation>
+        </message>
+        <message>
             <source>Move %1</source>
             <translation>Перенести %1</translation>
         </message>
@@ -9133,6 +9141,10 @@
         <message>
             <source>Side margins · %1</source>
             <translation>Боковые поля · %1</translation>
+        </message>
+        <message>
+            <source>Landscape</source>
+            <translation>Альбомная ориентация</translation>
         </message>
         <message>
             <source>Justify text</source>
@@ -13596,6 +13608,10 @@
             <source>Reading mode</source>
             <translation>Режим чтения</translation>
         </message>
+        <message>
+            <source>Scroll bar in the vertical strip</source>
+            <translation>Полоса прокрутки в вертикальной ленте</translation>
+        </message>
     </context>
     <context>
         <name>ReadingTools</name>
@@ -17434,6 +17450,18 @@
         <message>
             <source>Add</source>
             <translation>Добавить</translation>
+        </message>
+        <message>
+            <source>Unknown extension</source>
+            <translation>Неизвестное расширение</translation>
+        </message>
+        <message>
+            <source>Not installed</source>
+            <translation>Не установлено</translation>
+        </message>
+        <message>
+            <source>Progress is kept. Install them to keep reading.</source>
+            <translation>Прогресс сохранится. Установите их, чтобы читать дальше.</translation>
         </message>
         <message>
             <source>English only</source>
@@ -21991,6 +22019,10 @@
             <source>The extension</source>
             <translation>Расширение</translation>
         </message>
+        <message>
+            <source>First button</source>
+            <translation>Первая кнопка</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
@@ -24968,6 +25000,51 @@
         <message>
             <source>YouTube Music didn't accept the sign-in. Try again.</source>
             <translation>YouTube Music не принял вход. Попробуйте ещё раз.</translation>
+        </message>
+    </context>
+    <context>
+        <name>WatchOrder</name>
+        <message>
+            <source>Watch Order</source>
+            <translation>Порядок просмотра</translation>
+        </message>
+        <message>
+            <source>Release order</source>
+            <translation>По дате выхода</translation>
+        </message>
+        <message>
+            <source>Story order</source>
+            <translation>По сюжету</translation>
+        </message>
+    </context>
+    <context>
+        <name>PresetPicker</name>
+        <message>
+            <source>Preset</source>
+            <translation>Набор настроек</translation>
+        </message>
+        <message>
+            <source>New preset…</source>
+            <translation>Новый набор…</translation>
+        </message>
+        <message>
+            <source>New preset</source>
+            <translation>Новый набор</translation>
+        </message>
+        <message>
+            <source>For every webtoon</source>
+            <translation>Для всех вебтунов</translation>
+        </message>
+        <message>
+            <source>For every manga</source>
+            <translation>Для всей манги</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlayerButtonsSheet</name>
+        <message>
+            <source>Player buttons</source>
+            <translation>Кнопки плеера</translation>
         </message>
     </context>
 </TS>

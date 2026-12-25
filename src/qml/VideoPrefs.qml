@@ -26,6 +26,33 @@ QtObject {
         return hours > 0 ? qsTr("%1 h %2 min left").arg(hours).arg(minutes) : qsTr("%1 min left").arg(minutes)
     }
 
+    // The player's buttons, in their usual places (left and right under the
+    // seek bar, and at the top) and as the user has them.
+    readonly property var usualButtons: ({ left: ["back", "ahead", "prev", "next", "lock", "volume"],
+        right: ["speed", "subtitles", "episodes", "settings", "pip", "turn", "full"], top: ["download", "party", "comments", "cast"] })
+    readonly property var ownButtons: App.settings.playerButtons || ({})
+    readonly property bool buttonsChanged: Object.keys(ownButtons).some(k => Array.from(ownButtons[k] || []).length > 0)
+    function buttons(place) {
+        const usual = usualButtons[place], out = Array.from(ownButtons[place] || []).filter((k, i, all) => usual.indexOf(k) >= 0 && all.indexOf(k) === i)
+        if (!out.length) return usual
+        // One that came with an update: after the one it usually follows.
+        usual.forEach((k, i) => { if (out.indexOf(k) < 0) out.splice(i ? out.indexOf(usual[i - 1]) + 1 : 0, 0, k) })
+        return out
+    }
+    function hasButton(key) { return Array.from(ownButtons.off || []).indexOf(key) < 0 }
+    function setButton(key, on) {
+        const off = Array.from(ownButtons.off || []).filter(k => k !== key)
+        App.setSetting("playerButtons", Object.assign({}, ownButtons, { off: on ? off : off.concat([key]) }))
+    }
+    // To the place of another one, which makes room.
+    function moveButton(place, key, other) {
+        const list = buttons(place).slice(), to = list.indexOf(other)
+        if (to < 0) return
+        list.splice(list.indexOf(key), 1)
+        list.splice(to, 0, key)
+        App.setSetting("playerButtons", Object.assign({}, ownButtons, { [place]: list.join() === usualButtons[place].join() ? [] : list }))
+    }
+
     // A source's episodes once each: some list every episode twice, subbed
     // and dubbed. The kind the audio setting asks for (a dub, or else the
     // original with subtitles), the other only where that one is missing.

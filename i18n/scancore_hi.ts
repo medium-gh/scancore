@@ -2767,6 +2767,10 @@
             <translation>दो पेज</translation>
         </message>
         <message>
+            <source>Landscape</source>
+            <translation>लैंडस्केप</translation>
+        </message>
+        <message>
             <source>Trim white or black borders</source>
             <translation>सफ़ेद या काले किनारे काटें</translation>
         </message>
@@ -7738,6 +7742,10 @@
             <translation>रद्द करें</translation>
         </message>
         <message>
+            <source>Try %1 again</source>
+            <translation>%1 फिर से आज़माएँ</translation>
+        </message>
+        <message>
             <source>Move %1</source>
             <translation>%1 ले जाएं</translation>
         </message>
@@ -9132,6 +9140,10 @@
         <message>
             <source>Side margins · %1</source>
             <translation>किनारे का मार्जिन · %1</translation>
+        </message>
+        <message>
+            <source>Landscape</source>
+            <translation>लैंडस्केप</translation>
         </message>
         <message>
             <source>Justify text</source>
@@ -13595,6 +13607,10 @@
             <source>Reading mode</source>
             <translation>पढ़ने का मोड</translation>
         </message>
+        <message>
+            <source>Scroll bar in the vertical strip</source>
+            <translation>वर्टिकल स्ट्रिप में स्क्रॉल बार</translation>
+        </message>
     </context>
     <context>
         <name>ReadingTools</name>
@@ -17433,6 +17449,18 @@
         <message>
             <source>Add</source>
             <translation>जोड़ें</translation>
+        </message>
+        <message>
+            <source>Unknown extension</source>
+            <translation>अज्ञात एक्सटेंशन</translation>
+        </message>
+        <message>
+            <source>Not installed</source>
+            <translation>इंस्टॉल नहीं है</translation>
+        </message>
+        <message>
+            <source>Progress is kept. Install them to keep reading.</source>
+            <translation>प्रगति सुरक्षित रहती है। पढ़ना जारी रखने के लिए इन्हें इंस्टॉल करें।</translation>
         </message>
         <message>
             <source>English only</source>
@@ -21990,6 +22018,10 @@
             <source>The extension</source>
             <translation>एक्सटेंशन</translation>
         </message>
+        <message>
+            <source>First button</source>
+            <translation>पहला बटन</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
@@ -24967,6 +24999,51 @@
         <message>
             <source>YouTube Music didn't accept the sign-in. Try again.</source>
             <translation>YouTube Music ने साइन इन स्वीकार नहीं किया। फिर से कोशिश करें।</translation>
+        </message>
+    </context>
+    <context>
+        <name>WatchOrder</name>
+        <message>
+            <source>Watch Order</source>
+            <translation>देखने का क्रम</translation>
+        </message>
+        <message>
+            <source>Release order</source>
+            <translation>रिलीज़ के क्रम में</translation>
+        </message>
+        <message>
+            <source>Story order</source>
+            <translation>कहानी के क्रम में</translation>
+        </message>
+    </context>
+    <context>
+        <name>PresetPicker</name>
+        <message>
+            <source>Preset</source>
+            <translation>प्रीसेट</translation>
+        </message>
+        <message>
+            <source>New preset…</source>
+            <translation>नया प्रीसेट…</translation>
+        </message>
+        <message>
+            <source>New preset</source>
+            <translation>नया प्रीसेट</translation>
+        </message>
+        <message>
+            <source>For every webtoon</source>
+            <translation>हर वेबटून के लिए</translation>
+        </message>
+        <message>
+            <source>For every manga</source>
+            <translation>हर मंगा के लिए</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlayerButtonsSheet</name>
+        <message>
+            <source>Player buttons</source>
+            <translation>प्लेयर के बटन</translation>
         </message>
     </context>
 </TS>

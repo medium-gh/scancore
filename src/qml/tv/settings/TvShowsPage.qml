@@ -10,6 +10,8 @@ TvPage {
         return { kind: "text", label: label, icon: icon, value: App.settings[key] || "", placeholder: placeholder,
                  hints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText, set: (t) => App.setSetting(key, t.trim()) }
     }
+    function button(key, label, icon) { return { kind: "toggle", label: label, icon: icon, on: VideoPrefs.hasButton(key), set: (v) => VideoPrefs.setButton(key, v) } }
+    readonly property bool subsFirst: { const all = VideoPrefs.buttons("right"); return all.indexOf("settings") < all.indexOf("episodes") }
     groups: [
         { label: qsTr("Playback"), rows: [
             page.toggle(qsTr("Next episode"), "skip-forward", "autoNext", true),
@@ -21,6 +23,14 @@ TvPage {
             page.choice(qsTr("Quality"), "tv-minimal", "animeQuality", VideoPrefs.heights, Number(App.settings.animeQuality) || 0),
             page.choice(qsTr("Audio"), "languages", "animeAudio", VideoPrefs.languages, App.settings.animeAudio || ""),
             page.toggle(qsTr("On the TV's home screen"), "house", "tvHomeRow", true)] },
+        { label: qsTranslate("PlayerButtonsSheet", "Player buttons"), shown: page.player, rows: [
+            page.button("episodes", qsTranslate("NativePlayer", "Episodes"), "list"),
+            page.button("back", qsTranslate("NativePlayer", "Back 10 seconds"), "rotate-ccw"),
+            page.button("ahead", qsTranslate("NativePlayer", "Forward 10 seconds"), "rotate-cw"),
+            page.button("next", qsTr("Next episode"), "skip-forward"),
+            { kind: "segmented", label: qsTr("First button"), icon: "captions", off: !VideoPrefs.hasButton("episodes"),
+              labels: [qsTranslate("NativePlayer", "Episodes"), qsTranslate("NativePlayer", "Subtitles")], at: page.subsFirst ? 1 : 0,
+              set: (i) => { if ((i === 1) !== page.subsFirst) VideoPrefs.moveButton("right", "settings", "episodes") } }] },
         { label: qsTr("Servers"), rows: [
             { kind: "toggle", label: qsTr("Pick a server myself"), icon: "hand", on: VideoPrefs.pickMyself, set: (v) => App.setSetting("streamPickMyself", v) },
             page.segmented(qsTr("Wait for more servers"), "clock", "streamWait", [2, 4, 10, 30].map(s => ({ value: s, label: qsTr("%1s").arg(s) })), VideoPrefs.waitSeconds),

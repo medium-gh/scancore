@@ -12,7 +12,7 @@ TvStage {
 
     property string media: App.settings.tvLibraryMedia || "anime"
     // The list and the order, kept between starts (the list for each kind).
-    readonly property string sort: App.settings.tvLibrarySort || "recent"
+    readonly property string sort: Router.sortOf("tvLibrarySort", media, category) || "recent"
     readonly property string category: {
         const kept = (App.settings.tvLibraryLists || {})[media] || "all"
         return kept === "all" || kept === "favourites" || Router.libraryCategories(media).some(c => c.value === kept) ? kept : "all"
@@ -51,17 +51,30 @@ TvStage {
     readonly property var inMedia: all.filter(e => e.media === media)
     readonly property var categories: [{ value: "all", label: qsTr("All") }]
         .concat(inMedia.some(e => e.favourite) || category === "favourites" ? [{ value: "favourites", label: qsTr("Favourites") }] : [], Router.libraryCategories(media))
-    function countOf(value) {
-        return value === "all" ? inMedia.filter(e => !Router.onAny(e, outOfAll)).length
-             : value === "favourites" ? inMedia.filter(e => !!e.favourite).length
-                               : inMedia.filter(e => Router.onList(e, value)).length
+    // How many series each list holds. (Rows are read here, not handed to
+    // Router's functions: that copies each of thousands.)
+    readonly property var counts: {
+        const c = { all: 0, favourites: 0 }, out = outOfAll
+        for (const e of inMedia) {
+            const on = [e.category || "reading"].concat(e.lists ? e.lists.split(",") : [])
+            if (!out.length || !on.some(k => out.indexOf(k) >= 0)) c.all += 1
+            for (const k of on) if (k) c[k] = (c[k] || 0) + 1
+            if (e.favourite) c.favourites += 1
+        }
+        return c
     }
+    function countOf(value) { return counts[value] || 0 }
     readonly property var entries: {
-        const out = inMedia.filter(e => category === "all" ? !Router.onAny(e, outOfAll)
-                                        : category === "favourites" ? !!e.favourite : Router.onList(e, category))
-        if (sort === "recent") out.sort((a, b) => (b.progressAt || 0) - (a.progressAt || 0))
-        else if (sort === "added") out.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0))
-        else if (sort === "title") out.sort((a, b) => String(a.title || "").localeCompare(String(b.title || "")))
+        const list = category, off = outOfAll.map(id => "," + id + ","), mark = "," + list + ","
+        const out = inMedia.filter(e => {
+            if (list === "favourites") return !!e.favourite
+            if (list === "all" && !off.length) return true
+            const on = "," + (e.category || "reading") + "," + (e.lists || "")
+            return list === "all" ? !off.some(k => on.indexOf(k) >= 0) : on.indexOf(mark) >= 0
+        })
+        if (sort === "title") return out.map(e => [String(e.title || ""), e]).sort((a, b) => a[0].localeCompare(b[0])).map(r => r[1])
+        if (sort === "recent") return out.map(e => [e.progressAt || 0, e]).sort((a, b) => b[0] - a[0]).map(r => r[1])
+        if (sort === "added") return out.map(e => [e.addedAt || 0, e]).sort((a, b) => b[0] - a[0]).map(r => r[1])
         return out
     }
     function card(e) {
@@ -218,7 +231,7 @@ TvStage {
             onActiveFocusChanged: if (activeFocus) library.zone = "sort"
             onActivated: sortSheet.show({
                 kicker: qsTr("Library"), title: qsTr("Sort by"), options: library.sortOptions, selected: library.sort,
-                onPick: (v) => { App.setSetting("tvLibrarySort", v); grid.first() } })
+                onPick: (v) => { Router.setSortOf("tvLibrarySort", library.media, library.category, v); grid.first() } })
             Rectangle {
                 anchors.fill: parent
                 radius: 32

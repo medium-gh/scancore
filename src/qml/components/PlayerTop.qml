@@ -80,6 +80,17 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             spacing: top.desk ? 4 : 2
             readonly property int size: top.desk ? 38 : 44
+            // (Inside a part, "top" would be the part's own upper edge.)
+            readonly property var watch: top.watch
+            // In the user's order, those with something to do here.
+            readonly property string keys: VideoPrefs.buttons("top").join()
+            readonly property var parts: ({ download: downloadPart, party: partyPart, comments: commentsPart, cast: castPart })
+            function has(key) {
+                const w = top.watch
+                return VideoPrefs.hasButton(key) && (key === "download" ? top.desk && w.canDownload
+                    : key === "party" ? w.talks && (top.desk || Party.active)
+                    : key === "comments" ? w.talks && !top.small : w.currentUrl.length > 0 || w.casting)
+            }
             // Where it plays from: a computer has the room to say.
             PlayerPill {
                 watch: top.watch
@@ -88,49 +99,66 @@ Item {
                 width: Math.min(implicitWidth, Math.max(120, top.width * 0.3))
             }
             Item { visible: top.desk; width: 6; height: 1 }
-            PlayerButton {
-                visible: top.desk && top.watch.canDownload
-                diameter: actions.size
-                iconName: !top.watch.downloadJob ? "download" : top.watch.downloadJob.status === "done" ? "check" : "loader-circle"
-                enabled: !top.watch.downloadJob && top.watch.currentUrl.length > 0
-                tip: top.watch.downloadJob ? qsTr("Downloading…") : qsTr("Download this episode")
-                onClicked: top.watch.downloadEpisode()
-            }
-            PlayerButton {
-                visible: top.watch.talks && (top.desk || Party.active)
-                diameter: actions.size
-                iconName: "users"
-                iconColor: Party.active ? PlayerLook.accent : PlayerLook.text
-                active: Party.active
-                tip: Party.active ? qsTr("Watch party (%1)").arg(Party.code) : qsTr("Watch together")
-                onClicked: top.watch.openParty()
-                Rectangle {
-                    visible: Party.unread > 0
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.margins: 6
-                    width: 8
-                    height: 8
-                    radius: 4
-                    color: PlayerLook.accent
+            Repeater {
+                model: actions.keys.split(",")
+                Loader {
+                    required property string modelData
+                    active: !!actions.watch
+                    visible: active && actions.has(modelData)
+                    sourceComponent: actions.parts[modelData]
                 }
             }
-            PlayerButton {
-                visible: top.watch.talks && !top.small
-                diameter: actions.size
-                iconName: "message-circle"
-                tip: qsTr("Comments")
-                onClicked: top.watch.openComments()
+        }
+    }
+    Component {
+        id: downloadPart
+        PlayerButton {
+            diameter: actions.size
+            iconName: !actions.watch.downloadJob ? "download" : actions.watch.downloadJob.status === "done" ? "check" : "loader-circle"
+            enabled: !actions.watch.downloadJob && actions.watch.currentUrl.length > 0
+            tip: actions.watch.downloadJob ? qsTr("Downloading…") : qsTr("Download this episode")
+            onClicked: actions.watch.downloadEpisode()
+        }
+    }
+    Component {
+        id: partyPart
+        PlayerButton {
+            diameter: actions.size
+            iconName: "users"
+            iconColor: Party.active ? PlayerLook.accent : PlayerLook.text
+            active: Party.active
+            tip: Party.active ? qsTr("Watch party (%1)").arg(Party.code) : qsTr("Watch together")
+            onClicked: actions.watch.openParty()
+            Rectangle {
+                visible: Party.unread > 0
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.margins: 6
+                width: 8
+                height: 8
+                radius: 4
+                color: PlayerLook.accent
             }
-            PlayerButton {
-                visible: top.watch.currentUrl.length > 0 || top.watch.casting
-                diameter: actions.size
-                iconName: "cast"
-                iconColor: top.watch.casting ? PlayerLook.accent : PlayerLook.text
-                active: top.watch.casting
-                tip: top.watch.casting ? qsTr("Stop casting") : qsTr("Cast to a TV")
-                onClicked: top.watch.pressCast()
-            }
+        }
+    }
+    Component {
+        id: commentsPart
+        PlayerButton {
+            diameter: actions.size
+            iconName: "message-circle"
+            tip: qsTr("Comments")
+            onClicked: actions.watch.openComments()
+        }
+    }
+    Component {
+        id: castPart
+        PlayerButton {
+            diameter: actions.size
+            iconName: "cast"
+            iconColor: actions.watch.casting ? PlayerLook.accent : PlayerLook.text
+            active: actions.watch.casting
+            tip: actions.watch.casting ? qsTr("Stop casting") : qsTr("Cast to a TV")
+            onClicked: actions.watch.pressCast()
         }
     }
 }

@@ -350,6 +350,21 @@ QtObject {
         addRepository(t)
         return true
     }
+    // How a list of the library is sorted: its own way, else as All of its
+    // medium, else as `key` says for everything. The own ones are kept in
+    // `key`s: {media: sort, "media/list": sort}.
+    function sortOf(key, media, list) {
+        const own = App.settings[key + "s"] || {}
+        return (list !== "all" && own[media + "/" + list]) || own[media] || App.settings[key]
+    }
+    // (Set to what it would follow anyway, it follows that again.)
+    function setSortOf(key, media, list, value) {
+        const next = Object.assign({}, App.settings[key + "s"] || {}), at = list === "all" ? media : media + "/" + list
+        delete next[at]
+        if (value !== (list !== "all" && next[media] || App.settings[key])) next[at] = value
+        App.setSetting(key + "s", next)
+    }
+
     // The library's categories, as anime or reading media call them.
     // The built-in lists, then the user's own (custom: true).
     // The library's lists in the user's order: [{value, label, custom,

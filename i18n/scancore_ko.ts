@@ -2767,6 +2767,10 @@
             <translation>두 페이지</translation>
         </message>
         <message>
+            <source>Landscape</source>
+            <translation>가로 화면</translation>
+        </message>
+        <message>
             <source>Trim white or black borders</source>
             <translation>흰색 또는 검은색 여백 자르기</translation>
         </message>
@@ -7737,6 +7741,10 @@
             <translation>취소</translation>
         </message>
         <message>
+            <source>Try %1 again</source>
+            <translation>%1개 다시 시도</translation>
+        </message>
+        <message>
             <source>Move %1</source>
             <translation>%1개 옮기기</translation>
         </message>
@@ -9131,6 +9139,10 @@
         <message>
             <source>Side margins · %1</source>
             <translation>양쪽 여백 · %1</translation>
+        </message>
+        <message>
+            <source>Landscape</source>
+            <translation>가로 화면</translation>
         </message>
         <message>
             <source>Justify text</source>
@@ -13594,6 +13606,10 @@
             <source>Reading mode</source>
             <translation>읽기 모드</translation>
         </message>
+        <message>
+            <source>Scroll bar in the vertical strip</source>
+            <translation>세로 스크롤의 스크롤 막대</translation>
+        </message>
     </context>
     <context>
         <name>ReadingTools</name>
@@ -17432,6 +17448,18 @@
         <message>
             <source>Add</source>
             <translation>추가</translation>
+        </message>
+        <message>
+            <source>Unknown extension</source>
+            <translation>알 수 없는 확장 프로그램</translation>
+        </message>
+        <message>
+            <source>Not installed</source>
+            <translation>설치 안 됨</translation>
+        </message>
+        <message>
+            <source>Progress is kept. Install them to keep reading.</source>
+            <translation>진행 상황은 유지됩니다. 계속 읽으려면 설치하세요.</translation>
         </message>
         <message>
             <source>English only</source>
@@ -21989,6 +22017,10 @@
             <source>The extension</source>
             <translation>확장 프로그램</translation>
         </message>
+        <message>
+            <source>First button</source>
+            <translation>첫 번째 버튼</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
@@ -24966,6 +24998,51 @@
         <message>
             <source>YouTube Music didn't accept the sign-in. Try again.</source>
             <translation>YouTube Music에서 로그인을 받아들이지 않았습니다. 다시 시도하세요.</translation>
+        </message>
+    </context>
+    <context>
+        <name>WatchOrder</name>
+        <message>
+            <source>Watch Order</source>
+            <translation>시청 순서</translation>
+        </message>
+        <message>
+            <source>Release order</source>
+            <translation>공개 순서</translation>
+        </message>
+        <message>
+            <source>Story order</source>
+            <translation>이야기 순서</translation>
+        </message>
+    </context>
+    <context>
+        <name>PresetPicker</name>
+        <message>
+            <source>Preset</source>
+            <translation>프리셋</translation>
+        </message>
+        <message>
+            <source>New preset…</source>
+            <translation>새 프리셋…</translation>
+        </message>
+        <message>
+            <source>New preset</source>
+            <translation>새 프리셋</translation>
+        </message>
+        <message>
+            <source>For every webtoon</source>
+            <translation>모든 웹툰에 사용</translation>
+        </message>
+        <message>
+            <source>For every manga</source>
+            <translation>모든 만화에 사용</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlayerButtonsSheet</name>
+        <message>
+            <source>Player buttons</source>
+            <translation>플레이어 버튼</translation>
         </message>
     </context>
 </TS>

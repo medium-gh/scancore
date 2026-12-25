@@ -2731,6 +2731,10 @@
             <translation>Tata letak</translation>
         </message>
         <message>
+            <source>Landscape</source>
+            <translation>Lanskap</translation>
+        </message>
+        <message>
             <source>Trim white or black borders</source>
             <translation>Pangkas tepi putih atau hitam</translation>
         </message>
@@ -7737,6 +7741,10 @@
             <translation>Batal</translation>
         </message>
         <message>
+            <source>Try %1 again</source>
+            <translation>Coba lagi %1</translation>
+        </message>
+        <message>
             <source>Move %1</source>
             <translation>Pindahkan %1</translation>
         </message>
@@ -9131,6 +9139,10 @@
         <message>
             <source>Side margins · %1</source>
             <translation>Margin samping · %1</translation>
+        </message>
+        <message>
+            <source>Landscape</source>
+            <translation>Lanskap</translation>
         </message>
         <message>
             <source>Justify text</source>
@@ -13594,6 +13606,10 @@
             <source>Reading mode</source>
             <translation>Mode membaca</translation>
         </message>
+        <message>
+            <source>Scroll bar in the vertical strip</source>
+            <translation>Bilah gulir di strip vertikal</translation>
+        </message>
     </context>
     <context>
         <name>ReadingTools</name>
@@ -17428,6 +17444,18 @@
         <message>
             <source>Add</source>
             <translation>Tambah</translation>
+        </message>
+        <message>
+            <source>Unknown extension</source>
+            <translation>Ekstensi tidak dikenal</translation>
+        </message>
+        <message>
+            <source>Not installed</source>
+            <translation>Belum terpasang</translation>
+        </message>
+        <message>
+            <source>Progress is kept. Install them to keep reading.</source>
+            <translation>Progres tetap tersimpan. Instal untuk lanjut membaca.</translation>
         </message>
         <message>
             <source>English only</source>
@@ -21989,6 +22017,10 @@
             <source>The extension</source>
             <translation>Ekstensinya</translation>
         </message>
+        <message>
+            <source>First button</source>
+            <translation>Tombol pertama</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
@@ -24966,6 +24998,51 @@
         <message>
             <source>YouTube Music didn't accept the sign-in. Try again.</source>
             <translation>YouTube Music tidak menerima proses masuk. Coba lagi.</translation>
+        </message>
+    </context>
+    <context>
+        <name>WatchOrder</name>
+        <message>
+            <source>Watch Order</source>
+            <translation>Urutan nonton</translation>
+        </message>
+        <message>
+            <source>Release order</source>
+            <translation>Urutan rilis</translation>
+        </message>
+        <message>
+            <source>Story order</source>
+            <translation>Urutan cerita</translation>
+        </message>
+    </context>
+    <context>
+        <name>PresetPicker</name>
+        <message>
+            <source>Preset</source>
+            <translation>Preset</translation>
+        </message>
+        <message>
+            <source>New preset…</source>
+            <translation>Preset baru…</translation>
+        </message>
+        <message>
+            <source>New preset</source>
+            <translation>Preset baru</translation>
+        </message>
+        <message>
+            <source>For every webtoon</source>
+            <translation>Untuk semua webtoon</translation>
+        </message>
+        <message>
+            <source>For every manga</source>
+            <translation>Untuk semua manga</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlayerButtonsSheet</name>
+        <message>
+            <source>Player buttons</source>
+            <translation>Tombol pemutar</translation>
         </message>
     </context>
 </TS>

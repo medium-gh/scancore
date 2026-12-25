@@ -570,10 +570,13 @@ Item {
         enabled: shown
         opacity: shown ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Motion.normal } }
+        // (One left out keeps its room while the other stands, so play and
+        // pause stays in the middle.)
         PlayerButton {
+            visible: VideoPrefs.hasButton("prev") || VideoPrefs.hasButton("next")
             anchors.verticalCenter: parent.verticalCenter
-            opacity: root.hasPrev || root.hasNext ? (enabled ? 1 : 0.35) : 0
-            enabled: root.hasPrev
+            opacity: VideoPrefs.hasButton("prev") && (root.hasPrev || root.hasNext) ? (enabled ? 1 : 0.35) : 0
+            enabled: root.hasPrev && VideoPrefs.hasButton("prev")
             diameter: root.wide ? 50 : 42
             iconSize: root.wide ? 26 : 22
             iconName: "skip-back-filled"
@@ -582,6 +585,9 @@ Item {
         }
         TenSeconds {
             objectName: "playerBack10"
+            visible: VideoPrefs.hasButton("back") || VideoPrefs.hasButton("ahead")
+            opacity: enabled ? 1 : 0
+            enabled: VideoPrefs.hasButton("back")
             anchors.verticalCenter: parent.verticalCenter
             diameter: root.wide ? 60 : 48
             iconSize: root.wide ? 36 : 29
@@ -597,6 +603,9 @@ Item {
         }
         TenSeconds {
             objectName: "playerForward10"
+            visible: VideoPrefs.hasButton("back") || VideoPrefs.hasButton("ahead")
+            opacity: enabled ? 1 : 0
+            enabled: VideoPrefs.hasButton("ahead")
             anchors.verticalCenter: parent.verticalCenter
             ahead: true
             diameter: root.wide ? 60 : 48
@@ -604,8 +613,9 @@ Item {
         }
         PlayerButton {
             anchors.verticalCenter: parent.verticalCenter
-            opacity: root.hasPrev || root.hasNext ? (enabled ? 1 : 0.35) : 0
-            enabled: root.hasNext
+            visible: VideoPrefs.hasButton("prev") || VideoPrefs.hasButton("next")
+            opacity: VideoPrefs.hasButton("next") && (root.hasPrev || root.hasNext) ? (enabled ? 1 : 0.35) : 0
+            enabled: root.hasNext && VideoPrefs.hasButton("next")
             diameter: root.wide ? 50 : 42
             iconSize: root.wide ? 26 : 22
             iconName: "skip-forward-filled"
@@ -873,26 +883,37 @@ Item {
             HoverHandler { id: hoverPoint }
         }
 
-        Row {
-            id: transport
-            x: foot.pad - (root.small ? 0 : 9)
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: root.small ? 9 : root.wide ? 6 : 10
-            height: foot.button
-            spacing: 2
-            PlayerPlay {
-                visible: !middle.fits
-                diameter: foot.button
-                iconSize: 24
-                playing: !player.paused && !player.ended
-                waiting: root.phone && player.buffering
-                tip: (player.paused || player.ended ? qsTr("Play") : qsTr("Pause")) + root.keyHint("player.pause")
-                onClicked: root.togglePause()
+        // The buttons under the seek bar, each made where the user has it
+        // (VideoPrefs.buttons) when there is something for it to do here.
+        // (The order as one text: the same buttons stay while it is the same.)
+        readonly property string leftKeys: VideoPrefs.buttons("left").join()
+        readonly property string rightKeys: VideoPrefs.buttons("right").join()
+        readonly property var parts: ({ back: backPart, ahead: aheadPart, prev: prevPart, next: nextPart, lock: lockPart, volume: volumePart,
+            speed: speedPart, subtitles: subtitlesPart, episodes: episodesPart, settings: settingsPart, pip: pipPart, turn: turnPart, full: fullPart })
+        function has(key) {
+            if (key !== "settings" && !VideoPrefs.hasButton(key)) return false
+            switch (key) {
+            case "back": case "ahead": case "volume": return !root.phone
+            case "prev": case "next": return !middle.fits && (root.hasPrev || root.hasNext)
+            case "lock": return root.canLock && !root.small
+            case "speed": return !root.small
+            case "subtitles": return !App.tv
+            case "episodes": return !root.small && (root.hasPrev || root.hasNext)
+            case "pip": return root.floats
+            case "turn": return root.turns
             }
-            TenSeconds { visible: !root.phone; diameter: foot.button; iconSize: 24 }
-            TenSeconds { visible: !root.phone; diameter: foot.button; iconSize: 24; ahead: true }
+            return true
+        }
+        component Part: Loader {
+            required property string modelData
+            visible: foot.has(modelData)
+            sourceComponent: foot.parts[modelData]
+        }
+        Component { id: backPart; TenSeconds { diameter: foot.button; iconSize: 24 } }
+        Component { id: aheadPart; TenSeconds { diameter: foot.button; iconSize: 24; ahead: true } }
+        Component {
+            id: prevPart
             PlayerButton {
-                visible: !middle.fits && (root.hasPrev || root.hasNext)
                 diameter: foot.button
                 iconSize: 19
                 iconName: "skip-back-filled"
@@ -900,8 +921,10 @@ Item {
                 tip: qsTr("Previous episode") + root.keyHint("player.prev")
                 onClicked: root.previousRequested()
             }
+        }
+        Component {
+            id: nextPart
             PlayerButton {
-                visible: !middle.fits && (root.hasPrev || root.hasNext)
                 diameter: foot.button
                 iconSize: 19
                 iconName: "skip-forward-filled"
@@ -909,18 +932,22 @@ Item {
                 tip: qsTr("Next episode") + root.keyHint("player.next")
                 onClicked: root.nextRequested()
             }
+        }
+        Component {
+            id: lockPart
             PlayerButton {
                 objectName: "lockPlayer"
-                visible: root.canLock && !root.small
                 diameter: foot.button
                 iconSize: foot.glyph
                 iconName: "lock-open"
                 tip: qsTr("Lock controls")
                 onClicked: root.lockRequested()
             }
-            // The volume: its bar comes out beside it.
+        }
+        // The volume: its bar comes out beside it.
+        Component {
+            id: volumePart
             Row {
-                visible: !root.phone
                 HoverHandler { id: volumeHover }
                 PlayerButton {
                     diameter: foot.button
@@ -965,6 +992,119 @@ Item {
                     }
                 }
             }
+        }
+        // The settings reached for most, each its own button.
+        Component {
+            id: speedPart
+            AbstractButton {
+                id: speedButton
+                width: Math.max(foot.button, speedText.implicitWidth + 14)
+                height: foot.button
+                hoverEnabled: true
+                focusPolicy: Qt.TabFocus
+                Accessible.name: qsTr("Speed")
+                background: Rectangle {
+                    radius: height / 2
+                    color: speedButton.pressed ? PlayerLook.held : speedButton.hovered && !root.phone ? PlayerLook.wash : "transparent"
+                    border.width: speedButton.visualFocus ? 2 : 0
+                    border.color: PlayerLook.text
+                }
+                contentItem: Item {
+                    Text {
+                        id: speedText
+                        anchors.centerIn: parent
+                        text: Math.round(player.speed * 100) / 100 + "×"
+                        color: Math.abs(player.speed - 1) > 0.01 ? PlayerLook.accent : PlayerLook.text
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textMd
+                        font.weight: Font.DemiBold
+                        font.features: { "tnum": 1 }
+                    }
+                }
+                onClicked: root.panelRequested("speed")
+            }
+        }
+        Component {
+            id: subtitlesPart
+            PlayerButton {
+                diameter: foot.button
+                iconSize: foot.glyph
+                iconName: "captions"
+                tip: qsTr("Subtitles") + (root.phone ? "" : root.keyHint("player.subtitles"))
+                onClicked: root.panelRequested("subtitles")
+            }
+        }
+        Component {
+            id: episodesPart
+            PlayerButton {
+                diameter: foot.button
+                iconSize: foot.glyph
+                iconName: "list"
+                tip: qsTr("Episodes")
+                onClicked: root.panelRequested("episodes")
+            }
+        }
+        // Quality, audio, subtitles, speed, fit and more: one panel.
+        Component {
+            id: settingsPart
+            PlayerButton {
+                diameter: foot.button
+                iconSize: foot.glyph
+                iconName: "settings"
+                tip: qsTr("Settings")
+                onClicked: { root.settingsRequested(); root.interacted() }
+            }
+        }
+        Component {
+            id: pipPart
+            PlayerButton {
+                diameter: foot.button
+                iconSize: foot.glyph
+                iconName: "picture-in-picture"
+                tip: qsTr("Picture in picture")
+                onClicked: root.togglePictureInPicture()
+            }
+        }
+        Component {
+            id: turnPart
+            PlayerButton {
+                objectName: "turnPlayer"
+                diameter: foot.button
+                iconSize: foot.glyph
+                iconName: "rotate-cw-square"
+                tip: qsTr("Rotate the screen")
+                onClicked: { root.turnRequested(); root.interacted() }
+            }
+        }
+        // Phones: landscape is full screen (WatchPage turns the phone).
+        Component {
+            id: fullPart
+            PlayerButton {
+                diameter: foot.button
+                iconSize: foot.glyph
+                iconName: root.fullScreen ? "minimize" : "maximize"
+                tip: (root.fullScreen ? qsTr("Exit full screen") : qsTr("Full screen")) + (root.phone ? "" : root.keyHint("player.fullscreen"))
+                onClicked: { root.fullScreenRequested(); root.interacted() }
+            }
+        }
+
+        Row {
+            id: transport
+            x: foot.pad - (root.small ? 0 : 9)
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: root.small ? 9 : root.wide ? 6 : 10
+            height: foot.button
+            spacing: 2
+            PlayerPlay {
+                visible: !middle.fits
+                diameter: foot.button
+                iconSize: 24
+                playing: !player.paused && !player.ended
+                waiting: root.phone && player.buffering
+                tip: (player.paused || player.ended ? qsTr("Play") : qsTr("Pause")) + root.keyHint("player.pause")
+                onClicked: root.togglePause()
+            }
+            Repeater { model: foot.leftKeys.split(","); Part {} }
             Clock {
                 visible: root.small
                 anchors.verticalCenter: parent.verticalCenter
@@ -1017,84 +1157,7 @@ Item {
             anchors.rightMargin: foot.pad - (root.small ? 4 : 9)
             anchors.bottom: transport.bottom
             spacing: root.wide && !root.narrow ? 4 : 2
-            // The settings reached for most, each its own button.
-            AbstractButton {
-                id: speedButton
-                visible: !root.small
-                width: Math.max(foot.button, speedText.implicitWidth + 14)
-                height: foot.button
-                hoverEnabled: true
-                focusPolicy: Qt.TabFocus
-                Accessible.name: qsTr("Speed")
-                background: Rectangle {
-                    radius: height / 2
-                    color: speedButton.pressed ? PlayerLook.held : speedButton.hovered && !root.phone ? PlayerLook.wash : "transparent"
-                    border.width: speedButton.visualFocus ? 2 : 0
-                    border.color: PlayerLook.text
-                }
-                contentItem: Item {
-                    Text {
-                        id: speedText
-                        anchors.centerIn: parent
-                        text: Math.round(player.speed * 100) / 100 + "×"
-                        color: Math.abs(player.speed - 1) > 0.01 ? PlayerLook.accent : PlayerLook.text
-                        font.family: Theme.fontSans
-                        font.pixelSize: Theme.textMd
-                        font.weight: Font.DemiBold
-                        font.features: { "tnum": 1 }
-                    }
-                }
-                onClicked: root.panelRequested("speed")
-            }
-            PlayerButton {
-                visible: !App.tv
-                diameter: foot.button
-                iconSize: foot.glyph
-                iconName: "captions"
-                tip: qsTr("Subtitles") + (root.phone ? "" : root.keyHint("player.subtitles"))
-                onClicked: root.panelRequested("subtitles")
-            }
-            PlayerButton {
-                visible: !root.small && (root.hasPrev || root.hasNext)
-                diameter: foot.button
-                iconSize: foot.glyph
-                iconName: "list"
-                tip: qsTr("Episodes")
-                onClicked: root.panelRequested("episodes")
-            }
-            // Quality, audio, subtitles, speed, fit and more: one panel.
-            PlayerButton {
-                diameter: foot.button
-                iconSize: foot.glyph
-                iconName: "settings"
-                tip: qsTr("Settings")
-                onClicked: { root.settingsRequested(); root.interacted() }
-            }
-            PlayerButton {
-                visible: root.floats
-                diameter: foot.button
-                iconSize: foot.glyph
-                iconName: "picture-in-picture"
-                tip: qsTr("Picture in picture")
-                onClicked: root.togglePictureInPicture()
-            }
-            PlayerButton {
-                objectName: "turnPlayer"
-                visible: root.turns
-                diameter: foot.button
-                iconSize: foot.glyph
-                iconName: "rotate-cw-square"
-                tip: qsTr("Rotate the screen")
-                onClicked: { root.turnRequested(); root.interacted() }
-            }
-            // Phones: landscape is full screen (WatchPage turns the phone).
-            PlayerButton {
-                diameter: foot.button
-                iconSize: foot.glyph
-                iconName: root.fullScreen ? "minimize" : "maximize"
-                tip: (root.fullScreen ? qsTr("Exit full screen") : qsTr("Full screen")) + (root.phone ? "" : root.keyHint("player.fullscreen"))
-                onClicked: { root.fullScreenRequested(); root.interacted() }
-            }
+            Repeater { model: foot.rightKeys.split(","); Part {} }
         }
     }
     // Held upright, the lower edge goes on showing how far it is.
