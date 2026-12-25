@@ -1,11 +1,13 @@
 #include "core/Aes.h"
 #include "core/Ed25519.h"
 #include "core/Epub.h"
+#include "core/ShaderPasses.h"
 #include "core/Text.h"
 #include "core/translation/Cloud.h"
 #include "core/translation/Layout.h"
 #include "core/Http.h"
 #include "core/SyncExport.h"
+#include "core/Tombstone.h"
 
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -35,6 +37,77 @@ class TextTests : public QObject {
     }
 
 private slots:
+    // Android's record of a crash: which thread, and where it was.
+    void readsAndroidsCrashRecord() {
+        const auto number = [](quint64 v) {
+            QByteArray out;
+            for (; v > 127; v >>= 7)
+                out.append(char(v | 0x80));
+            return out.append(char(v));
+        };
+        const auto value = [&](int field, quint64 v) { return number(field << 3) + number(v); };
+        const auto bytes = [&](int field, const QByteArray &data) { return number(field << 3 | 2) + number(data.size()) + data; };
+        const auto thread = [&](int id, const QByteArray &name, const QByteArray &frames) {
+            return bytes(16, value(1, id) + bytes(2, value(1, id) + bytes(2, name) + bytes(3, bytes(1, "pc") + value(2, ~0ull)) + frames));
+        };
+        const auto frame = [&](quint64 at, const QByteArray &function, const QByteArray &file) {
+            return bytes(4, value(1, at) + value(2, at + 4096) + (function.isEmpty() ? QByteArray() : bytes(4, function) + value(5, 12)) + bytes(6, file));
+        };
+        const auto signal = bytes(10, value(1, 11) + bytes(2, "SIGSEGV") + value(3, 1) + bytes(4, "SEGV_MAPERR") + value(8, 1));
+        const auto record = value(5, 100) + value(6, 102) + signal + bytes(15, bytes(1, "null pointer dereference")) +
+                            thread(100, "main", frame(16, "poll", "/apex/libc.so")) +
+                            thread(102, "QtThread", frame(0, {}, "<unknown>") + frame(0x1234, "QRhi::draw", "/data/app/~~x==/lib/libQt6Gui.so")) + bytes(17, "maps");
+        QCOMPARE(tombstone::crashedThread(record), "signal 11 (SIGSEGV), SEGV_MAPERR at 0x0, thread QtThread\nnull pointer dereference\n"
+                                                   "#0 <unknown> 0x0\n#1 libQt6Gui.so 0x1234 (QRhi::draw+12)");
+        // What its registers led to: a library, or an object whose class is
+        // in one. Nothing of what else is in memory.
+        const auto word = [](quint64 v) {
+            QByteArray out;
+            for (int i = 0; i < 8; ++i)
+                out.append(char(v >> (8 * i)));
+            return out;
+        };
+        const auto map = [&](quint64 from, quint64 to, quint64 offset, const QByteArray &name) {
+            return bytes(17, value(1, from) + value(2, to) + value(3, offset) + bytes(7, name));
+        };
+        const auto reg = [&](const QByteArray &name, quint64 v) { return bytes(3, bytes(1, name) + value(2, v)); };
+        const auto held = value(5, 100) + value(6, 102) + signal +
+                          thread(102, "QtThread", reg("x0", 0xb400000000050020) + reg("x1", 7) + reg("x8", 0x12010) + reg("sp", 0x12010) + frame(0, {}, "<unknown>") +
+                                                      bytes(5, bytes(1, "x0") + value(3, 0x50000) + bytes(4, QByteArray("password12345678") + word(0x12000) + word(0) + word(0x21040) + word(5) + word(0x10008))) +
+                                                      bytes(5, bytes(1, "x1") + value(3, 0) + bytes(4, "private text here")))
+                          + map(0x10000, 0x12000, 0, "/data/app/~~x==/lib/libscancore.so") + map(0x12000, 0x13000, 0x2000, "/data/app/~~x==/lib/libscancore.so") +
+                          map(0x13000, 0x14000, 0, "[anon:heap]") + map(0x21000, 0x22000, 0x1000, "/data/app/~~x==/lib/libQt6Core.so") + map(0x50000, 0x51000, 0, "[anon:heap]");
+        QVERIFY2(tombstone::crashedThread(held).endsWith("#0 <unknown> 0x0\nRegisters:\nx0 [0] libQt6Core.so+0x40 [16] libscancore.so+0x8\nx8 libscancore.so+0x2010"),
+                 qPrintable(tombstone::crashedThread(held)));
+        // Cut short, or something else: never past its end.
+        for (const auto &whole : {record, held})
+            for (qsizetype size = 0; size < whole.size(); ++size)
+                tombstone::crashedThread(QByteArray(whole.constData(), size));
+        QVERIFY(tombstone::crashedThread("not a record").isEmpty() && tombstone::crashedThread({}).isEmpty());
+    }
+
+    // Sharpening is switched on a few passes at a time: each part is a shader
+    // file of its own, and the last part is the whole file.
+    void cutsShaderFilesByPass() {
+        const QByteArray file = "// Licence\n\n//!DESC one\n//!HOOK MAIN\n//!WHEN OUTPUT.w 2 >\n//!SAVE a\nvec4 hook() { return A; }\n"
+                                "//!DESC two\n//!HOOK MAIN\n//!WHEN OUTPUT.w 2 >\nvec4 hook() { return B; }\n";
+        QCOMPARE(shaders::passes(file).size(), 2);
+        QVERIFY(shaders::conditional(file));
+        QCOMPARE(shaders::firstPasses(file, 1, false), file.left(file.indexOf("//!DESC two")));
+        QCOMPARE(shaders::firstPasses(file, 2, false), file);
+        QCOMPARE(shaders::firstPasses(file, 5, false), file);
+        QCOMPARE(shaders::firstPasses(file, 0, true), QByteArray("// Licence\n\n"));
+        const auto now = shaders::firstPasses(file, 1, true);
+        QCOMPARE(now, QByteArray("// Licence\n\n//!DESC one\n//!HOOK MAIN\n//!SAVE a\nvec4 hook() { return A; }\n"));
+        QVERIFY(!shaders::conditional(now));
+        QVERIFY(shaders::passes({}).isEmpty() && !shaders::conditional({}));
+        // Files with Windows line ends, and one that starts with its first pass.
+        auto windows = file;
+        windows.replace("\n", "\r\n");
+        QCOMPARE(shaders::firstPasses(windows, 1, true).count("WHEN"), 0);
+        QCOMPARE(shaders::passes("//!DESC a\nx\n//!DESC b\ny\n"), (QList<qsizetype>{0, 12}));
+    }
+
     // What an account downloads holds every device's copy; one device's own
     // file is a copy itself. Cut short, or something else: said, not taken.
     void readsSyncedDataFiles() {

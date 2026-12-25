@@ -129,7 +129,7 @@ Item {
             if (!page.editing && (!preload || section && !section.chosen)) return
             // (The page may be going away by now.)
             feedRequest?.approach?.()
-            if (section) layout.near(section.key)
+            if (section) layout?.near?.(section.key)
         }
         onPreloadChanged: if (preload) Qt.callLater(consider)
         Component.onCompleted: Qt.callLater(consider)

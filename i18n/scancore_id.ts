@@ -8524,6 +8524,10 @@
             <translation>Kecepatan</translation>
         </message>
         <message>
+            <source>Steps of 0.05</source>
+            <translation>Langkah 0,05</translation>
+        </message>
+        <message>
             <source>Normal</source>
             <translation>Normal</translation>
         </message>

@@ -511,13 +511,13 @@ QtObject {
     function openSeries(item, fromCover) {
         if (!shell || !item) return
         if (item.media === "anime" && Router.extensionAnime(item.source))
-            shell.push("pages/AnimeDetails.qml", { sourceUrl: item.sourceUrl || item.url, summary: item }, fromCover, item.cover)
+            shell.push("pages/AnimeDetails.qml", { sourceUrl: item.sourceUrl || item.url || "", summary: item }, fromCover, item.cover)
         else if (item.media === "anime")
             shell.push("pages/AnimeDetails.qml", { anilistId: anilistIdOf(item), summary: item }, fromCover, item.cover)
         else if (item.media === "novel")
-            shell.push("pages/NovelDetails.qml", { url: item.sourceUrl || item.url, summary: item }, fromCover, item.cover)
+            shell.push("pages/NovelDetails.qml", { url: item.sourceUrl || item.url || "", summary: item }, fromCover, item.cover)
         else
-            shell.push("pages/ComicDetails.qml", { url: item.sourceUrl || item.url, summary: item }, fromCover, item.cover)
+            shell.push("pages/ComicDetails.qml", { url: item.sourceUrl || item.url || "", summary: item }, fromCover, item.cover)
     }
 
     // A catalogue's title that is on no source here: its page all the same,

@@ -1,5 +1,7 @@
 #include "Platform.h"
 
+#include "Touch.h"
+
 #ifdef Q_OS_ANDROID
 #include "core/Cookies.h"
 #include "core/Http.h"
@@ -14,14 +16,10 @@
 #include <QJniEnvironment>
 #include <QJniObject>
 #include <QNetworkCookie>
-#include <QQuickItem>
-#include <QQuickWindow>
 #include <QScreen>
 #include <QStyleHints>
-#include <QTouchEvent>
 #include <QUrl>
 
-#include <cmath>
 #include <link.h>
 #include <malloc.h>
 #include <sys/mman.h>
@@ -41,12 +39,6 @@
 #ifdef Q_OS_IOS
 #include <QCoreApplication>
 #include <QGuiApplication>
-#include <QQuickItem>
-#include <QQuickWindow>
-#include <QStyleHints>
-#include <QTouchEvent>
-
-#include <cmath>
 
 #include <objc/message.h>
 #include <objc/runtime.h>
@@ -902,57 +894,6 @@ bool matchVideo(double framesPerSecond) {
 #endif
 }
 
-#if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
-namespace {
-
-// The list (Flickable, ListView, GridView…) around `item` that scrolls
-// along the finger's way.
-QQuickItem *scrollerFor(QQuickItem *item, bool vertical) {
-    for (auto *p = item ? item->parentItem() : nullptr; p; p = p->parentItem()) {
-        if (!p->inherits("QQuickFlickable") || !p->property("interactive").toBool())
-            continue;
-        // Flickable.AutoFlickDirection 0, HorizontalFlick 1, VerticalFlick 2,
-        // HorizontalAndVerticalFlick 3.
-        const int direction = p->property("flickableDirection").toInt();
-        const bool along = vertical ? (direction == 2 || direction == 3 || (direction == 0 && p->property("contentHeight").toReal() > p->height()))
-                                    : (direction == 1 || direction == 3 || (direction == 0 && p->property("contentWidth").toReal() > p->width()));
-        if (along)
-            return p;
-    }
-    return nullptr;
-}
-
-class TouchScroll : public QObject {
-public:
-    using QObject::QObject;
-
-protected:
-    bool eventFilter(QObject *watched, QEvent *event) override {
-        if ((event->type() != QEvent::TouchUpdate && event->type() != QEvent::TouchEnd) || !qobject_cast<QQuickWindow *>(watched))
-            return false;
-        auto *touch = static_cast<QTouchEvent *>(event);
-        if (touch->pointCount() != 1)
-            return false;
-        const auto &point = touch->point(0);
-        const auto moved = point.globalPosition() - point.globalPressPosition();
-        const int slop = QGuiApplication::styleHints()->startDragDistance();
-        if (std::abs(moved.x()) <= slop && std::abs(moved.y()) <= slop)
-            return false;
-        // A control or row holding the touch (not a list, a slider being
-        // dragged or anything else that keeps it): the list it is in takes
-        // it, and the control lets go without acting.
-        auto *holder = qobject_cast<QQuickItem *>(touch->exclusiveGrabber(point));
-        if (!holder || holder->inherits("QQuickFlickable") || holder->keepTouchGrab() || holder->keepMouseGrab())
-            return false;
-        if (auto *list = scrollerFor(holder, std::abs(moved.y()) >= std::abs(moved.x())))
-            touch->setExclusiveGrabber(point, list);
-        return false;
-    }
-};
-
-} // namespace
-#endif
-
 void setUpTouch() {
 #ifdef Q_OS_ANDROID
     const auto configuration = QJniObject::callStaticObjectMethod(
@@ -966,7 +907,7 @@ void setUpTouch() {
     }
 #endif
 #if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
-    qApp->installEventFilter(new TouchScroll(qApp));
+    touch::install(qApp);
 #endif
 }
 

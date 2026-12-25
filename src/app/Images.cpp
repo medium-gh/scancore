@@ -38,6 +38,9 @@
 #ifdef SCANCORE_HAVE_AVIF
 #include <avif/avif.h>
 #endif
+#ifdef SCANCORE_QUICK_PRIVATE
+#include <rhi/qrhi.h>
+#endif
 
 namespace sc {
 
@@ -850,6 +853,114 @@ public:
 
 QSGMaterialShader *PanelMaterial::createShader(QSGRendererInterface::RenderMode) const { return new PanelShader; }
 
+#ifdef SCANCORE_QUICK_PRIVATE
+// A tile's texture, sent to the graphics chip in parts while its page is
+// still off screen. A page as wide as a phone held sideways is 30 MB and
+// more: sent whole, in the frame that first showed it, it held that frame
+// up, and with it the scrolling. Lives on the render thread.
+class PageTexture : public QSGTexture {
+public:
+    // The textures of one window that are not complete yet.
+    using Waiting = QList<PageTexture *>;
+
+    PageTexture(const QImage &image, std::shared_ptr<Waiting> waiting)
+        : m_image(image), m_size(image.size()), m_alpha(image.hasAlphaChannel()), m_waiting(std::move(waiting)) {
+        m_waiting->append(this);
+    }
+    ~PageTexture() override { m_waiting->removeOne(this); }
+
+    qint64 comparisonKey() const override { return m_texture ? qint64(m_texture.get()) : qint64(this); }
+    QRhiTexture *rhiTexture() const override { return m_texture.get(); }
+    QSize textureSize() const override { return m_size; }
+    bool hasAlphaChannel() const override { return m_alpha; }
+    bool hasMipmaps() const override { return false; }
+    // About to be drawn: whatever is missing, now.
+    void commitTextureOperations(QRhi *rhi, QRhiResourceUpdateBatch *batch) override { send(rhi, batch, m_image.sizeInBytes()); }
+
+    // Up to `budget` bytes more (whole rows); how many it were.
+    qint64 send(QRhi *rhi, QRhiResourceUpdateBatch *batch, qint64 budget) {
+        if (m_image.isNull())
+            return 0;
+        if (!m_texture) {
+            m_texture.reset(rhi->newTexture(QRhiTexture::RGBA8, m_size));
+            if (!m_texture->create()) {
+                m_texture.reset();
+                m_image = QImage();
+                m_waiting->removeOne(this);
+                return 0;
+            }
+        }
+        const int rows = int(std::clamp<qint64>(budget / m_image.bytesPerLine(), 1, m_size.height() - m_sent));
+        QRhiTextureSubresourceUploadDescription part(m_image);
+        part.setSourceTopLeft({0, m_sent});
+        part.setSourceSize({m_size.width(), rows});
+        part.setDestinationTopLeft({0, m_sent});
+        batch->uploadTexture(m_texture.get(), QRhiTextureUploadEntry(0, 0, part));
+        m_sent += rows;
+        if (m_sent >= m_size.height()) {
+            // On the GPU: the copy in memory goes.
+            m_image = QImage();
+            m_waiting->removeOne(this);
+        }
+        return qint64(rows) * m_size.width() * 4;
+    }
+
+    // Every frame of `window` takes a part, until none is left.
+    static std::shared_ptr<Waiting> waitingIn(QQuickWindow *window) {
+        static QMutex lock;
+        static QHash<QQuickWindow *, std::shared_ptr<Waiting>> windows;
+        QMutexLocker locker(&lock);
+        auto &waiting = windows[window];
+        if (!waiting) {
+            waiting = std::make_shared<Waiting>();
+            QObject::connect(window, &QQuickWindow::beforeRendering, window, [window, waiting = waiting] { sendSome(window, *waiting); },
+                             Qt::DirectConnection);
+            QObject::connect(window, &QObject::destroyed, window, [window] {
+                QMutexLocker locker(&lock);
+                windows.remove(window);
+            }, Qt::DirectConnection);
+        }
+        return waiting;
+    }
+
+private:
+    static void sendSome(QQuickWindow *window, const Waiting &waiting) {
+        if (waiting.isEmpty())
+            return;
+        auto *rhi = window->rhi();
+        auto *chain = window->swapChain();
+        if (!rhi || !chain || !rhi->isRecordingFrame())
+            return;
+        // A few milliseconds of a phone's frame at most.
+        qint64 budget = 4 * 1024 * 1024;
+        auto *batch = rhi->nextResourceUpdateBatch();
+        while (budget > 0 && !waiting.isEmpty())
+            budget -= std::max<qint64>(1, waiting.first()->send(rhi, batch, budget));
+        chain->currentFrameCommandBuffer()->resourceUpdate(batch);
+        if (!waiting.isEmpty())
+            window->update();
+    }
+
+    QImage m_image;
+    QSize m_size;
+    bool m_alpha;
+    int m_sent = 0;
+    std::shared_ptr<Waiting> m_waiting;
+    std::unique_ptr<QRhiTexture> m_texture;
+};
+#endif
+
+// The texture of a page's tile. One with mipmaps goes to the GPU whole.
+QSGTexture *tileTexture(QQuickWindow *window, const QImage &tile, bool mipmaps) {
+#ifdef SCANCORE_QUICK_PRIVATE
+    if (auto *rhi = window->rhi(); rhi && !mipmaps && !tile.isNull() &&
+                                   std::max(tile.width(), tile.height()) <= rhi->resourceLimit(QRhi::TextureSizeMax) &&
+                                   (tile.format() == QImage::Format_RGBX8888 || tile.format() == QImage::Format_RGBA8888_Premultiplied))
+        return new PageTexture(tile, PageTexture::waitingIn(window));
+#endif
+    return window->createTextureFromImage(tile, mipmaps ? QQuickWindow::TextureHasMipmaps : QQuickWindow::CreateTextureOptions());
+}
+
 // One tile: its texture (owned), a blending material for when the page
 // fades and an opaque one for the rest of the time.
 class PanelTile : public QSGGeometryNode {
@@ -1352,10 +1463,9 @@ QSGNode *PanelImage::updatePaintNode(QSGNode *old, UpdatePaintNodeData *) {
         }
         const bool mipmaps = m_mipmap || m_zoomedTiles;
         for (const auto &tile : std::as_const(m_pendingTiles))
-            root->appendChildNode(new PanelTile(window()->createTextureFromImage(
-                tile, mipmaps ? QQuickWindow::TextureHasMipmaps : QQuickWindow::CreateTextureOptions())));
+            root->appendChildNode(new PanelTile(tileTexture(window(), tile, mipmaps)));
         m_textureMipmaps = mipmaps;
-        // Textures now live on the GPU; drop the CPU copies.
+        // The textures have them now; no copies stay here.
         m_pendingTiles.clear();
         m_tilesDirty = false;
     }

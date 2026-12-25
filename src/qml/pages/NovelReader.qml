@@ -740,6 +740,9 @@ Rectangle {
         id: flick
         anchors.fill: parent
         model: reader.blocks
+        // No current row: the list moves twice for one above the screen that
+        // changes height (a picture at the beginning loading).
+        currentIndex: -1
         onMovementStarted: reader.clearSelection()
         clip: true
         spacing: reader.fontSize * reader.paragraphSpacing

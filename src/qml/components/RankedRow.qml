@@ -27,7 +27,6 @@ ListView {
     boundsBehavior: Flickable.StopAtBounds
     maximumFlickVelocity: Motion.flickVelocity
     flickDeceleration: Motion.flickDeceleration
-    Glide { flick: ranked }
     cacheBuffer: Theme.touch ? posterWidth * 2 : 600
     model: items
     WheelHandler {

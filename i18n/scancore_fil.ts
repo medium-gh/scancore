@@ -8525,6 +8525,10 @@
             <translation>Bilis</translation>
         </message>
         <message>
+            <source>Steps of 0.05</source>
+            <translation>Hakbang na 0.05</translation>
+        </message>
+        <message>
             <source>Normal</source>
             <translation>Normal</translation>
         </message>

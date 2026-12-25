@@ -52,7 +52,6 @@ Item {
         clip: true
         maximumFlickVelocity: Motion.flickVelocity
         flickDeceleration: Motion.flickDeceleration
-        Glide { flick: list }
         bottomMargin: 120
         header: Column {
             width: list.width

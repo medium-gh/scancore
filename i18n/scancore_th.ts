@@ -8524,6 +8524,10 @@
             <translation>ความเร็ว</translation>
         </message>
         <message>
+            <source>Steps of 0.05</source>
+            <translation>ทีละ 0.05</translation>
+        </message>
+        <message>
             <source>Normal</source>
             <translation>ปกติ</translation>
         </message>

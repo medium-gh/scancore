@@ -45,7 +45,6 @@ Item {
         flickDeceleration: Motion.flickDeceleration
         maximumFlickVelocity: Motion.flickVelocity
         cacheBuffer: Theme.touch ? strip.cardWidth : 600
-        Glide { flick: list }
         WheelHandler {
             acceptedDevices: PointerDevice.Mouse
             orientation: Qt.Horizontal

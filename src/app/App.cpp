@@ -11,6 +11,7 @@
 #include "CrashLog.h"
 #include "Library.h"
 #include "Sync.h"
+#include "Touch.h"
 #include "Live.h"
 #include "Extensions.h"
 #include "Notifications.h"
@@ -180,6 +181,8 @@ const QVariantMap kDefaults{
     // "direct" (into OpenGL; faster, froze on some phones) or "off".
     {"playerHwdec", "copy"},
     {"playerSpeed", 1},
+    // Faster and slower in steps of 0.05 as well.
+    {"playerFineSpeed", false},
     // How the picture fills the player (fit, crop, stretch, original) and
     // the phone gestures in full screen (NativePlayer.qml).
     {"playerFit", "fit"},
@@ -415,6 +418,13 @@ static void runStartSteps(QObject *owner, const QVariantList &script) {
 App::App(QObject *parent) : QObject(parent) {
     if (const auto script = startAction().value(QStringLiteral("script")).toList(); !script.isEmpty())
         runStartScript(this, script);
+    const auto flings = [this] {
+        const auto on = [this](const char *key) { return m_settings.value(QLatin1String(key)).toBool(); };
+        const auto glide = m_settings.value(QStringLiteral("flingGlide")).toString();
+        touch::setFriction(on("reducedMotion") || on("eink") ? 0 : glide == QLatin1String("short") ? 0.022 : glide == QLatin1String("long") ? 0.010 : 0.015);
+    };
+    connect(this, &App::settingsChanged, this, flings);
+    QTimer::singleShot(0, this, flings);
     // Settings restored before the event loop runs are not changes.
     QTimer::singleShot(0, this, [this] {
         m_running = true;
@@ -2022,11 +2032,44 @@ QString App::compactReport(const QString &text) {
         return out + line.mid(at);
     };
     static const QRegularExpression stamp(QStringLiteral(R"(^\d\d:\d\d:\d\d\.\d{3} )"));
+    // Android's own housekeeping threads are left out of a hang report, and
+    // threads that wait in the same place share one stack: the app's own and
+    // the player's, which come last, then still fit in a link.
+    static const QRegularExpression thread(QStringLiteral(R"(^Thread (\d+) \((.*)\):$)"));
+    static const QRegularExpression housekeeping(QStringLiteral(
+        "^(Signal Catcher|perfetto_hprof_|Jit thread pool|HeapTaskDaemon|ReferenceQueueD|Finalizer|Profile Saver|TracingMuxer|"
+        "ProtoLog|hwuiTask|queued-work|ConscryptStats|MLHandler)"));
+    static const QRegularExpression address(QStringLiteral("0x[0-9a-fA-F]{8,} "));
+    QStringList lines;
+    QHash<QString, qsizetype> stacks;
+    const auto all = text.split(QLatin1Char('\n'));
+    for (qsizetype i = 0; i < all.size(); ++i) {
+        const auto m = thread.match(all[i]);
+        if (!m.hasMatch()) {
+            lines.append(all[i]);
+            continue;
+        }
+        auto end = i + 1;
+        while (end < all.size() && !all[end].trimmed().isEmpty())
+            ++end;
+        const auto stack = all.mid(i + 1, end - i - 1);
+        const auto place = stack.join(QLatin1Char('\n')).remove(address);
+        if (housekeeping.match(m.captured(2)).hasMatch()) {
+            i = end;
+        } else if (const auto same = stacks.constFind(place); same != stacks.cend()) {
+            lines[*same].insert(lines[*same].size() - 1, QStringLiteral(", %1 (%2)").arg(m.captured(1), m.captured(2)));
+            i = end;
+        } else {
+            stacks.insert(place, lines.size());
+            lines += all.mid(i, end - i);
+            i = end - 1;
+        }
+    }
     QStringList out;
     QSet<QString> seen;
     int repeated = 0;
     bool inLog = false;
-    for (auto line : text.split(QLatin1Char('\n'))) {
+    for (auto line : std::as_const(lines)) {
         line = shorten(line);
         if (line.startsWith(QLatin1String("Recent log:"))) {
             inLog = true;
@@ -2055,7 +2098,7 @@ QString App::reportIssueUrl(const QString &text) const {
     const auto title = first.contains(QLatin1String("crash"))  ? QStringLiteral("Crash: ") + what
                        : first.contains(QLatin1String("hang")) ? QStringLiteral("Hang: ") + what
                                                                 : QStringLiteral("Problem report");
-    const auto prompt = text.contains(QStringLiteral("Busy: mpv drawing the video"))
+    const auto prompt = text.contains(QStringLiteral("Busy: mpv drawing"))
         ? QStringLiteral("What I was doing when the video froze (starting, seeking, switching episodes, resuming or other):\n\n"
                          "Device model and whether audio kept playing:\n\n")
         : QStringLiteral("What I was doing:\n\n\n");

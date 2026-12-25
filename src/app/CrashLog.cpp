@@ -1,6 +1,7 @@
 #include "CrashLog.h"
 
 #include "core/Database.h"
+#include "core/Tombstone.h"
 
 #include <QCoreApplication>
 #include <QDateTime>
@@ -8,6 +9,10 @@
 #include <QGuiApplication>
 #include <QTimer>
 #ifdef Q_OS_ANDROID
+#include <QJniEnvironment>
+#include <QJniObject>
+#include <QSaveFile>
+#include <QThreadPool>
 #include <QtCore/private/qandroidextras_p.h>
 #endif
 #include <QDir>
@@ -738,6 +743,46 @@ void writeHangReport(qint64 stuckMs, bool quitting) {
 
 } // namespace
 
+#ifdef Q_OS_ANDROID
+namespace {
+// Android keeps a record of its own of each crash, which also says where in
+// Android's code it was and on which thread. It is there from the next start
+// on, and goes into that run's report.
+void addSystemRecords() {
+    static const QRegularExpression name(QStringLiteral("^crash-\\d+-\\d+-(\\d+)\\.txt$"));
+    for (const auto &file : QDir(folder()).entryInfoList({QStringLiteral("crash-*.txt")}, QDir::Files, QDir::Time)) {
+        const auto m = name.match(file.fileName());
+        QFile report(file.absoluteFilePath());
+        if (!m.hasMatch() || m.captured(1).toLongLong() == QCoreApplication::applicationPid() || !report.open(QIODevice::ReadOnly))
+            continue;
+        auto text = report.readAll();
+        report.close();
+        if (text.contains("\nAndroid's record:\n"))
+            continue;
+        const auto record = QJniObject::callStaticObjectMethod("com/mediumdev/scancore/LastEnd", "crash", "(Landroid/content/Context;I)[B",
+                                                               QNativeInterface::QAndroidApplication::context().object(), jint(m.captured(1).toInt()));
+        QJniEnvironment env;
+        if (!record.isValid())
+            continue;
+        const auto bytes = record.object<jbyteArray>();
+        QByteArray data(env->GetArrayLength(bytes), Qt::Uninitialized);
+        env->GetByteArrayRegion(bytes, 0, jsize(data.size()), reinterpret_cast<jbyte *>(data.data()));
+        const auto lines = tombstone::crashedThread(data);
+        if (lines.isEmpty())
+            continue;
+        const auto log = text.indexOf("\nRecent log:\n");
+        text.insert(log < 0 ? text.size() : log, "\nAndroid's record:\n" + lines.toUtf8() + '\n');
+        QSaveFile out(file.absoluteFilePath());
+        if (!out.open(QIODevice::WriteOnly) || out.write(text) != text.size() || !out.commit())
+            continue;
+        // It is still from when it happened.
+        if (report.open(QIODevice::ReadWrite))
+            report.setFileTime(file.lastModified(), QFileDevice::FileModificationTime);
+    }
+}
+} // namespace
+#endif
+
 Busy::Busy(const char *what) {
     for (int i = 0; i < int(std::size(g_busy)); ++i) {
         const char *none = nullptr;
@@ -795,6 +840,7 @@ void watchHangs() {
 #ifdef Q_OS_ANDROID
     static PauseWatch pauses;
     QtAndroidPrivate::registerResumePauseListener(&pauses);
+    QThreadPool::globalInstance()->start(addSystemRecords);
 #endif
     QObject::connect(qGuiApp, &QGuiApplication::applicationStateChanged, qGuiApp, follow);
     follow(qGuiApp->applicationState());

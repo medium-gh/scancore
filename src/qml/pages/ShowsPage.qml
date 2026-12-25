@@ -225,7 +225,7 @@ Item {
             function consider() {
                 if (task || !nearPage || !section.chosen) return
                 start()
-                layout.near(section.key)
+                layout?.near?.(section.key)
             }
             onNearPageChanged: Qt.callLater(consider)
             Component.onCompleted: Qt.callLater(consider)

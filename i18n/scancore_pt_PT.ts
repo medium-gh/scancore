@@ -8525,6 +8525,10 @@
             <translation>Velocidade</translation>
         </message>
         <message>
+            <source>Steps of 0.05</source>
+            <translation>Passos de 0,05</translation>
+        </message>
+        <message>
             <source>Normal</source>
             <translation>Normal</translation>
         </message>

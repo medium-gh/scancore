@@ -8525,6 +8525,10 @@
             <translation>गति</translation>
         </message>
         <message>
+            <source>Steps of 0.05</source>
+            <translation>0.05 के चरण</translation>
+        </message>
+        <message>
             <source>Normal</source>
             <translation>सामान्य</translation>
         </message>

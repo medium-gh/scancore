@@ -153,6 +153,16 @@ qt_add_executable(scancore_text_tests tst_text.cpp)
 target_link_libraries(scancore_text_tests PRIVATE scancore_core Qt6::Test)
 add_test(NAME text COMMAND scancore_text_tests)
 
+# Touches: how lists are thrown and which one takes a swipe.
+if(TARGET Qt6::QuickPrivate)
+    qt_add_executable(scancore_touch_tests tst_touch.cpp ${PROJECT_SOURCE_DIR}/src/app/Touch.cpp)
+    target_include_directories(scancore_touch_tests PRIVATE ${PROJECT_SOURCE_DIR}/src)
+    target_compile_definitions(scancore_touch_tests PRIVATE SCANCORE_QUICK_PRIVATE)
+    target_link_libraries(scancore_touch_tests PRIVATE Qt6::Quick Qt6::Test Qt6::CorePrivate Qt6::GuiPrivate Qt6::QuickPrivate)
+    add_test(NAME touch COMMAND scancore_touch_tests)
+    set_tests_properties(touch PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endif()
+
 # Anime episodes saved for offline playback (HLS, files).
 qt_add_executable(scancore_video_tests tst_video.cpp ${PROJECT_SOURCE_DIR}/src/app/CastProxy.cpp ${PROJECT_SOURCE_DIR}/src/app/CastProxy.h
     ${PROJECT_SOURCE_DIR}/src/app/CastRoku.cpp ${PROJECT_SOURCE_DIR}/src/app/CastRoku.h)

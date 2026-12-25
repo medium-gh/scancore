@@ -26,11 +26,12 @@ Connections {
     function heldResized() {
         const before = was, end = edge
         was = target.height
-        // The list keeps the lower edge of the first row it has by itself,
-        // once that is above the screen.
-        const kept = Math.abs(target.y + was - end) < 0.5
+        // How far the lower edge would go. The list keeps the one of the first
+        // row it has by itself, once that is above the screen, but moves it
+        // twice as far when that row is also its current one.
+        const off = target.y + was - end
         edge = end
-        if (before <= 0 || kept || !list.visible || end - before >= list.contentY || end > list.contentY + list.height * 0.5) {
+        if (before <= 0 || Math.abs(off) < 0.5 || !list.visible || end - before >= list.contentY || end > list.contentY + list.height * 0.5) {
             edge = target.y + was
             return
         }
@@ -39,7 +40,8 @@ Connections {
         let i = index
         while (i > 0 && list.itemAtIndex(i - 1)) --i
         const first = list.itemAtIndex(i)
-        first.y -= was - before
+        if (!first) return
+        first.y -= off
         list.forceLayout()
     }
 }

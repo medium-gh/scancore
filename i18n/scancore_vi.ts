@@ -8524,6 +8524,10 @@
             <translation>Tốc độ</translation>
         </message>
         <message>
+            <source>Steps of 0.05</source>
+            <translation>Bước 0,05</translation>
+        </message>
+        <message>
             <source>Normal</source>
             <translation>Bình thường</translation>
         </message>

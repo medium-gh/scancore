@@ -276,17 +276,38 @@ Item {
     Timer { id: volumeSave; interval: 500; onTriggered: App.setSetting("playerVolume", Math.round(root.player.volume)) }
     readonly property var speeds: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4]
     function speedName(v) { return Math.abs(v - 1) < 0.01 ? qsTr("Normal") : v + "×" }
+    // The speed asked for, until the player says it has it.
+    property real askedSpeed: 0
+    readonly property real speedNow: askedSpeed || player.speed
+    Connections { target: root.player; function onSpeedChanged() { root.askedSpeed = 0 } }
     function pickSpeed(v) {
+        askedSpeed = v
         player.speed = v
         App.setSetting("playerSpeed", v)
         rememberForTitle("speed", v)
     }
+    // In steps of 0.05 (the switch under the speeds), or from one to the next.
+    readonly property bool fineSpeed: App.settings.playerFineSpeed === true
+    function speedAfter(by) {
+        if (fineSpeed) return Math.max(0.25, Math.min(4, Math.round(speedNow * 20 + by) / 20))
+        const at = by > 0 ? speeds.findIndex(v => v > speedNow + 0.01) : lastWhere(speeds, v => v < speedNow - 0.01)
+        return at < 0 ? speedNow : speeds[at]
+    }
     function changeSpeed(by) {
-        const at = by > 0 ? speeds.findIndex(v => v > player.speed + 0.01) : lastWhere(speeds, v => v < player.speed - 0.01)
-        if (at < 0) return
-        pickSpeed(speeds[at])
-        hands.say(speeds[at] + "×")
+        const next = speedAfter(by)
+        if (Math.abs(next - speedNow) < 0.01) return
+        pickSpeed(next)
+        hands.say(next + "×")
         stirred()
+    }
+    // What the settings offer: with fine steps also one down, one up, and
+    // the speed it has now.
+    function speedChoices() {
+        const now = Math.round(speedNow * 100) / 100, all = speeds.slice()
+        if (fineSpeed && !all.some(v => Math.abs(v - now) < 0.01)) all.push(now)
+        const steps = fineSpeed ? [-1, 1].map(by => ({ label: (by < 0 ? "−" : "+") + "0.05", pick: () => root.pickSpeed(root.speedAfter(by)) })) : []
+        return steps.concat(all.sort((a, b) => a - b).map(v => ({ label: v + "×", selected: Math.abs(now - v) < 0.01, closes: true,
+                                                                 pick: () => root.pickSpeed(v) })))
     }
     // Subtitles off, and the same ones on again.
     property int lastSubtitle: 0
@@ -396,8 +417,10 @@ Item {
                                                                   pick: () => App.setSetting("subtitleRaise", v) })) })
             }
         }
-        out.push({ key: "speed", look: "chips", icon: "gauge", label: qsTr("Speed"), value: speedName(player.speed),
-                   choices: speeds.map(v => ({ label: v + "×", selected: Math.abs(player.speed - v) < 0.01, pick: () => root.pickSpeed(v) })) })
+        out.push({ key: "speed", look: "chips", icon: "gauge", label: qsTr("Speed"), value: speedName(speedNow), keep: true, choices: speedChoices() })
+        out.push({ key: "fineSpeed", under: "speed", look: "switch", icon: "sliders-horizontal", label: qsTr("Steps of 0.05"), value: fineSpeed ? qsTr("On") : qsTr("Off"),
+                   choices: [false, true].map(on => ({ label: on ? qsTr("On") : qsTr("Off"), selected: on === fineSpeed,
+                                                      pick: () => App.setSetting("playerFineSpeed", on) })) })
         const fits = [{ value: "fit", label: qsTr("Fit"), detail: qsTr("The whole picture") },
                       { value: "crop", label: qsTr("Crop to fill"), detail: qsTr("No black bars") },
                       { value: "stretch", label: qsTr("Stretch"), detail: qsTr("Fills the screen, out of shape") },

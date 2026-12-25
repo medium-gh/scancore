@@ -262,7 +262,6 @@ Item {
         maximumFlickVelocity: Motion.flickVelocity
         flickDeceleration: Motion.flickDeceleration
         WheelScroll {}
-        Glide {}
         // The covers start under the words, whatever those take.
         onTopMarginChanged: if (!moving && (contentY <= -topMargin + 60 || contentY <= 0)) contentY = -topMargin
         model: titles.found

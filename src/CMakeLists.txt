@@ -215,6 +215,7 @@ qt_add_qml_module(scancore
         app/Platform.cpp app/Platform.h
         app/KeepAwake.cpp app/KeepAwake.h
         app/PageBuilder.cpp app/PageBuilder.h
+        app/Touch.cpp app/Touch.h
         app/TouchArea.h
         app/Profiler.cpp app/Profiler.h
         app/Speech.cpp app/Speech.h
@@ -349,6 +350,10 @@ target_include_directories(scancore PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app ${CM
 
 target_link_libraries(scancore PRIVATE
     scancore_core Qt6::Gui Qt6::OpenGL Qt6::Quick Qt6::QuickControls2 Qt6::Svg Qt6::CorePrivate)
+if(TARGET Qt6::QuickPrivate)
+    target_link_libraries(scancore PRIVATE Qt6::GuiPrivate Qt6::QuickPrivate)
+    target_compile_definitions(scancore PRIVATE SCANCORE_QUICK_PRIVATE)
+endif()
 if(ANDROID)
     # Qt's network stack on Android needs OpenSSL shipped inside the APK.
     include(FetchContent)

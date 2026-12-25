@@ -6,6 +6,7 @@
 #include "SoundFocus.h"
 
 #include "core/Http.h"
+#include "core/ShaderPasses.h"
 #include "core/StreamRelay.h"
 #include "core/SubtitleSync.h"
 #include "core/Task.h"
@@ -30,6 +31,7 @@
 #include <QOpenGLContext>
 #include <QOpenGLExtraFunctions>
 #include <QOpenGLFramebufferObject>
+#include <QSaveFile>
 #include <QQuickOpenGLUtils>
 #include <QSet>
 #include <QTimer>
@@ -77,6 +79,13 @@ struct MpvCore {
     // A blocked draw cannot answer a property query. Publish the last
     // observed decoder using only static strings safe for the watchdog.
     std::atomic<const char *> drawLabel{"mpv drawing the video (decoder unknown)"};
+    // …and what was asked for, until then.
+    const char *firstLabel = "mpv drawing the first picture";
+    // While sharpening is switched on in steps: pictures drawn since the last
+    // step, and the longest one took (ms).
+    std::atomic<bool> sharpening{false};
+    std::atomic<int> draws{0};
+    std::atomic<int> slowestDraw{0};
     // mpv 0.38+ names subtitle borders "sub-outline-*" (older: "sub-border-*").
     bool outlineNames = true;
 #endif
@@ -334,19 +343,35 @@ public:
                                   {MPV_RENDER_PARAM_BLOCK_FOR_TARGET_TIME, &block},
                                   {MPV_RENDER_PARAM_INVALID, nullptr}};
         {
-            crashlog::Busy busy(m_core->drawLabel.load(std::memory_order_relaxed));
+            const bool sharpening = m_core->sharpening.load(std::memory_order_relaxed);
+            crashlog::Busy busy(!m_drew      ? m_core->firstLabel
+                                : sharpening ? "mpv drawing the video (sharpening starts)"
+                                             : m_core->drawLabel.load(std::memory_order_relaxed));
             mpv_render_frame_info frame{};
-            if (m_core->tv)
+            if (m_core->tv || sharpening || !m_drew)
                 mpv_render_context_get_info(m_context, {MPV_RENDER_PARAM_NEXT_FRAME_INFO, &frame});
+            const bool picture = frame.flags & MPV_RENDER_FRAME_INFO_PRESENT;
+            QElapsedTimer took;
+            took.start();
             if (mpv_render_context_render(m_context, params) < 0)
                 fail();
-            else if ((frame.flags & MPV_RENDER_FRAME_INFO_PRESENT) && !(frame.flags & MPV_RENDER_FRAME_INFO_REDRAW))
+            else if (picture && !(frame.flags & MPV_RENDER_FRAME_INFO_REDRAW))
                 m_core->drewPicture = true;
+            const int ms = int(took.elapsed());
+            if (ms >= 500)
+                qInfo("mpv took %d ms to draw%s", ms, !m_drew ? " the first picture" : sharpening ? " (sharpening starts)" : "");
+            if (picture) {
+                m_drew = true;
+                if (ms > m_core->slowestDraw.load(std::memory_order_relaxed))
+                    m_core->slowestDraw = ms;
+                ++m_core->draws;
+            }
         }
         QQuickOpenGLUtils::resetOpenGLState();
     }
 
 private:
+    bool m_drew = false;
     bool m_failed = false;
     void fail() {
         if (!m_failed)
@@ -486,6 +511,9 @@ MpvPlayer::MpvPlayer(QQuickItem *parent) : QQuickFramebufferObject(parent), m_co
                         : choice == QLatin1String("off")  ? "no"
                                                           : "mediacodec-copy";
     m_software |= choice == QLatin1String("off");
+    m_core->firstLabel = m_software                         ? "mpv drawing the first picture (software)"
+                         : choice == QLatin1String("direct") ? "mpv drawing the first picture (MediaCodec direct)"
+                                                             : "mpv drawing the first picture (MediaCodec copy)";
     option("hwdec-codecs", "h264,hevc,mpeg4,mpeg2video,vp8,vp9,av1");
 #else
     const char *hwdec = "auto-safe";
@@ -498,6 +526,9 @@ MpvPlayer::MpvPlayer(QQuickItem *parent) : QQuickFramebufferObject(parent), m_co
     option("config-dir", configDir.constData());
 #else
     option("config", "no");
+    // Without a folder of its own mpv keeps no compiled shaders, and
+    // compiles them all again for each video.
+    option("gpu-shader-cache-dir", (QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/mpv")).toUtf8().constData());
 #endif
     option("load-scripts", "no");
     // Subtitles beside a file come with the video's own list (LocalVideos).
@@ -667,7 +698,7 @@ void MpvPlayer::rendererFailed() {
 
 void MpvPlayer::rendererReady() {
     m_rendererReady = true;
-    applySharpen();
+    applySharpen(true);
     if (m_loadWaiting)
         load();
 }
@@ -1399,7 +1430,11 @@ namespace {
 // Anime4K's mode A: restore, then upscale; "fast" for most graphics, "hq"
 // for strong ones. The shaders come from the app's resources into its
 // cache folder once, as mpv reads files.
-QStringList sharpenShaders(const QString &mode) {
+//
+// With `passes` 0 or more, only that many of them, for switching them on in
+// steps. `all`: also the ones that wait for a larger picture (turning the
+// phone, full screen), without the last of each, which enlarges it.
+QStringList sharpenShaders(const QString &mode, int passes, bool all, int *total) {
     static const QHash<QString, QStringList> modes{
         {QStringLiteral("fast"),
          {"Clamp_Highlights", "Restore_CNN_M", "Upscale_CNN_x2_M", "AutoDownscalePre_x2", "AutoDownscalePre_x4", "Upscale_CNN_x2_S"}},
@@ -1408,6 +1443,7 @@ QStringList sharpenShaders(const QString &mode) {
     QStringList out;
     const auto dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/anime4k");
     QDir().mkpath(dir);
+    int left = passes;
     for (const auto &name : modes.value(mode)) {
         const auto file = QStringLiteral("Anime4K_%1.glsl").arg(name);
         const auto path = dir + QLatin1Char('/') + file;
@@ -1417,7 +1453,36 @@ QStringList sharpenShaders(const QString &mode) {
             if (!QFile::copy(resource, path))
                 return {};
         }
-        out.append(path);
+        if (passes < 0) {
+            out.append(path);
+            continue;
+        }
+        QFile source(resource);
+        if (!source.open(QIODevice::ReadOnly))
+            return {};
+        const auto text = source.readAll();
+        const bool waits = shaders::conditional(text);
+        const int count = int(shaders::passes(text).size());
+        const int usable = waits && all ? count - 1 : count;
+        if (total)
+            *total += usable;
+        const int take = std::min(left, usable);
+        left -= take;
+        if (take <= 0)
+            continue;
+        if (take == count) {
+            out.append(path);
+            continue;
+        }
+        // (A name for each: mpv reads a file's text only once.)
+        const auto part = dir + QStringLiteral("/%1.%2.glsl").arg(name).arg(take);
+        const auto some = shaders::firstPasses(text, take, all);
+        if (QFileInfo(part).size() != some.size()) {
+            QSaveFile saved(part);
+            if (!saved.open(QIODevice::WriteOnly) || saved.write(some) != some.size() || !saved.commit())
+                return {};
+        }
+        out.append(part);
     }
     return out;
 }
@@ -1484,7 +1549,11 @@ void MpvPlayer::setShape(double upright, bool onSide) {
     emit aspectChanged();
 }
 
-void MpvPlayer::applySharpen() {
+// The graphics driver compiles each pass the first time it is drawn, on the
+// thread the interface waits for. All at once that stood still for seconds
+// (18 s for Best on a PC), so they come a few at a time, as many as go
+// quickly: compiled ones are all on within a few pictures.
+void MpvPlayer::applySharpen(bool fresh) {
 #ifdef SCANCORE_HAVE_MPV
     if (!m_core->mpv)
         return;
@@ -1493,8 +1562,55 @@ void MpvPlayer::applySharpen() {
     // renderer (desktop OpenGL draws them right): Fast there.
     if (mode == QLatin1String("hq") && m_core->gles)
         mode = QStringLiteral("fast");
+    if (mode == m_sharpen && !fresh)
+        return;
+    m_sharpen = mode;
+    m_sharpenPasses = 0;
+    m_sharpenStep = 2;
+    m_sharpenTotal = 0;
+    sharpenShaders(mode, 0, !m_tv, &m_sharpenTotal);
     // A list, so no separator (":" or ";" by system) gets in the way.
-    setStrings(m_core->mpv, "glsl-shaders", sharpenShaders(mode));
+    setStrings(m_core->mpv, "glsl-shaders", {});
+    m_core->draws = 0;
+    m_core->slowestDraw = 0;
+    m_core->sharpening = m_sharpenTotal > 0;
+    m_sharpenSince.start();
+    if (!m_sharpenTimer) {
+        m_sharpenTimer = new QTimer(this);
+        m_sharpenTimer->setInterval(40);
+        connect(m_sharpenTimer, &QTimer::timeout, this, &MpvPlayer::sharpenMore);
+    }
+    if (m_sharpenTotal > 0)
+        m_sharpenTimer->start();
+    else
+        m_sharpenTimer->stop();
+#else
+    Q_UNUSED(fresh)
+#endif
+}
+
+void MpvPlayer::sharpenMore() {
+#ifdef SCANCORE_HAVE_MPV
+    const int draws = m_core->draws, slowest = m_core->slowestDraw;
+    const auto since = m_sharpenSince.elapsed();
+    // Until this step is on the screen (a paused video draws only once), and
+    // then as long a rest as it took.
+    if (!draws || (draws < 3 && since < 150) || since < 2 * slowest)
+        return;
+    const bool last = m_sharpenPasses >= m_sharpenTotal;
+    if (slowest > 100)
+        m_sharpenStep = std::max(1, m_sharpenStep / 2);
+    else if (slowest < 40)
+        m_sharpenStep *= 4;
+    m_sharpenPasses = std::min(m_sharpenPasses + m_sharpenStep, m_sharpenTotal);
+    setStrings(m_core->mpv, "glsl-shaders", sharpenShaders(m_sharpen, last ? -1 : m_sharpenPasses, !m_tv, nullptr));
+    m_core->draws = 0;
+    m_core->slowestDraw = 0;
+    m_sharpenSince.restart();
+    if (last) {
+        m_sharpenTimer->stop();
+        m_core->sharpening = false;
+    }
 #endif
 }
 

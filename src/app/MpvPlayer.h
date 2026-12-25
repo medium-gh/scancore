@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QElapsedTimer>
 #include <QQuickFramebufferObject>
 #include <QVariantList>
 #include <QVariantMap>
@@ -7,6 +8,8 @@
 #include "core/Task.h"
 
 #include <memory>
+
+class QTimer;
 
 namespace sc {
 
@@ -229,7 +232,14 @@ private:
     void fileLoaded();
     void selectExternalAudio(const QVariantList &tracks);
     // Anime4K's shaders for the look's "sharpen".
-    void applySharpen();
+    void applySharpen(bool fresh = false);
+    void sharpenMore();
+    QString m_sharpen;
+    int m_sharpenPasses = 0;
+    int m_sharpenTotal = 0;
+    int m_sharpenStep = 2;
+    QElapsedTimer m_sharpenSince;
+    QTimer *m_sharpenTimer = nullptr;
     void setError(const QString &error);
     // The variant for preferredHeight, once a new file's tracks are known.
     void pickVariant();

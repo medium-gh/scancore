@@ -2,10 +2,13 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Scancore
 
-// Thin overlay scrollbar that widens on hover.
+// Thin overlay scrollbar that widens on hover. On phones and tablets it only
+// shows where the list is, unless a mouse is on it: a swipe that starts at the
+// edge scrolls, as in other apps, and does not jump.
 ScrollBar {
     id: bar
     hoverEnabled: true
+    interactive: !App.mobile || hovered
     minimumSize: 0.06
     implicitWidth: hovered || pressed ? 10 : 6
     padding: 2

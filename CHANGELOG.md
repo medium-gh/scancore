@@ -2,6 +2,19 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 4.1.1 — 2026-12-25
+
+Scrolling is redone on phones and tablets, videos with sharpening no longer stop the app while they open, and the player can change speed in steps of 0.05.
+
+- **Scrolling.** Every list on phones and tablets now glides the way the phone’s other apps do: it follows the finger from the start, moves on without a pause when you let go, and slows down softly instead of stopping short. On screens faster than 60 Hz it runs at the screen’s own pace. A swipe up or down that starts on a row of covers scrolls the page, not the row.
+- **Comic pages.** Wide pages, as on a phone held sideways, are made ready before they come into view, so the strip no longer catches on them.
+- **Bars in the comic reader.** The scroll bar and the page bar no longer jump when you brush them while scrolling. Rest a finger on them for a moment, then drag. A list’s own bar only shows where you are on phones and tablets.
+- **Speed.** Turn on Steps of 0.05 under Speed in the player, and it goes up and down by 0.05, with the keyboard too.
+- **Sharpening.** With Anime4K on, opening a video or going full screen could stop SCANCORE for several seconds, up to 18 on a computer with Best. It now comes on in small steps while the video plays, and computers keep what they prepared for the next video.
+- **Comic strip.** When a page above the one you read loads during a swipe, what you read stays where it is.
+- **Covers.** A cover of your own is only replaced once the new one is saved, so a full disk no longer loses it.
+- **Reports.** On Android 12 and later, a report about SCANCORE closing by itself also has what Android recorded about it, and which part of the app was at work. A report about a video that froze says how the video was decoded.
+
 ## 4.1.0 — 2026-12-25
 
 The music update: sign in to YouTube Music, keep songs for offline, watch their videos and follow the lyrics word by word. And the seasons of a show can be combined into one.

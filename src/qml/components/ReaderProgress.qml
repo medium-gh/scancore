@@ -33,6 +33,10 @@ Item {
     property real insetBottom: 0
     // A page tapped or dragged to.
     signal picked(int index)
+    // A finger moves it at once (the controls are up), or only after a short
+    // hold: it lies where thumbs scroll.
+    property bool ready: true
+    readonly property alias held: hold.held
 
     readonly property bool horizontal: edge === "bottom"
     readonly property bool floating: look === "floating"
@@ -176,7 +180,20 @@ Item {
         y: bar.horizontal ? track.y - implicitHeight - 4 : track.y + track.height * bar.done - implicitHeight / 2
     }
 
+    HoldSlide {
+        id: hold
+        enabled: bar.interactive && bar.count > 0 && !bar.ready
+        anchors.fill: area
+        onGrabbed: (x, y) => area.pick(bar.horizontal ? x : y)
+        onSlid: (x, y) => area.pick(bar.horizontal ? x : y)
+        onDropped: (kept) => {
+            const index = bar.preview
+            bar.preview = -1
+            if (kept && index >= 0) bar.picked(index)
+        }
+    }
     MouseArea {
+        id: area
         enabled: bar.interactive && bar.count > 0
         // Wider than what it paints, so it is easy to hit.
         readonly property real reach: track.across + track.off + bar.thickness + 6
@@ -197,6 +214,10 @@ Item {
             bar.preview = Math.max(0, Math.min(bar.count - 1, Math.floor(along / Math.max(1, bar.length) * bar.count)))
         }
         onPressed: (mouse) => {
+            if (!bar.ready && mouse.source !== Qt.MouseEventNotSynthesized) {
+                mouse.accepted = false
+                return
+            }
             settled = bar.horizontal || mouse.source === Qt.MouseEventNotSynthesized
             aside = false
             from = Qt.point(mouse.x, mouse.y)

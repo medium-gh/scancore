@@ -8524,6 +8524,10 @@
             <translation>속도</translation>
         </message>
         <message>
+            <source>Steps of 0.05</source>
+            <translation>0.05 단위</translation>
+        </message>
+        <message>
             <source>Normal</source>
             <translation>보통</translation>
         </message>

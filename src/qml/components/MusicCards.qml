@@ -26,7 +26,6 @@ ListView {
     flickDeceleration: Motion.flickDeceleration
     clip: true
     model: items
-    Glide { flick: cards }
 
     delegate: AbstractButton {
         id: card

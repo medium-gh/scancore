@@ -24,7 +24,6 @@ Item {
             property var heights: ({})
             property real highest: 0
             onVerticalVelocityChanged: highest = Math.max(highest, Math.abs(verticalVelocity))
-            Glide { flick: view; addsUp: false }
             model: 60
             delegate: Rectangle {
                 id: row
@@ -44,9 +43,9 @@ Item {
         name: "HeldRow"
         when: windowShown
 
-        function make() {
+        function make(from) {
             const view = createTemporaryObject(strip, root)
-            view.contentY = 3100
+            view.contentY = from || 3100
             waitForRendering(view)
             return view
         }
@@ -57,11 +56,16 @@ Item {
                 { tag: "further up", row: 6, height: 1500 },
                 { tag: "shorter", row: 8, height: 90 },
                 { tag: "partly on screen", row: 10, height: 900 },
-                { tag: "first one made", row: -1, height: 1500 }
+                { tag: "first one made", row: -1, height: 1500 },
+                // Also the list's current row, which it moves twice.
+                { tag: "first page", row: 0, height: 1500, from: 1500 },
+                { tag: "first page, shorter", row: 0, height: 90, from: 1500 },
+                { tag: "second page", row: 1, height: 1500, from: 1500 }
             ]
         }
         function test_rowsAboveStayPut(data) {
-            const view = make()
+            const view = make(data.from)
+            tryVerify(() => view.itemAtIndex(11))
             let row = data.row
             if (row < 0) { row = 9; while (row > 0 && view.itemAtIndex(row - 1)) --row }
             const before = view.at(11), y = view.contentY
@@ -69,9 +73,11 @@ Item {
             waitForRendering(view)
             fuzzyCompare(view.at(11), before, 0.5)
             compare(view.contentY, y)
-            compare(view.itemAtIndex(row).height, data.height)
+            // (One moved far enough away may be let go of.)
+            if (view.itemAtIndex(row)) compare(view.itemAtIndex(row).height, data.height)
+            while (!view.itemAtIndex(row)) ++row
             // The rows still touch.
-            for (let i = row; i < 12; ++i) fuzzyCompare(view.itemAtIndex(i + 1).y, view.itemAtIndex(i).y + view.itemAtIndex(i).height, 0.5)
+            for (let i = row; i < 11; ++i) fuzzyCompare(view.itemAtIndex(i + 1).y, view.itemAtIndex(i).y + view.itemAtIndex(i).height, 0.5)
         }
 
         function test_severalAtOnce() {
@@ -141,16 +147,18 @@ Item {
         // A glide goes on through a page loading above.
         function test_duringAGlide() {
             const view = make()
+            // Below the screen, where rows are made in the time left over.
+            tryVerify(() => view.itemAtIndex(14))
             view.flick(0, -3000)
             wait(80)
             verify(view.flicking)
-            const speed = view.verticalVelocity
-            const at = view.at(14)
+            const speed = view.verticalVelocity, y = view.itemAtIndex(14).y
             view.load(8, 2600)
             wait(32)
             verify(view.flicking, "still gliding")
             verify(view.verticalVelocity > speed * 0.6, view.verticalVelocity + " after " + speed)
-            verify(view.itemAtIndex(14) && at - view.at(14) < 400)
+            // Only the glide moves the page, however slow the machine.
+            fuzzyCompare(view.itemAtIndex(14).y, y, 0.5)
             tryCompare(view, "moving", false, 8000)
         }
     }

@@ -33,6 +33,7 @@
 #include <QUuid>
 #include <QTimer>
 #include <QRegularExpression>
+#include <QSaveFile>
 #include <QSet>
 #include <QJsonObject>
 #include <QLocale>
@@ -1798,11 +1799,15 @@ bool Library::setCoverFile(const QString &seriesId, const QString &url) {
     if (format.isEmpty() || !reader.canRead())
         return false;
     QDir().mkpath(coversDir());
-    removeCoverFiles(seriesId);
-    QFile out(QStringLiteral("%1/%2-%3.%4").arg(coversDir(), coverStem(seriesId)).arg(QDateTime::currentMSecsSinceEpoch()).arg(QString::fromLatin1(format)));
-    if (!out.open(QIODevice::WriteOnly) || out.write(data) != data.size())
+    // The cover it has now goes only once the new one is safely written.
+    const auto before = QDir(coversDir()).entryList({coverStem(seriesId) + QStringLiteral("-*")}, QDir::Files);
+    const auto name = QStringLiteral("%1-%2.%3").arg(coverStem(seriesId)).arg(QDateTime::currentMSecsSinceEpoch()).arg(QString::fromLatin1(format));
+    QSaveFile out(coversDir() + QLatin1Char('/') + name);
+    if (!out.open(QIODevice::WriteOnly) || out.write(data) != data.size() || !out.commit())
         return false;
-    out.close();
+    for (const auto &old : before)
+        if (old != name)
+            QDir(coversDir()).remove(old);
     notifyChanged();
     return true;
 }

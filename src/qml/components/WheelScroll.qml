@@ -5,10 +5,10 @@ import Scancore
 // the same on every system. Wheels move in eased steps; touchpads (pixel
 // deltas) move 2.5 times the fingers' travel, as GTK 4 does (browsers scale
 // them up too; 1:1 felt slow), and glide on when the fingers lift. Both
-// scale with Settings → Interface → Scroll speed. Touch screens fling as
-// Android's lists do (Glide). Which device Qt reports is not trusted: on Wayland and with some
-// mice a wheel arrives as a touchpad (or neither), and Qt's own Flickable
-// wheel handling then moves a few pixels per notch.
+// scale with Settings → Interface → Scroll speed. (Touch: Touch.cpp.) Which
+// device Qt reports is not trusted: on Wayland and with some mice a wheel
+// arrives as a touchpad (or neither), and Qt's own Flickable wheel handling
+// then moves a few pixels per notch.
 WheelHandler {
     id: handler
     // Declared inside a Flickable (or ListView), a handler lands on its
@@ -33,8 +33,6 @@ WheelHandler {
     // What was left of a touchpad glide that new scrolling stopped, to add
     // to the next one (GTK 4 accumulates the same way, up to 6 times).
     property real carried: 0
-
-    property Glide glide: Glide { flick: handler.flick }
 
     acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
     // A WheelHandler keeps every event it is offered (accepted = false in

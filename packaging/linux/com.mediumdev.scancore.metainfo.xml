@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="4.1.1" date="2026-12-25">
+      <description>
+        <p>Scrolling feels natural on phones and tablets, videos with sharpening no longer stop the app while they open, the player can change speed in steps of 0.05, pages in the comic strip stay where they are while others load, the bars in the comic reader no longer jump by accident, and crash reports say more.</p>
+      </description>
+    </release>
     <release version="4.1.0" date="2026-12-25">
       <description>
         <p>Sign in to YouTube Music for your own Home and library, songs kept for offline, music videos, lyrics word by word, sound settings, playlists by link, and seasons of a show combined into one.</p>

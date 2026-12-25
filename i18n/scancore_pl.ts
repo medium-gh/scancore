@@ -8526,6 +8526,10 @@
             <translation>Prędkość</translation>
         </message>
         <message>
+            <source>Steps of 0.05</source>
+            <translation>Kroki co 0,05</translation>
+        </message>
+        <message>
             <source>Normal</source>
             <translation>Normalny</translation>
         </message>

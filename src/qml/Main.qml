@@ -825,9 +825,9 @@ ApplicationWindow {
         }
         // `unit`: that chapter or episode (its key) rather than the place kept.
         function resume(entry, unit) {
-            const start = { summary: entry, autoResume: true, startKey: unit || "" }, props = Object.assign({ url: entry.sourceUrl }, start)
+            const start = { summary: entry, autoResume: true, startKey: unit || "" }, props = Object.assign({ url: entry.sourceUrl || "" }, start)
             if (entry.media === "anime" && Router.extensionAnime(entry.source)) {
-                push("pages/AnimeDetails.qml", Object.assign({ sourceUrl: entry.sourceUrl }, start))
+                push("pages/AnimeDetails.qml", Object.assign({ sourceUrl: entry.sourceUrl || "" }, start))
             } else if (entry.media === "anime") {
                 push("pages/AnimeDetails.qml", Object.assign({ anilistId: Router.anilistIdOf(entry) }, start))
             } else if (entry.media === "novel") {

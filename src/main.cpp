@@ -689,6 +689,12 @@ int main(int argc, char *argv[]) {
     QtWebView::initialize();
 #endif
 #ifdef SCANCORE_PHONE
+    // Animations by the clock. Qt moves them a fixed step a frame, for the
+    // screen's rate as the app starts: phones that start apps at 60 Hz and
+    // go to 120 when asked (App: highRefresh), or change it as they please,
+    // then ran every glide at twice its speed, or at 60 steps a second.
+    if (!qEnvironmentVariableIsSet("QSG_USE_SIMPLE_ANIMATION_DRIVER"))
+        qputenv("QSG_USE_SIMPLE_ANIMATION_DRIVER", "1");
 #ifdef Q_OS_ANDROID
     sc::platform::scaleForTv();
 #endif

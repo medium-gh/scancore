@@ -8524,6 +8524,10 @@
             <translation>Hız</translation>
         </message>
         <message>
+            <source>Steps of 0.05</source>
+            <translation>0,05'lik adımlar</translation>
+        </message>
+        <message>
             <source>Normal</source>
             <translation>Normal</translation>
         </message>

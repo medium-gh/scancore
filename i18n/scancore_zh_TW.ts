@@ -8524,6 +8524,10 @@
             <translation>速度</translation>
         </message>
         <message>
+            <source>Steps of 0.05</source>
+            <translation>以 0.05 為級距</translation>
+        </message>
+        <message>
             <source>Normal</source>
             <translation>正常</translation>
         </message>

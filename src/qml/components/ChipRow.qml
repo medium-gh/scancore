@@ -7,7 +7,6 @@ import Scancore
 Flickable {
     id: root
     maximumFlickVelocity: Motion.flickVelocity
-    Glide { flick: root }
     flickDeceleration: Motion.flickDeceleration
     default property alias chips: flow.data
     property real padding: Theme.gutter

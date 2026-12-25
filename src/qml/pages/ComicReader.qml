@@ -1178,6 +1178,7 @@ Rectangle {
         flickableDirection: reader.stripZoomed ? Flickable.HorizontalAndVerticalFlick : Flickable.VerticalFlick
         visible: reader.mode === "strip"
         interactive: !reader.magnifying && !stripPinch.active
+        enabled: !reader.barHeld
         transform: [
             Scale {
                 xScale: reader.stripZoom
@@ -1199,10 +1200,16 @@ Rectangle {
             }
         ]
         model: stripModel
+        // No current row: the list would keep the first page for good, and
+        // move the strip twice for it when it loads (see HeldRow).
+        currentIndex: -1
         cacheBuffer: reader.preloadProfile === "low" ? Math.round(height * 0.75) : Math.max(2400, height * reader.aheadPages)
         boundsBehavior: Flickable.StopAtBounds
         maximumFlickVelocity: Motion.flickVelocity
         flickDeceleration: Motion.flickDeceleration
+        // Swipes in a row go no faster (Touch.cpp): right for a long list, not
+        // for pages being read (#68: past a page, or a whole chapter).
+        readonly property bool flingsAddUp: false
         spacing: reader.gap
         reuseItems: false
 
@@ -1233,7 +1240,6 @@ Rectangle {
         WheelScroll {
             id: stripWheel
             wheelStep: 180
-            glide.addsUp: false
         }
         Connections {
             target: stripWheel
@@ -1245,6 +1251,7 @@ Rectangle {
         // touches before anything behind it.
         TapHandler {
             onSingleTapped: (point) => {
+                if (reader.barHeld) return
                 if (pageText.opened) { pageText.tap(point.scenePosition.x, point.scenePosition.y); return }
                 let run = null
                 if (reader.stripTaps) {
@@ -1268,6 +1275,7 @@ Rectangle {
                 }
             }
             onLongPressed: {
+                if (reader.barHeld) return
                 if (pageText.opened) { pageText.tap(point.scenePosition.x, point.scenePosition.y); return }
                 const p = reader.plainPoint(strip, point.scenePosition.x, point.scenePosition.y)
                 if (reader.longPressZoom && !reader.stripZoomed) reader.startMagnifier(strip, p.x, p.y)
@@ -1482,7 +1490,9 @@ Rectangle {
     // The strip's scroll bar, placed by page (the row on screen and how far
     // through it) rather than by the list's height, which ListView guesses
     // from the pages made so far and which jumps as pages of other heights
-    // load. Drag it to go to a page.
+    // load. Drag it to go to a page: with a finger once it has rested on
+    // the bar itself (HoldSlide), as swipes start along this edge too.
+    readonly property bool barHeld: stripHold.held || railBar.held
     Item {
         id: stripBar
         readonly property int rows: stripModel.count
@@ -1494,7 +1504,10 @@ Rectangle {
             const within = item ? Math.min(1, Math.max(0, (y - item.y) / Math.max(1, item.height))) : 0
             return row < 0 ? (strip.atYEnd ? 1 : 0) : Math.min(1, (row + within) / rows)
         }
-        readonly property bool shown: drag.pressed || drag.containsMouse || reader.controlsShown || strip.moving || stripWheel.ease.running
+        // (Long enough after a swipe for a finger to find it.)
+        Timer { id: stripRest; interval: 1200 }
+        Connections { target: strip; enabled: App.mobile; function onMovementEnded() { stripRest.restart() } }
+        readonly property bool shown: drag.pressed || drag.containsMouse || stripHold.touching || stripRest.running || reader.controlsShown || strip.moving || stripWheel.ease.running
         visible: reader.mode === "strip" && rows > 1
         // The reader's edge: the strip itself is smaller by its zoom.
         anchors.right: parent.right
@@ -1502,14 +1515,15 @@ Rectangle {
         anchors.bottom: parent.bottom
         width: 16
         Rectangle {
+            id: stripThumb
             readonly property real length: Math.max(32, stripBar.height * Math.min(0.5, 2 / Math.max(1, stripBar.rows)))
             anchors.right: parent.right
             anchors.rightMargin: 2
-            width: drag.pressed || drag.containsMouse ? 10 : 6
+            width: drag.pressed || drag.containsMouse || stripHold.held ? 10 : 6
             height: length
             y: (stripBar.height - length) * stripBar.progress
             radius: width / 2
-            color: drag.pressed ? Theme.textMuted : Theme.alpha(Theme.text, drag.containsMouse ? 0.35 : 0.2)
+            color: drag.pressed || stripHold.held ? Theme.textMuted : Theme.alpha(Theme.text, drag.containsMouse ? 0.35 : 0.2)
             opacity: stripBar.shown ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Motion.slow } }
             Behavior on width { NumberAnimation { duration: Motion.fast } }
@@ -1520,13 +1534,37 @@ Rectangle {
             enabled: stripBar.shown
             hoverEnabled: true
             preventStealing: true
-            function go(y) {
-                const row = Math.max(0, Math.min(stripBar.rows - 1, Math.floor(y / Math.max(1, height) * stripBar.rows)))
+            function go(y) { goTo(Math.max(0, Math.min(stripBar.rows - 1, Math.floor(y / Math.max(1, height) * stripBar.rows)))) }
+            function goTo(row) {
                 reader.resumeRow = -1
                 strip.positionViewAtIndex(row, ListView.Beginning)
             }
-            onPressed: (mouse) => go(mouse.y)
+            onPressed: (mouse) => {
+                if (mouse.source === Qt.MouseEventNotSynthesized) go(mouse.y)
+                else mouse.accepted = false
+            }
             onPositionChanged: (mouse) => { if (pressed) go(mouse.y) }
+        }
+        HoldSlide {
+            id: stripHold
+            enabled: stripBar.shown && stripBar.visible
+            anchors.right: parent.right
+            width: 28
+            y: stripThumb.y - 8
+            height: stripThumb.length + 16
+            // From where it is: taking hold moves nothing yet.
+            property real start: 0
+            property int from: 0
+            onGrabbed: (x, y) => {
+                start = mapToItem(stripBar, 0, y).y
+                from = at = Math.min(stripBar.rows - 1, Math.floor(stripBar.progress * stripBar.rows))
+            }
+            onSlid: (x, y) => {
+                const by = (mapToItem(stripBar, 0, y).y - start) / Math.max(1, stripBar.height - stripThumb.length) * stripBar.rows
+                const row = Math.max(0, Math.min(stripBar.rows - 1, Math.round(from + by)))
+                if (row !== at) { at = row; drag.goTo(row) }
+            }
+            property int at: 0
         }
     }
 
@@ -1548,6 +1586,7 @@ Rectangle {
         // would show there.)
         clip: reader.width < (reader.Window.window?.width ?? 0) - 1
         visible: reader.mode === "paged"
+        enabled: !reader.barHeld
         // The first page of the pages shown.
         property int page: 0
         property int direction: 1
@@ -2248,6 +2287,8 @@ Rectangle {
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: Motion.normal } }
         ReaderProgress {
+            id: railBar
+            ready: reader.controlsShown
             anchors.fill: parent
             inset: reader.insetTop
             insetBottom: reader.insetBottom

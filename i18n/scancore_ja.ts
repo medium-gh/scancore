@@ -8524,6 +8524,10 @@
             <translation>速度</translation>
         </message>
         <message>
+            <source>Steps of 0.05</source>
+            <translation>0.05刻み</translation>
+        </message>
+        <message>
             <source>Normal</source>
             <translation>標準</translation>
         </message>

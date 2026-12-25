@@ -127,9 +127,9 @@ Item {
             if (!test.destination) {
                 test.destination = hero.target
                 test.destination.source = ""
-                test.decodeWidth = proxy.textureImage.sourceSize.width
+                test.decodeWidth = proxy.borrowedImage.sourceSize.width
             }
-            if (test.decodeWidth !== proxy.textureImage.sourceSize.width)
+            if (test.decodeWidth !== proxy.borrowedImage.sourceSize.width)
                 return test.fail("decode size changed during animation")
             if (hero.landed && !test.released) {
                 test.released = true
