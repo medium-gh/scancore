@@ -851,8 +851,9 @@ Rectangle {
     readonly property bool keepScreenOn: App.settings.readerKeepAwake !== false && Qt.application.state === Qt.ApplicationActive
     onKeepScreenOnChanged: App.keepAwake("reader", keepScreenOn)
 
-    // On its side while reading (a phone or tablet), however it is held.
-    readonly property bool turns: App.mobile && !App.tv
+    // On its side while reading, however it is held. A foldable's screen
+    // follows it only while folded.
+    readonly property bool turns: { App.dependOn(width); return App.mobile && !App.tv && App.canTurn() }
     readonly property bool sideways: turns && opt("readerLandscape", false) === true
     readonly property bool turned: sideways && visible
     onTurnedChanged: App.setOrientation(turned ? "landscape" : "")

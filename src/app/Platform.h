@@ -154,6 +154,9 @@ QImage decodeImage(const QByteArray &data);
 // phone is held upright) or "" (the system's rotation setting).
 // False when nothing turns this screen (a computer; iOS before 16).
 bool setOrientation(const QString &mode);
+// Whether this screen follows such a wish: large ones ignore it from Android
+// 16 on, and so does an iPad.
+bool canTurn();
 // The player's swipes (Android; elsewhere brightness() is -1 and nothing
 // changes): the window's brightness 0-1 (below 0: the system's again) and
 // the media volume 0-1.

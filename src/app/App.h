@@ -185,6 +185,7 @@ public:
     Q_INVOKABLE bool closeWebPlayerMenu() const;
     // False when nothing turns this screen (a computer; iOS before 16).
     Q_INVOKABLE bool setOrientation(const QString &mode) const;
+    Q_INVOKABLE bool canTurn() const;
     // The player's swipes on phones (see platform::brightness).
     Q_INVOKABLE double screenBrightness() const;
     Q_INVOKABLE void setScreenBrightness(double level) const;

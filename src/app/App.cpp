@@ -1181,6 +1181,7 @@ void App::prepareWebPlayer() const { platform::prepareWebPlayer(); }
 bool App::closeWebPlayerMenu() const { return platform::closeWebPlayerMenu(); }
 
 bool App::setOrientation(const QString &mode) const { return platform::setOrientation(mode); }
+bool App::canTurn() const { return platform::canTurn(); }
 
 void App::setBarIcons(bool darkScreen) const { platform::setBarIcons(darkScreen); }
 void App::setSystemBars(bool shown) const { platform::setSystemBars(shown); }

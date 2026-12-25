@@ -38,6 +38,7 @@
 #endif
 #ifdef Q_OS_IOS
 #include <QCoreApplication>
+#include <QElapsedTimer>
 #include <QGuiApplication>
 
 #include <objc/message.h>
@@ -775,9 +776,27 @@ bool setOrientation(const QString &mode) {
     const auto scene = scenes ? call(scenes, sel_registerName("anyObject")) : nullptr;
     if (!scene)
         return false;
+    // It turns once, and a wish that already holds changes nothing: a screen
+    // that was upright before is asked to be so again, or it would stay on
+    // its side.
+    static bool asked = false, upright = false, before = false;
+    static QElapsedTimer freed;
+    const bool landscape = mode == QLatin1String("landscape");
+    if (landscape && !asked) {
+        const auto now = reinterpret_cast<long (*)(id, SEL)>(objc_msgSend)(scene, sel_registerName("interfaceOrientation"));
+        // Upright or upside down; or one page closes as the next opens, and
+        // the screen is still on its way back.
+        upright = now == 1 || now == 2 || (before && freed.isValid() && freed.elapsed() < 2000);
+    }
     // UIInterfaceOrientationMask: on its side either way, upright, or any
     // but upside down.
-    const unsigned long mask = mode == QLatin1String("landscape") ? 24 : mode == QLatin1String("portrait") ? 2 : 26;
+    const unsigned long mask = landscape ? 24 : (upright || mode == QLatin1String("portrait")) ? 2 : 26;
+    if (mode.isEmpty()) {
+        before = upright;
+        freed.start();
+    }
+    asked = landscape;
+    upright = upright && landscape;
     const auto wish = reinterpret_cast<id (*)(id, SEL, unsigned long)>(objc_msgSend)(
         call(type, sel_registerName("alloc")), sel_registerName("initWithInterfaceOrientations:"), mask);
     reinterpret_cast<void (*)(id, SEL, id, id)>(objc_msgSend)(scene, sel_registerName("requestGeometryUpdateWithPreferences:errorHandler:"), wish,
@@ -786,6 +805,24 @@ bool setOrientation(const QString &mode) {
     return true;
 #else
     Q_UNUSED(mode)
+    return false;
+#endif
+}
+
+bool canTurn() {
+#if defined(Q_OS_ANDROID)
+    if (QNativeInterface::QAndroidApplication::sdkVersion() < 36)
+        return true;
+    const auto configuration = QJniObject(QNativeInterface::QAndroidApplication::context())
+                                   .callObjectMethod("getResources", "()Landroid/content/res/Resources;")
+                                   .callObjectMethod("getConfiguration", "()Landroid/content/res/Configuration;");
+    return !configuration.isValid() || configuration.getField<jint>("smallestScreenWidthDp") < 600;
+#elif defined(Q_OS_IOS)
+    const auto device = reinterpret_cast<id (*)(id, SEL)>(objc_msgSend)(reinterpret_cast<id>(objc_getClass("UIDevice")),
+                                                                      sel_registerName("currentDevice"));
+    // UIUserInterfaceIdiomPhone is 0.
+    return device && reinterpret_cast<long (*)(id, SEL)>(objc_msgSend)(device, sel_registerName("userInterfaceIdiom")) == 0;
+#else
     return false;
 #endif
 }

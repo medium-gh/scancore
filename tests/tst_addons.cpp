@@ -116,7 +116,9 @@ class Addons : public QObject {
         }
         if (path.startsWith(QLatin1String("/subtitles/"))) {
             // A request that was given up stops waiting, as a real one does.
-            for (int waited = 0; waited < wait; waited += 20) {
+            // (By the clock: a busy Mac stretches a nap of 20 ms to 110.)
+            QElapsedTimer clock;
+            for (clock.start(); clock.elapsed() < wait;) {
                 if (const auto flag = CancelScope::current(); flag && flag->load())
                     throw Error(QStringLiteral("Cancelled"), 499);
                 QThread::msleep(20);

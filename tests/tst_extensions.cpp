@@ -614,7 +614,7 @@ private slots:
         QVERIFY(Manager::refresh(QStringLiteral("https://repo.test/mihon/repo.json")));
         QCOMPARE(Manager::available(Kind::Mihon).size(), 5);
 
-        // A copy without any (made before 4.1.1), restored on this device.
+        // A copy without any (made before 4.2.0), restored on this device.
         for (const auto &table : {"ext_repos", "ext_installed", "ext_trust", "ext_sources"})
             Database::exec(QStringLiteral("DELETE FROM %1").arg(QLatin1String(table)));
         Database::exec(QStringLiteral("INSERT INTO ext_sources(key, enabled) VALUES('mihon:12', 1)"));

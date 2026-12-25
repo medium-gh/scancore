@@ -7,9 +7,9 @@ Downloads for the current version are listed on the [releases page](https://gith
 Shows get a watch order, titles and sources are easy to put right after a move to another device, the readers remember ways of reading, and the player shows the buttons you choose.
 
 - **Watch Order.** A new tab on shows that belong to a series: its seasons, films, OVAs and specials in the order to watch them, with what you have seen, what comes next and what can be skipped. Where the story runs in another order than the releases, you can switch. It is there for combined seasons, shows from your sources and films too, on TV as well, and without a connection once it was opened.
-- **Sources that are missing.** After restoring a backup, titles stay on their own source. One whose extension is not installed here says so and offers to install it, on the title’s page, in Library health and in Settings → Sources.
+- **Sources that are missing.** After restoring a backup, titles stay on their own source, and extensions you had trusted are installed again by themselves. Where one is still missing, the title’s page offers it, and so does Settings → Sources for comics and novels.
 - **Moving many titles.** Those that were not found or did not move can be tried again together, and each can get another match.
-- **Reading held sideways.** The comic and the novel reader can turn to landscape by themselves on phones and tablets, whatever the phone is set to.
+- **Reading held sideways.** The comic and the novel reader can turn to landscape by themselves on phones, whatever the phone is set to.
 - **Ways of reading.** Save how a comic or novel reads under a name, such as strip or pages, width, colours and text, and pick it for one title or for all manga, manhwa or webtoons.
 - **Sorting.** Each list in Library keeps its own order, on phones, computers and TV. A list you never changed follows the general one.
 - **Player buttons.** Choose which buttons the player shows and in which order, under Settings → Shows, with a way back to the usual ones.
