@@ -245,6 +245,7 @@ private:
     void pickVariant();
     // The file's own subtitle tracks for subtitleChoice, once they are known.
     void pickSubtitle();
+    void addLateSubtitles();
     void pickSecondSubtitle();
     void addOwnSubtitle();
     // Which of a video's subtitle files fits subtitleChoice (-1: off).
@@ -263,6 +264,9 @@ private:
     bool m_variantPending = false;
     QString m_subtitleChoice;
     bool m_subtitlePending = false;
+    // The add-ons' subtitles this video has, and whether the viewer picked.
+    QStringList m_lateSubtitles;
+    bool m_subtitleByHand = false;
     QString m_ownSubtitle;
     QString m_secondSubtitle;
     bool m_secondPending = false;

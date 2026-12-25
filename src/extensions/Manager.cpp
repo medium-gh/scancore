@@ -15,6 +15,7 @@
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QHash>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -23,6 +24,8 @@
 #include <QReadWriteLock>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QSqlDatabase>
+#include <QSqlQuery>
 #include <QVersionNumber>
 #include <QSet>
 #include <QUrlQuery>
@@ -108,6 +111,16 @@ QByteArray compact(const QJsonValue &value) {
                            : QJsonDocument(value.toObject()).toJson(QJsonDocument::Compact);
 }
 
+// Where an extension's file is on this device: a list that came from
+// another one (or, on an iPhone, from before an update) names a folder that
+// is not there.
+QString here(const QString &path, const Package &package) {
+    if (g_storage.isEmpty() || path.startsWith(g_storage + QLatin1Char('/')))
+        return path;
+    const auto own = QStringLiteral("%1/%2/%3/%4").arg(g_storage, kindName(package.kind), package.pkg, QFileInfo(path).fileName());
+    return QFile::exists(path) || !QFile::exists(own) ? path : own;
+}
+
 // Registry startup needs repository trust metadata but not the often large
 // catalogue of available downloads. Callers hold the write lock.
 void ensureMetadata() {
@@ -141,7 +154,7 @@ void ensureMetadata() {
         i.package = Package::fromJson(QJsonDocument::fromJson(r.value("package").toByteArray()).object());
         i.repoUrl = r.value("repo_url").toString();
         i.signers = r.value("signers").toString().split(QLatin1Char(','), Qt::SkipEmptyParts);
-        i.path = r.value("path").toString();
+        i.path = here(r.value("path").toString(), i.package);
         i.installedAt = r.value("installed_at").toLongLong();
         state.installed.insert(id(i.package.kind, i.package.pkg), i);
     }
@@ -1370,7 +1383,99 @@ QList<Installed> Manager::installTrustedUpdates() {
     return out;
 }
 
+QList<Installed> Manager::restoreMissing() {
+    QList<Installed> gone;
+    for (const auto &i : installed())
+        if (i.trusted && !QFile::exists(i.path))
+            gone.append(i);
+    if (gone.isEmpty())
+        return {};
+    // A list as old as the backup may name files since replaced.
+    for (const auto &repo : repositories())
+        try {
+            refresh(repo.url);
+        } catch (const Error &) {
+            // Kept with the repository as its error.
+        }
+    QList<Installed> out;
+    for (const auto &i : gone) {
+        try {
+            out.append(install(i.package.kind, i.package.pkg));
+        } catch (const Error &) {
+            // Offline, or no longer offered: tried again at the next check.
+        }
+    }
+    return out;
+}
+
+void Manager::copySetup(QSqlDatabase &to) {
+    // A key can be in a link's sign-in or its query.
+    const auto open = [](const QString &link) {
+        const QUrl url(link);
+        return url.userInfo().isEmpty() && !url.hasQuery();
+    };
+    QSqlQuery query(to);
+    const auto put = [&](const QString &sql, const QVariantList &values) {
+        query.prepare(sql);
+        for (const auto &value : values)
+            query.addBindValue(value);
+        if (!query.exec())
+            throw Error(QStringLiteral("Could not copy the extensions."));
+    };
+    for (const auto &value : Database::query(QStringLiteral("SELECT url, kind, info, added_at FROM ext_repos"))) {
+        const auto row = value.toMap();
+        auto info = QJsonDocument::fromJson(row.value("info").toByteArray()).object();
+        // Read whole again, not "unchanged since".
+        info.remove(QStringLiteral("indexCache"));
+        if (!open(row.value("url").toString()) || !open(info.value("listUrl").toString()))
+            continue;
+        put(QStringLiteral("INSERT INTO ext_repos(url, kind, info, added_at) VALUES(?, ?, ?, ?)"),
+            {row.value("url"), row.value("kind"), QString::fromUtf8(compact(info)), row.value("added_at")});
+    }
+    for (const auto &value : Database::query(QStringLiteral(
+             "SELECT kind, pkg, package, repo_url, signers, path, installed_at FROM ext_installed"))) {
+        const auto row = value.toMap();
+        if (!open(row.value("repo_url").toString()))
+            continue;
+        auto package = QJsonDocument::fromJson(row.value("package").toByteArray()).object();
+        for (const auto &key : package.keys())
+            if (const auto text = package.value(key).toString(); text.contains(QLatin1String("://")) && !open(text))
+                package.remove(key);
+        put(QStringLiteral("INSERT INTO ext_installed(kind, pkg, package, repo_url, signers, path, installed_at) VALUES(?, ?, ?, ?, ?, ?, ?)"),
+            {row.value("kind"), row.value("pkg"), QString::fromUtf8(compact(package)), row.value("repo_url"), row.value("signers"), row.value("path"),
+             row.value("installed_at")});
+    }
+    for (const auto &value : Database::query(QStringLiteral("SELECT kind, pkg, version_code, signer FROM ext_trust"))) {
+        const auto row = value.toMap();
+        put(QStringLiteral("INSERT INTO ext_trust(kind, pkg, version_code, signer) VALUES(?, ?, ?, ?)"),
+            {row.value("kind"), row.value("pkg"), row.value("version_code"), row.value("signer")});
+    }
+    for (const auto &value : Database::query(QStringLiteral("SELECT key, enabled FROM ext_sources"))) {
+        const auto row = value.toMap();
+        put(QStringLiteral("INSERT INTO ext_sources(key, enabled) VALUES(?, ?)"), {row.value("key"), row.value("enabled")});
+    }
+}
+
 // ---------------------------------------------------------------- sources
+
+std::optional<OfferedSource> Manager::offered(const QString &sourceKey) {
+    const auto kind = kindFrom(sourceKey.section(QLatin1Char(':'), 0, 0));
+    const auto wanted = sourceKey.section(QLatin1Char(':'), 1);
+    if (!kind || wanted.isEmpty())
+        return std::nullopt;
+    return reading([&](const State &s) -> std::optional<OfferedSource> {
+        std::optional<OfferedSource> best;
+        for (const auto &r : s.repos) {
+            if (r.repo.kind != *kind)
+                continue;
+            for (const auto &p : r.packages)
+                for (const auto &source : p.sources)
+                    if (source.id == wanted && (!best || p.versionCode > best->package.versionCode))
+                        best = OfferedSource{p, source};
+        }
+        return best;
+    });
+}
 
 QList<SourceEntry> Manager::sources(std::optional<Kind> kind) {
     return reading([&](const State &s) {

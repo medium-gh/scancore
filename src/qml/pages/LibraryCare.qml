@@ -41,8 +41,10 @@ Item {
     Timer { id: reloadTimer; interval: 600; onTriggered: page.reload() }
 
     function sourceLabel(row) {
-        return row.media === "novel" ? ((Novels.sources().find(x => x.key === row.source) || {}).label || row.source)
-                                     : Comics.sourceLabel(row.source)
+        const name = row.media === "novel" ? (Novels.sources().find(x => x.key === row.source) || {}).label : Comics.sourceLabel(row.source)
+        if (name && name !== row.source) return name
+        return Extensions.offering(row.source).source
+            || (/^[a-z]+:./.test(row.source) ? qsTranslate("SourcesSettings", "Unknown extension") : row.source)
     }
     function entry(row) {
         return { id: row.id, media: row.media, title: row.title, cover: row.cover || "", source: row.source,
@@ -135,11 +137,11 @@ Item {
                         x: 16
                         y: 14
                         width: parent.width - 32
-                        height: Math.max(sourceTexts.height, moveAll.height)
+                        height: Math.max(sourceTexts.height, sourceActions.height)
                         Column {
                             id: sourceTexts
                             anchors.left: parent.left
-                            anchors.right: moveAll.left
+                            anchors.right: sourceActions.left
                             anchors.rightMargin: 12
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 3
@@ -162,14 +164,25 @@ Item {
                                 font.pixelSize: Theme.textSm
                             }
                         }
-                        ScButton {
-                            id: moveAll
+                        Column {
+                            id: sourceActions
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
-                            variant: "primary"
-                            compact: true
-                            text: qsTr("Move them")
-                            onClicked: page.move(sourceCard.modelData.series)
+                            spacing: 8
+                            InstallSource {
+                                id: installSource
+                                anchors.right: parent.right
+                                variant: "primary"
+                                compact: true
+                                sourceKey: sourceCard.modelData.source
+                            }
+                            ScButton {
+                                anchors.right: parent.right
+                                variant: installSource.visible ? "secondary" : "primary"
+                                compact: true
+                                text: qsTr("Move them")
+                                onClicked: page.move(sourceCard.modelData.series)
+                            }
                         }
                     }
                 }

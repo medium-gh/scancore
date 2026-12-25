@@ -62,6 +62,14 @@ public:
     // {results, hasNextPage}
     Q_INVOKABLE sc::Task *search(const QVariantMap &filters);
     Q_INVOKABLE sc::Task *media(int anilistId);
+    // The order to watch its whole family in (core/WatchOrder.h): {rows:
+    // [cards as search()'s, with `kind`: "" or "side story", "summary", …],
+    // story: [ids in the story's order, when that is another one], whole}.
+    // Kept on the device; the kept one comes first (progressed).
+    Q_INVOKABLE sc::Task *watchOrder(int anilistId);
+    // What the library has of these titles, from AniList or a source: {id:
+    // {id, source, sourceUrl, title, cover, category, saved, done, at}}.
+    Q_INVOKABLE sc::Task *watchedOf(const QVariantList &anilistIds);
     Q_INVOKABLE sc::Task *episodes(int anilistId);
     // The pictures of these episodes ([{id, anilistId, episode}]): {id:
     // address or ""}. Those known here come first (progressed).
@@ -137,6 +145,9 @@ public:
     // (addons::playerEvent); in the background, nothing for other sources.
     Q_INVOKABLE void playerEvent(const QString &source, const QString &episodeUrl, const QString &action, double seconds,
                                  double duration);
+    // Subtitles the reader's add-ons have for the video picked of an add-on's
+    // episode, as they answer (partial results): [{url, lang, addon}].
+    Q_INVOKABLE sc::Task *addonSubtitles(const QString &source, const QString &episodeUrl, const QVariantMap &video);
     // A lazy hoster's videos: [video]
     Q_INVOKABLE sc::Task *hosterVideos(const QString &source, const QString &hosterId);
     // A video's final address, for the one about to play: video

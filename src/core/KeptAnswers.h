@@ -24,6 +24,11 @@ public:
     static bool now() { return s_now; }
     // Some of it is due to be asked for again.
     bool old() const { return m_old; }
+    // Said by work that keeps the age of what it has by itself.
+    static void dated() {
+        if (s_now)
+            s_now->m_old = true;
+    }
 
 private:
     friend std::optional<QByteArray> keptAnswer(const QString &key);

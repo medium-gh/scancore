@@ -664,6 +664,10 @@ void MpvPlayer::setSubtitles(const QVariantList &subtitles) {
         return;
     m_subtitles = subtitles;
     emit subtitlesChanged();
+    // More for the video that plays. (A moment later, as another video's own
+    // come just before its address.)
+    if (m_loaded)
+        QMetaObject::invokeMethod(this, &MpvPlayer::addLateSubtitles, Qt::QueuedConnection);
 }
 
 void MpvPlayer::setAudio(const QVariantList &audio) {
@@ -748,6 +752,8 @@ void MpvPlayer::load() {
     m_variantPending = true;
     m_subtitlePending = true;
     m_secondPending = true;
+    m_lateSubtitles.clear();
+    m_subtitleByHand = false;
     emit positionChanged();
     emit durationChanged();
     emit bufferedChanged();
@@ -846,6 +852,8 @@ void MpvPlayer::load() {
 #endif
 }
 
+static bool ofAddon(const QVariant &subtitle) { return subtitle.toMap().value(QStringLiteral("addon")).toBool(); }
+
 void MpvPlayer::fileLoaded() {
 #ifdef SCANCORE_HAVE_MPV
     if (!m_fileReady || !m_requestedEntry || m_startedEntry != m_requestedEntry || m_loaded)
@@ -855,6 +863,9 @@ void MpvPlayer::fileLoaded() {
     const int shown = !m_ownSubtitle.isEmpty() ? -1 : m_options.contains(QLatin1String("sid")) ? 0 : subtitleIndex();
     for (int i = 0; i < m_subtitles.size(); ++i) {
         const auto t = m_subtitles[i].toMap();
+        // (Those of add-ons once it is known what the video itself has.)
+        if (ofAddon(t))
+            continue;
         const auto lang = t.value("lang").toString();
         command(mpv, {QStringLiteral("sub-add"), opened(t.value("url").toString()), i == shown ? QStringLiteral("select") : QStringLiteral("auto"),
                       lang, lang});
@@ -1044,6 +1055,7 @@ void MpvPlayer::drainEvents() {
                 emit tracksChanged();
                 pickVariant();
                 pickSubtitle();
+                addLateSubtitles();
                 pickSecondSubtitle();
                 break;
             }
@@ -1683,6 +1695,8 @@ void MpvPlayer::setTrack(const QString &type, int id) {
         return;
     if (type == QLatin1String("second"))
         m_secondPending = false;
+    if (type == QLatin1String("sub"))
+        m_subtitleByHand = true;
     if (type == QLatin1String("audio")) {
         m_audioOff = id <= 0;
         m_allowAudioFallback = false;
@@ -1809,6 +1823,8 @@ int MpvPlayer::subtitleIndex() const {
         int best = -1, bestFit = 0;
         for (int i = 0; i < m_subtitles.size(); ++i) {
             const auto t = m_subtitles[i].toMap();
+            if (ofAddon(t))
+                continue;
             const int fit = std::max(subtitleFit(wish, t.value("lang").toString()), subtitleFit(wish, t.value("label").toString()));
             if (fit > bestFit) {
                 best = i;
@@ -1819,13 +1835,52 @@ int MpvPlayer::subtitleIndex() const {
             return best;
     }
     // Nothing like it: the first, as the source lists them.
-    return m_subtitles.isEmpty() ? -1 : 0;
+    const auto first = std::find_if_not(m_subtitles.cbegin(), m_subtitles.cend(), ofAddon);
+    return first == m_subtitles.cend() ? -1 : int(first - m_subtitles.cbegin());
+}
+
+// Subtitles of add-ons, which can come while the video plays already: added
+// beside its own, one of them shown when it is in the language looked for
+// and the video has none in that.
+void MpvPlayer::addLateSubtitles() {
+#ifdef SCANCORE_HAVE_MPV
+    if (!m_loaded || m_loadQueued || m_tracks.isEmpty() || !m_core->mpv)
+        return;
+    QList<QVariantMap> more;
+    for (const auto &value : std::as_const(m_subtitles))
+        if (const auto t = value.toMap(); ofAddon(t) && !m_lateSubtitles.contains(t.value("url").toString()))
+            more.append(t);
+    if (more.isEmpty())
+        return;
+    int shown = -1;
+    const bool open = !m_subtitleByHand && m_ownSubtitle.isEmpty() && m_subtitleChoice != QLatin1String("off") && !m_options.contains(QLatin1String("sid"));
+    const auto has = [this](const QString &wish) {
+        return std::any_of(m_tracks.cbegin(), m_tracks.cend(), [&](const QVariant &value) {
+            const auto t = value.toMap();
+            return t.value("type") == QLatin1String("sub")
+                && (subtitleFit(wish, t.value("title").toString()) > 0 || subtitleFit(wish, t.value("lang").toString()) > 0);
+        });
+    };
+    for (const auto &wish : open ? subtitleWishes(m_subtitleChoice) : QStringList()) {
+        if (shown >= 0 || has(wish))
+            break;
+        const auto it = std::find_if(more.cbegin(), more.cend(), [&](const QVariantMap &t) { return subtitleFit(wish, t.value("lang").toString()) > 0; });
+        if (it != more.cend())
+            shown = int(it - more.cbegin());
+    }
+    for (int i = 0; i < more.size(); ++i) {
+        const auto url = more[i].value("url").toString(), lang = more[i].value("lang").toString();
+        m_lateSubtitles.append(url);
+        command(m_core->mpv, {QStringLiteral("sub-add"), url, i == shown ? QStringLiteral("select") : QStringLiteral("auto"), lang, lang});
+    }
+#endif
 }
 
 void MpvPlayer::pickSubtitle() {
 #ifdef SCANCORE_HAVE_MPV
     // Subtitle files of the source's own are picked as they are added.
-    if (!m_subtitlePending || !m_subtitles.isEmpty() || !m_ownSubtitle.isEmpty() || m_options.contains(QLatin1String("sid")) || !m_core->mpv) {
+    if (!m_subtitlePending || !std::all_of(m_subtitles.cbegin(), m_subtitles.cend(), ofAddon) || !m_ownSubtitle.isEmpty() ||
+        m_options.contains(QLatin1String("sid")) || !m_core->mpv) {
         m_subtitlePending = false;
         return;
     }

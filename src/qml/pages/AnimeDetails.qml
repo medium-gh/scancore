@@ -111,14 +111,44 @@ Item {
     }
     readonly property bool saved: { App.dependOn(page.libraryRevision); return Library.isSaved(seriesId) }
     readonly property var muteEntry: { App.dependOn(page.libraryRevision); return Router.muteEntry(seriesId) }
-    // Episodes, About or Discussion. What each needs is asked for when it is
-    // first opened, and kept.
+    // Episodes, Watch Order, Discussion or About. What each needs is asked
+    // for when it is first opened, and kept.
     property string tab: "episodes"
+    // (A film has no episodes: it opens on what it is about.)
+    readonly property string showing: film && tab !== "order" ? "about" : tab
     property bool aboutSeen: film || tab === "about"
     property bool talkSeen: tab === "talk"
+    property bool orderSeen: tab === "order"
     onTabChanged: {
         if (tab === "about") aboutSeen = true
         else if (tab === "talk") talkSeen = true
+        else if (tab === "order") orderSeen = true
+    }
+    // The show's family in the order to watch it. About leaves out what it has.
+    WatchOrder {
+        id: family
+        anilistId: page.knownId
+        likely: page.media.hasOrder === true
+        wanted: page.orderSeen || (page.aboutSeen && page.tab === "about")
+        revision: page.libraryRevision
+        // A source can have several of them in one list.
+        own: {
+            const out = {}
+            if (wanted) for (const ep of page.episodes) if (page.watched(ep)) out[ep.anilistId || page.knownId] = (out[ep.anilistId || page.knownId] || 0) + 1
+            return out
+        }
+        onThereChanged: if (!there && page.tab === "order") page.tab = "episodes"
+    }
+    // What stands beside it under About: not what Watch Order has.
+    function besideOrder(items) {
+        if (!family.there) return items
+        const ids = {}, names = {}
+        for (const r of family.answer ? family.answer.rows : []) {
+            ids[r.anilistId] = true
+            for (const name of [r.title, r.romaji]) if (name) names[name.toLowerCase()] = true
+        }
+        const its = ["sequel", "prequel", "side story", "parent", "summary", "spin off", "alternative"]
+        return Array.from(items).filter(it => it.anilistId ? !(family.answer ? ids[it.anilistId] : its.indexOf(it.relation) >= 0) : !names[(it.title || "").toLowerCase()])
     }
     // ---------------------------------------------------------- what it lists
 
@@ -384,9 +414,11 @@ Item {
 
     // ------------------------------------------------------------- what else
 
-    readonly property var tabs: film ? [] : [{ key: "episodes", label: qsTr("Episodes"), count: episodes.length }, { key: "about", label: qsTr("About") }]
-        // Reviews and discussions are kept by AniList title.
-        .concat(fromSource && !knownId ? [] : [{ key: "talk", label: qsTr("Discussion"), count: talk.item ? talk.item.count : 0 }])
+    // (Reviews and discussions are kept by AniList title.)
+    readonly property var tabs: [film ? null : { key: "episodes", label: qsTr("Episodes"), count: episodes.length },
+                                 family.there ? { key: "order", label: family.name } : null,
+                                 film || (fromSource && !knownId) ? null : { key: "talk", label: qsTr("Discussion"), count: talk.item ? talk.item.count : 0 },
+                                 { key: "about", label: qsTr("About") }].filter(Boolean)
     readonly property bool tracked: Trackers.anyConnected && Trackers.services.some(s => s.connected && s.media.indexOf(trackMedia) >= 0)
     readonly property string sourceName: {
         App.dependOn(page.providerRevision)
@@ -528,11 +560,11 @@ Item {
         // bar if the reader had scrolled past it, instead of the page jumping
         // back up as the tab's content changes.
         function switchTab(value) {
-            if (value === page.tab) return
+            if (value === page.showing) return
             const at = Math.max(bar.height, tabSlot.y - contentY)
             keepTabs = true
             const order = page.tabs.map(t => t.key)
-            arrive.side(order.indexOf(value) > order.indexOf(page.tab) ? 1 : -1)
+            arrive.side(order.indexOf(value) > order.indexOf(page.showing) ? 1 : -1)
             page.tab = value
             const place = () => { contentY = Math.max(0, tabSlot.y - at) }
             place()
@@ -546,7 +578,7 @@ Item {
             y: Math.max(tabSlot.y, flick.contentY + bar.height)
             stuck: flick.contentY + bar.height > tabSlot.y + 0.5
             model: page.tabs
-            current: page.tab
+            current: page.showing
             onPicked: (key) => flick.switchTab(key)
             ToolWord {
                 id: pickerWord
@@ -563,6 +595,17 @@ Item {
                 active: page.selecting || page.onlyUnwatched || page.noFiller
                 tip: page.selecting ? qsTr("Cancel") : qsTr("Episode list")
                 onClicked: page.selecting ? page.endPicking() : listSheet.open()
+            }
+            IconButton {
+                id: wayButton
+                visible: page.tab === "order" && family.choice
+                anchors.verticalCenter: parent.verticalCenter
+                diameter: 44
+                iconSize: 20
+                iconName: "arrow-up-down"
+                tip: family.ways[family.told ? 1 : 0].label
+                onClicked: picker.openAt(wayButton, 0, height, family.ways.map(w => ({
+                    text: w.label, checked: (w.value === "story") === family.told, run: () => { arrive.rise(); family.choose(w.value) } })))
             }
         }
 
@@ -690,7 +733,7 @@ Item {
 
                 StateView {
                     width: parent.width
-                    height: visible ? 240 : 0
+                    height: visible ? Math.max(240, needs) : 0
                     // (StateView shows itself when needed.)
                     task: page.waiting || page.episodes.length || page.seasons.length ? null : page.malTask && !page.malTask.ok ? page.malTask : page.episodesTask
                     empty: !!page.episodesTask && page.episodesTask.ok && page.episodes.length === 0 && page.seasons.length === 0
@@ -743,11 +786,29 @@ Item {
                 }
             }
 
+            // --------------------------------------------- what to watch when
+            Loader {
+                width: parent.width
+                active: page.orderSeen
+                visible: page.showing === "order"
+                opacity: arrive.shown
+                transform: Translate { x: arrive.dx; y: arrive.dy }
+                sourceComponent: Item {
+                    implicitHeight: rows.height
+                    WatchOrderList {
+                        id: rows
+                        width: Math.min(parent.width, 820 + 2 * sides)
+                        order: family
+                        onHere: if (!page.film) flick.switchTab("episodes")
+                    }
+                }
+            }
+
             // ----------------------------------------------------- about it
             Loader {
                 width: parent.width
                 active: page.aboutSeen
-                visible: page.tab === "about" || page.film
+                visible: page.showing === "about"
                 opacity: arrive.shown
                 transform: Translate { x: arrive.dx; y: arrive.dy }
                 sourceComponent: AboutPanel {
@@ -790,7 +851,7 @@ Item {
                     }
                     Shelf {
                         title: qsTr("Related")
-                        items: page.fromSource ? (page.relatedTask?.ok ? page.relatedTask.result : []) : (page.media.relations || []).map(r => Object.assign({ media: "anime", id: Anime.seriesId(r.anilistId) }, r))
+                        items: page.besideOrder(page.fromSource ? (page.relatedTask?.ok ? page.relatedTask.result : []) : (page.media.relations || []).map(r => Object.assign({ media: "anime", id: Anime.seriesId(r.anilistId) }, r)))
                         subtitleFor: (it) => page.fromSource ? it.sourceLabel : Router.word(it.relation) + (it.format ? " · " + Router.word(it.format) : "")
                         onOpened: (it, cover) => Router.openSeries(it, cover)
                     }

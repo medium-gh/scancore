@@ -136,7 +136,9 @@ public:
     // baseUrl}]). Empty when there is none.
     Q_INVOKABLE QVariantMap extension(const QString &id) const;
     // The extension a repository here offers for a source key
-    // ("aniyomi:<id>"), installed or not: {kind, pkg, name}; empty when none.
+    // ("aniyomi:<id>"), installed or not: {kind, pkg, name, source (its
+    // name), installed, ready (it can run here)}; empty when none. One
+    // installed that no repository offers any more: {source, installed}.
     Q_INVOKABLE QVariantMap offering(const QString &sourceKey) const;
     Q_INVOKABLE sc::Task *install(const QString &kind, const QString &pkg);
     Q_INVOKABLE void uninstall(const QString &kind, const QString &pkg);

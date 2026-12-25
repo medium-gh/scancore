@@ -26,6 +26,8 @@ PageMiddle {
     signal acted()
 
     least: compact ? 120 : 320
+    // For places that give it a height of their own.
+    readonly property real needs: said.item ? said.item.needs + 24 : 0
 
     // Once the reader passed this site's check, try again by itself.
     Connections {
@@ -47,10 +49,13 @@ PageMiddle {
 
     // Built when there is something to say: every list and row has one.
     Loader {
+        id: said
         anchors.fill: parent
         active: !root.loading && (root.error.length > 0 || root.empty)
         sourceComponent: Item {
+    readonly property real needs: words.implicitHeight
     Column {
+        id: words
         anchors.centerIn: parent
         anchors.verticalCenterOffset: root.lean
         width: Math.min(parent.width - 40, 420)

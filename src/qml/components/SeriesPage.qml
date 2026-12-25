@@ -873,7 +873,7 @@ Item {
                 RowsComing { visible: page.busy }
                 StateView {
                     width: parent.width
-                    height: visible ? 220 : 0
+                    height: visible ? Math.max(220, needs) : 0
                     // (StateView shows itself when needed.)
                     task: page.busy ? null : page.task
                     empty: !!page.task && page.task.ok && (page.chapters.length === 0 || page.rows.length === 0)
@@ -889,7 +889,14 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     spacing: 8
                     bottomPadding: 12
+                    InstallSource {
+                        id: installSource
+                        variant: "primary"
+                        sourceKey: page.series.source || page.summary.source || (/^[a-z]+:[^:]+/.exec(page.url) || [""])[0]
+                        onInstalled: page.task = page.load()
+                    }
                     ScButton {
+                        visible: !installSource.visible
                         text: qsTr("Extensions")
                         onClicked: Router.openExtensions()
                     }

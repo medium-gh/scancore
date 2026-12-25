@@ -32,6 +32,29 @@ Item {
     onVisibleChanged: if (visible && stale) { stale = false; refresh.restart() }
     Timer { id: refresh; interval: 300; onTriggered: page.task = Library.entries("", true) }
 
+    // A show's: the order of its whole family, in and out of the library.
+    readonly property int knownId: {
+        for (const m of members) {
+            if (m.media !== "anime") return 0
+            const id = /^anime:anilist:(\d+)$/.exec(m.id)
+            const known = id ? Number(id[1]) : Anime.matchOf(m.id).anilistId || 0
+            if (known) return known
+        }
+        return 0
+    }
+    property string tab: "set"
+    property bool orderSeen: false
+    onTabChanged: if (tab === "order") orderSeen = true
+    WatchOrder {
+        id: family
+        anilistId: page.knownId
+        openId: 0
+        likely: true
+        wanted: page.orderSeen
+        revision: page.members.length ? Library.revision : 0
+        onThereChanged: if (!there) page.tab = "set"
+    }
+
     function goOn() {
         const it = goesOn
         if (it.unitKey) Router.resume(Object.assign({}, it, Library.seriesRow(it.id)))
@@ -60,7 +83,34 @@ Item {
                     onClicked: page.goOn()
                 }
             }
+            DetailsTabs {
+                visible: family.there
+                model: [{ key: "set", label: qsTranslate("AnimeDetails", "Seasons"), count: page.members.length }, { key: "order", label: family.name }]
+                current: page.tab
+                onPicked: (key) => page.tab = key
+                IconButton {
+                    id: wayButton
+                    visible: page.tab === "order" && family.choice
+                    anchors.verticalCenter: parent.verticalCenter
+                    diameter: 44
+                    iconSize: 20
+                    iconName: "arrow-up-down"
+                    tip: family.ways[family.told ? 1 : 0].label
+                    onClicked: ways.openAt(wayButton, 0, height, family.ways.map(w => ({
+                        text: w.label, checked: (w.value === "story") === family.told, run: () => family.choose(w.value) })))
+                }
+            }
+            Loader {
+                width: parent.width
+                active: page.orderSeen
+                visible: page.tab === "order"
+                sourceComponent: Item {
+                    implicitHeight: rows.height
+                    WatchOrderList { id: rows; width: Math.min(parent.width, 820 + 2 * sides); topPadding: 0; order: family }
+                }
+            }
             CoverGrid {
+                visible: page.tab === "set"
                 items: page.members
                 showStatus: false
                 rowGap: 18
@@ -71,6 +121,7 @@ Item {
             }
         }
     }
+    ActionMenu { id: ways; implicitWidth: 190 }
     ConfirmDialog {
         id: naming
         asksText: true

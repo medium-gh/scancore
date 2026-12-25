@@ -8,6 +8,8 @@
 #include <functional>
 #include <optional>
 
+class QSqlDatabase;
+
 namespace sc::ext {
 
 // What the "Add repository" sheet shows before anything is stored.
@@ -65,6 +67,11 @@ struct SourceEntry {
     QStringList mediaTypes;
 };
 
+struct OfferedSource {
+    Package package;
+    SourceInfo source;
+};
+
 // Repositories, installs, trust and per-source state, stored in the
 // database and the extensions folder. Every call that touches the network
 // blocks: run it on a worker (Task). Lookups are served from memory.
@@ -112,6 +119,10 @@ public:
     // Installs every update whose signer is already trusted (the "update
     // automatically" setting); returns the ones that were installed.
     static QList<Installed> installTrustedUpdates();
+    // Downloads again the trusted extensions whose file is gone (a device
+    // or an older backup restored brings the list, not the files); returns
+    // the ones that are back.
+    static QList<Installed> restoreMissing();
 
     // The extensions a new repository installs: in `language` (one
     // language, or several sources one of which is in it), supported,
@@ -120,12 +131,19 @@ public:
 
     // ---- sources
     static QList<SourceEntry> sources(std::optional<Kind> kind = std::nullopt);
+    // The extension and source a repository here lists for a source key.
+    static std::optional<OfferedSource> offered(const QString &sourceKey);
     static void setSourceEnabled(const QString &key, bool enabled);
     // Health: the last error a source gave, cleared by a success.
     static void recordSourceResult(const QString &key, const QString &error);
     static QString sourceError(const QString &key);
     static QString preference(const QString &sourceKey, const QString &key);
     static void setPreference(const QString &sourceKey, const QString &key, const QString &value);
+
+    // Copies what is set up (repositories without their lists, extensions,
+    // trust, switches) into another database with the same tables. Settings,
+    // and links that may carry a key, stay out.
+    static void copySetup(QSqlDatabase &to);
 
     // Called after anything above changes the set of sources (registries
     // rebuild from it).

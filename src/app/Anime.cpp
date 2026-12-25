@@ -9,6 +9,7 @@
 #include "Platform.h"
 #include "MpvPlayer.h"
 #include "Resolve.h"
+#include "TrackerCommon.h"
 #include "core/Database.h"
 #include "core/Profiles.h"
 #include "core/Html.h"
@@ -17,6 +18,7 @@
 #include "core/Parallel.h"
 #include "core/StreamRelay.h"
 #include "core/Text.h"
+#include "core/WatchOrder.h"
 #include "extensions/ExtensionSource.h"
 #include "extensions/Host.h"
 #include "sources/Manifest.h"
@@ -91,7 +93,7 @@ const char *kMediaFields = R"(
   trailer { id site thumbnail }
   nextAiringEpisode { airingAt timeUntilAiring episode }
   studios(isMain: true) { nodes { id name } }
-  relations { edges { relationType node { id type format title { romaji english } coverImage { large } } } }
+  relations { edges { relationType(version: 2) node { id type format episodes duration isAdult genres title { romaji english } coverImage { large } } } }
 )";
 
 // Until when AniList is taken as down (Unix seconds): its calls then go
@@ -100,6 +102,10 @@ const char *kMediaFields = R"(
 std::atomic<qint64> g_anilistDownUntil{0};
 
 void anilistFailed() { g_anilistDownUntil = QDateTime::currentSecsSinceEpoch() + 120; }
+
+// Until when AniList wants no more requests (it says so with a 429, and for
+// how long). Nothing is sent before that.
+std::atomic<qint64> g_anilistBusyUntil{0};
 
 QJsonObject graphql(const QString &query, const QJsonObject &variables, const QString &cacheKey, qint64 ttl) {
     if (!cacheKey.isEmpty())
@@ -117,6 +123,14 @@ QJsonObject graphql(const QString &query, const QJsonObject &variables, const QS
                 return QJsonDocument::fromJson(*stale).object();
         throw Error(QObject::tr("AniList is not answering right now. Try again later."), 503);
     }
+    const auto busy = [&]() -> QJsonObject {
+        if (!cacheKey.isEmpty())
+            if (auto stale = Database::cacheGet(cacheKey, true))
+                return QJsonDocument::fromJson(*stale).object();
+        throw Error(QObject::tr("%1 is busy. Try again in a minute.").arg(QStringLiteral("AniList")), 429);
+    };
+    if (QDateTime::currentSecsSinceEpoch() < g_anilistBusyUntil)
+        return busy();
     Http::expectPictures(QStringLiteral("s4.anilist.co"));
     Response response;
     try {
@@ -131,10 +145,9 @@ QJsonObject graphql(const QString &query, const QJsonObject &variables, const QS
         throw;
     }
     if (response.status == 429) {
-        if (!cacheKey.isEmpty())
-            if (auto stale = Database::cacheGet(cacheKey, true))
-                return QJsonDocument::fromJson(*stale).object();
-        throw Error(QObject::tr("%1 is busy. Try again in a minute.").arg(QStringLiteral("AniList")), 429);
+        const auto wait = Http::retryAfterMs(response, QDateTime::currentDateTimeUtc());
+        g_anilistBusyUntil = QDateTime::currentSecsSinceEpoch() + (wait < 0 ? 30 : std::min<qint64>(wait / 1000 + 1, 120));
+        return busy();
     }
     const auto root = QJsonDocument::fromJson(response.body).object();
     const auto data = root.value("data").toObject();
@@ -288,6 +301,12 @@ int releasedCount(const QJsonObject &media) {
     if (media.value("status").toString() == QLatin1String("NOT_YET_RELEASED"))
         return 0;
     return media.value("episodes").toInt();
+}
+
+// Whether it is part of a family with an order to watch it in, from its own
+// relations.
+bool orderLikely(const QJsonObject &media) {
+    return watchorder::likely(media.value("relations").toObject().value("edges").toArray(), shownToProfile);
 }
 
 QJsonObject mediaObject(int id) {
@@ -834,16 +853,138 @@ Task *Anime::media(int anilistId) {
             const auto node = edge.value("node").toObject();
             if (node.value("type").toString() != QLatin1String("ANIME"))
                 continue;
+            auto relation = edge.value("relationType").toString();
+            relation = relation == QLatin1String("COMPILATION") ? QStringLiteral("SUMMARY") : relation == QLatin1String("CONTAINS") ? QStringLiteral("SIDE_STORY") : relation;
             relations.append(QVariantMap{{"anilistId", node.value("id").toInt()},
-                                         {"relation", edge.value("relationType").toString().replace('_', ' ').toLower()},
+                                         {"relation", relation.replace('_', ' ').toLower()},
                                          {"title", title(node)},
                                          {"format", formatLabel(node.value("format").toString())},
                                          {"cover", node.value("coverImage").toObject().value("large").toString()}});
         }
         map.insert("relations", relations);
+        map.insert("hasOrder", orderLikely(m));
         return map;
     };
     return Task::run([work] { return keptFirst(work); });
+}
+
+// ----------------------------------------------------- the order to watch in
+
+namespace {
+
+// A title of a watch order is kept by itself (families share them), with the
+// day it was asked for: shown for as long as it is kept, asked for again
+// after a week, sooner while it or what follows it is coming out.
+QString orderKey(int id) { return QStringLiteral("anilist:order:%1").arg(id); }
+
+bool orderDue(const QJsonObject &title) {
+    const auto age = QDateTime::currentSecsSinceEpoch() - qint64(title.value("askedAt").toDouble());
+    const auto status = title.value("status").toString();
+    return age < 0 || age > (status == QLatin1String("RELEASING") || status == QLatin1String("NOT_YET_RELEASED") ? 2 : 7) * 86400;
+}
+
+// Asks for these, fifty at once; `deep`: with the titles next to them, which
+// is the next step of the family in the same answer.
+void askOrder(const QList<int> &ids, bool deep, watchorder::Titles &titles) {
+    const auto fields = QString::fromLatin1(kCardFields) + QStringLiteral(" startDate { month day } ");
+    const auto ends = QStringLiteral("relations { edges { relationType(version: 2) node { id type } } } ");
+    const auto query = QStringLiteral("query ($ids: [Int]) { Page(perPage: 50) { media(id_in: $ids, type: ANIME) { %1 %2 } } }")
+                           .arg(fields, deep ? QStringLiteral("relations { edges { relationType(version: 2) node { id type %1 %2 } } }").arg(fields, ends) : ends);
+    for (qsizetype from = 0; from < ids.size(); from += 50) {
+        if (CancelScope::cancelled())
+            throw Error(QStringLiteral("Cancelled"), 499);
+        QJsonArray some;
+        for (const int id : ids.mid(from, 50))
+            some.append(id);
+        const auto data = graphql(query, {{"ids", some}}, {}, 0);
+        watchorder::Titles fresh;
+        watchorder::add(fresh, data.value("Page").toObject().value("media").toArray());
+        const auto now = QDateTime::currentSecsSinceEpoch();
+        // (One AniList no longer has is not asked for each time.)
+        for (const auto &id : std::as_const(some))
+            if (!fresh.contains(id.toInt()))
+                fresh.insert(id.toInt(), {});
+        for (auto it = fresh.begin(); it != fresh.end(); ++it) {
+            auto kept = it.value();
+            kept.insert("askedAt", double(now));
+            Database::cachePut(orderKey(it.key()), QJsonDocument(kept).toJson(QJsonDocument::Compact), 365 * 86400);
+            titles.insert(it.key(), it.value());
+        }
+    }
+}
+
+QVariantMap orderOf(int seed) {
+    watchorder::Titles titles;
+    watchorder::Order order;
+    QList<int> due;
+    // Those of them kept here; the rest are left to ask for.
+    const auto absent = [&](const QList<int> &ids) {
+        QList<int> out;
+        for (const int id : ids) {
+            const auto kept = Database::cacheGet(orderKey(id), true);
+            if (!kept) {
+                out.append(id);
+                continue;
+            }
+            auto title = QJsonDocument::fromJson(*kept).object();
+            if (orderDue(title))
+                due.append(id);
+            title.remove("askedAt");
+            titles.insert(id, title);
+        }
+        return out;
+    };
+    // Until the family is whole. AniList is asked a few times at the most:
+    // each answer goes two steps on.
+    int asked = 0;
+    const auto gather = [&]() -> bool {
+        for (;;) {
+            order = watchorder::arrange(seed, titles, shownToProfile);
+            if (order.missing.isEmpty())
+                return true;
+            const auto wanted = absent(order.missing);
+            if (wanted.size() < order.missing.size())
+                continue;
+            if (AsKept::now())
+                throw Error(QStringLiteral("Not kept"), 499);
+            if (++asked > 10)
+                return false;
+            askOrder(wanted, true, titles);
+        }
+    };
+    bool whole = false;
+    try {
+        whole = gather();
+        if (!due.isEmpty()) {
+            if (AsKept::now()) {
+                AsKept::dated();
+            } else {
+                // (All of them, so that they come due together.)
+                askOrder(titles.keys(), false, titles);
+                whole = gather();
+            }
+        }
+    } catch (const Error &e) {
+        // No network, or enough asked for now: what there is of it. Each
+        // answer was kept, so the next time goes on from there.
+        if (AsKept::now() || CancelScope::cancelled() || order.release.size() < 2)
+            throw;
+    }
+    QVariantList rows, story;
+    for (const auto &place : std::as_const(order.release)) {
+        auto row = card(titles.value(place.id));
+        row.insert("kind", QString(place.kind).replace(QLatin1Char('_'), QLatin1Char(' ')).toLower());
+        rows.append(row);
+    }
+    for (const auto &place : std::as_const(order.story))
+        story.append(place.id);
+    return {{"rows", rows}, {"story", story}, {"whole", whole}};
+}
+
+} // namespace
+
+Task *Anime::watchOrder(int anilistId) {
+    return Task::run([anilistId]() -> QVariant { return keptFirst([anilistId] { return QVariant(orderOf(anilistId)); }); });
 }
 
 namespace {
@@ -1550,6 +1691,8 @@ QVariantMap knownPage(QVariantMap page, bool byName, QList<int> *used = nullptr)
     if (!AsKept::now())
         keepMatch(series.value("id").toString(), match, chosen);
     series.insert("match", match);
+    if (anilistId > 0)
+        series.insert("hasOrder", orderLikely(mediaObject(anilistId)));
     page.insert("series", series);
     page.insert("episodes", anime::dressed(units, known));
     return page;
@@ -1947,6 +2090,61 @@ Task *Anime::sourceAnime(const QString &url, const QVariantMap &summary) {
         }
         if (!CancelScope::cancelled())
             keep();
+    });
+}
+
+Task *Anime::watchedOf(const QVariantList &anilistIds) {
+    return Task::run([anilistIds]() -> QVariant {
+        QSet<int> wanted;
+        for (const auto &id : anilistIds)
+            if (id.toInt() > 0)
+                wanted.insert(id.toInt());
+        // Which of the library's series is which title: AniList's own, those
+        // a source has, and what a tracker or an import says.
+        QHash<QString, int> titleOf;
+        const auto tie = [&](const QString &seriesId, int id) {
+            if (id > 0 && !titleOf.contains(seriesId))
+                titleOf.insert(seriesId, wanted.contains(id) ? id : 0);
+        };
+        const auto links = Database::pref(QStringLiteral("tracker.links")).toMap();
+        for (auto it = links.cbegin(); it != links.cend(); ++it)
+            tie(it.key(), it.value().toMap().value("anilist").toMap().value("id").toInt());
+        const auto matches = Database::prefs(matchKey({}));
+        for (auto it = matches.cbegin(); it != matches.cend(); ++it)
+            tie(it.key(), it.value().toMap().value("anilistId").toInt());
+        QVariantMap out;
+        for (const auto &value : Database::query(QStringLiteral(R"(
+                SELECT s.id, s.source, s.source_url AS sourceUrl, s.title, s.cover, l.category, l.series_id IS NOT NULL AS saved,
+                       CASE WHEN json_valid(s.extra) THEN COALESCE(json_extract(s.extra, '$.anilist'), json_extract(s.extra, '$.externalIds.anilist'), 0) ELSE 0 END AS known,
+                       (SELECT MAX(p.updated_at) FROM progress p WHERE p.series_id = s.id) AS at
+                FROM series s LEFT JOIN library l ON l.series_id = s.id WHERE s.media = 'anime'
+             )"))) {
+            auto row = value.toMap();
+            const auto seriesId = row.value("id").toString();
+            if (seriesId.startsWith(QLatin1String("anime:anilist:")))
+                titleOf.insert(seriesId, seriesId.section(QLatin1Char(':'), 2).toInt());
+            tie(seriesId, row.take("known").toInt());
+            const int id = titleOf.value(seriesId);
+            if (!wanted.contains(id))
+                continue;
+            const auto key = QString::number(id);
+            const auto other = out.value(key).toMap();
+            const bool saved = row.value("saved").toBool();
+            const auto at = row.value("at").toLongLong();
+            if (!saved && at <= 0)
+                continue;
+            // Of two copies, the one in the library that was watched last.
+            const auto rank = [](bool kept, qint64 when) { return std::pair(kept, when); };
+            if (!other.isEmpty() && rank(other.value("saved").toBool(), other.value("at").toLongLong()) >= rank(saved, at))
+                row = other;
+            const int done = std::max(other.value("done").toInt(), at > 0 ? tracking::progressOf(seriesId) : 0);
+            row.insert("done", done);
+            if (other.value("category").toString() == QLatin1String("completed"))
+                row.insert("category", other.value("category"));
+            row.insert("at", std::max(at, other.value("at").toLongLong()));
+            out.insert(key, row);
+        }
+        return out;
     });
 }
 
@@ -2398,7 +2596,13 @@ QVariantMap Anime::videoForDownload(const QString &key, const QString &episodeUr
         video = anime::videoMap(source->resolveVideo(video.value("id").toString()));
     if (video.value("url").toString().isEmpty())
         throw Error(QStringLiteral("The server gave no address for this episode's video."));
-    return video;
+    return addons::withSubtitles(key, url, video);
+}
+
+Task *Anime::addonSubtitles(const QString &key, const QString &episodeUrl, const QVariantMap &video) {
+    return Task::run([key, episodeUrl, video]() -> QVariant {
+        return addons::subtitlesFor(key, episodeUrl, video, [](const QJsonArray &some) { Task::report(some.toVariantList()); }).toVariantList();
+    });
 }
 
 Task *Anime::hosterVideos(const QString &key, const QString &hosterId) {

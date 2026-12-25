@@ -15,6 +15,7 @@ QtObject {
             property bool cancelled: false
             signal finished(var result)
             signal failed(string message)
+            signal progressed(var partial)
             function cancel() { cancelled = true; loading = false }
             function succeed(value) { result = value; loading = false; ok = true; finished(value) }
             function fail(message, url) { error = message; verifyUrl = url || ""; loading = false; failed(message) }

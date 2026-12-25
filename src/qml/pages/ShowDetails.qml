@@ -271,7 +271,7 @@ Item {
 
             StateView {
                 width: parent.width
-                height: visible ? 200 : 0
+                height: visible ? Math.max(200, needs) : 0
                 visible: !!page.task && !page.task.loading && !page.task.ok && !page.summary.overview
                 task: page.task
                 onRetry: page.task = Shows.details(page.kind, page.tmdbId)

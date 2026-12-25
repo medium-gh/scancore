@@ -63,5 +63,8 @@ bool askNow();
 // Once the database is open: brings in the extensions list from the
 // profile switched from (switchTo).
 void carryExtensions();
+// After a backup took the library's place (`previous` is the database it
+// replaced): the extensions of this device stay, beside the backup's.
+void keepExtensions(const QString &previous);
 
 } // namespace sc::profiles

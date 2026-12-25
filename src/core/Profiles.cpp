@@ -311,4 +311,29 @@ void carryExtensions() {
     }
 }
 
+void keepExtensions(const QString &previous) {
+    if (previous == Database::path() || !QFile::exists(previous))
+        return;
+    try {
+        const Database::Session session;
+        Database::exec(QStringLiteral("ATTACH DATABASE ? AS previous"), {previous});
+        try {
+            // Their files are here, so they go before the backup's; how a
+            // source is set up comes from the backup where it says.
+            Database::transaction([] {
+                for (const auto &table : {"ext_repos", "ext_installed", "ext_trust"})
+                    Database::query(QStringLiteral("INSERT OR REPLACE INTO main.%1 SELECT * FROM previous.%1").arg(QLatin1String(table)));
+                for (const auto &table : {"ext_sources", "ext_prefs"})
+                    Database::query(QStringLiteral("INSERT OR IGNORE INTO main.%1 SELECT * FROM previous.%1").arg(QLatin1String(table)));
+            });
+        } catch (...) {
+            Database::exec(QStringLiteral("DETACH DATABASE previous"));
+            throw;
+        }
+        Database::exec(QStringLiteral("DETACH DATABASE previous"));
+    } catch (const std::exception &) {
+        qWarning("Extensions not kept from %s", qPrintable(previous));
+    }
+}
+
 } // namespace sc::profiles

@@ -317,7 +317,9 @@ void openStorage() {
     // database.
     const auto pending = db + QStringLiteral(".restore");
     const auto previous = db + QStringLiteral(".previous");
+    bool restored = false;
     if (QFile::exists(pending)) {
+        const bool replaces = QFile::exists(db);
         // Close the previous library cleanly so committed WAL entries
         // remain in the rollback copy, including after an unclean exit.
         if (QFile::exists(db)) {
@@ -341,8 +343,11 @@ void openStorage() {
                 QFile::rename(previous, db);
             throw Error(QStringLiteral("Could not put the restored library in place."));
         }
+        restored = replaces;
     }
     Database::open(db);
+    if (restored)
+        profiles::keepExtensions(previous);
     if (!g_movedFrom.isEmpty()) {
         // Downloads, extensions, covers and settings that named a file in
         // the old folder.

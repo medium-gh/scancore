@@ -8,6 +8,7 @@
 
 #include "core/Database.h"
 #include "core/Http.h"
+#include "core/Parallel.h"
 #include "extensions/AnimeSource.h"
 #include "extensions/Host.h"
 
@@ -519,7 +520,8 @@ private:
         return out;
     }
 
-    // One hoster, the add-on, with a video for each stream it can play.
+    // One hoster, the add-on, with a video for each stream it can play. (The
+    // subtitle add-ons are asked about the one that is picked: subtitlesFor.)
     QJsonArray hosters(const QString &link) {
         const auto l = parse(link);
         const auto m = manifest(m_server);
@@ -561,22 +563,12 @@ private:
                 video.insert("filename", file);
             if (const auto size = hints.value(QStringLiteral("videoSize")).toDouble(); size > 0)
                 video.insert("size", size);
+            if (const auto hash = hints.value(QStringLiteral("videoHash")).toString(); !hash.isEmpty())
+                video.insert("videoHash", hash);
             videos.append(video);
         }
         if (videos.isEmpty())
             throw Error(QObject::tr("%1 has no stream SCANCORE can play for this.").arg(m_server.label), 404);
-        // Subtitles from the subtitle add-ons, for every stream.
-        const auto first = videos.first().toObject();
-        const auto extra = subtitles(l.type, l.id, first.value(QStringLiteral("filename")).toString(), first.value(QStringLiteral("size")).toDouble());
-        if (!extra.isEmpty())
-            for (int i = 0; i < videos.size(); ++i) {
-                auto video = videos[i].toObject();
-                auto subs = video.value(QStringLiteral("subtitles")).toArray();
-                for (const auto &t : extra)
-                    subs.append(t);
-                video.insert("subtitles", subs);
-                videos[i] = video;
-            }
         return {QJsonObject{{"id", QStringLiteral("addon")}, {"name", m_server.label}, {"lazy", false}, {"videos", videos}}};
     }
 };
@@ -659,50 +651,87 @@ QVariantMap test(const servers::Server &server) {
             {"catalogs", int(m.value(QStringLiteral("catalogs")).toArray().size())}};
 }
 
-QJsonArray subtitles(const QString &type, const QString &videoId, const QString &filename, double size) {
-    QList<QJsonObject> timed, rest;
-    QSet<QString> seen;
+QJsonArray subtitles(const QString &type, const QString &videoId, const Release &release, const std::function<void(const QJsonArray &)> &some) {
+    QList<QPair<QString, QString>> extra;
+    if (!release.hash.isEmpty())
+        extra.append({QStringLiteral("videoHash"), release.hash});
+    if (release.size > 0)
+        extra.append({QStringLiteral("videoSize"), QString::number(qint64(release.size))});
+    if (!release.filename.isEmpty())
+        extra.append({QStringLiteral("filename"), release.filename});
+    QList<std::function<QJsonArray()>> jobs;
     for (const auto &server : servers::load()) {
         if (server.kind != QLatin1String("addon"))
             continue;
-        try {
-            const auto m = manifest(server);
-            if (!covers(resourceOf(m, QStringLiteral("subtitles")), type, videoId))
-                continue;
-            QList<QPair<QString, QString>> extra;
-            if (size > 0)
-                extra.append({QStringLiteral("videoSize"), QString::number(qint64(size))});
-            if (!filename.isEmpty())
-                extra.append({QStringLiteral("filename"), filename});
+        jobs.append([server, type, videoId, extra] {
+            if (!covers(resourceOf(manifest(server), QStringLiteral("subtitles")), type, videoId))
+                return QJsonArray();
             const auto cacheKey = QStringLiteral("addon:subs:%1:%2:%3:%4").arg(server.id, type, videoId, extraPart(extra));
-            QJsonArray list;
             if (const auto cached = Database::cacheGet(cacheKey))
-                list = QJsonDocument::fromJson(*cached).array();
-            else {
-                list = fetch(baseUrl(server.url), QStringLiteral("subtitles"), type, videoId, extra, 10000).value(QStringLiteral("subtitles")).toArray();
-                Database::cachePut(cacheKey, QJsonDocument(list).toJson(QJsonDocument::Compact), 3600);
-            }
+                return QJsonDocument::fromJson(*cached).array();
+            const auto list = fetch(baseUrl(server.url), QStringLiteral("subtitles"), type, videoId, extra, 10000).value(QStringLiteral("subtitles")).toArray();
+            Database::cachePut(cacheKey, QJsonDocument(list).toJson(QJsonDocument::Compact), 3600);
+            return list;
+        });
+    }
+    QList<QJsonArray> lists(jobs.size());
+    // In the order of the add-ons, whichever answers first; the tracks known
+    // to match this release's timing before the rest.
+    const auto together = [&] {
+        QJsonArray timed, rest;
+        QSet<QString> seen;
+        for (const auto &list : std::as_const(lists))
             for (const auto &v : list) {
                 const auto o = v.toObject();
                 const auto url = o.value(QStringLiteral("url")).toString();
                 if (url.isEmpty() || seen.contains(url))
                     continue;
                 seen.insert(url);
-                const QJsonObject track{{"url", url}, {"lang", o.value(QStringLiteral("lang")).toString()}};
-                // Tracks known to match this release's timing first.
                 const bool wellTimed = (o.contains(QStringLiteral("subGroup")) && o.value(QStringLiteral("subGroup")).toInt(-1) == 0) ||
                                        o.contains(QStringLiteral("subGroupOffset"));
-                (wellTimed ? timed : rest).append(track);
+                (wellTimed ? timed : rest).append(QJsonObject{{"url", url}, {"lang", o.value(QStringLiteral("lang")).toString()}, {"addon", true}});
             }
-        } catch (const Error &) {
-        }
-    }
-    QJsonArray out;
-    for (const auto &t : std::as_const(timed))
-        out.append(t);
-    for (const auto &t : std::as_const(rest))
-        out.append(t);
-    return out;
+        for (const auto &t : std::as_const(rest))
+            timed.append(t);
+        return timed;
+    };
+    int left = int(jobs.size());
+    parallelEach<QJsonArray>(jobs, 15000, [&](int index, const Outcome<QJsonArray> &outcome) {
+        --left;
+        if (!outcome.ok() || outcome.value->isEmpty())
+            return;
+        lists[index] = *outcome.value;
+        if (some && left > 0)
+            some(together());
+    });
+    return together();
+}
+
+QJsonArray subtitlesFor(const QString &sourceKey, const QString &episodeUrl, const QVariantMap &video,
+                        const std::function<void(const QJsonArray &)> &some) {
+    const auto link = linkOf(episodeUrl);
+    if (!link.startsWith(QLatin1String("ep/")) || !serverOf(sourceKey))
+        return {};
+    const auto parts = link.split(QLatin1Char('/'));
+    return subtitles(dec(parts.value(1)), dec(parts.value(2)),
+                     {video.value(QStringLiteral("filename")).toString(), video.value(QStringLiteral("size")).toDouble(),
+                      video.value(QStringLiteral("videoHash")).toString()},
+                     some);
+}
+
+QVariantMap withSubtitles(const QString &sourceKey, const QString &episodeUrl, QVariantMap video) {
+    const auto found = subtitlesFor(sourceKey, episodeUrl, video);
+    if (found.isEmpty())
+        return video;
+    auto tracks = video.value(QStringLiteral("subtitles")).toList();
+    QSet<QString> there;
+    for (const auto &t : std::as_const(tracks))
+        there.insert(t.toMap().value(QStringLiteral("url")).toString());
+    for (const auto &t : found)
+        if (const auto track = t.toObject().toVariantMap(); !there.contains(track.value(QStringLiteral("url")).toString()))
+            tracks.append(track);
+    video.insert(QStringLiteral("subtitles"), tracks);
+    return video;
 }
 
 void playerEvent(const QString &sourceKey, const QString &episodeUrl, const QString &action, double seconds, double duration) {

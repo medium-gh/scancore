@@ -6,6 +6,7 @@
 
 #include "core/Database.h"
 #include "core/Http.h"
+#include "core/Profiles.h"
 #include "core/Text.h"
 #include "extensions/Apk.h"
 #include "extensions/ExtensionSource.h"
@@ -26,6 +27,8 @@
 #include <QJsonDocument>
 #include <QMutex>
 #include <QRegularExpression>
+#include <QSqlDatabase>
+#include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QtTest>
 #include <QBuffer>
@@ -491,6 +494,142 @@ private slots:
         QCOMPARE(QDir(QFileInfo(now->path).absolutePath()).entryList(QDir::Files).size(), 1);
         QVERIFY(Manager::updates().isEmpty());
         m_server->reset();
+    }
+
+    // A device or an older backup restored brings the list of extensions
+    // but not their files: they are downloaded again, and the sources stay.
+    void missingFilesComeBack() {
+        const auto pkg = QStringLiteral("test.ext.alpha");
+        const auto path = Manager::installedPackage(Kind::Mihon, pkg)->path;
+        const auto drop = [](const QString &file) {
+            QFile::setPermissions(file, QFile::ReadOwner | QFile::WriteOwner);
+            return QFile::remove(file);
+        };
+        // All there: nothing is asked of the repository.
+        const auto before = m_server->requests();
+        QVERIFY(Manager::restoreMissing().isEmpty());
+        QCOMPARE(m_server->requests(), before);
+
+        QVERIFY(drop(path));
+        // Another key than the one installed is still refused.
+        auto index = QJsonDocument::fromJson(fixture(QStringLiteral("mihon/index.min.json"))).array();
+        auto alpha = index[0].toObject();
+        alpha.insert("code", 5);
+        alpha.insert("apk", "tiny-beta.apk");
+        index[0] = alpha;
+        m_server->serve(QStringLiteral("mihon/index.min.json"), QJsonDocument(index).toJson());
+        QVERIFY(Manager::restoreMissing().isEmpty());
+        QVERIFY(!Manager::sources(Kind::Mihon).isEmpty());
+
+        // The list here is from before a newer version: read again first.
+        alpha.insert("code", 6);
+        alpha.insert("apk", "tiny-alpha.apk");
+        index[0] = alpha;
+        m_server->serve(QStringLiteral("mihon/index.min.json"), QJsonDocument(index).toJson());
+        const auto back = Manager::restoreMissing();
+        QCOMPARE(back.size(), 1);
+        QCOMPARE(back[0].package.versionCode, 6);
+        QVERIFY(back[0].trusted && QFile::exists(back[0].path));
+        QVERIFY(Manager::restoreMissing().isEmpty());
+
+        // One no repository lists any more keeps its place in the list.
+        QVERIFY(drop(back[0].path));
+        index.removeAt(0);
+        m_server->serve(QStringLiteral("mihon/index.min.json"), QJsonDocument(index).toJson());
+        QVERIFY(Manager::restoreMissing().isEmpty());
+        QVERIFY(Manager::installedPackage(Kind::Mihon, pkg));
+        m_server->reset();
+        QCOMPARE(Manager::restoreMissing().size(), 1);
+    }
+
+    // The list came from another folder (a phone restored, or an iPhone
+    // after an update), the file is in this one.
+    void movedFolderIsFound() {
+        const auto pkg = QStringLiteral("test.ext.alpha");
+        const auto path = Manager::installedPackage(Kind::Mihon, pkg)->path;
+        Database::exec(QStringLiteral("UPDATE ext_installed SET path = ? WHERE pkg = ?"),
+                       {QStringLiteral("/gone/extensions/mihon/%1/%2").arg(pkg, QFileInfo(path).fileName()), pkg});
+        Manager::reload();
+        QCOMPARE(Manager::installedPackage(Kind::Mihon, pkg)->path, path);
+        Database::exec(QStringLiteral("UPDATE ext_installed SET path = ? WHERE pkg = ?"), {path, pkg});
+        Manager::reload();
+    }
+
+    // A source is told apart by whether a repository still lists it.
+    void offeredSources() {
+        const auto alpha = Manager::offered(QStringLiteral("mihon:7894320198765432101"));
+        QVERIFY(alpha);
+        QCOMPARE(alpha->package.pkg, QStringLiteral("test.ext.alpha"));
+        QCOMPARE(alpha->source.name, QStringLiteral("Alpha Comics"));
+        // Of another kind, of nothing, and not an extension's at all.
+        QVERIFY(!Manager::offered(QStringLiteral("aniyomi:7894320198765432101")));
+        QVERIFY(!Manager::offered(QStringLiteral("mihon:5")));
+        QVERIFY(!Manager::offered(QStringLiteral("mihon:")));
+        QVERIFY(!Manager::offered(QStringLiteral("mangadex")));
+    }
+
+    // A recovery copy brings the extensions its library is read with, and
+    // nothing that could be a key; restoring one keeps this device's own.
+    void setupTravels() {
+        const auto original = Database::path();
+        const auto other = m_dir.filePath(QStringLiteral("copy.db"));
+        const auto secret = QStringLiteral("https://repo.test/private/index.min.json?token=secret");
+        Database::exec(QStringLiteral("INSERT INTO ext_repos(url, kind, info, packages, added_at) VALUES(?, 'mihon', '{}', '[]', 1)"), {secret});
+        Manager::setPreference(QStringLiteral("mihon:7894320198765432101"), QStringLiteral("password"), QStringLiteral("secret"));
+        Manager::setSourceEnabled(QStringLiteral("mihon:12"), false);
+        const auto installed = Database::scalar(QStringLiteral("SELECT count(*) FROM ext_installed")).toInt();
+        QVERIFY(installed >= 3);
+
+        Database::open(other);
+        Database::open(original);
+        {
+            auto db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("copy"));
+            db.setDatabaseName(other);
+            QVERIFY(db.open());
+            Manager::copySetup(db);
+            QSqlQuery query(db);
+            QVERIFY(query.exec(QStringLiteral("SELECT (SELECT count(*) FROM ext_repos), (SELECT count(*) FROM ext_installed), "
+                                              "(SELECT count(*) FROM ext_trust), (SELECT enabled FROM ext_sources WHERE key = 'mihon:12'), "
+                                              "(SELECT count(*) FROM ext_prefs), (SELECT group_concat(info) FROM ext_repos)")) &&
+                    query.next());
+            QCOMPARE(query.value(0).toInt(), 1);
+            QCOMPARE(query.value(1).toInt(), installed);
+            QCOMPARE(query.value(2).toInt(), 1);
+            QCOMPARE(query.value(3).toInt(), 0);
+            QCOMPARE(query.value(4).toInt(), 0);
+            QVERIFY(!query.value(5).toString().contains(QLatin1String("indexCache")));
+            query.clear();
+            db.close();
+        }
+        QSqlDatabase::removeDatabase(QStringLiteral("copy"));
+
+        // Opened as the library: the same sources, and its repository is
+        // read whole again.
+        Database::open(other);
+        Manager::reload();
+        QCOMPARE(Manager::repositories().size(), 1);
+        QVERIFY(Manager::available().isEmpty());
+        QCOMPARE(Manager::sources(Kind::Mihon).size(), 5);
+        QVERIFY(Manager::installedPackage(Kind::Mihon, QStringLiteral("test.ext.alpha"))->trusted);
+        QVERIFY(Manager::refresh(QStringLiteral("https://repo.test/mihon/repo.json")));
+        QCOMPARE(Manager::available(Kind::Mihon).size(), 5);
+
+        // A copy without any (made before 4.1.1), restored on this device.
+        for (const auto &table : {"ext_repos", "ext_installed", "ext_trust", "ext_sources"})
+            Database::exec(QStringLiteral("DELETE FROM %1").arg(QLatin1String(table)));
+        Database::exec(QStringLiteral("INSERT INTO ext_sources(key, enabled) VALUES('mihon:12', 1)"));
+        profiles::keepExtensions(original);
+        Manager::reload();
+        QCOMPARE(Manager::installed(Kind::Mihon).size(), installed);
+        QCOMPARE(Manager::repositories().size(), 2);
+        // Where the restored library says how a source is set, that stays.
+        QCOMPARE(Database::scalar(QStringLiteral("SELECT enabled FROM ext_sources WHERE key = 'mihon:12'")).toInt(), 1);
+
+        Database::open(original);
+        Database::exec(QStringLiteral("DELETE FROM ext_repos WHERE url = ?"), {secret});
+        Database::exec(QStringLiteral("DELETE FROM ext_prefs"));
+        Manager::reload();
+        Manager::setSourceEnabled(QStringLiteral("mihon:12"), true);
     }
 
     void registryAndKeys() {

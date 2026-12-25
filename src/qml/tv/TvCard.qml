@@ -205,6 +205,15 @@ Item {
                 color: "#ffffff"
             }
         }
+        // The title whose page this is.
+        Rectangle {
+            visible: card.item.here === true
+            anchors.fill: parent
+            radius: card.corner
+            color: "transparent"
+            border.width: 3
+            border.color: Tv.textMuted
+        }
         // The song playing.
         Rectangle {
             visible: card.item.playing === true

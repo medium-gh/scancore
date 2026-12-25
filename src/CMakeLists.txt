@@ -16,6 +16,7 @@ add_library(scancore_core STATIC
     core/SubtitleSync.cpp
     core/SubtitleConvert.cpp core/SubtitleConvert.h
     core/ChapterMerge.cpp core/ChapterMerge.h
+    core/WatchOrder.cpp core/WatchOrder.h
     core/Epub.cpp
     core/Aes.cpp
     core/Ed25519.cpp
@@ -349,7 +350,7 @@ qt_add_resources(scancore manifest
 target_include_directories(scancore PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/app ${CMAKE_CURRENT_SOURCE_DIR}/core)
 
 target_link_libraries(scancore PRIVATE
-    scancore_core Qt6::Gui Qt6::OpenGL Qt6::Quick Qt6::QuickControls2 Qt6::Svg Qt6::CorePrivate)
+    scancore_core Qt6::Gui Qt6::OpenGL Qt6::Quick Qt6::QuickControls2 Qt6::Svg Qt6::CorePrivate Qt6::QmlPrivate)
 if(TARGET Qt6::QuickPrivate)
     target_link_libraries(scancore PRIVATE Qt6::GuiPrivate Qt6::QuickPrivate)
     target_compile_definitions(scancore PRIVATE SCANCORE_QUICK_PRIVATE)

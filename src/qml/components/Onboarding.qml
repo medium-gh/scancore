@@ -280,7 +280,18 @@ Rectangle {
             x: root.gutter
             anchors.verticalCenter: parent.verticalCenter
             spacing: 10
-            Icon { id: corner; anchors.verticalCenter: parent.verticalCenter; name: "scancore-mark"; size: 30; height: 15; color: Theme.text; opacity: root.landed ? 1 : 0 }
+            // The mark is twice as wide as it is tall.
+            Icon {
+                id: corner
+                anchors.verticalCenter: parent.verticalCenter
+                name: "scancore-mark"
+                size: 30
+                height: 15
+                sourceSize: Qt.size(60 * Screen.devicePixelRatio, 30 * Screen.devicePixelRatio)
+                fillMode: Image.PreserveAspectFit
+                color: Theme.text
+                opacity: root.landed ? 1 : 0
+            }
             Text {
                 visible: root.width >= 400
                 anchors.verticalCenter: parent.verticalCenter

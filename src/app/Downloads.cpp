@@ -13,6 +13,7 @@
 #include "core/Text.h"
 #include "core/VideoSave.h"
 #include "extensions/Host.h"
+#include "sources/addons/Addon.h"
 #include "sources/comics/Registry.h"
 #include "sources/local/Local.h"
 #include "sources/local/ComicExport.h"
@@ -866,6 +867,8 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
             auto video = from.value("video").toObject().toVariantMap();
             if (video.value(QStringLiteral("url")).toString().isEmpty())
                 video = ask();
+            else // It may have been picked before its subtitles came.
+                video = addons::withSubtitles(from.value("source").toString(), from.value("played").toString(), video);
             const auto headersOf = [](const QVariantMap &v) {
                 Headers out;
                 const auto wanted = v.value(QStringLiteral("headers")).toMap();

@@ -14,8 +14,8 @@ SettingsPane {
     // Saved series per source, to move them elsewhere.
     readonly property var comicCounts: { App.dependOn(Library.revision); return Library.sourceCounts("comic") }
     readonly property var novelCounts: { App.dependOn(Library.revision); return Library.sourceCounts("novel") }
-    // Sources the library still has series on that are gone (switched off
-    // for everyone, or their extension removed).
+    // Sources the library still has series on that are not here: switched
+    // off for everyone, or (extension) their extension is not installed.
     readonly property var goneSources: {
         const out = []
         const known = new Set(comicKeys.concat(allNovelSources.map(s => s.key)))
@@ -25,10 +25,18 @@ SettingsPane {
                     // Named by its site when its links say which.
                     const link = String((Library.seriesOn(media, key)[0] || {}).sourceUrl || "")
                     const host = (link.match(/^https?:\/\/(?:www\.)?([^\/]+)/) || [])[1]
-                    out.push({ media: media, key: key, label: host || key, count: counts[key] })
+                    const extension = /^[a-z]+:./.test(key)
+                    const offer = extension ? Extensions.offering(key) : ({})
+                    // Installed, and only kept from this profile.
+                    if (offer.installed) continue
+                    out.push({ media: media, key: key, extension: extension, offered: !!offer.pkg && offer.ready,
+                               label: host || offer.source || (extension ? qsTr("Unknown extension") : key), count: counts[key] })
                 }
         return out
     }
+    readonly property var goneGroups: [
+        { title: qsTr("Not installed"), note: qsTr("Progress is kept. Install them to keep reading."), rows: goneSources.filter(s => s.extension) },
+        { title: qsTr("No longer available"), note: qsTr("Progress is kept. Move them to keep reading."), rows: goneSources.filter(s => !s.extension) }]
 
     function moveFrom(media, key, label) {
         migrate.start(Library.seriesOn(media, key).map(r => Object.assign({ sourceLabel: label }, r)))
@@ -321,25 +329,46 @@ SettingsPane {
         }
     }
 
-    // Series left on sources that are gone.
-    SettingsGroup {
-        visible: pane.goneSources.length > 0
-        title: qsTr("No longer available")
-        note: qsTr("Progress is kept. Move them to keep reading.")
-        Repeater {
-            model: pane.goneSources
-            SettingRow {
-                required property var modelData
-                iconName: "triangle-alert"
-                iconTint: Theme.warning
-                title: modelData.label
-                description: (modelData.media === "novel" ? qsTr("Novels") : qsTr("Comics")) + " · "
-                    + (modelData.count === 1 ? qsTr("1 series") : qsTr("%1 series").arg(modelData.count))
-                ScButton {
-                    compact: true
-                    iconName: "arrow-right-left"
-                    text: qsTr("Move them")
-                    onClicked: pane.moveFrom(modelData.media, modelData.key, modelData.label)
+    // Series left on sources that are not here.
+    Repeater {
+        model: pane.goneGroups
+        SettingsGroup {
+            id: gone
+            required property var modelData
+            visible: modelData.rows.length > 0
+            title: modelData.title
+            note: modelData.note
+            Repeater {
+                model: gone.modelData.rows
+                SettingRow {
+                    id: goneRow
+                    required property var modelData
+                    iconName: "triangle-alert"
+                    iconTint: Theme.warning
+                    title: modelData.label
+                    description: (modelData.media === "novel" ? qsTr("Novels") : qsTr("Comics")) + " · "
+                        + (modelData.count === 1 ? qsTr("1 series") : qsTr("%1 series").arg(modelData.count))
+                    Row {
+                        spacing: 8
+                        InstallSource {
+                            compact: true
+                            variant: "primary"
+                            sourceKey: goneRow.modelData.key
+                        }
+                        ScButton {
+                            visible: goneRow.modelData.extension && !goneRow.modelData.offered && App.platform !== "ios"
+                            compact: true
+                            iconName: "puzzle"
+                            text: qsTr("Extensions")
+                            onClicked: Router.openExtensions()
+                        }
+                        ScButton {
+                            compact: true
+                            iconName: "arrow-right-left"
+                            text: qsTr("Move them")
+                            onClicked: pane.moveFrom(goneRow.modelData.media, goneRow.modelData.key, goneRow.modelData.label)
+                        }
+                    }
                 }
             }
         }

@@ -52,11 +52,17 @@ struct CachedSearch {
 };
 QCache<QString, CachedSearch> g_searches(40);
 
+// A source whose extension is not here: its name when a repository lists it.
+QString missingName(const QString &key) {
+    const auto offered = ext::Manager::offered(key);
+    return offered ? offered->source.name : key;
+}
+
 std::shared_ptr<Source> requireSource(const QString &url) {
     auto source = Registry::forUrl(url);
     if (!source) {
         if (const auto wrapped = ext::unwrapUrl(url))
-            throw Error(QObject::tr("The comic extension for %1 is missing. Reinstall it in Extensions or migrate this title.").arg(wrapped->key));
+            throw Error(QObject::tr("The comic extension for %1 is missing. Reinstall it in Extensions or migrate this title.").arg(missingName(wrapped->key)));
         const QString host = QUrl(url).host();
         if (host.isEmpty())
             throw Error(QObject::tr("Could not identify the comic source for this title. Check installed extensions or open it from its source."));
@@ -167,7 +173,7 @@ QVariantList Comics::languages() const {
 
 QString Comics::sourceLabel(const QString &key) const {
     auto source = Registry::byKey(key);
-    return source ? source->label() : key;
+    return source ? source->label() : missingName(key);
 }
 
 QString Comics::sourceForUrl(const QString &url) const {

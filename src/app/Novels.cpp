@@ -11,6 +11,7 @@
 #include "core/Database.h"
 #include "core/Parallel.h"
 #include "core/Text.h"
+#include "extensions/Host.h"
 #include "plugins/PluginSource.h"
 #include "sources/novels/WtrLab.h"
 #include "sources/novels/Registry.h"
@@ -28,8 +29,12 @@ namespace {
 
 std::shared_ptr<Source> requireSource(const QString &url) {
     auto source = Registry::forUrl(url);
-    if (!source)
-        throw Error(QStringLiteral("SCANCORE does not support %1 yet.").arg(QUrl(url).host()));
+    if (!source) {
+        const auto host = QUrl(url).host();
+        if (ext::unwrapUrl(url) || host.isEmpty())
+            throw Error(QObject::tr("That source is not installed."));
+        throw Error(QStringLiteral("SCANCORE does not support %1 yet.").arg(host));
+    }
     return source;
 }
 

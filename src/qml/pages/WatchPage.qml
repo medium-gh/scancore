@@ -448,6 +448,7 @@ Rectangle {
         if (videosTask?.loading) videosTask.cancel()
         if (resolveTask?.loading) resolveTask.cancel()
         for (const task of hosterTasks) if (task?.loading) task.cancel()
+        dropSubtitles()
         pickedHosterTask = null
         nextCountdown.stop()
         askContinue = false
@@ -552,6 +553,7 @@ Rectangle {
         if (videosTask?.loading) videosTask.cancel()
         if (resolveTask?.loading) resolveTask.cancel()
         for (const task of hosterTasks) if (task?.loading) task.cancel()
+        dropSubtitles()
         App.keepAwake("watch", false)
         Activity.setMedia("")
         Presence.clear()
@@ -690,8 +692,31 @@ Rectangle {
             .map(s => ({ id: s.id, label: s.video.title || s.quality, height: VideoPrefs.heightOf(s.video.title || ""), current: s.id === currentId }))
     }
 
+    // An add-on's video plays while the subtitle add-ons are asked about it;
+    // what they have joins it as they answer.
+    property var subtitleTask: null
+    function dropSubtitles() {
+        const task = subtitleTask
+        subtitleTask = null
+        if (task?.loading) task.cancel()
+    }
+    readonly property string episodeAddress: videoState?.episodeUrl || (fromOwn ? episode.url || "" : "")
+    function askSubtitles() {
+        dropSubtitles()
+        if (!String(provider.source || "").startsWith("aniyomi:server-")) return
+        const own = currentVideo.subtitles || [], there = own.map(t => t.url)
+        const task = Anime.addonSubtitles(provider.source, episodeAddress, currentVideo)
+        const take = (found) => {
+            if (watch.subtitleTask !== task || !found.length) return
+            watch.currentVideo = Object.assign({}, watch.currentVideo, { subtitles: own.concat(found.filter(t => !there.includes(t.url))) })
+        }
+        subtitleTask = task
+        task.progressed.connect(take)
+        task.finished.connect(take)
+    }
     function playVideo(stream) {
         if (!stream) return
+        dropSubtitles()
         const previous = resolveTask
         resolveTask = null
         if (previous?.loading) previous.cancel()
@@ -711,6 +736,7 @@ Rectangle {
                 if (watch.resolveTask !== task) return
                 if (!v.url) { watch.videoFailed(qsTr("Empty video address"), 0); return }
                 watch.currentVideo = v
+                watch.askSubtitles()
                 watch.currentUrl = v.url
             })
             task.failed.connect((error) => {
@@ -719,6 +745,7 @@ Rectangle {
         } else {
             resolveTask = null
             currentVideo = stream.video
+            askSubtitles()
             currentUrl = stream.url
         }
     }
@@ -802,7 +829,7 @@ Rectangle {
     function mark(ep, on) { Library.markUnits(series, [ep], on) }
     function downloadEpisode() {
         Downloads.enqueue(series, [{ key: episode.key, title: episode.title, url: episode.url || "",
-            download: Object.assign({ source: provider.source, video: currentVideo },
+            download: Object.assign({ source: provider.source, video: currentVideo, played: episodeAddress },
                                     fromOwn ? { episodeUrl: episode.url } : { animeUrl: provider.url, number: Number(episode.number) }) }])
         Router.toast(qsTr("Downloading episode %1").arg(episode.number), "info")
     }
@@ -936,8 +963,17 @@ Rectangle {
     onCurrentUrlChanged: {
         resetSamples()
         undoSkip.stop()
-        if (castDevice && currentUrl) castCurrent()
+        if (castDevice && currentUrl) { if (subtitleTask?.loading) castSoon.start(); else castCurrent() }
         if (panel.opened) fillPanel()
+    }
+    // (A TV gets the subtitles together with the video.)
+    Timer {
+        id: castSoon
+        property int waited: 0
+        interval: 250
+        repeat: true
+        onRunningChanged: waited = 0
+        onTriggered: if (++waited >= 20 || !watch.subtitleTask?.loading) { stop(); watch.castCurrent() }
     }
     function stopCasting() {
         // This device goes on from where the TV was.

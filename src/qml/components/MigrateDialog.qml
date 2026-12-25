@@ -6,8 +6,9 @@ import Scancore
 // every name its catalogue knows), lets the reader pick where it goes, and
 // moves it there with its progress, library list and tracking. One series
 // shows every match and a preview; several get the best match each, which
-// the reader can change, and move one after another. One series can also be
-// looked for on its own source again: a site may give it another address.
+// the reader can change, and move one after another; those not found or not
+// moved are tried again together. A series can also be looked for on its own
+// source again: a site may give it another address.
 Dialog {
     id: dialog
     // [{id, media, title, cover, source, sourceUrl, extra}]
@@ -15,7 +16,8 @@ Dialog {
     // Per entry: {state: "finding"|"found"|"none"|"moving"|"moved"|"failed",
     // matches, pick, error, read}
     property var rows: []
-    property int finding: 0
+    // The rows still to look for, each {i, own}: its own source too.
+    property var queue: []
     property bool moving: false
     property bool progress: true
     property bool keepOld: false
@@ -30,7 +32,8 @@ Dialog {
     readonly property bool batch: entries.length > 1
     readonly property int movable: rows.filter(r => r.state === "found").length
     readonly property int moved: rows.filter(r => r.state === "moved").length
-    readonly property bool finished: !moving && moved > 0 && rows.every(r => r.state !== "found" && r.state !== "moving")
+    readonly property int finding: rows.filter(r => r.state === "finding").length
+    readonly property int missed: rows.filter(r => r.state === "none" || r.state === "failed").length
 
     signal migrated(var result)
 
@@ -56,9 +59,33 @@ Dialog {
         progress = true
         keepOld = false
         open()
-        finding = 0
-        // A few at a time: each search asks every source.
-        for (let i = 0; i < Math.min(3, list.length); ++i) findNext()
+        queue = []
+        searching = 0
+        find(list.map((entry, i) => ({ i: i, own: false })))
+    }
+
+    // A few at a time: each search asks every source.
+    function find(list) {
+        const idle = queue.length === 0 ? 3 - searching : 0
+        queue = queue.concat(list)
+        for (let i = 0; i < idle; ++i) findNext()
+    }
+    property int searching: 0
+
+    // What did not work, all at once: series not found are looked for again
+    // (on their own source as well), and those that could not be moved go
+    // again to the match picked. Moved ones are left alone.
+    function tryAgain() {
+        if (moving) return
+        const failed = []
+        const none = []
+        rows = rows.map((r, i) => {
+            if (r.state === "failed") { failed.push(i); return Object.assign({}, r, { state: "found", error: "" }) }
+            if (r.state === "none") { none.push({ i: i, own: true }); return Object.assign({}, r, { state: "finding", matches: [], pick: 0, error: "" }) }
+            return r
+        })
+        find(none)
+        if (failed.length) moveRows(failed)
     }
 
     function setRow(i, changes) {
@@ -83,28 +110,37 @@ Dialog {
     // installed extensions (slower, through the extension host) are asked
     // at the same time and their matches added when they come.
     function findNext() {
-        const i = finding
-        if (i >= entries.length) return
-        finding = i + 1
+        if (queue.length === 0) return
+        const { i, own } = queue[0]
+        queue = queue.slice(1)
+        ++searching
+        const mine = run
         const entry = entries[i]
         const novel = entry.media === "novel"
+        const from = novel ? Novels : Comics
+        const source = sourceOf(entry)
         const item = itemFor(entry)
-        const searches = [hold(novel ? Novels.resolve(item) : Comics.resolve(item))]
-        if (novel ? Novels.hasExtensions() : Comics.hasExtensions())
-            searches.push(hold(novel ? Novels.resolve(item, "extensions") : Comics.resolve(item, "", "extensions")))
+        const ask = (what, scope) => hold(novel ? (scope ? Novels.resolve(what, scope) : Novels.resolve(what))
+                                                : (scope ? Comics.resolve(what, "", scope) : Comics.resolve(what)))
+        const searches = [ask(item, "")]
+        if (from.hasExtensions()) searches.push(ask(item, "extensions"))
+        const elsewhere = searches.length
+        if (own && source && source !== "local") searches.push(ask(afresh(entry), source))
         let left = searches.length
         let error = ""
         let answered = false
         const settle = () => {
-            if (--left > 0) return
+            if (mine !== run || --left > 0) return
+            --searching
             if (rows[i].state === "finding") setRow(i, { state: "none", error: answered ? "" : error })
             findNext()
         }
-        for (const task of searches) {
+        searches.forEach((task, at) => {
             task.finished.connect((result) => {
-                if (!dialog.visible) return
-                answered = true
-                const found = (result.matches || []).filter(m => m.source !== entry.source)
+                if (!dialog.visible || mine !== run) return
+                // On its own source: only at an address it does not have.
+                const found = (result.matches || []).filter(m => at < elsewhere ? m.source !== source : from.seriesId(m.url) !== entry.id)
+                answered = answered || at < elsewhere
                 if (found.length) {
                     const row = rows[i]
                     // A move already under way keeps the list it chose from.
@@ -114,21 +150,25 @@ Dialog {
                 settle()
             })
             task.failed.connect((message) => {
-                error = message
+                if (at < elsewhere) error = message
                 settle()
             })
-        }
+        })
     }
 
     function sourceOf(entry) { return !entry ? "" : entry.source || Library.seriesRow(entry.id || "").source || "" }
+    // Not by its catalogue's id: what was found for that is kept a day.
+    function afresh(entry) {
+        const item = Object.assign(itemFor(entry), { catalog: "", catalogId: "", hid: "" })
+        if (entry.originalTitle) item.titles.unshift(entry.originalTitle)
+        return item
+    }
     function askAgain() {
         if (again === "looking") return
         const entry = entries[0]
         const from = entry.media === "novel" ? Novels : Comics
         const source = sourceOf(entry)
-        // (Not by its catalogue's id: what was found for that is kept a day.)
-        const item = Object.assign(itemFor(entry), { catalog: "", catalogId: "", hid: "" })
-        if (entry.originalTitle) item.titles.unshift(entry.originalTitle)
+        const item = afresh(entry)
         const mine = run
         again = "looking"
         const task = hold(from === Novels ? Novels.resolve(item, source) : Comics.resolve(item, "", source))
@@ -170,8 +210,10 @@ Dialog {
     function migrateOne(i, done) {
         const entry = entries[i]
         const match = rows[i].matches[rows[i].pick]
-        setRow(i, { state: "moving" })
-        const fail = (error) => { setRow(i, { state: "failed", error: error }); done() }
+        const mine = run
+        const tell = (changes) => { if (mine === run) setRow(i, changes) }
+        tell({ state: "moving" })
+        const fail = (error) => { tell({ state: "failed", error: error }); done() }
         const loaded = hold(load(entry, match))
         loaded.failed.connect(fail)
         loaded.finished.connect((result) => {
@@ -179,25 +221,30 @@ Dialog {
             const task = hold(Library.migrate(entry.id, result.series.id, { progress: dialog.progress, keepOld: dialog.keepOld }))
             task.failed.connect(fail)
             task.finished.connect((moved) => {
-                setRow(i, { state: "moved", read: moved.read })
+                tell({ state: "moved", read: moved.read })
                 if (!dialog.batch) dialog.migrated(Object.assign({ series: result.series }, moved))
                 done()
             })
         })
     }
 
-    function moveAll() {
+    function moveAll() { moveRows(rows.map((r, i) => r.state === "found" ? i : -1).filter(i => i >= 0)) }
+    function moveRows(list) {
+        const mine = run
         moving = true
-        let i = 0
+        let at = 0
         const next = () => {
-            while (i < rows.length && rows[i].state !== "found") ++i
-            if (i >= rows.length) {
-                moving = false
-                Router.toast(moved === 1 ? qsTr("Moved 1 series") : qsTr("Moved %1 series").arg(moved), "success")
-                if (!batch) close()
-                return
-            }
-            migrateOne(i++, next)
+            if (mine !== run) return
+            if (at < list.length) { migrateOne(list[at++], next); return }
+            moving = false
+            const failed = list.filter(i => rows[i].state === "failed")
+            const done = list.length - failed.length
+            if (done > 0) Router.toast(done === 1 ? qsTr("Moved 1 series") : qsTr("Moved %1 series").arg(done), "success")
+            if (batch) {
+                if (done > 0) migrated({ moved: done })
+                if (failed.length) batchList.positionViewAtIndex(failed[0], ListView.Contain)
+            } else if (failed.length) Router.toast(rows[0].error, "error")
+            else close()
         }
         next()
     }
@@ -460,6 +507,7 @@ Dialog {
             // Several series: one row each, in a list of its own so only the
             // rows on screen exist (and re-read `rows` when one changes).
             ListView {
+                id: batchList
                 maximumFlickVelocity: Motion.flickVelocity
                 flickDeceleration: Motion.flickDeceleration
                 visible: dialog.batch
@@ -511,7 +559,7 @@ Dialog {
                             Text {
                                 width: parent.width
                                 text: batchRow.row.state === "finding" ? qsTr("Looking…")
-                                    : batchRow.row.state === "none" ? qsTr("Not found on your other sources")
+                                    : batchRow.row.state === "none" ? (batchRow.row.error || qsTr("Not found on your other sources"))
                                     : batchRow.row.state === "moving" ? qsTr("Moving…")
                                     : batchRow.row.state === "moved" ? qsTr("Moved")
                                     : batchRow.row.state === "failed" ? batchRow.row.error
@@ -528,14 +576,16 @@ Dialog {
                             anchors.right: parent.right
                             anchors.rightMargin: 10
                             anchors.verticalCenter: parent.verticalCenter
-                            width: Math.min(220, batchRow.width * 0.45)
+                            readonly property bool picks: batchRow.row.state === "found" || batchRow.row.state === "failed"
+                            width: picks ? Math.min(220, batchRow.width * 0.45) : batchRow.row.state === "none" ? 0 : 36
                             height: 36
                             Select {
                                 anchors.fill: parent
-                                visible: batchRow.row.state === "found"
+                                visible: rowEnd.picks
+                                enabled: !dialog.moving
                                 model: batchRow.row.matches.map((m, i) => ({ value: i, label: m.sourceLabel + " · " + m.title }))
                                 value: batchRow.row.pick
-                                onPicked: (v) => dialog.setRow(batchRow.index, { pick: v })
+                                onPicked: (v) => dialog.setRow(batchRow.index, { pick: v, state: "found", error: "" })
                             }
                             Spinner {
                                 anchors.centerIn: parent
@@ -579,12 +629,19 @@ Dialog {
                     onClicked: { dialog.preview = null; dialog.previewTask = null }
                 }
                 ScButton {
-                    text: dialog.finished || (!dialog.batch && !dialog.preview) ? qsTr("Close") : qsTr("Cancel")
+                    text: (dialog.batch ? dialog.moved > 0 : !dialog.preview) ? qsTr("Close") : qsTr("Cancel")
                     enabled: !dialog.moving
                     onClicked: dialog.close()
                 }
                 ScButton {
-                    visible: dialog.batch ? !dialog.finished : !!dialog.preview
+                    visible: dialog.batch && dialog.missed > 0 && !dialog.moving
+                    variant: dialog.movable > 0 ? "secondary" : "primary"
+                    iconName: "refresh-cw"
+                    text: qsTr("Try %1 again").arg(dialog.missed)
+                    onClicked: dialog.tryAgain()
+                }
+                ScButton {
+                    visible: dialog.batch ? dialog.movable > 0 || dialog.moving || (dialog.finding > 0 && dialog.missed === 0) : !!dialog.preview
                     variant: "primary"
                     iconName: "arrow-right-left"
                     text: dialog.batch ? qsTr("Move %1").arg(dialog.movable) : qsTr("Move")

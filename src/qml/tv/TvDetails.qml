@@ -2,7 +2,8 @@ import QtQuick
 import Scancore
 
 // A title on the TV: its art, what it is and Watch (or Resume) at the top;
-// its episodes underneath (in ranges or seasons), or titles like it.
+// its episodes underneath (in ranges or seasons), its family in the order to
+// watch it, or titles like it.
 //   mode "tmdb": a film or series from the TV catalogue; Watch finds it on
 //     the show sources and opens it there (the source's own page here).
 //   mode "anilist": an anime by its AniList id.
@@ -207,8 +208,31 @@ TvStage {
     Timer { running: true; interval: 50; onTriggered: page.autoStart() }
 
     // ------------------------------------------------------------ lower part
-    // "episodes" or "more".
+    // "episodes", "order" or "more".
     property string tab: film ? "more" : "episodes"
+    property bool orderSeen: false
+    onTabChanged: if (tab === "order") {
+        orderSeen = true
+        if (family.error) family.ask()
+    }
+    WatchOrder {
+        id: family
+        anilistId: page.tmdb ? 0 : page.fromSource ? (page.media.match || {}).anilistId || 0 : page.anilistId
+        likely: page.media.hasOrder === true
+        wanted: page.orderSeen
+        revision: page.libraryRevision
+        own: {
+            const out = {}
+            if (wanted) for (const ep of page.episodes) if (page.watched(ep)) out[ep.anilistId || anilistId] = (out[ep.anilistId || anilistId] || 0) + 1
+            return out
+        }
+    }
+    readonly property var orderCards: tab !== "order" ? [] : family.rows.map(r => ({
+        key: "o" + r.anilistId, title: r.title, poster: r.coverSmall || r.cover, ep: String(r.place), watched: r.done, here: r.open,
+        progress: r.at > 0 && !r.done && r.all > 0 ? r.at / r.all : -1,
+        sub: (r.next ? [qsTranslate("NowPlayingPage", "Up next")] : []).concat(family.facts(r)).join(" · "),
+        series: r.copy ? { media: "anime", id: r.copy.id, source: r.copy.source, sourceUrl: r.copy.sourceUrl, title: r.copy.title, cover: r.copy.cover } : Anime.seriesFor(r),
+        open: () => r.open ? null : family.open(r, null) }))
     readonly property var seasonNumbers: tmdb ? tmdbSeasons.map(s => s.number)
         : Array.from(new Set(episodes.filter(e => e.season !== undefined && e.season !== null).map(e => Number(e.season)))).sort((a, b) => a - b)
     property int seasonAt: 0
@@ -224,6 +248,7 @@ TvStage {
         return all
     }
     readonly property var chips: {
+        if (tab === "order") return family.choice ? family.ways.map(w => w.label) : []
         if (tab !== "episodes") return []
         if (seasonNumbers.length > 1) return seasonNumbers.map(n => qsTr("Season %1").arg(n))
         if (ranges < 2) return []
@@ -232,9 +257,10 @@ TvStage {
             out.push((Router.episodeNumber(seasonEpisodes[i * rangeSize]) || i * rangeSize + 1) + "–" + (Router.episodeNumber(seasonEpisodes[rangeEnd(i) - 1]) || rangeEnd(i)))
         return out
     }
-    readonly property int chipAt: seasonNumbers.length > 1 ? seasonAt : range
+    readonly property int chipAt: tab === "order" ? (family.told ? 1 : 0) : seasonNumbers.length > 1 ? seasonAt : range
     function pickChip(i) {
-        if (seasonNumbers.length > 1) {
+        if (tab === "order") family.choose(family.ways[i].value)
+        else if (seasonNumbers.length > 1) {
             seasonAt = i
             if (tmdb) tmdbSeason = seasonNumbers[i]
             range = 0
@@ -282,7 +308,8 @@ TvStage {
     }
     readonly property bool hasEpisodes: !film && (tmdb ? tmdbSeasons.length > 0 : episodes.length > 0 || loading)
     readonly property bool hasMore: moreCards.length > 0
-    readonly property var tabs: [hasEpisodes ? "episodes" : "", hasMore ? "more" : ""].filter(Boolean)
+    readonly property var tabs: [hasEpisodes ? "episodes" : "", family.there ? "order" : "", hasMore ? "more" : ""].filter(Boolean)
+    function tabName(key) { return key === "episodes" ? qsTr("Episodes") : key === "order" ? family.name : qsTr("More like this") }
     onTabsChanged: if (tabs.length && tabs.indexOf(tab) < 0) tab = tabs[0]
     function openCard(card) {
         if (card.open) { card.open(); return }
@@ -500,7 +527,7 @@ TvStage {
             id: tabsRow
             spacing: 28
             height: 60
-            // Episodes | More like this
+            // Episodes | Watch Order | More like this
             Rectangle {
                 visible: page.tabs.length > 1
                 width: tabInner.width + 10
@@ -535,7 +562,7 @@ TvStage {
                             Text {
                                 id: tabLabel
                                 anchors.centerIn: parent
-                                text: tabStop.modelData === "episodes" ? qsTr("Episodes") : qsTr("More like this")
+                                text: page.tabName(tabStop.modelData)
                                 color: tabStop.focused ? Tv.focusInk : tabStop.on ? Tv.text : Tv.textMuted
                                 font.family: Tv.sans
                                 font.pixelSize: 22
@@ -549,7 +576,7 @@ TvStage {
             Text {
                 visible: page.tabs.length === 1
                 anchors.verticalCenter: parent.verticalCenter
-                text: page.tab === "episodes" ? qsTr("Episodes") : qsTr("More like this")
+                text: page.tabName(page.tab)
                 color: Tv.text
                 font.family: Tv.display
                 font.pixelSize: 32
@@ -574,6 +601,16 @@ TvStage {
             }
         }
 
+        Text {
+            visible: page.tab === "order" && family.error.length > 0
+            y: 92
+            width: parent.width - 120
+            text: family.error
+            color: Tv.textMuted
+            font.family: Tv.sans
+            font.pixelSize: 24
+            wrapMode: Text.Wrap
+        }
         TvRail {
             id: rail
             y: 86 - rail.head
@@ -582,8 +619,8 @@ TvStage {
             cardWidth: page.tab === "episodes" ? 352 : 200
             gap: 28
             showTitles: true
-            items: page.tab === "episodes" ? page.episodeCards : page.moreCards
-            loading: page.tab === "episodes" && (page.loading || (page.tmdb && page.seasonTask && !page.seasonTask.done && !page.soFar(page.seasonTask)))
+            items: page.tab === "episodes" ? page.episodeCards : page.tab === "order" ? page.orderCards : page.moreCards
+            loading: page.tab === "order" ? !page.orderCards.length && !family.error : page.tab === "episodes" && (page.loading || (page.tmdb && page.seasonTask && !page.seasonTask.done && !page.soFar(page.seasonTask)))
             onActiveFocusChanged: if (activeFocus) page.zone = "rail"
             onOpened: (card) => page.openCard(card)
             menus: !page.tmdb
@@ -597,7 +634,7 @@ TvStage {
                 if (page.tab === "episodes" && !page.tmdb) {
                     const ep = page.episodes[page.resumeInfo.index]
                     at = ep ? items.findIndex(c => c.key === ep.key) : -1
-                }
+                } else if (page.tab === "order") at = items.findIndex(c => c.here)
                 current = Math.max(0, at)
             }
         }

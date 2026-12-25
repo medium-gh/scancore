@@ -5,6 +5,8 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QString>
+#include <QVariantMap>
+#include <functional>
 #include <memory>
 
 namespace sc::ext {
@@ -38,9 +40,26 @@ std::unique_ptr<ext::AnimeSource> createSource(const servers::Server &server);
 // peer-to-peer streams, still to be set up). Blocking.
 QVariantMap test(const servers::Server &server);
 
+// The file that plays, by which add-ons tell subtitles for one release from
+// those for another (a stream's behaviorHints).
+struct Release {
+    QString filename;
+    double size = 0;
+    QString hash;
+};
+
 // Subtitles every add-on that offers them has for this film or episode
-// ({url, lang}, the well-timed groups first). Blocking; failures skipped.
-QJsonArray subtitles(const QString &type, const QString &videoId, const QString &filename = {}, double size = 0);
+// ({url, lang, addon}, the well-timed groups first). All are asked at the same
+// time; `some` gets what there is each time one more has answered. Blocking;
+// failures skipped.
+QJsonArray subtitles(const QString &type, const QString &videoId, const Release &release = {},
+                     const std::function<void(const QJsonArray &)> &some = {});
+// Those for the video picked of an add-on's episode, `video` as
+// Anime::videos gives it. Nothing for other sources.
+QJsonArray subtitlesFor(const QString &sourceKey, const QString &episodeUrl, const QVariantMap &video,
+                        const std::function<void(const QJsonArray &)> &some = {});
+// The video with them after its own.
+QVariantMap withSubtitles(const QString &sourceKey, const QString &episodeUrl, QVariantMap video);
 
 // Player ("start", "pause", "stop") and library ("libraryAdd",
 // "libraryRemove", "watched", "unwatched") events, sent only to add-ons the
