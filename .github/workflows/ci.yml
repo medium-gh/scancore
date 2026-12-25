@@ -99,7 +99,9 @@ jobs:
       # The extension host (host/) and its tests.
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          distribution: temurin
+          # The Mac machines carry no Java 17 of their own, and Temurin's
+          # download service can be offline: Zulu there.
+          distribution: ${{ runner.os == 'macOS' && 'zulu' || 'temurin' }}
           java-version: '17'
 
       - name: Qt
