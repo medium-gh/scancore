@@ -62,7 +62,9 @@ Item {
             // Not for ever, and not once the page knows better.
             const silent = made({ anilistId: 5, wanted: false, unsure: true, rest: 5 })
             const before = Anime.orders.length
-            for (let i = 0; i < 5; ++i) { Anime.orders[Anime.orders.length - 1].task.fail("busy"); wait(40) }
+            for (let i = 1; i <= 4; ++i) { Anime.orders[Anime.orders.length - 1].task.fail("busy"); tryVerify(() => Anime.orders.length === before + i) }
+            Anime.orders[Anime.orders.length - 1].task.fail("busy")
+            wait(100)
             compare(Anime.orders.length, before + 4)
             verify(!silent.there)
             silent.likely = true

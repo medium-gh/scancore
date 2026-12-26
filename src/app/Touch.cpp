@@ -355,6 +355,34 @@ private:
             }
         }
         tell(next);
+        if (type == QEvent::TouchUpdate && !next.idle && m_tips.size() > 1)
+            leaveToZoom(touch);
+    }
+    // Since Qt 6.11 a list that scrolls keeps two fingers as well, and a zoom
+    // in it (FingerZoom) never sees them: the list lets go, as it used to.
+    static void leaveToZoom(QTouchEvent *touch) {
+#ifdef SCANCORE_QUICK_PRIVATE
+        const auto points = touch->points();
+        for (const auto &point : points) {
+            auto *list = qobject_cast<QQuickFlickable *>(qobject_cast<QQuickItem *>(touch->exclusiveGrabber(point)));
+            if (!list || !zoomed(list))
+                continue;
+            touch->setExclusiveGrabber(point, nullptr);
+            // Nor by what it sees of them on their way to the zoom.
+            auto *d = QQuickFlickablePrivate::get(list);
+            d->cancelInteraction();
+            d->lastPosTime = -1;
+        }
+#else
+        Q_UNUSED(touch)
+#endif
+    }
+    static bool zoomed(const QQuickItem *list) {
+        for (const auto *item = list->property("contentItem").value<QQuickItem *>(); item; item = item->parentItem())
+            for (const auto *child : item->children())
+                if (child->inherits("QQuickPinchHandler") && child->property("enabled").toBool())
+                    return true;
+        return false;
     }
     static void tell(Fingers next) {
         if (next.several == g_fingers.several && next.idle == g_fingers.idle)

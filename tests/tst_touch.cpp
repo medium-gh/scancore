@@ -431,6 +431,27 @@ private slots:
         QTest::qWait(400);
         QCOMPARE(strip->property("taps").toInt(), 0);
     }
+    // One finger rests, the other goes slowly up the page, as a list scrolls.
+    void aPinchByOneFinger() {
+        auto *strip = restingOnStrip();
+        QVERIFY(strip);
+        using P = QEventPoint;
+        finger(P::Released, {200, 400}, m_clock.elapsed() + 1);
+        QTest::qWait(300);
+        const auto now = m_clock.elapsed() + 1;
+        finger(P::Pressed, {200, 400}, now);
+        fingers({{1, P::Stationary, {200, 400}}, {2, P::Pressed, {240, 560}}}, now + 10);
+        for (int i = 1; i <= 20; ++i)
+            fingers({{1, P::Updated, {200, 400 - i * 4}}, {2, P::Stationary, {240, 560}}}, now + 10 + i * 10);
+        QCOMPARE(strip->property("pinches").toInt(), 1);
+        fingers({{1, P::Released, {200, 320}}, {2, P::Released, {240, 560}}}, now + 230);
+        QTest::qWait(400);
+        QCOMPARE(strip->property("taps").toInt(), 0);
+        // And one finger scrolls again.
+        const double from = strip->property("contentY").toDouble();
+        swipe({200, 600}, {0, -20});
+        QTRY_VERIFY(strip->property("contentY").toDouble() > from + 150);
+    }
     // A button elsewhere can be pressed meanwhile.
     void aButtonMeanwhile() {
         auto *strip = restingOnStrip();

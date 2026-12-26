@@ -28,9 +28,10 @@ Novels can be read page by page, audiobooks play from your own files, comics lif
 - **Videos** start again 5 seconds before the place you left.
 - **Your place** in a novel or a strip stays when the screen turns.
 - **Browser checks.** On Android, some novel sources asked for the same check again after it was passed. Fixed, and the check opens on the page that needs it.
-- **Scrolling a comic** no longer zooms or opens the bars when a second finger brushes the screen (issue 73).
+- **Scrolling a comic** no longer zooms or opens the bars when a second finger brushes the screen (issue 73). A real pinch right after a scroll zooms again.
 - **Turning the screen.** On Android 10 to 13, part of the app could stay cut off after turning. That should be gone; tell us if you still see it.
 - **Damaged archives** no longer fill the memory.
+- **On Linux,** a SCANCORE built for the system’s own mpv no longer closes when a song or a video starts.
 - **Glass.** The small player no longer turns black after a reader or player was open.
 
 ## 4.2.0 — 2026-12-26

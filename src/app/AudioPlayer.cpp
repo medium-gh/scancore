@@ -65,6 +65,36 @@ void command(mpv_handle *mpv, const QStringList &args) {
     mpv_command_async(mpv, 0, argv.data());
 }
 
+// A file to play, with options of its own. By name: mpv 0.38 has one more
+// argument before the options, and the ones before it refuse that.
+void loadFile(mpv_handle *mpv, uint64_t reply, const QString &url, const char *how, const QList<std::pair<const char *, QByteArray>> &options = {}) {
+    const auto text = [](const char *words) {
+        mpv_node node{};
+        node.format = MPV_FORMAT_STRING;
+        node.u.string = const_cast<char *>(words);
+        return node;
+    };
+    const auto map = [](mpv_node_list *list) {
+        mpv_node node{};
+        node.format = MPV_FORMAT_NODE_MAP;
+        node.u.list = list;
+        return node;
+    };
+    const auto address = url.toUtf8();
+    QList<mpv_node> values;
+    QList<char *> names;
+    for (const auto &[name, value] : options) {
+        names.append(const_cast<char *>(name));
+        values.append(text(value.constData()));
+    }
+    mpv_node_list own{int(values.size()), values.data(), names.data()};
+    mpv_node args[] = {text("loadfile"), text(address.constData()), text(how), map(&own)};
+    const char *keys[] = {"name", "url", "flags", "options"};
+    mpv_node_list list{options.isEmpty() ? 3 : 4, args, const_cast<char **>(keys)};
+    auto node = map(&list);
+    mpv_command_node_async(mpv, reply, &node);
+}
+
 void setFlag(mpv_handle *mpv, const char *name, bool on) {
     int value = on ? 1 : 0;
     mpv_set_property_async(mpv, 0, name, MPV_FORMAT_FLAG, &value);
@@ -334,11 +364,10 @@ void AudioPlayer::open(AudioCore &core, const Song &song, double start, bool pau
     mpv_set_property_string(core.mpv, "http-header-fields", fetch.fields.constData());
     double gain = song.gain;
     mpv_set_property_async(core.mpv, 0, "volume-gain", MPV_FORMAT_DOUBLE, &gain);
-    QStringList args{QStringLiteral("loadfile"), playable(song.url, song.headers), QStringLiteral("replace")};
-    if (start > 0) {
-        args << QStringLiteral("-1") << QStringLiteral("start=%1").arg(start);
-    }
-    command(core.mpv, args);
+    if (start > 0)
+        loadFile(core.mpv, 0, playable(song.url, song.headers), "replace", {{"start", QByteArray::number(start, 'f', 3)}});
+    else
+        loadFile(core.mpv, 0, playable(song.url, song.headers), "replace");
 #else
     Q_UNUSED(core)
     Q_UNUSED(song)
@@ -377,32 +406,9 @@ void AudioPlayer::lineUp(const QString &url, const QVariantMap &headers, double 
     // only when they are the same.
     const auto fetch = fetchOf(headers);
     setFlag(m_core->mpv, "prefetch-playlist", fetch == fetchOf(m_song.headers));
-    // Its options are its own, given as a map: no quoting of headers.
-    const auto address = playable(url, headers).toUtf8();
-    const auto level = QByteArray::number(gain, 'f', 2);
-    const char *names[] = {"user-agent", "referrer", "http-header-fields", "volume-gain"};
-    const char *values[] = {fetch.agent.constData(), fetch.referer.constData(), fetch.fields.constData(), level.constData()};
-    mpv_node options[4];
-    for (int i = 0; i < 4; ++i) {
-        options[i].format = MPV_FORMAT_STRING;
-        options[i].u.string = const_cast<char *>(values[i]);
-    }
-    mpv_node_list map{4, options, const_cast<char **>(names)};
-    mpv_node args[5];
-    const char *words[] = {"loadfile", address.constData(), "append"};
-    for (int i = 0; i < 3; ++i) {
-        args[i].format = MPV_FORMAT_STRING;
-        args[i].u.string = const_cast<char *>(words[i]);
-    }
-    args[3].format = MPV_FORMAT_INT64;
-    args[3].u.int64 = -1;
-    args[4].format = MPV_FORMAT_NODE_MAP;
-    args[4].u.list = &map;
-    mpv_node_list list{5, args, nullptr};
-    mpv_node node;
-    node.format = MPV_FORMAT_NODE_ARRAY;
-    node.u.list = &list;
-    mpv_command_node_async(m_core->mpv, kLineUp, &node);
+    // Its options are its own.
+    loadFile(m_core->mpv, kLineUp, playable(url, headers), "append",
+         {{"user-agent", fetch.agent}, {"referrer", fetch.referer}, {"http-header-fields", fetch.fields}, {"volume-gain", QByteArray::number(gain, 'f', 2)}});
 #else
     Q_UNUSED(url)
     Q_UNUSED(headers)

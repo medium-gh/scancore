@@ -102,10 +102,12 @@ Item {
                 verify(now.length > 0, "a page without a whole line")
                 places.push(list.contentY)
                 pagesSeen.push(now)
-                // (The last page is as far as the list goes: it shows some again.)
-                if (list.contentY < wheel.maxY - 2) for (const l of now) verify(seen.indexOf(l) < 0, "seen twice: " + l)
+                // (The last page is as far as the list goes: it shows some again. Rows made
+                // since it was turned to can have moved the end a little, either way.)
+                const last = pages.trail[pages.trail.length - 1].end || list.contentY >= wheel.maxY - 2
+                if (!last) for (const l of now) verify(seen.indexOf(l) < 0, "seen twice: " + l)
                 for (const l of now) if (seen.indexOf(l) < 0) seen.push(l)
-                if (list.contentY < wheel.maxY - 2) verify(pages.cutAt > 0 || !pages.lineAt(list.contentY + list.height - pages.below)[2])
+                if (!last) verify(pages.cutAt > 0 || !pages.lineAt(list.contentY + list.height - pages.below)[2])
                 // What is left of the lines before is hidden, a line of this page never.
                 const rest = above()
                 if (rest.length) { verify(pages.headTo >= Math.max(...rest) - 0.01, "a line's end shows"); ++begunInside }

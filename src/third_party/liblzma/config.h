@@ -5,6 +5,8 @@
 #ifndef SCANCORE_LIBLZMA_CONFIG_H
 #define SCANCORE_LIBLZMA_CONFIG_H
 
+#include "../libarchive/scancore_names.h"
+
 #define HAVE_INTTYPES_H 1
 #define HAVE_STDBOOL_H 1
 #define HAVE_STDINT_H 1

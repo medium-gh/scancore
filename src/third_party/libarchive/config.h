@@ -7,6 +7,8 @@
 #ifndef SCANCORE_LIBARCHIVE_CONFIG_H
 #define SCANCORE_LIBARCHIVE_CONFIG_H
 
+#include "scancore_names.h"
+
 #include <stdint.h>
 
 #define HAVE_INTTYPES_H 1

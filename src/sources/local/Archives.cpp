@@ -11,6 +11,8 @@
 #include <cerrno>
 #include <memory>
 
+#include <scancore_names.h>
+
 #include <archive.h>
 #include <archive_entry.h>
 
