@@ -9,6 +9,7 @@ import Scancore
 // kept on this device.
 YtmFeed {
     id: hub
+    held: list.touched
     onFresh: { list.touched = false; list.positionViewAtBeginning() }
     readonly property real side: Theme.gutter
     readonly property real inner: Math.min(width - 2 * side, 1100)
@@ -42,7 +43,7 @@ YtmFeed {
 
             // Moods.
             Flickable {
-                visible: hub.tab === "home" && hub.moods.length > 0
+                visible: hub.tab === "home" && (hub.moods.length > 0 || hub.blank)
                 width: parent.width
                 height: visible ? 40 : 0
                 contentWidth: moodRow.width + 2 * hub.side
@@ -53,6 +54,12 @@ YtmFeed {
                     id: moodRow
                     x: hub.side
                     spacing: 8
+                    Chip {
+                        visible: hub.blank
+                        iconName: "plus"
+                        text: qsTranslate("ArtistPicker", "Pick artists")
+                        onClicked: Router.push("pages/ArtistsPage.qml")
+                    }
                     Repeater {
                         model: hub.moods
                         Chip {
@@ -276,12 +283,44 @@ YtmFeed {
             }
             Flow {
                 id: grid
-                visible: hub.tab === "library" && hub.libraryItems.length > 0
+                // Artists: the first tile picks some.
+                readonly property bool picks: hub.tab === "library" && hub.shelf === "artists" && hub.canPick
+                visible: picks || hub.tab === "library" && hub.libraryItems.length > 0
                 x: hub.side
                 width: hub.inner
                 spacing: 14
                 readonly property int across: Math.max(2, Math.floor((width + 14) / 170))
                 readonly property real cell: (width - 14 * (across - 1)) / across
+                AbstractButton {
+                    id: pickMore
+                    visible: grid.picks
+                    width: grid.cell
+                    height: width + 50
+                    hoverEnabled: !Theme.touch
+                    Accessible.name: pickWord.text
+                    onClicked: Router.push("pages/ArtistsPage.qml")
+                    Rectangle {
+                        width: parent.width
+                        height: width
+                        radius: width / 2
+                        color: pickMore.hovered || pickMore.visualFocus ? Theme.surface3 : Theme.surface2
+                        scale: pickMore.pressed ? 0.97 : 1
+                        Behavior on scale { NumberAnimation { duration: Motion.fast } }
+                        Icon { anchors.centerIn: parent; name: "plus"; size: 28; color: Theme.textMuted }
+                    }
+                    Text {
+                        id: pickWord
+                        y: pickMore.width + 8
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        text: qsTranslate("ArtistPicker", "Pick artists")
+                        color: Theme.text
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textMd
+                        font.weight: Font.DemiBold
+                        elide: Text.ElideRight
+                    }
+                }
                 Repeater {
                     model: hub.tab === "library" ? hub.libraryItems : []
                     AbstractButton {
@@ -327,7 +366,7 @@ YtmFeed {
             // Loading, failing, nothing.
             StateView {
                 readonly property var job: hub.tab === "home" ? hub.homeTask : hub.tab === "explore" ? hub.exploreTask : null
-                readonly property bool libraryEmpty: hub.tab === "library" && hub.shelf !== "playlists" && hub.librarySongs.length === 0 && hub.libraryItems.length === 0
+                readonly property bool libraryEmpty: hub.tab === "library" && hub.shelf !== "playlists" && !grid.picks && hub.librarySongs.length === 0 && hub.libraryItems.length === 0
                 visible: libraryEmpty || (!!job && !(hub.tab === "home" && hub.ownHome) && (job.loading ? (hub.tab !== "home" || !hub.home) : !job.ok))
                 width: parent.width
                 within: list

@@ -8,7 +8,9 @@ Rectangle {
     id: page
     property string url
     property bool browsing: false
-    readonly property bool signingIn: url === "https://www.novellist.co/sign-in"
+    // The tracker it signs in to, if it is that kind of page.
+    readonly property string signingInTo: Trackers.signsInTo(url)
+    readonly property bool signingIn: signingInTo !== ""
     readonly property bool systemView: browsing && Qt.platform.os === "ios"
     function back() {
         if (browsing && loader.item) {
@@ -40,7 +42,7 @@ Rectangle {
             Column {
                 anchors.verticalCenter: parent.verticalCenter
                 Text {
-                    text: page.signingIn ? qsTr("Sign in to NovelList") : page.browsing ? page.host : qsTr("Browser check for ") + page.host
+                    text: page.signingIn ? qsTr("Sign in to %1").arg(page.signingInTo) : page.browsing ? page.host : qsTr("Browser check for ") + page.host
                     width: page.browsing ? Math.max(32, page.width - 245) : implicitWidth
                     elide: Text.ElideRight
                     color: Theme.text

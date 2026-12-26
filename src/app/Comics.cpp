@@ -11,6 +11,7 @@
 #include "core/Profiles.h"
 #include "Downloads.h"
 #include "Extensions.h"
+#include "Importer.h"
 #include "Library.h"
 #include "Resolve.h"
 #include "core/Database.h"
@@ -54,15 +55,17 @@ QCache<QString, CachedSearch> g_searches(40);
 
 // A source whose extension is not here: its name when a repository lists it.
 QString missingName(const QString &key) {
-    const auto offered = ext::Manager::offered(key);
-    return offered ? offered->source.name : key;
+    if (const auto offered = ext::Manager::offered(key))
+        return offered->source.name;
+    const auto named = Importer::nameOf(key);
+    return named.isEmpty() ? key : named;
 }
 
 std::shared_ptr<Source> requireSource(const QString &url) {
     auto source = Registry::forUrl(url);
     if (!source) {
         if (const auto wrapped = ext::unwrapUrl(url))
-            throw Error(QObject::tr("The comic extension for %1 is missing. Reinstall it in Extensions or migrate this title.").arg(missingName(wrapped->key)));
+            throw Error(QObject::tr("The comic extension for %1 is missing. Reinstall it in Extensions or migrate this title.").arg(missingName(wrapped->key)), ext::kSourceMissing);
         const QString host = QUrl(url).host();
         if (host.isEmpty())
             throw Error(QObject::tr("Could not identify the comic source for this title. Check installed extensions or open it from its source."));
@@ -219,6 +222,8 @@ void Comics::prefetch(const QVariantList &panels, const QString &referer, int co
 }
 
 Task *Comics::search(const QString &query, const QString &only) {
+    if (only == QLatin1String("local"))
+        Library::instance()->followOwnFiles();
     const auto q = query.simplified();
     // "extensions": the installed extensions' sources only (beside a
     // catalogue search, which has none of them).
@@ -541,6 +546,9 @@ Task *Comics::related(const QVariantMap &series, const QString &media) {
     int anilistId = extra.value(QStringLiteral("anilist")).toInt();
     if (!anilistId && extra.value(QStringLiteral("catalog")).toString() == QLatin1String("anilist"))
         anilistId = extra.value(QStringLiteral("catalogId")).toInt();
+    // (A catalogue's own entry, on no source.)
+    if (!anilistId)
+        anilistId = series.value(QStringLiteral("ids")).toMap().value(QStringLiteral("anilist")).toInt();
     auto title = extra.value(QStringLiteral("catalogTitle")).toString();
     if (title.isEmpty())
         title = series.value(QStringLiteral("title")).toString();
@@ -725,14 +733,6 @@ Task *Comics::resolve(const QVariantMap &item, const QString &only, const QStrin
         const auto names = catalogNames(item);
         if (std::all_of(names.begin(), names.end(), [](const QString &n) { return normalizedTitle(n).isEmpty(); }))
             throw Error(QStringLiteral("This title has no name SCANCORE's sources could list it under."));
-        // Where AniList says it can be read, on sources that take such links.
-        const auto ids = item.value("ids").toMap();
-        int anilistId = ids.value("anilist").toInt();
-        if (!anilistId && item.value("catalog").toString() == QLatin1String("anilist"))
-            anilistId = id.toInt();
-        QList<QUrl> links;
-        for (const auto &link : catalogue::readingLinks(anilistId))
-            links.append(QUrl(link));
         const auto cover = item.value("cover").toString();
         // The catalogue's cover where a source has none, and the referer
         // covers some sites only send to their own pages (or extensions).
@@ -749,12 +749,7 @@ Task *Comics::resolve(const QVariantMap &item, const QString &only, const QStrin
         };
         const auto matches = dress(resolveAcross<std::shared_ptr<Source>>(
             sources, names, [](const std::shared_ptr<Source> &source, const QString &url) { return source->readable(url); },
-            [&links](const std::shared_ptr<Source> &source) {
-                for (const auto &link : links)
-                    if (const auto url = source->seriesLink(link); !url.isEmpty())
-                        return url;
-                return QString();
-            },
+            {},
             // Matches show as sources answer, not after the slowest.
             [&](const QVariantList &sofar) {
                 Task::report(QVariantMap{{"matches", dress(sofar)}, {"contentLanguage", contentLanguage()}, {"language", language}});
@@ -1110,8 +1105,8 @@ QVariantList Comics::servers() const {
     for (const auto &s : servers::load())
         out.append(QVariantMap{{"id", s.id}, {"kind", s.kind}, {"label", s.label}, {"url", s.url}, {"username", s.username},
                                {"hasPassword", !s.password.isEmpty()}, {"hasKey", !s.apiKey.isEmpty()}, {"events", s.events},
-                               {"source", (s.kind == QLatin1String("jellyfin") || s.kind == QLatin1String("addon") ? QStringLiteral("aniyomi:server-")
-                                                                                                                   : QStringLiteral("server-")) +
+                               {"source", (servers::isVideoServer(s.kind) || s.kind == QLatin1String("addon") ? QStringLiteral("aniyomi:server-")
+                                                                                                              : QStringLiteral("server-")) +
                                               s.id}});
     return out;
 }
@@ -1130,8 +1125,7 @@ QString Comics::saveServer(const QVariantMap &map) {
     // An add-on: its address as pasted, kept without "/manifest.json".
     if (server.kind == QLatin1String("addon"))
         server.url = addons::baseUrl(server.url);
-    if (!server.url.contains(QLatin1String("://")))
-        server.url.prepend(QStringLiteral("http://"));
+    server.url = servers::withScheme(server.url);
     server.label = map.value(QStringLiteral("label")).toString().trimmed();
     if (server.label.isEmpty())
         server.label = QUrl(server.url).host();
@@ -1174,8 +1168,22 @@ void Comics::removeServer(const QString &id) {
     emit App::instance()->manifestChanged();
 }
 
+// Whether a server that cannot be asked over https answers without it.
+static bool onlyPlain(const QString &address) {
+    QUrl url(address);
+    if (url.scheme() != QLatin1String("https"))
+        return false;
+    url.setScheme(QStringLiteral("http"));
+    try {
+        return Http::get(url, {}, 8000).status > 0;
+    } catch (const Error &) {
+        return false;
+    }
+}
+
 Task *Comics::testServer(const QString &id) {
     return Task::run([id]() -> QVariant {
+        const auto test = [&]() -> QVariant {
         // An add-on: its manifest, and its name as the label when none was
         // given.
         if (const auto server = servers::byId(id); server && server->kind == QLatin1String("addon")) {
@@ -1204,6 +1212,15 @@ Task *Comics::testServer(const QString &id) {
         // Kavita refuses an empty search.
         const auto found = source->search(servers::byId(id)->kind == QLatin1String("kavita") ? QStringLiteral("a") : QString());
         return QVariantMap{{"ok", true}, {"count", int(found.size())}};
+        };
+        try {
+            return test();
+        } catch (const Error &e) {
+            const auto server = servers::byId(id);
+            if (e.status() > 0 || !server || CancelScope::cancelled() || !onlyPlain(server->url))
+                throw;
+            throw Error(tr("This server has no secure connection. To use it anyway, start its address with http://"));
+        }
     });
 }
 

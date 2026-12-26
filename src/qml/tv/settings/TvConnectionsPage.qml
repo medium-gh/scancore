@@ -9,7 +9,7 @@ TvPage {
     readonly property var mal: Trackers.malAvailable ? [{ value: "mal", label: "MyAnimeList" }] : []
     readonly property var looks: ({ anilist: ["brand-anilist", "#3db4f2"], mal: ["brand-mal", "#6d8fe0"], comick: ["book-open", "#a78bfa"], kitsu: ["brand-kitsu", "#f87171"],
         mangaupdates: ["book-open", "#fb923c"], shikimori: ["list", "#94a3b8"], bangumi: ["list", "#f472b6"], simkl: ["brand-simkl", "#a3a3a3"],
-        novellist: ["book-text", "#34d399"], mangabaka: ["book-open", "#f59e0b"] })
+        novellist: ["book-text", "#34d399"], novelupdates: ["book-text", "#60a5fa"], mangabaka: ["book-open", "#f59e0b"] })
 
     // ------------------------------------------------------------ trackers
     // The one being signed in to, on a page of the web or with a code.
@@ -33,28 +33,28 @@ TvPage {
         })
     }
     // A sign-in page inside SCANCORE, whose last address (AniList) or
-    // cookie (NovelList) carries the token.
+    // cookies (NovelList, Novel Updates) are the sign-in.
     property string visiting: ""
     Connections {
         target: App
         enabled: page.visiting !== ""
         function onSiteChecked(address) {
             const service = page.visiting
-            if (service === "novellist" && String(address) !== Trackers.tokenPage("novellist")) return
+            if (service !== "anilist" && String(address) !== Trackers.tokenPage(service)) return
             page.visiting = ""
             if (service === "anilist") {
                 if (String(address).indexOf("access_token=") >= 0) page.track("anilist", Trackers.anilistUseToken(address), "AniList")
-            } else page.track("novellist", Trackers.useToken("novellist", ""), "NovelList")
+            } else page.track(service, Trackers.useToken(service, ""), Trackers.signsInTo(address))
         }
     }
     function connect(s) {
         if (joining === s.key && joinTask) { joinTask.cancel(); return }
         if (s.auth === "password") { pane.openPage(passwordPage, { service: s.key, label: s.label, title: s.label }); return }
-        if (s.key === "anilist" || s.key === "novellist") {
+        if (s.key === "anilist" || Trackers.signsInTo(Trackers.tokenPage(s.key))) {
             const ani = s.key === "anilist"
             visiting = s.key
             if (App.platform === "android" && App.openSiteCheck(ani ? Trackers.anilistAuthorizeUrl() : Trackers.tokenPage(s.key),
-                    ani ? qsTr("Sign in to AniList and allow SCANCORE; this closes by itself.") : qsTr("Sign in to NovelList, then press Done."), ani ? qsTr("Cancel") : qsTr("Done"))) return
+                    ani ? qsTr("Sign in to AniList and allow SCANCORE; this closes by itself.") : qsTr("Sign in to %1, then press Done.").arg(s.label), ani ? qsTr("Cancel") : qsTr("Done"))) return
             visiting = ""
             if (ani && App.embeddedBrowser) { Router.openAniListSignIn(); return }
         }

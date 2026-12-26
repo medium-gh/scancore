@@ -10,6 +10,7 @@ Item {
 
     function show(item, anchor, px, py) {
         if (!item || !anchor) return
+        if (item.audiobook) { menu.openAt(anchor, px, py, bookRows(item)); return }
         if (item.members) {
             menu.openAt(anchor, px, py, [
                 { text: qsTr("Details"), icon: "info", run: () => Router.openSet(item) },
@@ -41,6 +42,16 @@ Item {
             read ? { text: qsTr("Remove from history"), icon: "history", danger: true, run: () => Router.forget(root.series) } : undefined,
             item.forYou ? { text: qsTr("Not interested"), icon: "eye-off", run: () => Comics.notInterested(item) } : undefined
         ].filter(i => i !== undefined))
+    }
+
+    // One of the listener's own audiobooks (Audiobooks.books).
+    function bookRows(book) {
+        return [
+            book.state === "finished" ? undefined : { text: qsTr("Mark finished"), icon: "check", run: () => Audiobooks.mark(book.id, "finished") },
+            book.state ? { text: qsTr("Mark not started"), icon: "rotate-ccw", run: () => Audiobooks.mark(book.id, "") } : undefined,
+            book.canSplit ? { text: qsTr("Split into books"), icon: "layers", run: () => Audiobooks.split(book.id) } : undefined,
+            book.canJoin ? { text: qsTr("Join into one book"), icon: "book-open", run: () => Audiobooks.join(book.id) } : undefined
+        ].filter(i => i !== undefined)
     }
 
     function save() {

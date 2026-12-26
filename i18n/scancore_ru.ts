@@ -1319,6 +1319,10 @@
             <source>Remove downloads</source>
             <translation>Удалить загрузки</translation>
         </message>
+        <message>
+            <source>Find details</source>
+            <translation>Найти сведения</translation>
+        </message>
     </context>
     <context>
         <name>AnimePage</name>
@@ -3098,6 +3102,10 @@
             <source>Erase</source>
             <translation>Стереть</translation>
         </message>
+        <message>
+            <source>First page alone</source>
+            <translation>Первая страница отдельно</translation>
+        </message>
     </context>
     <context>
         <name>ComicsPage</name>
@@ -3586,6 +3594,10 @@
     </context>
     <context>
         <name>ConnectionsSettings</name>
+        <message>
+            <source>SCANCORE stops looking for them.</source>
+            <translation>SCANCORE перестанет их искать.</translation>
+        </message>
         <message>
             <source>Connections</source>
             <translation>Подключения</translation>
@@ -4929,6 +4941,10 @@
         <message>
             <source>The end of extensions/host.log.</source>
             <translation>Конец extensions/host.log.</translation>
+        </message>
+        <message>
+            <source>Text</source>
+            <translation>Текст</translation>
         </message>
     </context>
     <context>
@@ -7623,6 +7639,18 @@
             <source>Nothing by that title</source>
             <translation>С таким названием ничего нет</translation>
         </message>
+        <message>
+            <source>Find details</source>
+            <translation>Найти сведения</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Нет</translation>
+        </message>
+        <message>
+            <source>Movie</source>
+            <translation>Фильм</translation>
+        </message>
     </context>
     <context>
         <name>MigrateDialog</name>
@@ -9293,6 +9321,10 @@
         <message>
             <source>Run on into the next chapter</source>
             <translation>Продолжать в следующую главу</translation>
+        </message>
+        <message>
+            <source>Tap the sides to turn pages</source>
+            <translation>Листать касанием по краям</translation>
         </message>
     </context>
     <context>
@@ -12355,8 +12387,8 @@
             <translation>Введите имя пользователя и пароль.</translation>
         </message>
         <message>
-            <source>NovelList did not accept that sign-in.</source>
-            <translation>NovelList не принял эти данные для входа.</translation>
+            <source>%1 did not accept that sign-in.</source>
+            <translation>%1 не принял эти данные для входа.</translation>
         </message>
         <message>
             <source>%1 did not accept the sign-in (%2).</source>
@@ -13611,6 +13643,10 @@
         <message>
             <source>Scroll bar in the vertical strip</source>
             <translation>Полоса прокрутки в вертикальной ленте</translation>
+        </message>
+        <message>
+            <source>Lift speech bubbles</source>
+            <translation>Увеличивать реплики</translation>
         </message>
     </context>
     <context>
@@ -15118,6 +15154,22 @@
             <source>Not interested</source>
             <translation>Не интересно</translation>
         </message>
+        <message>
+            <source>Mark finished</source>
+            <translation>Отметить как прослушанную</translation>
+        </message>
+        <message>
+            <source>Mark not started</source>
+            <translation>Отметить как не начатую</translation>
+        </message>
+        <message>
+            <source>Split into books</source>
+            <translation>Разделить на отдельные книги</translation>
+        </message>
+        <message>
+            <source>Join into one book</source>
+            <translation>Объединить в одну книгу</translation>
+        </message>
     </context>
     <context>
         <name>SeriesNotes</name>
@@ -15192,6 +15244,10 @@
     </context>
     <context>
         <name>SeriesPage</name>
+        <message>
+            <source>%1 is not installed here.</source>
+            <translation>Источник %1 здесь не установлен.</translation>
+        </message>
         <message>
             <source>Start reading</source>
             <translation>Начать читать</translation>
@@ -15646,6 +15702,10 @@
         <message>
             <source>Connected: %1 shows and films found.</source>
             <translation>Подключено: найдено сериалов и фильмов: %1.</translation>
+        </message>
+        <message>
+            <source>Your Emby shows and films.</source>
+            <translation>Ваши сериалы и фильмы из Emby.</translation>
         </message>
     </context>
     <context>
@@ -16624,8 +16684,8 @@
             <translation>Проверка браузера для </translation>
         </message>
         <message>
-            <source>Sign in to NovelList</source>
-            <translation>Вход в NovelList</translation>
+            <source>Sign in to %1</source>
+            <translation>Вход в %1</translation>
         </message>
         <message>
             <source>Complete any check the site shows. When its normal page appears, press Done.</source>
@@ -17643,6 +17703,10 @@
             <source>Linked folder</source>
             <translation>Связанная папка</translation>
         </message>
+        <message>
+            <source>Default source</source>
+            <translation>Источник по умолчанию</translation>
+        </message>
     </context>
     <context>
         <name>SplitPicker</name>
@@ -18642,8 +18706,8 @@
             <translation>Использовать токен</translation>
         </message>
         <message>
-            <source>Sign in to NovelList on the page that opened, then press Done there.</source>
-            <translation>Войдите в NovelList на открывшейся странице, затем нажмите там «Готово».</translation>
+            <source>Sign in to %1 on the page that opened, then press Done there.</source>
+            <translation>Войдите в %1 на открывшейся странице, затем нажмите там «Готово».</translation>
         </message>
         <message>
             <source>Use sign-in</source>
@@ -18682,8 +18746,8 @@
             <translation>Готово</translation>
         </message>
         <message>
-            <source>Sign in to NovelList, then press Done.</source>
-            <translation>Войдите в NovelList и нажмите «Готово».</translation>
+            <source>Sign in to %1, then press Done.</source>
+            <translation>Войдите в %1 и нажмите «Готово».</translation>
         </message>
         <message>
             <source>Browser</source>
@@ -19463,8 +19527,8 @@
             <translation>Готово</translation>
         </message>
         <message>
-            <source>Sign in to NovelList, then press Done.</source>
-            <translation>Войдите в NovelList и нажмите «Готово».</translation>
+            <source>Sign in to %1, then press Done.</source>
+            <translation>Войдите в %1 и нажмите «Готово».</translation>
         </message>
         <message>
             <source>Your server</source>
@@ -24659,6 +24723,10 @@
             <source>That server is not saved.</source>
             <translation>Этот сервер не сохранён.</translation>
         </message>
+        <message>
+            <source>This server has no secure connection. To use it anyway, start its address with http://</source>
+            <translation>У этого сервера нет защищённого соединения. Чтобы всё равно использовать его, начните адрес с http://</translation>
+        </message>
     </context>
     <context>
         <name>sc::Downloads</name>
@@ -25016,6 +25084,10 @@
             <source>Story order</source>
             <translation>По сюжету</translation>
         </message>
+        <message>
+            <source>Reading Order</source>
+            <translation>Порядок чтения</translation>
+        </message>
     </context>
     <context>
         <name>PresetPicker</name>
@@ -25045,6 +25117,79 @@
         <message>
             <source>Player buttons</source>
             <translation>Кнопки плеера</translation>
+        </message>
+    </context>
+    <context>
+        <name>ArtistPicker</name>
+        <message>
+            <source>Pick artists</source>
+            <translation>Выбрать исполнителей</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookFind</name>
+        <message>
+            <source>Find in this book</source>
+            <translation>Найти в этой книге</translation>
+        </message>
+        <message>
+            <source>%1 of %2 chapters are here</source>
+            <translation>Здесь %1 из %2 глав</translation>
+        </message>
+    </context>
+    <context>
+        <name>ListPicture</name>
+        <message>
+            <source>List as a picture</source>
+            <translation>Список картинкой</translation>
+        </message>
+    </context>
+    <context>
+        <name>JumpButton</name>
+        <message>
+            <source>Forward 20 seconds</source>
+            <translation>Вперёд на 20 секунд</translation>
+        </message>
+        <message>
+            <source>Back 20 seconds</source>
+            <translation>Назад на 20 секунд</translation>
+        </message>
+    </context>
+    <context>
+        <name>AudiobooksPage</name>
+        <message>
+            <source>Audiobooks</source>
+            <translation>Аудиокниги</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Audiobooks</name>
+        <message>
+            <source>%1 could not be played.</source>
+            <translation>Не удалось воспроизвести %1.</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvRemoteSheet</name>
+        <message>
+            <source>TV remote</source>
+            <translation>Пульт для ТВ</translation>
+        </message>
+        <message>
+            <source>Enter the code shown on the TV</source>
+            <translation>Введите код с экрана телевизора</translation>
+        </message>
+        <message>
+            <source>The TV does not answer</source>
+            <translation>Телевизор не отвечает</translation>
+        </message>
+        <message>
+            <source>Power</source>
+            <translation>Питание</translation>
+        </message>
+        <message>
+            <source>Open on the TV</source>
+            <translation>Открыть на телевизоре</translation>
         </message>
     </context>
 </TS>

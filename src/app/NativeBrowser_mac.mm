@@ -3,6 +3,7 @@
 // hands over every cookie with its value, HttpOnly ones too, which Qt's own
 // web view cannot.
 #include "NativeBrowser.h"
+#include "SignInPages.h"
 
 #include <QDateTime>
 
@@ -250,7 +251,7 @@ QString nativeBrowserVersion() { return {}; }
                     windowFeatures:(WKWindowFeatures *)features {
     Q_UNUSED(configuration)
     Q_UNUSED(features)
-    if (self.owner && self.owner->owner && self.owner->owner->home() == QUrl(QStringLiteral("https://www.novellist.co/sign-in"))
+    if (self.owner && self.owner->owner && sc::signInPage(self.owner->owner->home())
         && [action.request.URL.scheme isEqualToString:@"https"])
         [webView loadRequest:action.request];
     return nil;

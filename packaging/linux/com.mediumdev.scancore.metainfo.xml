@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="4.3.0" date="2026-12-27">
+      <description>
+        <p>Novels can be read page by page, audiobooks play from your own files, comics lift their speech bubbles, comics and novels get a reading order, SCANCORE is a remote for Android TV, your own videos get covers and episode names, Novel Updates joins the trackers, Emby joins your servers, backups from other apps come over whole, and the music queue is there again after a restart.</p>
+      </description>
+    </release>
     <release version="4.2.0" date="2026-12-26">
       <description>
         <p>Shows get a watch order, sources that are missing can be installed again and many titles moved at once, the readers keep ways of reading under a name, every list in Library keeps its own order, the player shows the buttons you choose, subtitles from add-ons no longer hold a video back, and pages no longer lose their content after loading again.</p>

@@ -182,6 +182,10 @@ public:
     // stored, as the new source's series page stores them): library entry,
     // progress by chapter number and tracker links. options: {progress,
     // keepOld}. {read, nextKey}
+    // Own files renamed or moved within their folders keep their place
+    // (sources/local/Moved.h). Looks in the background, at most twice a minute
+    // (now: at once).
+    void followOwnFiles(bool now = false);
     Q_INVOKABLE sc::Task *migrate(const QString &fromId, const QString &toId, const QVariantMap &options = {});
 
     // Checks saved comics and novels for new chapters, those the update

@@ -80,6 +80,14 @@ public:
     Q_INVOKABLE QVariantList picks() const;
     Q_INVOKABLE void notePick(const QVariantMap &item);
     Q_INVOKABLE void forgetPick(const QString &id);
+    // What was in the queue when the app ended: {songs, order, repeat,
+    // shuffle, index, id, at}, for the next start. Nothing leaves the device.
+    Q_INVOKABLE sc::Task *keptQueue() const;
+    Q_INVOKABLE void keepQueue(const QVariantMap &queue);
+    Q_INVOKABLE void keepQueuePlace(int index, const QString &id, double at);
+    // {artists: {name: 0 to 1}, heard: {song's id: days ago}}: who is heard
+    // most (hearts count too), and what was heard in the last two weeks.
+    Q_INVOKABLE QVariantMap taste() const;
     // A plugin's answer as a song (public for the tests).
     static QVariantMap songOfPlugin(const QString &key, const QString &name, const QJsonObject &o);
 
@@ -92,8 +100,12 @@ public:
     // Home out of what was played here (signed out): {shelves}, more of them
     // while it loads (partial).
     Q_INVOKABLE sc::Task *ytmMine() const;
-    // The last such Home, for showing at once: {shelves, at}.
+    // The last such Home, for showing at once: {shelves, at, stale}.
     Q_INVOKABLE QVariantMap ytmMineKept() const;
+    // The same from the other sources ("all" of them, or one), as shelves of
+    // songs: {shelves, at}. What it was last is there at once.
+    Q_INVOKABLE sc::Task *mine(const QString &from);
+    Q_INVOKABLE QVariantMap mineKept(const QString &from) const;
     Q_INVOKABLE sc::Task *ytmOpen(const QVariantMap &item, const QString &next = {});
     Q_INVOKABLE sc::Task *ytmSearch(const QString &query, const QString &filter = {}, const QString &next = {});
     Q_INVOKABLE sc::Task *ytmSuggest(const QString &query);

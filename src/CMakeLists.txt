@@ -17,9 +17,12 @@ add_library(scancore_core STATIC
     core/SubtitleConvert.cpp core/SubtitleConvert.h
     core/ChapterMerge.cpp core/ChapterMerge.h
     core/WatchOrder.cpp core/WatchOrder.h
+    core/NovelUpdates.cpp core/NovelUpdates.h
     core/Epub.cpp
     core/Aes.cpp
     core/Ed25519.cpp
+    core/DeviceKey.cpp
+    core/AtvRemote.cpp core/AtvRemote.h
     core/translation/Layout.cpp
     core/translation/Languages.cpp
     core/translation/Cloud.cpp
@@ -45,6 +48,7 @@ add_library(scancore_core STATIC
     plugins/PluginSource.cpp
     plugins/Runtime.cpp
     sources/Manifest.cpp
+    sources/SourceTest.cpp
     sources/anime/EpisodeFacts.cpp
     sources/anime/Kitsu.cpp
     sources/anime/Playback.cpp
@@ -54,13 +58,16 @@ add_library(scancore_core STATIC
     sources/comics/ComicSource.cpp
     sources/comics/Registry.cpp
     sources/local/AudioTags.cpp
+    sources/local/BookFiles.cpp
     sources/local/Ebooks.cpp
     sources/local/Archives.cpp
+    sources/local/ZipParts.cpp
     sources/local/Local.cpp
     sources/local/ComicExport.cpp
     sources/local/LocalComics.cpp
     sources/local/LocalNovels.cpp
     sources/local/LocalVideos.cpp
+    sources/local/Moved.cpp
     sources/local/MihonLayout.cpp
     sources/servers/Servers.cpp
     sources/servers/Opds.cpp
@@ -86,10 +93,32 @@ qt_add_resources(scancore_core plugin_runtime
     FILES ${SCANCORE_PLUGIN_FILES})
 # Manifest entries can ask for a minimum app version.
 target_compile_definitions(scancore_core PRIVATE SCANCORE_VERSION="${SCANCORE_VERSION_FULL}")
+# What a ZIP file holds is unpacked up to a limit (Local.cpp): with the zlib
+# inside Qt, or the system's where Qt uses that one.
+find_package(Qt6 QUIET OPTIONAL_COMPONENTS ZlibPrivate)
+if(ANDROID)
+    target_link_libraries(scancore_core PRIVATE z)
+    target_compile_definitions(scancore_core PRIVATE SCANCORE_ZLIB)
+elseif(TARGET Qt6::ZlibPrivate)
+    target_link_libraries(scancore_core PRIVATE Qt6::ZlibPrivate)
+    target_compile_definitions(scancore_core PRIVATE SCANCORE_ZLIB SCANCORE_ZLIB_QT)
+else()
+    find_package(ZLIB QUIET)
+    if(ZLIB_FOUND)
+        target_link_libraries(scancore_core PRIVATE ZLIB::ZLIB)
+        target_compile_definitions(scancore_core PRIVATE SCANCORE_ZLIB)
+    endif()
+endif()
 target_link_libraries(scancore_core
     PUBLIC Qt6::Core Qt6::Network Qt6::Sql Qt6::Concurrent Qt6::Qml
     # QZipReader, for CBZ and EPUB files.
     PRIVATE scancore_lexbor scancore_archive Qt6::CorePrivate)
+# This device's own key (core/DeviceKey.cpp).
+if(WIN32)
+    target_link_libraries(scancore_core PRIVATE bcrypt)
+elseif(APPLE)
+    target_link_libraries(scancore_core PRIVATE "-framework Security" "-framework CoreFoundation")
+endif()
 
 set(SCANCORE_PLATFORM_SOURCES)
 if(WIN32)
@@ -217,10 +246,13 @@ qt_add_qml_module(scancore
         app/KeepAwake.cpp app/KeepAwake.h
         app/PageBuilder.cpp app/PageBuilder.h
         app/Touch.cpp app/Touch.h
+        app/BubbleShape.cpp app/BubbleShape.h
         app/TouchArea.h
         app/Profiler.cpp app/Profiler.h
         app/Speech.cpp app/Speech.h
         app/ReadAloud.cpp app/ReadAloud.h
+        app/SleepTimer.cpp app/SleepTimer.h
+        app/Audiobooks.cpp app/Audiobooks.h
         app/MediaControls.cpp app/MediaControls.h
         app/HomeWidget.cpp app/HomeWidget.h
         app/Translator.cpp app/Translator.h
@@ -233,6 +265,7 @@ qt_add_qml_module(scancore
         app/Live.cpp app/Live.h app/EventStream.h
         app/Party.cpp app/Party.h
         app/Cast.cpp app/Cast.h
+        app/TvRemote.cpp app/TvRemote.h
         app/CastRoku.cpp app/CastRoku.h
         app/CrashLog.cpp app/CrashLog.h
         app/CastProxy.cpp app/CastProxy.h app/CastSound.h
@@ -314,6 +347,7 @@ qt_add_resources(scancore assets
         ${PROJECT_SOURCE_DIR}/resources/shaders/panel.frag.qsb
         ${PROJECT_SOURCE_DIR}/resources/shaders/glass.frag.qsb
         ${PROJECT_SOURCE_DIR}/resources/shaders/ink.frag.qsb
+        ${PROJECT_SOURCE_DIR}/resources/shaders/lift.frag.qsb
         ${PROJECT_SOURCE_DIR}/resources/shaders/frame.frag.qsb)
 foreach(icon ${SCANCORE_ICONS})
     list(APPEND SCANCORE_ICON_PATHS ${PROJECT_SOURCE_DIR}/${icon})
@@ -373,6 +407,9 @@ if(ANDROID)
         # The extension host's OkHttp needs 37. Named here because Qt
         # otherwise picks the longest platform name (android-36-ext19).
         QT_ANDROID_COMPILE_SDK_VERSION 37)
+    # Its tables of addresses packed (Android 9 on): a smaller library, and
+    # less of it written to as it loads.
+    target_link_options(scancore PRIVATE "-Wl,--pack-dyn-relocs=android+relr,--use-android-relr-tags")
 elseif(NOT IOS)
     target_link_libraries(scancore PRIVATE Qt6::Widgets)
 endif()
@@ -382,8 +419,8 @@ if(ANDROID)
     target_link_libraries(scancore PRIVATE z)
 endif()
 # What plays, on the system's own now playing (app/MediaControls.cpp):
-# Windows' media controls and macOS' Now Playing; Linux has MPRIS (D-Bus,
-# below) and Android its media session.
+# Windows' media controls and macOS' Now Playing, an iPhone's lock screen;
+# Linux has MPRIS (D-Bus, below) and Android its media session.
 if(WIN32)
     target_sources(scancore PRIVATE app/MediaControls_win.cpp)
     # dwmapi: the main window stays cloaked until its first frame (main.cpp).
@@ -393,6 +430,12 @@ elseif(APPLE AND NOT IOS)
     target_sources(scancore PRIVATE app/MediaControls_mac.mm)
     set_source_files_properties(app/MediaControls_mac.mm PROPERTIES COMPILE_FLAGS "-fobjc-arc")
     target_link_libraries(scancore PRIVATE "-framework MediaPlayer" "-framework AppKit")
+elseif(IOS)
+    # Audiobooks play in the system's player (there is no libmpv).
+    enable_language(OBJCXX)
+    target_sources(scancore PRIVATE app/MediaControls_mac.mm app/SystemPlayer.h app/SystemPlayer.mm)
+    set_source_files_properties(app/MediaControls_mac.mm app/SystemPlayer.mm PROPERTIES COMPILE_FLAGS "-fobjc-arc")
+    target_link_libraries(scancore PRIVATE "-framework AVFoundation" "-framework CoreMedia" "-framework MediaPlayer" "-framework UIKit")
 endif()
 # Keeping the screen on while a video plays (app/KeepAwake.cpp).
 if(APPLE AND NOT IOS)

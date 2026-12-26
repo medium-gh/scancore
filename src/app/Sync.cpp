@@ -430,6 +430,14 @@ struct ProgressStamp {
     }
 };
 
+// Changed on two devices in the same second: each has to choose the same
+// one, so the one that says more wins, and of two as long the later letters.
+// (Kept wins over taken out, see merge.)
+std::pair<qsizetype, QByteArray> weight(const QJsonArray &what) {
+    const auto text = QJsonDocument(what).toJson(QJsonDocument::Compact);
+    return {text.size(), text};
+}
+
 bool rememberPosition(QVariantList &choices, const QString &id, const QString &key, const QJsonArray &p, qint64 localAt) {
     const auto at = p.at(6).toInteger();
     if (localAt < 0 || at <= localAt || at - localAt > 2 * 86400 || at > Database::now() + 300 ||
@@ -580,8 +588,12 @@ int Sync::merge(const QJsonObject &s, bool own) {
     Database::transaction([&] {
         // Library: the latest change to each series wins.
         QHash<QString, qint64> localSaved;
-        for (const auto &value : Database::query(QStringLiteral("SELECT series_id, COALESCE(changed_at, added_at) AS at FROM library")))
-            localSaved.insert(value.toMap().value("series_id").toString(), value.toMap().value("at").toLongLong());
+        QHash<QString, QVariantMap> localEntry;
+        for (const auto &value : Database::query(QStringLiteral("SELECT series_id, COALESCE(changed_at, added_at) AS at, category, favourite, lists FROM library"))) {
+            const auto row = value.toMap();
+            localSaved.insert(row.value("series_id").toString(), row.value("at").toLongLong());
+            localEntry.insert(row.value("series_id").toString(), row);
+        }
         QHash<QString, qint64> localRemoved;
         for (const auto &value : Database::query(QStringLiteral("SELECT series_id, removed_at FROM library_removed")))
             localRemoved.insert(value.toMap().value("series_id").toString(), value.toMap().value("removed_at").toLongLong());
@@ -596,8 +608,21 @@ int Sync::merge(const QJsonObject &s, bool own) {
             const qint64 removedAt = removed.contains(id) ? removed.value(id).toInteger() : -1;
             const qint64 remoteAt = std::max(savedAt, removedAt);
             const qint64 localAt = std::max(localSaved.value(id, -1), localRemoved.value(id, -1));
-            if (remoteAt <= localAt)
+            if (remoteAt < localAt || remoteAt < 0)
                 continue;
+            if (remoteAt == localAt) {
+                if (savedAt < removedAt)
+                    continue;
+                // (What an older app does not send counts as the same.)
+                const auto here = localEntry.value(id);
+                const auto hereLists = QJsonArray::fromStringList(lists::unpacked(here.value("lists").toString()));
+                const auto thereLists = QJsonArray::fromStringList(lists::unpacked(lists::packed(entry.at(4).toVariant().toStringList())));
+                if (localSaved.value(id, -1) == localAt &&
+                    weight({entry.at(0).toString(QStringLiteral("reading")), entry.size() > 3 ? entry.at(3).toInt() : here.value("favourite").toInt(),
+                            entry.size() > 4 ? thereLists : hereLists}) <=
+                        weight({here.value("category").toString(), here.value("favourite").toInt(), hereLists}))
+                    continue;
+            }
             if (savedAt >= removedAt) {
                 if (!ensureSeries(id))
                     continue;
@@ -678,16 +703,19 @@ int Sync::merge(const QJsonObject &s, bool own) {
         // Bookmarks: taking one and taking it off, the latest wins.
         const auto bookmarks = s.value("bookmarks").toObject();
         const auto bookmarksRemoved = s.value("bookmarksRemoved").toObject();
-        const auto localBookmark = [](const QString &id, const QString &key) {
+        const auto addedAt = [](const QString &id, const QString &key) {
             const auto added = Database::scalar(QStringLiteral("SELECT created_at FROM bookmarks WHERE series_id = ? AND unit_key = ?"), {id, key});
+            return added.isValid() ? added.toLongLong() : -1;
+        };
+        const auto takenAt = [](const QString &id, const QString &key) {
             const auto removed = Database::scalar(QStringLiteral("SELECT removed_at FROM bookmarks_removed WHERE series_id = ? AND unit_key = ?"), {id, key});
-            return std::max(added.isValid() ? added.toLongLong() : -1, removed.isValid() ? removed.toLongLong() : -1);
+            return removed.isValid() ? removed.toLongLong() : -1;
         };
         for (auto it = bookmarks.begin(); it != bookmarks.end(); ++it) {
             const auto units = it.value().toObject();
             for (auto unit = units.begin(); unit != units.end(); ++unit) {
                 const qint64 at = unit.value().toInteger();
-                if (at <= localBookmark(it.key(), unit.key()) || !ensureSeries(it.key()))
+                if (at <= addedAt(it.key(), unit.key()) || at < takenAt(it.key(), unit.key()) || !ensureSeries(it.key()))
                     continue;
                 Database::query(QStringLiteral("INSERT OR REPLACE INTO bookmarks(series_id, unit_key, created_at) VALUES(?, ?, ?)"),
                                 {it.key(), unit.key(), at});
@@ -699,7 +727,7 @@ int Sync::merge(const QJsonObject &s, bool own) {
             const auto units = it.value().toObject();
             for (auto unit = units.begin(); unit != units.end(); ++unit) {
                 const qint64 at = unit.value().toInteger();
-                if (at <= localBookmark(it.key(), unit.key()))
+                if (at <= std::max(addedAt(it.key(), unit.key()), takenAt(it.key(), unit.key())))
                     continue;
                 Database::query(QStringLiteral("DELETE FROM bookmarks WHERE series_id = ? AND unit_key = ?"), {it.key(), unit.key()});
                 Database::query(QStringLiteral("INSERT OR REPLACE INTO bookmarks_removed(series_id, unit_key, removed_at) VALUES(?, ?, ?)"),
@@ -710,7 +738,12 @@ int Sync::merge(const QJsonObject &s, bool own) {
 
         // The user's own lists: the latest change wins, as a whole.
         const auto categories = s.value("categories").toArray();
-        if (categories.size() >= 2 && categories.at(1).toInteger() > Library::categoriesChangedAt()) {
+        const auto listsAt = categories.size() >= 2 ? categories.at(1).toInteger() : 0;
+        const auto ownLists = Database::pref(QStringLiteral("libraryCategories")).toMap();
+        if (listsAt > Library::categoriesChangedAt() ||
+            (listsAt > 0 && listsAt == Library::categoriesChangedAt() && categories.size() >= 3 &&
+             weight({categories.at(0), categories.at(2)}) >
+                 weight({QJsonArray::fromVariantList(ownLists.value("list").toList()), QJsonObject::fromVariantMap(ownLists.value("layout").toMap())}))) {
             // From an older version (no layout): this device's layout stays.
             Library::storeCategories(categories.at(0).toArray().toVariantList(), categories.at(1).toInteger(),
                                      categories.size() >= 3 ? categories.at(2).toObject().toVariantMap() : Library::storedListLayout());
@@ -723,8 +756,11 @@ int Sync::merge(const QJsonObject &s, bool own) {
         for (auto it = settings.begin(); it != settings.end(); ++it) {
             const auto entry = it.value().toArray();
             const qint64 at = entry.at(1).toInteger();
-            const auto local = Database::scalar(QStringLiteral("SELECT changed_at FROM series_settings WHERE series_id = ?"), {it.key()});
-            if (at <= (local.isValid() ? local.toLongLong() : -1) || !ensureSeries(it.key()))
+            const auto local = Database::one(QStringLiteral("SELECT value, changed_at FROM series_settings WHERE series_id = ?"), {it.key()});
+            const qint64 localAt = local.isEmpty() ? -1 : local.value("changed_at").toLongLong();
+            if (at < localAt || (at == localAt && weight({entry.at(0).toObject()}) <=
+                                                       weight({QJsonDocument::fromJson(local.value("value").toByteArray()).object()})) ||
+                !ensureSeries(it.key()))
                 continue;
             Database::query(QStringLiteral("INSERT OR REPLACE INTO series_settings(series_id, value, changed_at) VALUES(?, ?, ?)"),
                             {it.key(), QString::fromUtf8(QJsonDocument(entry.at(0).toObject()).toJson(QJsonDocument::Compact)), at});

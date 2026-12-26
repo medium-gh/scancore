@@ -70,7 +70,8 @@ Item {
     // ------------------------------------------------------------ folding
     // The capsule folds at once and the player pours down a beat later; on
     // the way back the player lifts off first and the capsule follows.
-    readonly property bool music: MusicQueue.active
+    // (While an audiobook is open the song waits: MiniPlayer has the book.)
+    readonly property bool music: MusicQueue.active && !Audiobooks.active
     readonly property bool folded: GlassScene.barMinimized
     property bool capFolded: false
     property bool docked: false

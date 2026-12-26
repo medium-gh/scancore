@@ -102,8 +102,49 @@ def check(program, folder):
     print("recording, sync and clearing passed", flush=True)
 
 
+def ties(program, folder):
+    """Two devices that changed the same thing in the same second end up with the same."""
+    app = App(program, folder)
+    app.run("read")
+    at = int(time.time()) + 5
+
+    def there(**what):
+        (app.devices / "peer.json").write_text(json.dumps({
+            "format": "scancore-sync", "version": 1, "device": {"id": "peer", "name": "Peer"},
+            "series": {ONE: {"media": "comic", "source": "test", "sourceUrl": "https://fixture.invalid/1", "title": "One"}}, **what}), encoding="utf-8")
+        app.run("nothing")
+        return app.rows("SELECT category, favourite, lists FROM library")
+
+    def entry(category, favourite=0, lists=(), when=at):
+        return {ONE: [category, 1, when, favourite, list(lists)]}
+
+    assert there(library=entry("reading"))[0][:2] == ("reading", 0)
+    # The larger one wins on both sides, so the smaller changes nothing.
+    assert there(library=entry("dropped", 1))[0][:2] == ("reading", 0)
+    assert there(library=entry("reading", 1))[0][:2] == ("reading", 1)
+    assert there(library=entry("reading"))[0][:2] == ("reading", 1)
+    assert "Mine" in there(library=entry("reading", 1, ["Mine"]))[0][2]
+    # From an app that sends neither: the same, so nothing changes.
+    assert "Mine" in there(library={ONE: ["reading", 1, at]})[0][2]
+    # Kept wins over taken out, whichever came first.
+    assert len(there(removed={ONE: at})) == 1
+    assert there(removed={ONE: at + 1}) == []
+    assert len(there(library=entry("planned", when=at + 1))) == 1
+    marks = "SELECT unit_key FROM bookmarks"
+    there(bookmarks={ONE: {"c1": at}})
+    there(bookmarksRemoved={ONE: {"c1": at}})
+    assert app.rows(marks) == [("c1",)]
+    there(bookmarksRemoved={ONE: {"c1": at + 1}})
+    assert app.rows(marks) == []
+    there(bookmarks={ONE: {"c1": at + 1}})
+    assert app.rows(marks) == [("c1",)]
+    print("changes in the same second passed", flush=True)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("app")
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as work:
-        check(parser.parse_args().app, Path(work))
+    program = parser.parse_args().app
+    for part in (check, ties):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as work:
+            part(program, Path(work))

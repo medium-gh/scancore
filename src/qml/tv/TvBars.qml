@@ -1,7 +1,7 @@
 import QtQuick
 import Scancore
 
-// Three bars that move with a song playing, still while it is paused.
+// Three bars that move with a song (or an audiobook) playing, still while it is paused.
 Row {
     id: bars
     property color color: "#ffffff"
@@ -23,7 +23,7 @@ Row {
             property real part: 0.35
             transform: Scale { origin.y: bar.height; yScale: bar.part }
             SequentialAnimation on part {
-                running: bars.visible && AudioPlayer.playing && !Tv.still
+                running: bars.visible && (AudioPlayer.playing || Audiobooks.playing) && !Tv.still
                 loops: Animation.Infinite
                 NumberAnimation { to: [0.9, 0.6, 1][bar.index]; duration: 300 + bar.index * 80; easing.type: Easing.InOutSine }
                 NumberAnimation { to: [0.35, 0.3, 0.45][bar.index]; duration: 300 + bar.index * 80; easing.type: Easing.InOutSine }

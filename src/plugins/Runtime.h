@@ -33,6 +33,8 @@ public:
     // filters, pluginSettings, imageRequestInit, hasParsePage,
     // hasPopularLatest}. Loads it if needed.
     static QJsonObject info(const PluginRef &plugin);
+    // The page a check kept the plugin from since it was last asked for it.
+    static QUrl takeRefused(const QString &key);
     // Drops the plugin's engine (after an update or removal).
     static void unload(const QString &key);
     // The libraries plugins need (cheerio, htmlparser2, dayjs) that this

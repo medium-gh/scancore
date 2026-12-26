@@ -1,6 +1,8 @@
 #include "Trackers.h"
 #include "sources/servers/Servers.h"
+#include "SignInPages.h"
 #include "TrackerCommon.h"
+#include "Anime.h"
 #include "Library.h"
 
 #include "Notifications.h"
@@ -9,6 +11,7 @@
 #include "core/Database.h"
 #include "core/Text.h"
 #include "core/UpdateRules.h"
+#include "sources/anime/EpisodeFacts.h"
 #include "sources/catalogue/Catalogue.h"
 #include "sources/catalogue/Tmdb.h"
 
@@ -207,6 +210,15 @@ void saveLink(const QString &seriesId, const QString &service, const QVariant &i
     QMutexLocker lock(&g_linksMutex);
     auto links = allLinks();
     auto entry = links.value(seriesId).toMap();
+    // (Another entry: how far the one before was says nothing about it.)
+    if (const auto before = entry.value(service).toMap().value("id"); hasId(before) && before.toString() != id.toString()) {
+        auto seen = Database::pref(QStringLiteral("tracker.seen")).toMap();
+        auto numbers = seen.value(seriesId).toMap();
+        if (numbers.remove(service) > 0) {
+            seen.insert(seriesId, numbers);
+            Database::setPref(QStringLiteral("tracker.seen"), seen);
+        }
+    }
     if (hasId(id))
         entry.insert(service, QVariantMap{{"id", id}, {"title", title}});
     else
@@ -506,11 +518,46 @@ int seasonOf(const QString &seriesId, const QString &title) {
     return 1;
 }
 
-void updateAniList(const QString &seriesId, const QString &media, const QString &title, int progress) {
-    const auto account = Database::pref(QStringLiteral("tracker.anilist")).toMap();
-    if (account.isEmpty())
+// One title's progress on AniList moved forward. `numberOf`: how far it is,
+// for a title of so many episodes or chapters.
+using NumberOf = std::function<int(int total)>;
+
+void tellAniList(int id, const QString &media, const NumberOf &numberOf) {
+    const auto token = Database::pref(QStringLiteral("tracker.anilist")).toMap().value("token").toString();
+    const auto current = anilistQuery(QStringLiteral("query ($id: Int) { Media(id: $id) { episodes chapters mediaListEntry { progress status } } }"),
+                                      {{"id", id}}, token)
+                             .value("Media")
+                             .toObject();
+    const int total = current.value(media == QLatin1String("anime") ? "episodes" : "chapters").toInt();
+    const int progress = numberOf(total);
+    if (progress <= 0 || current.value("mediaListEntry").toObject().value("progress").toInt() >= progress)
         return;
-    const auto token = account.value("token").toString();
+    const auto status = total > 0 && progress >= total ? QStringLiteral("COMPLETED") : QStringLiteral("CURRENT");
+    anilistQuery(QStringLiteral("mutation ($id: Int, $progress: Int, $status: MediaListStatus) {"
+                                " SaveMediaListEntry(mediaId: $id, progress: $progress, status: $status) { id } }"),
+                 {{"id", id}, {"progress", progress}, {"status", status}}, token);
+}
+
+// The same on MyAnimeList, by its own id.
+void tellMal(int id, bool anime, const NumberOf &numberOf) {
+    const auto kind = anime ? QStringLiteral("anime") : QStringLiteral("manga");
+    const auto info = malCall("GET", QStringLiteral("/%1/%2?fields=my_list_status,%3").arg(kind).arg(id).arg(anime ? "num_episodes" : "num_chapters"));
+    if (!info.ok())
+        return;
+    const auto json = info.json().object();
+    const int total = json.value(anime ? "num_episodes" : "num_chapters").toInt();
+    const int progress = numberOf(total);
+    if (progress <= 0 || json.value("my_list_status").toObject().value(anime ? "num_episodes_watched" : "num_chapters_read").toInt() >= progress)
+        return;
+    const bool done = total > 0 && progress >= total;
+    malCall("PATCH", QStringLiteral("/%1/%2/my_list_status").arg(kind).arg(id),
+            {{anime ? "num_watched_episodes" : "num_chapters_read", QString::number(progress)},
+             {"status", done ? QStringLiteral("completed") : anime ? QStringLiteral("watching") : QStringLiteral("reading")}});
+}
+
+void updateAniList(const QString &seriesId, const QString &media, const QString &title, const NumberOf &numberOf, int match) {
+    if (Database::pref(QStringLiteral("tracker.anilist")).toMap().isEmpty())
+        return;
     int id = allLinks().value(seriesId).toMap().value("anilist").toMap().value("id").toInt();
     // An AniList anime's own id ("anime:anilist:<id>"); an extension's
     // anime has none and is matched by title.
@@ -520,6 +567,11 @@ void updateAniList(const QString &seriesId, const QString &media, const QString 
         id = seriesExtra(seriesId).value("anilist").toInt();
         if (id > 0)
             saveLink(seriesId, QStringLiteral("anilist"), id, title);
+    }
+    // The title chosen on its page, or named there by an id.
+    if (id <= 0 && match > 0) {
+        id = match;
+        saveLink(seriesId, QStringLiteral("anilist"), id, title);
     }
     if (id <= 0) {
         if (missedRecently(seriesId, QStringLiteral("anilist")))
@@ -531,21 +583,10 @@ void updateAniList(const QString &seriesId, const QString &media, const QString 
         id = match.value("id").toInt();
         saveLink(seriesId, QStringLiteral("anilist"), id, match.value("title").toString());
     }
-    const auto current = anilistQuery(QStringLiteral("query ($id: Int) { Media(id: $id) { episodes chapters mediaListEntry { progress status } } }"),
-                                      {{"id", id}}, token)
-                             .value("Media")
-                             .toObject();
-    const auto entry = current.value("mediaListEntry").toObject();
-    if (entry.value("progress").toInt() >= progress)
-        return;
-    const int total = current.value(media == QLatin1String("anime") ? "episodes" : "chapters").toInt();
-    const auto status = total > 0 && progress >= total ? QStringLiteral("COMPLETED") : QStringLiteral("CURRENT");
-    anilistQuery(QStringLiteral("mutation ($id: Int, $progress: Int, $status: MediaListStatus) {"
-                                " SaveMediaListEntry(mediaId: $id, progress: $progress, status: $status) { id } }"),
-                 {{"id", id}, {"progress", progress}, {"status", status}}, token);
+    tellAniList(id, media, numberOf);
 }
 
-void updateMal(const QString &seriesId, const QString &media, const QString &title, int progress) {
+void updateMal(const QString &seriesId, const QString &media, const QString &title, const NumberOf &numberOf, int match) {
     if (Database::pref(QStringLiteral("tracker.mal")).toMap().isEmpty())
         return;
     const bool anime = media == QLatin1String("anime");
@@ -561,6 +602,8 @@ void updateMal(const QString &seriesId, const QString &media, const QString &tit
             anilistId = seriesId.section(QLatin1Char(':'), 2).toInt();
         if (anilistId <= 0)
             anilistId = extra.value("anilist").toInt();
+        if (anilistId <= 0)
+            anilistId = match;
         if (anilistId > 0)
             id = anilistQuery(QStringLiteral("query ($id: Int) { Media(id: $id) { idMal } }"), {{"id", anilistId}})
                      .value("Media").toObject().value("idMal").toInt();
@@ -576,19 +619,27 @@ void updateMal(const QString &seriesId, const QString &media, const QString &tit
     }
     if (!links.contains(QStringLiteral("mal")))
         saveLink(seriesId, QStringLiteral("mal"), id, title);
-    const auto kind = anime ? QStringLiteral("anime") : QStringLiteral("manga");
-    const auto info = malCall("GET", QStringLiteral("/%1/%2?fields=my_list_status,%3").arg(kind).arg(id).arg(anime ? "num_episodes" : "num_chapters"));
-    if (!info.ok())
+    tellMal(id, anime, numberOf);
+}
+
+// The other seasons of a show whose source has them all in one list: each is
+// an entry of its own, and its episodes count from 1 there. The one watched
+// last first, a few at a time; what was told once is not told again.
+void updateSeasons(const QString &seriesId, const QString &service, const Anime::Watched &watched, int own,
+                   const std::function<void(int anilistId, const NumberOf &)> &tell) {
+    if (!watched.titles.contains(own))
         return;
-    const auto json = info.json().object();
-    const auto mine = json.value("my_list_status").toObject();
-    if (mine.value(anime ? "num_episodes_watched" : "num_chapters_read").toInt() >= progress)
-        return;
-    const int total = json.value(anime ? "num_episodes" : "num_chapters").toInt();
-    const bool done = total > 0 && progress >= total;
-    malCall("PATCH", QStringLiteral("/%1/%2/my_list_status").arg(kind).arg(id),
-            {{anime ? "num_watched_episodes" : "num_chapters_read", QString::number(progress)},
-             {"status", done ? QStringLiteral("completed") : anime ? QStringLiteral("watching") : QStringLiteral("reading")}});
+    int asked = 0;
+    for (const int id : watched.latest) {
+        const int number = watched.titles.value(id);
+        const auto key = seriesId + QLatin1Char('#') + QString::number(id);
+        if (id == own || number <= 0 || Database::pref(QStringLiteral("tracker.seen")).toMap().value(key).toMap().value(service).toInt() >= number)
+            continue;
+        if (++asked > 3)
+            break;
+        tell(id, [number](int total) { return anime::withinTotal(number, total, number); });
+        sawProgress(key, service, number);
+    }
 }
 
 void updateComick(const QString &seriesId, const QString &media, const QString &title, int progress) {
@@ -926,6 +977,7 @@ QVariantList Trackers::services() const {
         {"bangumi", {"token", "https://bgm.tv/"}},
         {"simkl", {"pin", "https://simkl.com/"}},
         {"novellist", {"token", "https://www.novellist.co/"}},
+        {"novelupdates", {"token", "https://www.novelupdates.com/"}},
         {"mangabaka", {tracking::mangabakaOAuth() ? "oauth" : "token", "https://mangabaka.org/"}},
     };
     QVariantList out;
@@ -1027,11 +1079,16 @@ Task *Trackers::useToken(const QString &service, const QString &token) {
 }
 
 QString Trackers::tokenPage(const QString &service) const {
-    if (service == QLatin1String("novellist"))
-        return QStringLiteral("https://www.novellist.co/sign-in");
+    if (const auto *site = signInPage(service))
+        return site->page;
     if (service == QLatin1String("mangabaka"))
         return QStringLiteral("https://mangabaka.org/my/settings/developer");
     return service == QLatin1String("bangumi") ? QStringLiteral("https://next.bgm.tv/demo/access-token") : anilistAuthorizeUrl();
+}
+
+QString Trackers::signsInTo(const QString &url) const {
+    const auto *site = signInPage(url);
+    return site ? site->label : QString();
 }
 
 QString Trackers::mediaOf(const QString &seriesId, const QString &media) const {
@@ -1058,6 +1115,8 @@ QString Trackers::entryUrl(const QString &service, const QString &media, const Q
         return QStringLiteral("https://bgm.tv/subject/") + key;
     if (service == QLatin1String("mangabaka"))
         return QStringLiteral("https://mangabaka.org/manga/") + key;
+    if (service == QLatin1String("novelupdates"))
+        return QStringLiteral("https://www.novelupdates.com/?p=") + key;
     if (service == QLatin1String("simkl"))
         return QStringLiteral("https://simkl.com/%1/").arg(media == QLatin1String("movie") ? QStringLiteral("movies") : media == QLatin1String("show") ? QStringLiteral("tv") : QStringLiteral("anime")) + key;
     return {};
@@ -1373,6 +1432,38 @@ void Trackers::unlink(const QString &seriesId, const QString &service) {
     emit changed();
 }
 
+void Trackers::corrected(const QString &seriesId, int anilistId, const QString &title) {
+    if (anilistId <= 0 || allLinks().value(seriesId).toMap().isEmpty())
+        return;
+    runInBackground([seriesId, anilistId, title] {
+        const auto links = allLinks().value(seriesId).toMap();
+        bool moved = false;
+        for (auto it = links.begin(); it != links.end(); ++it) {
+            QVariant id;
+            try {
+                if (it.key() == QLatin1String("anilist"))
+                    id = anilistId;
+                else if (it.key() == QLatin1String("mal"))
+                    id = Anime::idsOf(anilistId).value("mal").toInt();
+                else if (const auto s = tracking::service(it.key()); s && !s->own && s->available())
+                    id = matchByTitles([&](const QString &t) { return s->search(QStringLiteral("anime"), t); }, {title}).value("id");
+            } catch (const Error &e) {
+                qWarning().noquote() << it.key() << e.message();
+            }
+            // (Not found there: the link stays as it is.)
+            if (!hasId(id) || id.toString() == it.value().toMap().value("id").toString())
+                continue;
+            saveLink(seriesId, it.key(), id, title);
+            moved = true;
+        }
+        if (moved)
+            QMetaObject::invokeMethod(instance(), [seriesId] {
+                emit instance()->changed();
+                unitFinished(seriesId);
+            });
+    });
+}
+
 QVariantList Trackers::comickLibrary() {
     QVariantList out;
     QString cursor;
@@ -1431,7 +1522,7 @@ void signedOut(const QString &service, const QString &label) {
 
 void Trackers::unitFinished(const QString &seriesId) {
     bool any = false;
-    for (const auto *key : {"anilist", "mal", "comick", "kitsu", "mangaupdates", "shikimori", "bangumi", "simkl", "novellist", "mangabaka"})
+    for (const auto *key : {"anilist", "mal", "comick", "kitsu", "mangaupdates", "shikimori", "bangumi", "simkl", "novellist", "novelupdates", "mangabaka"})
         any = any || !Database::pref(QStringLiteral("tracker.") + QLatin1String(key)).toMap().isEmpty();
     // The reader's Komga and Kavita servers track as well.
     for (const auto &server : servers::load())
@@ -1443,17 +1534,34 @@ void Trackers::unitFinished(const QString &seriesId) {
         const auto media = row.value("media").toString();
         if (media.isEmpty() || seriesId.contains(QLatin1String(":local:")))
             return;
-        const int progress = progressOf(seriesId);
+        int progress = progressOf(seriesId);
         if (progress <= 0)
             return;
         const auto title = row.value("title").toString();
         // A TV show or movie goes only to the trackers that have those.
         const auto kind = tracking::mediaOf(seriesId, media);
+        // A source counts its episodes its own way (on from the season before,
+        // or all seasons in one list), a tracker each title's from 1.
+        const auto watched = kind == QLatin1String("anime") && media == kind && !seriesId.startsWith(QLatin1String("anime:anilist:"))
+                                 ? Anime::watchedIn(seriesId) : Anime::Watched{};
+        const int match = watched.sure ? watched.match : 0;
+        const auto ownTitle = [&] {
+            const int linked = anilistIdOf(seriesId);
+            return linked > 0 ? linked : watched.match;
+        };
+        const NumberOf numberOf = [&, plain = progress](int total) {
+            if (const int own = ownTitle(); watched.titles.contains(own))
+                return anime::withinTotal(watched.titles.value(own), total, watched.titles.value(own));
+            return watched.episodes > 0 ? anime::withinTotal(plain, total, watched.episodes) : plain;
+        };
         if (kind == media) {
             try {
                 if (told(seriesId, QStringLiteral("anilist"))) {
-                    updateAniList(seriesId, media, title, progress);
-                    sawProgress(seriesId, QStringLiteral("anilist"), progress);
+                    updateAniList(seriesId, media, title, numberOf, match);
+                    sawProgress(seriesId, QStringLiteral("anilist"), numberOf(0));
+                    if (!Database::pref(QStringLiteral("tracker.anilist")).toMap().isEmpty())
+                        updateSeasons(seriesId, QStringLiteral("anilist"), watched, ownTitle(),
+                                      [&](int id, const NumberOf &number) { tellAniList(id, media, number); });
                 }
             } catch (const Error &e) {
                 if (e.status() == 401)
@@ -1462,14 +1570,23 @@ void Trackers::unitFinished(const QString &seriesId) {
             }
             try {
                 if (told(seriesId, QStringLiteral("mal"))) {
-                    updateMal(seriesId, media, title, progress);
-                    sawProgress(seriesId, QStringLiteral("mal"), progress);
+                    updateMal(seriesId, media, title, numberOf, match);
+                    sawProgress(seriesId, QStringLiteral("mal"), numberOf(0));
+                    if (!Database::pref(QStringLiteral("tracker.mal")).toMap().isEmpty())
+                        updateSeasons(seriesId, QStringLiteral("mal"), watched, ownTitle(), [](int id, const NumberOf &number) {
+                            if (const int mal = Anime::idsOf(id).value("mal").toInt(); mal > 0)
+                                tellMal(mal, true, number);
+                        });
                 }
             } catch (const Error &e) {
                 if (e.status() == 401)
                     signedOut(QStringLiteral("mal"), QStringLiteral("MyAnimeList"));
                 qWarning().noquote() << "MyAnimeList:" << e.message();
             }
+            // (The rest know the show itself; one of its later seasons says
+            // nothing of it.)
+            if (progress = numberOf(0); progress <= 0)
+                return;
             try {
                 if (told(seriesId, QStringLiteral("comick"))) {
                     updateComick(seriesId, media, title, progress);

@@ -9,6 +9,7 @@ import Scancore
 // once, and a sheet to order, switch off and add sources.
 MusicFeed {
     id: page
+    held: list.touched
 
     readonly property bool holdsBack: ytmSearch.open || search.open || sheet.open || (cloud && hub.item?.holdsBack === true)
     function musicBack() {
@@ -317,15 +318,6 @@ MusicFeed {
                 Binding { target: tiling; property: "page"; value: lately.page }
             }
 
-            // An app's home.
-            MusicShelves {
-                visible: !!page.app
-                width: parent.width
-                model: page.app ? page.app.shelves : []
-                opacity: page.appLoading ? 0.45 : 1
-                Behavior on opacity { NumberAnimation { duration: Motion.fast } }
-            }
-
             // Quick picks: four to a column, sliding sideways.
             Column {
                 visible: page.everything && page.quick.length > 0
@@ -341,6 +333,22 @@ MusicFeed {
                     onRefresh: page.shuffle(page.quick)
                 }
                 SongColumns { songs: page.everything ? page.quick : [] }
+            }
+
+            // What goes with the songs played.
+            MusicShelves {
+                visible: model.length > 0
+                width: parent.width
+                model: page.ownShelves
+            }
+
+            // An app's home.
+            MusicShelves {
+                visible: !!page.app
+                width: parent.width
+                model: page.app ? page.app.shelves : []
+                opacity: page.appLoading ? 0.45 : 1
+                Behavior on opacity { NumberAnimation { duration: Motion.fast } }
             }
 
             // The user's playlists, albums and artists, by turns.

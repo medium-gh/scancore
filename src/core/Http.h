@@ -152,6 +152,14 @@ public:
 
     static void setUserAgent(const QByteArray &ua);
     static QByteArray userAgent();
+    // The browser sites' checks are passed in, as it names itself: Android's
+    // web view there (found when first needed), SCANCORE's own elsewhere.
+    // Novel plugins ask as it too, as they do in LNReader.
+    static void setCheckAgent(std::function<QByteArray()> find);
+    static QByteArray checkAgent();
+    // Whether a check was passed there. A pass (Cloudflare's cf_clearance)
+    // only counts for the browser it was given to.
+    static bool passedCheck(const QUrl &url);
 
     // Offline tests answer requests themselves (fixture sites and
     // repositories on *.test). A handler that returns nothing lets the

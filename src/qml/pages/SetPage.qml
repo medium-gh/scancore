@@ -89,6 +89,15 @@ Item {
                 current: page.tab
                 onPicked: (key) => page.tab = key
                 IconButton {
+                    visible: page.tab === "order" && family.rows.length > 1
+                    anchors.verticalCenter: parent.verticalCenter
+                    diameter: 44
+                    iconSize: 20
+                    iconName: "share-2"
+                    tip: qsTranslate("PartyPanel", "Share")
+                    onClicked: family.share(page.title)
+                }
+                IconButton {
                     id: wayButton
                     visible: page.tab === "order" && family.choice
                     anchors.verticalCenter: parent.verticalCenter

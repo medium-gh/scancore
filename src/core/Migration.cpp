@@ -134,6 +134,43 @@ Result move(const QString &fromId, const QString &toId, const Options &options) 
     return result;
 }
 
+bool readdress(const QString &fromId, const QString &toId, const QString &from, const QString &to, const QString &title) {
+    if (fromId.isEmpty() || toId.isEmpty() || fromId == toId || from.isEmpty() || to.isEmpty())
+        return false;
+    bool done = false;
+    Database::transaction([&] {
+        const auto has = [](const QString &id) {
+            return Database::scalar(QStringLiteral("SELECT 1 WHERE EXISTS (SELECT 1 FROM library WHERE series_id = ?) OR EXISTS (SELECT 1 FROM progress WHERE series_id = ?)"), {id, id}).isValid();
+        };
+        if (has(toId) || !Database::scalar(QStringLiteral("SELECT 1 FROM series WHERE id = ?"), {fromId}).isValid())
+            return;
+        // What opening it at its new place may have stored by now.
+        Database::exec(QStringLiteral("DELETE FROM series WHERE id = ?"), {toId});
+        Database::exec(QStringLiteral("DELETE FROM units WHERE series_id = ?"), {toId});
+        Database::exec(QStringLiteral("UPDATE series SET id = ?, source_url = replace(source_url, ?, ?), cover = replace(cover, ?, ?), "
+                                      "title = COALESCE(NULLIF(?, ''), title) WHERE id = ?"),
+                       {toId, from, to, from, to, title, fromId});
+        for (const auto *table : {"units", "progress", "downloads"}) {
+            const auto url = QLatin1String(table) == QLatin1String("units") ? QStringLiteral("url") : QStringLiteral("unit_url");
+            Database::exec(QStringLiteral("UPDATE OR REPLACE %1 SET series_id = ?, unit_key = replace(unit_key, ?, ?), %2 = replace(%2, ?, ?) WHERE series_id = ?").arg(QLatin1String(table), url),
+                           {toId, from, to, from, to, fromId});
+        }
+        for (const auto *table : {"bookmarks", "bookmarks_removed", "finds"})
+            Database::exec(QStringLiteral("UPDATE OR REPLACE %1 SET series_id = ?, unit_key = replace(unit_key, ?, ?) WHERE series_id = ?").arg(QLatin1String(table)),
+                           {toId, from, to, fromId});
+        // (Marks and notes in its settings name chapters.)
+        Database::exec(QStringLiteral("UPDATE OR REPLACE series_settings SET series_id = ?, value = replace(value, ?, ?) WHERE series_id = ?"), {toId, from, to, fromId});
+        for (const auto *table : {"library", "series_health", "series_time", "sittings", "list_moves"})
+            Database::exec(QStringLiteral("UPDATE OR REPLACE %1 SET series_id = ? WHERE series_id = ?").arg(QLatin1String(table)), {toId, fromId});
+        Database::exec(QStringLiteral("UPDATE OR REPLACE history_cleared SET scope = ? WHERE scope = ?"), {toId, fromId});
+        Database::exec(QStringLiteral("DELETE FROM library_removed WHERE series_id IN (?, ?)"), {fromId, toId});
+        // The title picked for a video (Anime::setMatch).
+        Database::exec(QStringLiteral("UPDATE OR REPLACE prefs SET key = ? WHERE key = ?"), {QStringLiteral("show.match:") + toId, QStringLiteral("show.match:") + fromId});
+        done = true;
+    });
+    return done;
+}
+
 QVariantMap moves() { return Database::pref(QStringLiteral("library.moved")).toMap(); }
 
 qint64 movedAt(const QString &seriesId, const QVariantMap &moves) {

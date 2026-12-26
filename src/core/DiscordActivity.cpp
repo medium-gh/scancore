@@ -62,9 +62,13 @@ QJsonObject activity(const QVariantMap &what, bool hide) {
         if (music || watching)
             out.insert("status_display_type", 2);
         if (const auto cover = publicCover(what.value("cover").toString()); !cover.isEmpty()) {
-            const auto album = what.value("album").toString();
-            assets = {{"large_image", cover}, {"large_text", line(album.isEmpty() ? what.value("title").toString() : album)},
-                      {"small_image", "logo"}, {"small_text", "SCANCORE"}};
+            const auto title = what.value("title").toString(), album = what.value("album").toString().simplified();
+            assets = {{"large_image", cover}, {"small_image", "logo"}, {"small_text", "SCANCORE"}};
+            // (Under a song it stands as a line of its own: not the title twice.)
+            if (!music)
+                assets.insert("large_text", line(album.isEmpty() ? title : album));
+            else if (!album.isEmpty() && album.compare(title.simplified(), Qt::CaseInsensitive) != 0)
+                assets.insert("large_text", line(album));
         }
         if (const auto link = what.value("link").toString(); isWeb(link)) {
             out.insert("details_url", link);

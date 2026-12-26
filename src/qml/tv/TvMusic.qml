@@ -13,13 +13,13 @@ TvStage {
     readonly property bool ready: true
     readonly property bool wantsBar: offset === 0
 
-    MusicFeed { id: feed }
+    MusicFeed { id: feed; held: music.at > 2 }
     readonly property YtmFeed yt: ytmPart.item as YtmFeed
     property string ytTab: "home"
     Loader {
         id: ytmPart
         active: feed.ytm
-        sourceComponent: YtmFeed { tab: music.ytTab }
+        sourceComponent: YtmFeed { tab: music.ytTab; held: music.at > 2 }
     }
 
     // -------------------------------------------------------------- cards
@@ -63,7 +63,7 @@ TvStage {
     // room, so the rest keep their places.
     readonly property var rows: {
         const out = [{ key: "sources", type: "pills" }]
-        const views = feed.ytm ? (!yt ? [] : ytTab === "home" ? yt.moods.map(m => ({ value: m.id, label: m.title }))
+        const views = feed.ytm ? (!yt ? [] : ytTab === "home" ? (yt.blank ? [pickView] : []).concat(yt.moods.map(m => ({ value: m.id, label: m.title })))
                                  : ytTab === "library" ? [{ value: "songs", label: qsTr("Songs"), icon: "heart" }, { value: "albums", label: qsTr("Albums"), icon: "square-library" },
                                        { value: "artists", label: qsTr("Artists"), icon: "user-round" }, { value: "playlists", label: qsTr("Playlists"), icon: "list" }, { value: "kept", label: qsTr("Downloaded"), icon: "download" }, { value: "history", label: qsTr("History"), icon: "history" }] : [])
             : feed.cloud ? [] : feed.views.map((v, i) => ({ value: i, label: v })).slice(0, feed.from === "files" ? 3 : 100)
@@ -74,14 +74,18 @@ TvStage {
         if (!shown.length) out.push(feed.ytm && yt && yt.homeTask && yt.homeTask.loading ? { key: "wait", type: "rail", shape: "square", title: "", items: [], loading: true } : emptyRow())
         return out.concat(more)
     }
+    readonly property var pickView: ({ value: "pick", label: qsTranslate("ArtistPicker", "Pick artists"), icon: "plus" })
+    function pickArtists() { Router.push("tv/TvArtists.qml", {}) }
     function listRow(songs, sources) { return { key: "songs", type: "songs", songs: songs, sources: !!sources } }
     function sourceRows() {
-        if (feed.app) return feed.app.shelves.map((s, i) => shelfRow(s, "app" + feed.view + "-" + i + "-"))
+        const own = feed.ownShelves.map((s, i) => shelfRow(s, "own" + i + "-"))
+        if (feed.app) return own.concat(feed.app.shelves.map((s, i) => shelfRow(s, "app" + feed.view + "-" + i + "-")))
         if (feed.from === "all") {
             const several = feed.live.length > 1
             const busy = feed.extensionsOn.some(s => feed.popular[s.key] && feed.popular[s.key].loading) || !!(feed.localTask && feed.localTask.loading)
             return [{ key: "quick", type: "rail", shape: "square", title: qsTr("Quick picks"), loading: busy, gone: !feed.quick.length && !busy,
                       items: feed.quick.map((s, i) => songCard(s, "q" + s.id, several ? MusicQueue.sourceName(s) : "")) }]
+                .concat(own)
                 .concat(feed.extensionsOn.map(s => {
                     const songs = feed.songsOf(s.key)
                     return { key: "p" + s.key, type: "rail", shape: "square", title: qsTr("Popular on %1").arg(s.name), items: songs.map(x => songCard(x, s.key + x.id)), gone: !songs.length }
@@ -91,21 +95,23 @@ TvStage {
                            items: feed.filesOn ? feed.albums.map(a => cardOf(albumItem(a), "al" + a.title + a.artist)) : [] }])
         }
         const waiting = (feed.from === "files" && feed.localTask && feed.localTask.loading) || feed.appLoading || (feed.popular[feed.from] && feed.popular[feed.from].loading)
-        if (waiting && !feed.quick.length) return [{ key: "wait", type: "rail", shape: "square", title: "", items: [], loading: true }]
+        if (waiting && !feed.quick.length) return own.concat([{ key: "wait", type: "rail", shape: "square", title: "", items: [], loading: true }])
         if (feed.viewName === "albums") return feed.albums.length ? [{ key: "grid", type: "grid", items: feed.albums.map(a => cardOf(albumItem(a), "al" + a.title + a.artist)) }] : []
         if (feed.viewName === "playlists") return feed.playlists.length ? [{ key: "grid", type: "grid", items: feed.playlists.map(p => cardOf(p, "pl" + p.id)) }] : []
         if (feed.viewName === "artists") {
             const all = feed.artistsIn(feed.from === "files" ? feed.mine : feed.saved)
             return all.length ? [{ key: "grid", type: "grid", items: all.map(a => cardOf(artistItem(a), "ar" + a.name)) }] : []
         }
-        return feed.listed.length ? [listRow(feed.listed, feed.from === "saved")] : []
+        return feed.listed.length ? own.concat([listRow(feed.listed, feed.from === "saved")]) : own
     }
     function ytmRows() {
         if (!yt) return []
         if (ytTab === "library") {
             if (yt.librarySongs.length) return [listRow(yt.librarySongs)]
             const kept = (yt.shelf === "playlists" ? yt.playlists : []).concat(yt.libraryItems)
-            return kept.length ? [{ key: "grid", type: "grid", items: kept.map((it, i) => cardOf(it, "lib" + it.title + i)) }] : []
+            const cards = kept.map((it, i) => cardOf(it, "lib" + it.title + i))
+            if (yt.shelf === "artists" && yt.canPick) cards.unshift({ key: "pick", title: pickView.label, sub: "", poster: "", icon: "plus", round: true, run: pickArtists })
+            return cards.length ? [{ key: "grid", type: "grid", items: cards }] : []
         }
         if (ytTab === "explore") {
             const busy = yt.exploreTask && yt.exploreTask.loading
@@ -311,6 +317,7 @@ TvStage {
             selected: feed.ytm ? (music.yt ? (music.ytTab === "library" ? music.yt.shelf : music.yt.mood) : "") : feed.view
             onPicked: (v) => {
                 if (!feed.ytm) feed.pickView(v)
+                else if (v === "pick") music.pickArtists()
                 else if (music.ytTab === "library") music.yt.shelf = v
                 else music.yt.loadHome(music.yt.mood === v ? "" : v)
             }

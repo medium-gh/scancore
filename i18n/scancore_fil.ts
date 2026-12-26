@@ -1319,6 +1319,10 @@
             <source>Remove downloads</source>
             <translation>Alisin ang mga download</translation>
         </message>
+        <message>
+            <source>Find details</source>
+            <translation>Hanapin ang mga detalye</translation>
+        </message>
     </context>
     <context>
         <name>AnimePage</name>
@@ -3098,6 +3102,10 @@
             <source>Erase</source>
             <translation>Burahin</translation>
         </message>
+        <message>
+            <source>First page alone</source>
+            <translation>Mag-isa ang unang pahina</translation>
+        </message>
     </context>
     <context>
         <name>ComicsPage</name>
@@ -3586,6 +3594,10 @@
     </context>
     <context>
         <name>ConnectionsSettings</name>
+        <message>
+            <source>SCANCORE stops looking for them.</source>
+            <translation>Hindi na hahanapin ng SCANCORE ang mga ito.</translation>
+        </message>
         <message>
             <source>Connections</source>
             <translation>Mga koneksyon</translation>
@@ -4929,6 +4941,10 @@
         <message>
             <source>The end of extensions/host.log.</source>
             <translation>Ang dulo ng extensions/host.log.</translation>
+        </message>
+        <message>
+            <source>Text</source>
+            <translation>Teksto</translation>
         </message>
     </context>
     <context>
@@ -7622,6 +7638,18 @@
             <source>Nothing by that title</source>
             <translation>Walang ganoong pamagat</translation>
         </message>
+        <message>
+            <source>Find details</source>
+            <translation>Hanapin ang mga detalye</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Wala</translation>
+        </message>
+        <message>
+            <source>Movie</source>
+            <translation>Pelikula</translation>
+        </message>
     </context>
     <context>
         <name>MigrateDialog</name>
@@ -9292,6 +9320,10 @@
         <message>
             <source>Run on into the next chapter</source>
             <translation>Tuloy-tuloy sa susunod na kabanata</translation>
+        </message>
+        <message>
+            <source>Tap the sides to turn pages</source>
+            <translation>I-tap ang gilid para lumipat ng pahina</translation>
         </message>
     </context>
     <context>
@@ -12354,8 +12386,8 @@
             <translation>Ilagay ang username at password mo.</translation>
         </message>
         <message>
-            <source>NovelList did not accept that sign-in.</source>
-            <translation>Hindi tinanggap ng NovelList ang sign-in na iyon.</translation>
+            <source>%1 did not accept that sign-in.</source>
+            <translation>Hindi tinanggap ng %1 ang sign-in na iyon.</translation>
         </message>
         <message>
             <source>%1 did not accept the sign-in (%2).</source>
@@ -13610,6 +13642,10 @@
         <message>
             <source>Scroll bar in the vertical strip</source>
             <translation>Scroll bar sa patayong strip</translation>
+        </message>
+        <message>
+            <source>Lift speech bubbles</source>
+            <translation>Iangat ang mga speech bubble</translation>
         </message>
     </context>
     <context>
@@ -15117,6 +15153,22 @@
             <source>Not interested</source>
             <translation>Hindi interesado</translation>
         </message>
+        <message>
+            <source>Mark finished</source>
+            <translation>Markahan bilang tapos</translation>
+        </message>
+        <message>
+            <source>Mark not started</source>
+            <translation>Markahan bilang hindi pa nasimulan</translation>
+        </message>
+        <message>
+            <source>Split into books</source>
+            <translation>Hatiin sa magkakahiwalay na aklat</translation>
+        </message>
+        <message>
+            <source>Join into one book</source>
+            <translation>Pagsamahin sa isang aklat</translation>
+        </message>
     </context>
     <context>
         <name>SeriesNotes</name>
@@ -15191,6 +15243,10 @@
     </context>
     <context>
         <name>SeriesPage</name>
+        <message>
+            <source>%1 is not installed here.</source>
+            <translation>Hindi naka-install dito ang %1.</translation>
+        </message>
         <message>
             <source>Start reading</source>
             <translation>Simulang magbasa</translation>
@@ -15645,6 +15701,10 @@
         <message>
             <source>Connected: %1 shows and films found.</source>
             <translation>Konektado: %1 palabas at pelikula ang nakita.</translation>
+        </message>
+        <message>
+            <source>Your Emby shows and films.</source>
+            <translation>Mga palabas at pelikula mo sa Emby.</translation>
         </message>
     </context>
     <context>
@@ -16623,8 +16683,8 @@
             <translation>Browser check para sa </translation>
         </message>
         <message>
-            <source>Sign in to NovelList</source>
-            <translation>Mag-sign in sa NovelList</translation>
+            <source>Sign in to %1</source>
+            <translation>Mag-sign in sa %1</translation>
         </message>
         <message>
             <source>Complete any check the site shows. When its normal page appears, press Done.</source>
@@ -17642,6 +17702,10 @@
             <source>Linked folder</source>
             <translation>Naka-link na folder</translation>
         </message>
+        <message>
+            <source>Default source</source>
+            <translation>Default na source</translation>
+        </message>
     </context>
     <context>
         <name>SplitPicker</name>
@@ -18641,8 +18705,8 @@
             <translation>Gamitin ang token</translation>
         </message>
         <message>
-            <source>Sign in to NovelList on the page that opened, then press Done there.</source>
-            <translation>Mag-sign in sa NovelList sa pahinang bumukas, saka pindutin ang Tapos doon.</translation>
+            <source>Sign in to %1 on the page that opened, then press Done there.</source>
+            <translation>Mag-sign in sa %1 sa pahinang bumukas, saka pindutin ang Tapos doon.</translation>
         </message>
         <message>
             <source>Use sign-in</source>
@@ -18681,8 +18745,8 @@
             <translation>Tapos</translation>
         </message>
         <message>
-            <source>Sign in to NovelList, then press Done.</source>
-            <translation>Mag-sign in sa NovelList, saka pindutin ang Tapos.</translation>
+            <source>Sign in to %1, then press Done.</source>
+            <translation>Mag-sign in sa %1, saka pindutin ang Tapos.</translation>
         </message>
         <message>
             <source>Browser</source>
@@ -19462,8 +19526,8 @@
             <translation>Tapos</translation>
         </message>
         <message>
-            <source>Sign in to NovelList, then press Done.</source>
-            <translation>Mag-sign in sa NovelList, saka pindutin ang Tapos.</translation>
+            <source>Sign in to %1, then press Done.</source>
+            <translation>Mag-sign in sa %1, saka pindutin ang Tapos.</translation>
         </message>
         <message>
             <source>Your server</source>
@@ -24658,6 +24722,10 @@
             <source>That server is not saved.</source>
             <translation>Hindi naka-save ang server na iyon.</translation>
         </message>
+        <message>
+            <source>This server has no secure connection. To use it anyway, start its address with http://</source>
+            <translation>Walang secure na koneksyon ang server na ito. Para gamitin pa rin, simulan ang address nito sa http://</translation>
+        </message>
     </context>
     <context>
         <name>sc::Downloads</name>
@@ -25015,6 +25083,10 @@
             <source>Story order</source>
             <translation>Ayon sa kuwento</translation>
         </message>
+        <message>
+            <source>Reading Order</source>
+            <translation>Ayos ng pagbabasa</translation>
+        </message>
     </context>
     <context>
         <name>PresetPicker</name>
@@ -25044,6 +25116,79 @@
         <message>
             <source>Player buttons</source>
             <translation>Mga button ng player</translation>
+        </message>
+    </context>
+    <context>
+        <name>ArtistPicker</name>
+        <message>
+            <source>Pick artists</source>
+            <translation>Pumili ng mga artist</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookFind</name>
+        <message>
+            <source>Find in this book</source>
+            <translation>Maghanap sa aklat na ito</translation>
+        </message>
+        <message>
+            <source>%1 of %2 chapters are here</source>
+            <translation>%1 sa %2 kabanata ang narito</translation>
+        </message>
+    </context>
+    <context>
+        <name>ListPicture</name>
+        <message>
+            <source>List as a picture</source>
+            <translation>Listahan bilang larawan</translation>
+        </message>
+    </context>
+    <context>
+        <name>JumpButton</name>
+        <message>
+            <source>Forward 20 seconds</source>
+            <translation>Pasulong ng 20 segundo</translation>
+        </message>
+        <message>
+            <source>Back 20 seconds</source>
+            <translation>Bumalik ng 20 segundo</translation>
+        </message>
+    </context>
+    <context>
+        <name>AudiobooksPage</name>
+        <message>
+            <source>Audiobooks</source>
+            <translation>Mga audiobook</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Audiobooks</name>
+        <message>
+            <source>%1 could not be played.</source>
+            <translation>Hindi ma-play ang %1.</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvRemoteSheet</name>
+        <message>
+            <source>TV remote</source>
+            <translation>Remote ng TV</translation>
+        </message>
+        <message>
+            <source>Enter the code shown on the TV</source>
+            <translation>Ilagay ang code na nasa TV</translation>
+        </message>
+        <message>
+            <source>The TV does not answer</source>
+            <translation>Hindi sumasagot ang TV</translation>
+        </message>
+        <message>
+            <source>Power</source>
+            <translation>Power</translation>
+        </message>
+        <message>
+            <source>Open on the TV</source>
+            <translation>Buksan sa TV</translation>
         </message>
     </context>
 </TS>

@@ -7,7 +7,14 @@ QtObject {
     readonly property bool mobile: platform === "android" || platform === "ios"
     property bool tv: false
     property var settings: ({comicSource: "all", catalogComic: "comick", theme: "dark", reducedMotion: true})
+    readonly property string monoFont: "monospace"
+    property bool keyboardVisible: false
+    property rect keyboardRect
     signal siteChecked(string url)
+    // What was sent on or copied last.
+    property string sentOn: ""
+    function copy(text) { sentOn = text }
+    function shareText(text, title) { sentOn = text; return true }
     function setSetting(key, value) { const copy = Object.assign({}, settings); copy[key] = value; settings = copy }
     function bundledFont(family) { return family }
     function dependOn() {}

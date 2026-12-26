@@ -1319,6 +1319,10 @@
             <source>Remove downloads</source>
             <translation>删除下载</translation>
         </message>
+        <message>
+            <source>Find details</source>
+            <translation>查找详情</translation>
+        </message>
     </context>
     <context>
         <name>AnimePage</name>
@@ -3098,6 +3102,10 @@
             <source>Erase</source>
             <translation>擦除</translation>
         </message>
+        <message>
+            <source>First page alone</source>
+            <translation>首页单独显示</translation>
+        </message>
     </context>
     <context>
         <name>ComicsPage</name>
@@ -3586,6 +3594,10 @@
     </context>
     <context>
         <name>ConnectionsSettings</name>
+        <message>
+            <source>SCANCORE stops looking for them.</source>
+            <translation>SCANCORE 将不再查找它们。</translation>
+        </message>
         <message>
             <source>Connections</source>
             <translation>连接</translation>
@@ -4929,6 +4941,10 @@
         <message>
             <source>The end of extensions/host.log.</source>
             <translation>extensions/host.log 的末尾。</translation>
+        </message>
+        <message>
+            <source>Text</source>
+            <translation>正文</translation>
         </message>
     </context>
     <context>
@@ -7621,6 +7637,18 @@
             <source>Nothing by that title</source>
             <translation>没有这个标题的条目</translation>
         </message>
+        <message>
+            <source>Find details</source>
+            <translation>查找详情</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>无</translation>
+        </message>
+        <message>
+            <source>Movie</source>
+            <translation>电影</translation>
+        </message>
     </context>
     <context>
         <name>MigrateDialog</name>
@@ -9291,6 +9319,10 @@
         <message>
             <source>Run on into the next chapter</source>
             <translation>接着读下一章</translation>
+        </message>
+        <message>
+            <source>Tap the sides to turn pages</source>
+            <translation>点按两侧翻页</translation>
         </message>
     </context>
     <context>
@@ -12353,8 +12385,8 @@
             <translation>请输入用户名和密码。</translation>
         </message>
         <message>
-            <source>NovelList did not accept that sign-in.</source>
-            <translation>NovelList 没有接受该登录信息。</translation>
+            <source>%1 did not accept that sign-in.</source>
+            <translation>%1 没有接受该登录信息。</translation>
         </message>
         <message>
             <source>%1 did not accept the sign-in (%2).</source>
@@ -13609,6 +13641,10 @@
         <message>
             <source>Scroll bar in the vertical strip</source>
             <translation>竖向滚动时的滚动条</translation>
+        </message>
+        <message>
+            <source>Lift speech bubbles</source>
+            <translation>放大对话气泡</translation>
         </message>
     </context>
     <context>
@@ -15116,6 +15152,22 @@
             <source>Not interested</source>
             <translation>不感兴趣</translation>
         </message>
+        <message>
+            <source>Mark finished</source>
+            <translation>标为已听完</translation>
+        </message>
+        <message>
+            <source>Mark not started</source>
+            <translation>标为未开始</translation>
+        </message>
+        <message>
+            <source>Split into books</source>
+            <translation>拆分为多本书</translation>
+        </message>
+        <message>
+            <source>Join into one book</source>
+            <translation>合并为一本书</translation>
+        </message>
     </context>
     <context>
         <name>SeriesNotes</name>
@@ -15190,6 +15242,10 @@
     </context>
     <context>
         <name>SeriesPage</name>
+        <message>
+            <source>%1 is not installed here.</source>
+            <translation>%1 未在这里安装。</translation>
+        </message>
         <message>
             <source>Start reading</source>
             <translation>开始阅读</translation>
@@ -15644,6 +15700,10 @@
         <message>
             <source>Connected: %1 shows and films found.</source>
             <translation>已连接：找到 %1 部剧集和电影。</translation>
+        </message>
+        <message>
+            <source>Your Emby shows and films.</source>
+            <translation>你的 Emby 剧集和电影。</translation>
         </message>
     </context>
     <context>
@@ -16622,8 +16682,8 @@
             <translation>浏览器验证： </translation>
         </message>
         <message>
-            <source>Sign in to NovelList</source>
-            <translation>登录 NovelList</translation>
+            <source>Sign in to %1</source>
+            <translation>登录 %1</translation>
         </message>
         <message>
             <source>Complete any check the site shows. When its normal page appears, press Done.</source>
@@ -17641,6 +17701,10 @@
             <source>Linked folder</source>
             <translation>已关联文件夹</translation>
         </message>
+        <message>
+            <source>Default source</source>
+            <translation>默认来源</translation>
+        </message>
     </context>
     <context>
         <name>SplitPicker</name>
@@ -18640,8 +18704,8 @@
             <translation>使用令牌</translation>
         </message>
         <message>
-            <source>Sign in to NovelList on the page that opened, then press Done there.</source>
-            <translation>在打开的页面上登录 NovelList，然后在那里点“完成”。</translation>
+            <source>Sign in to %1 on the page that opened, then press Done there.</source>
+            <translation>在打开的页面上登录 %1，然后在那里点“完成”。</translation>
         </message>
         <message>
             <source>Use sign-in</source>
@@ -18680,8 +18744,8 @@
             <translation>完成</translation>
         </message>
         <message>
-            <source>Sign in to NovelList, then press Done.</source>
-            <translation>登录 NovelList，然后按“完成”。</translation>
+            <source>Sign in to %1, then press Done.</source>
+            <translation>登录 %1，然后按“完成”。</translation>
         </message>
         <message>
             <source>Browser</source>
@@ -19461,8 +19525,8 @@
             <translation>完成</translation>
         </message>
         <message>
-            <source>Sign in to NovelList, then press Done.</source>
-            <translation>登录 NovelList，然后按“完成”。</translation>
+            <source>Sign in to %1, then press Done.</source>
+            <translation>登录 %1，然后按“完成”。</translation>
         </message>
         <message>
             <source>Your server</source>
@@ -24657,6 +24721,10 @@
             <source>That server is not saved.</source>
             <translation>该服务器未保存。</translation>
         </message>
+        <message>
+            <source>This server has no secure connection. To use it anyway, start its address with http://</source>
+            <translation>此服务器没有安全连接。如仍要使用，请让地址以 http:// 开头</translation>
+        </message>
     </context>
     <context>
         <name>sc::Downloads</name>
@@ -25014,6 +25082,10 @@
             <source>Story order</source>
             <translation>按剧情顺序</translation>
         </message>
+        <message>
+            <source>Reading Order</source>
+            <translation>阅读顺序</translation>
+        </message>
     </context>
     <context>
         <name>PresetPicker</name>
@@ -25043,6 +25115,79 @@
         <message>
             <source>Player buttons</source>
             <translation>播放器按钮</translation>
+        </message>
+    </context>
+    <context>
+        <name>ArtistPicker</name>
+        <message>
+            <source>Pick artists</source>
+            <translation>选择艺人</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookFind</name>
+        <message>
+            <source>Find in this book</source>
+            <translation>在本书中查找</translation>
+        </message>
+        <message>
+            <source>%1 of %2 chapters are here</source>
+            <translation>%2 章中有 %1 章在此设备上</translation>
+        </message>
+    </context>
+    <context>
+        <name>ListPicture</name>
+        <message>
+            <source>List as a picture</source>
+            <translation>列表图片</translation>
+        </message>
+    </context>
+    <context>
+        <name>JumpButton</name>
+        <message>
+            <source>Forward 20 seconds</source>
+            <translation>快进 20 秒</translation>
+        </message>
+        <message>
+            <source>Back 20 seconds</source>
+            <translation>后退 20 秒</translation>
+        </message>
+    </context>
+    <context>
+        <name>AudiobooksPage</name>
+        <message>
+            <source>Audiobooks</source>
+            <translation>有声书</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Audiobooks</name>
+        <message>
+            <source>%1 could not be played.</source>
+            <translation>无法播放 %1。</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvRemoteSheet</name>
+        <message>
+            <source>TV remote</source>
+            <translation>电视遥控器</translation>
+        </message>
+        <message>
+            <source>Enter the code shown on the TV</source>
+            <translation>输入电视上显示的代码</translation>
+        </message>
+        <message>
+            <source>The TV does not answer</source>
+            <translation>电视没有响应</translation>
+        </message>
+        <message>
+            <source>Power</source>
+            <translation>电源</translation>
+        </message>
+        <message>
+            <source>Open on the TV</source>
+            <translation>在电视上打开</translation>
         </message>
     </context>
 </TS>

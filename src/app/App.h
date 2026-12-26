@@ -62,6 +62,11 @@ class App : public QObject {
     // keyboardRect is in the units Qt.inputMethod.keyboardRectangle uses.
     Q_PROPERTY(bool keyboardVisible READ keyboardVisible NOTIFY keyboardChanged)
     Q_PROPERTY(QRectF keyboardRect READ keyboardRect NOTIFY keyboardChanged)
+    // Several fingers are on the glass, or have been since the first came
+    // down (none of them taps), and one that only rests beside another
+    // (no pinch: FingerZoom.qml). Android and iOS; see Touch.h.
+    Q_PROPERTY(bool severalFingers READ severalFingers NOTIFY fingersChanged)
+    Q_PROPERTY(bool idleFinger READ idleFinger NOTIFY fingersChanged)
     // The episode is in a small window over other apps (Android): all of
     // SCANCORE is, so the player shows its picture and nothing else.
     Q_PROPERTY(bool pip READ pip NOTIFY pipChanged)
@@ -105,6 +110,8 @@ public:
     void setAppIcon(const QString &key);
     static QStringList appIcons();
     bool keyboardVisible() const { return m_keyboardVisible; }
+    static bool severalFingers();
+    static bool idleFinger();
     QRectF keyboardRect() const { return m_keyboardRect; }
     bool tv() const;
     QVariantMap startAction() const;
@@ -242,6 +249,13 @@ public:
     Q_INVOKABLE bool saveFileTo(const QString &path, const QUrl &target) const;
     // A grabbed picture (ItemGrabResult.image), as a PNG.
     Q_INVOKABLE bool savePicture(const QVariant &image, const QUrl &target) const;
+    // The speech bubble at `at` of a picture taken of `view` (its size), on
+    // which the page lies at `page`: {box, frame, mask}, all in the view's
+    // measure; empty when there is none (BubbleShape.h).
+    Q_INVOKABLE sc::Task *bubbleAt(const QVariant &picture, const QPointF &at, const QRectF &page, const QSizeF &view, double most) const;
+    // Where to put a file to share: under the app's files, which Android's
+    // share sheet and clipboard can hand to other apps.
+    Q_INVOKABLE QString sharedPath(const QString &name, const QString &suffix) const;
     Q_INVOKABLE bool shareFile(const QString &path, const QString &mime, const QString &subject) const;
     // A new GitHub issue for a report, its first part filled in.
     Q_INVOKABLE QString reportIssueUrl(const QString &text) const;
@@ -331,6 +345,7 @@ signals:
     void batteryChanged();
     void appIconChanged();
     void keyboardChanged();
+    void fingersChanged();
     // Android: the player's web view is ready to load (see prepareWebPlayer).
     void webPlayerPrepared();
     void volumeKey(bool down);

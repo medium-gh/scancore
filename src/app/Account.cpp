@@ -113,7 +113,7 @@ QJsonObject getJson(const QString &path) {
     if (response.status == 401)
         throw Error(QObject::tr("Your %1 session ended. Sign in again.").arg(siteName()), 401);
     if (!response.ok())
-        throw Error(QStringLiteral("%1 responded with HTTP %2.").arg(siteName()).arg(response.status), response.status);
+        throw Error(QObject::tr(response.status >= 500 ? "%1 is unavailable right now (%2)." : "%1 responded with HTTP %2.").arg(siteName()).arg(response.status), response.status);
     return response.json().object();
 }
 
@@ -585,7 +585,7 @@ QJsonObject postAuth(const QString &path, const QJsonObject &body) {
         // message points to Sign in with browser, which still works.
         if (response.status == 429 && (message.isEmpty() || problemCode != QLatin1String("CHALLENGE_REQUIRED")))
             message = QObject::tr("Too many attempts. Wait a few minutes and try again.");
-        throw Error(message.isEmpty() ? QStringLiteral("%1 responded with HTTP %2.").arg(siteName()).arg(response.status)
+        throw Error(message.isEmpty() ? QObject::tr(response.status >= 500 ? "%1 is unavailable right now (%2)." : "%1 responded with HTTP %2.").arg(siteName()).arg(response.status)
                                       : message,
                     siteStatus(response.status, problemCode));
     }
@@ -839,7 +839,7 @@ void Account::refuse(const Response &response, const QJsonObject &json) {
             message = QObject::tr("Your %1 session ended. Sign in again.").arg(siteName());
         if (response.status == 429)
             message = QObject::tr("Too many attempts. Wait a few minutes and try again.");
-        throw Error(message.isEmpty() ? QStringLiteral("%1 responded with HTTP %2.").arg(siteName()).arg(response.status)
+        throw Error(message.isEmpty() ? QObject::tr(response.status >= 500 ? "%1 is unavailable right now (%2)." : "%1 responded with HTTP %2.").arg(siteName()).arg(response.status)
                                       : message,
                     status);
     }
@@ -990,7 +990,7 @@ void Account::clearAccountData() {
         Database::query(QStringLiteral("DELETE FROM notifications WHERE kind = 'comments'"));
     });
     for (const auto *key : {"libraryCategories", "library.moved", "account.devicesSince", "account.devicesSeen", "account.devicesSeen.written",
-                            "siteNotifications.seen", "account.libraryRemoved"})
+                            "siteNotifications.seen", "account.libraryRemoved", "music.heard", "music.mine", "music.queue"})
         Database::setPref(QLatin1String(key), QVariant());
     // The account keeps this device's copy: read back at the next sign-in.
     Database::setPref(QStringLiteral("sync.restoreOwn"), true);

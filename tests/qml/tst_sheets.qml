@@ -45,7 +45,7 @@ Item {
     Select {
         id: select
         width: 200
-        model: ["One", "Two", "Three"]
+        model: ["One", "Two", "Three"].map(t => ({ value: t, label: t }))
     }
 
     TestCase {

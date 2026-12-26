@@ -3,6 +3,7 @@
 // over every cookie with its value, HttpOnly ones too, which Qt's own web
 // view cannot.
 #include "NativeBrowser.h"
+#include "SignInPages.h"
 
 #include <QCoreApplication>
 #include <QDateTime>
@@ -318,7 +319,7 @@ private:
                                            const auto self = weak.lock();
                                            BOOL tapped = FALSE;
                                            args->get_IsUserInitiated(&tapped);
-                                           if (!self || !tapped || self->m_owner->home() != QUrl(QStringLiteral("https://www.novellist.co/sign-in")))
+                                           if (!self || !tapped || !signInPage(self->m_owner->home()))
                                                return S_OK;
                                            LPWSTR uri = nullptr;
                                            if (SUCCEEDED(args->get_Uri(&uri))) {

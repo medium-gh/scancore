@@ -10,6 +10,7 @@
 #include "MpvPlayer.h"
 #include "Resolve.h"
 #include "TrackerCommon.h"
+#include "Trackers.h"
 #include "core/Database.h"
 #include "core/Profiles.h"
 #include "core/Html.h"
@@ -27,6 +28,7 @@
 #include "sources/anime/Kitsu.h"
 #include "sources/anime/Playback.h"
 #include "sources/anime/Registry.h"
+#include "sources/catalogue/Catalogue.h"
 #include "sources/catalogue/Tmdb.h"
 #include "sources/local/LocalVideos.h"
 
@@ -309,6 +311,18 @@ bool orderLikely(const QJsonObject &media) {
     return watchorder::likely(media.value("relations").toObject().value("edges").toArray(), shownToProfile);
 }
 
+// Where a title of a watch order is kept.
+QString orderKey(int id) { return QStringLiteral("anilist:order:%1").arg(id); }
+
+// For a page: whether the title is likely to have an order. Where Kitsu,
+// which stands in while AniList does not answer, names nothing related, it is
+// not sure, and the page finds out by asking for the order.
+void tellOrder(QVariantMap &page, const QJsonObject &media) {
+    const bool likely = orderLikely(media) || watchorder::likely(media.value("kin").toArray(), shownToProfile);
+    page.insert("hasOrder", likely);
+    page.insert("orderUnsure", !likely && media.value("standIn").toBool());
+}
+
 QJsonObject mediaObject(int id) {
     return orFallback<QJsonObject>(
         [id] {
@@ -320,7 +334,16 @@ QJsonObject mediaObject(int id) {
                 throw Error(QStringLiteral("Anime not found."), 404);
             return media;
         },
-        [id] { return anime::kitsu::media(id); });
+        [id] {
+            auto media = anime::kitsu::media(id);
+            const auto kept = [](int one) {
+                const auto title = Database::cacheGet(orderKey(one), true);
+                return title ? QJsonDocument::fromJson(*title).object() : QJsonObject();
+            };
+            media.insert("relations", QJsonObject{{"edges", watchorder::keptEdges(kept(id), kept)}});
+            media.insert("standIn", true);
+            return media;
+        });
 }
 
 // ani.zip's page of an anime: its ids elsewhere, and its episodes' names and
@@ -862,7 +885,7 @@ Task *Anime::media(int anilistId) {
                                          {"cover", node.value("coverImage").toObject().value("large").toString()}});
         }
         map.insert("relations", relations);
-        map.insert("hasOrder", orderLikely(m));
+        tellOrder(map, m);
         return map;
     };
     return Task::run([work] { return keptFirst(work); });
@@ -874,9 +897,7 @@ namespace {
 
 // A title of a watch order is kept by itself (families share them), with the
 // day it was asked for: shown for as long as it is kept, asked for again
-// after a week, sooner while it or what follows it is coming out.
-QString orderKey(int id) { return QStringLiteral("anilist:order:%1").arg(id); }
-
+// after a week, sooner while it or what follows it is coming out (orderKey).
 bool orderDue(const QJsonObject &title) {
     const auto age = QDateTime::currentSecsSinceEpoch() - qint64(title.value("askedAt").toDouble());
     const auto status = title.value("status").toString();
@@ -885,11 +906,12 @@ bool orderDue(const QJsonObject &title) {
 
 // Asks for these, fifty at once; `deep`: with the titles next to them, which
 // is the next step of the family in the same answer.
-void askOrder(const QList<int> &ids, bool deep, watchorder::Titles &titles) {
+void askOrder(const QList<int> &ids, bool deep, bool books, watchorder::Titles &titles) {
     const auto fields = QString::fromLatin1(kCardFields) + QStringLiteral(" startDate { month day } ");
     const auto ends = QStringLiteral("relations { edges { relationType(version: 2) node { id type } } } ");
-    const auto query = QStringLiteral("query ($ids: [Int]) { Page(perPage: 50) { media(id_in: $ids, type: ANIME) { %1 %2 } } }")
-                           .arg(fields, deep ? QStringLiteral("relations { edges { relationType(version: 2) node { id type %1 %2 } } }").arg(fields, ends) : ends);
+    const auto query = books ? QStringLiteral("query ($ids: [Int]) { Page(perPage: 50) { media(id_in: $ids, type: MANGA) { %1 } } }").arg(watchorder::bookFields(deep))
+                             : QStringLiteral("query ($ids: [Int]) { Page(perPage: 50) { media(id_in: $ids, type: ANIME) { %1 %2 } } }")
+                                   .arg(fields, deep ? QStringLiteral("relations { edges { relationType(version: 2) node { id type %1 %2 } } }").arg(fields, ends) : ends);
     for (qsizetype from = 0; from < ids.size(); from += 50) {
         if (CancelScope::cancelled())
             throw Error(QStringLiteral("Cancelled"), 499);
@@ -898,7 +920,12 @@ void askOrder(const QList<int> &ids, bool deep, watchorder::Titles &titles) {
             some.append(id);
         const auto data = graphql(query, {{"ids", some}}, {}, 0);
         watchorder::Titles fresh;
-        watchorder::add(fresh, data.value("Page").toObject().value("media").toArray());
+        const auto media = data.value("Page").toObject().value("media").toArray();
+        watchorder::add(fresh, media);
+        // (With what is next to them: whether each has an order.)
+        if (books && deep)
+            for (const auto &title : media)
+                watchorder::note(title.toObject());
         const auto now = QDateTime::currentSecsSinceEpoch();
         // (One AniList no longer has is not asked for each time.)
         for (const auto &id : std::as_const(some))
@@ -913,7 +940,29 @@ void askOrder(const QList<int> &ids, bool deep, watchorder::Titles &titles) {
     }
 }
 
-QVariantMap orderOf(int seed) {
+// Comics and novels: adult ones only where they are switched on.
+std::function<bool(const QJsonObject &)> shownBooks() {
+    const bool adult = Database::pref(QStringLiteral("setting.showNsfwSources"), false).toBool();
+    return [adult](const QJsonObject &m) { return (adult || !m.value("isAdult").toBool()) && shownToProfile(m); };
+}
+
+QVariantMap bookCard(const QJsonObject &m) {
+    const auto entry = catalogue::anilistEntry(m);
+    const auto cover = m.value("coverImage").toObject();
+    return {{"anilistId", m.value("id").toInt()},
+            {"media", entry.media},
+            {"title", entry.title},
+            {"cover", cover.value("extraLarge").toString(entry.cover)},
+            {"coverSmall", entry.cover},
+            {"format", entry.type},
+            {"rawStatus", m.value("status").toString()},
+            {"chapters", m.value("chapters").toInt()},
+            {"year", entry.year},
+            {"entry", entry.toMap()}};
+}
+
+QVariantMap orderOf(int seed, bool books) {
+    const std::function<bool(const QJsonObject &)> shown = books ? shownBooks() : shownToProfile;
     watchorder::Titles titles;
     watchorder::Order order;
     QList<int> due;
@@ -939,7 +988,7 @@ QVariantMap orderOf(int seed) {
     int asked = 0;
     const auto gather = [&]() -> bool {
         for (;;) {
-            order = watchorder::arrange(seed, titles, shownToProfile);
+            order = watchorder::arrange(seed, titles, shown);
             if (order.missing.isEmpty())
                 return true;
             const auto wanted = absent(order.missing);
@@ -949,7 +998,7 @@ QVariantMap orderOf(int seed) {
                 throw Error(QStringLiteral("Not kept"), 499);
             if (++asked > 10)
                 return false;
-            askOrder(wanted, true, titles);
+            askOrder(wanted, true, books, titles);
         }
     };
     bool whole = false;
@@ -960,19 +1009,34 @@ QVariantMap orderOf(int seed) {
                 AsKept::dated();
             } else {
                 // (All of them, so that they come due together.)
-                askOrder(titles.keys(), false, titles);
+                askOrder(titles.keys(), false, books, titles);
                 whole = gather();
             }
         }
     } catch (const Error &e) {
         // No network, or enough asked for now: what there is of it. Each
         // answer was kept, so the next time goes on from there.
-        if (AsKept::now() || CancelScope::cancelled() || order.release.size() < 2)
+        if (AsKept::now() || CancelScope::cancelled())
             throw;
+        // Nothing of it: as Kitsu links them, until AniList answers again
+        // (shows only).
+        if (order.release.size() < 2) {
+            if (books)
+                throw;
+            try {
+                auto family = anime::kitsu::family(seed, shownToProfile);
+                titles = std::move(family.titles);
+                order = std::move(family.order);
+            } catch (const Error &) {
+                if (CancelScope::cancelled())
+                    throw;
+                throw e;
+            }
+        }
     }
     QVariantList rows, story;
     for (const auto &place : std::as_const(order.release)) {
-        auto row = card(titles.value(place.id));
+        auto row = books ? bookCard(titles.value(place.id)) : card(titles.value(place.id));
         row.insert("kind", QString(place.kind).replace(QLatin1Char('_'), QLatin1Char(' ')).toLower());
         rows.append(row);
     }
@@ -983,8 +1047,43 @@ QVariantMap orderOf(int seed) {
 
 } // namespace
 
-Task *Anime::watchOrder(int anilistId) {
-    return Task::run([anilistId]() -> QVariant { return keptFirst([anilistId] { return QVariant(orderOf(anilistId)); }); });
+Task *Anime::watchOrder(int anilistId, const QString &media) {
+    const bool books = media != QLatin1String("anime");
+    return Task::run([anilistId, books]() -> QVariant { return keptFirst([&] { return QVariant(orderOf(anilistId, books)); }); });
+}
+
+std::optional<bool> Anime::mayHaveOrder(int anilistId) {
+    if (anilistId <= 0)
+        return false;
+    const auto shown = shownBooks();
+    watchorder::Titles titles;
+    qint64 asked = 0;
+    for (;;) {
+        const auto order = watchorder::arrange(anilistId, titles, shown);
+        const auto had = titles.size();
+        for (const int id : order.missing)
+            if (const auto kept = Database::cacheGet(orderKey(id), true)) {
+                auto title = QJsonDocument::fromJson(*kept).object();
+                const auto day = qint64(title.take("askedAt").toDouble());
+                if (id == anilistId)
+                    asked = day;
+                titles.insert(id, title);
+            }
+        if (titles.size() != had)
+            continue;
+        if (order.release.size() > 1)
+            return true;
+        if (!order.missing.isEmpty())
+            return watchorder::noted(anilistId);
+        // All of it is known, and it stands alone: for a month.
+        const auto age = QDateTime::currentSecsSinceEpoch() - asked;
+        return age >= 0 && age < watchorder::kStandsAlone ? std::optional(false) : std::nullopt;
+    }
+}
+
+void Anime::askWhetherOrder(int anilistId) {
+    watchorder::Titles titles;
+    askOrder({anilistId}, true, true, titles);
 }
 
 namespace {
@@ -1391,15 +1490,27 @@ std::shared_ptr<ext::AnimeSource> requireSource(const QString &key) {
     return source;
 }
 
+// Kept with the show: {anilistId, title}, {tmdbId, season, title}, {none, at}
+// when it was looked for in vain, or {own} for the source's own list; `by`
+// "you" when it was chosen, "link" as long as a tracker or its ids say so.
+// With a wide picture of it (`banner`), for a source that has none, and for
+// the reader's own videos what it is `about` ({cover, description, genres,
+// year}): they have it from nowhere else.
+QString matchKey(const QString &seriesId) { return QStringLiteral("show.match:") + seriesId; }
+
 QVariantMap itemMap(const ext::AnimeSource &source, const ext::AnimeItem &item) {
-    return {{"id", Library::idFor(QStringLiteral("anime"), source.key(), item.url)},
+    const auto id = Library::idFor(QStringLiteral("anime"), source.key(), item.url);
+    auto cover = item.cover;
+    if (cover.isEmpty() && source.key() == local::kVideosKey)
+        cover = Database::pref(matchKey(id)).toMap().value("about").toMap().value("cover").toString();
+    return {{"id", id},
             {"media", QStringLiteral("anime")},
             {"source", source.key()},
             {"sourceUrl", item.url},
             {"url", item.url},
             {"sourceLabel", source.label()},
             {"title", item.title},
-            {"cover", item.cover},
+            {"cover", cover},
             {"referer", source.imageReferer()},
             {"seasons", item.seasons},
             {"season", item.season},
@@ -1448,12 +1559,6 @@ QVariantList episodeUnits(const QJsonArray &episodes) {
 QString providerKey(int anilistId) { return QStringLiteral("anime.provider:%1").arg(anilistId); }
 
 // ------------------------------------------- what a source's show is elsewhere
-
-// Kept with the show: {anilistId, title}, {tmdbId, season, title}, {none, at}
-// when it was looked for in vain, or {own} for the source's own list; `by`
-// "you" when it was chosen, "link" as long as a tracker or its ids say so.
-// With a wide picture of it (`banner`), for a source that has none.
-QString matchKey(const QString &seriesId) { return QStringLiteral("show.match:") + seriesId; }
 
 // How often one was chosen: what was looked up before that is not kept over it.
 QMutex g_matching;
@@ -1669,6 +1774,30 @@ QHash<QString, QVariantMap> knownOnTmdb(int tmdbId, int season, const QVariantLi
     return known;
 }
 
+// What the title picked for a video of the reader's own is about.
+QVariantMap aboutOf(QVariantMap &match) {
+    QVariantMap about;
+    if (const int id = match.value("anilistId").toInt(); id > 0) {
+        const auto m = mediaObject(id);
+        const auto c = card(m);
+        about = {{"cover", c.value("cover")}, {"genres", c.value("genres")}, {"year", c.value("year")},
+                 {"description", plainDescription(m.value("description").toString())}};
+    } else if (const int id = match.value("tmdbId").toInt(); id > 0) {
+        const auto d = catalogue::tmdb::details(kTmdb, match.value("kind").toString() == QLatin1String("movie") ? QStringLiteral("movie") : QStringLiteral("tv"), id);
+        about = {{"cover", d.value("cover")}, {"genres", d.value("genres")}, {"year", d.value("year")}, {"description", d.value("overview")}};
+        if (!match.contains("banner"))
+            match.insert("banner", d.value("backdrop").toString().replace(QLatin1String("/w780/"), QLatin1String("/w1280/")));
+    }
+    return about;
+}
+
+// Put where the folder has nothing itself.
+void tellAbout(QVariantMap &series, const QVariantMap &about) {
+    for (auto it = about.begin(); it != about.end(); ++it)
+        if (const auto own = series.value(it.key()); own.toString().isEmpty() ? own.toList().isEmpty() : own.toString() == QLatin1String("0"))
+            series.insert(it.key(), it.value());
+}
+
 // A source's page with what is known of its episodes, and of which titles
 // they are (`used`). Asks for what is not kept (under AsKept nobody is
 // asked). The page as it came when nothing is known.
@@ -1682,8 +1811,25 @@ QVariantMap knownPage(QVariantMap page, bool byName, QList<int> *used = nullptr)
     QList<int> titles;
     const auto title = series.value("title").toString();
     const int anilistId = match.value("anilistId").toInt();
+    const bool file = series.value("source").toString() == local::kVideosKey;
+    if (file && !match.contains("about")) {
+        const auto about = aboutOf(match);
+        match.insert("about", about);
+        // (Saved already: its tile in the library gets the cover too.)
+        if (!AsKept::now() && series.value("cover").toString().isEmpty()
+            && !Database::scalar(QStringLiteral("SELECT 1 FROM series WHERE id = ?"), {series.value("id")}).isNull()) {
+            Database::exec(QStringLiteral("UPDATE series SET cover = ?, description = ?, genres = ? WHERE id = ?"),
+                           {about.value("cover").toString(), about.value("description").toString(),
+                            about.value("genres").toStringList().join(QStringLiteral(", ")), series.value("id")});
+            QMetaObject::invokeMethod(Library::instance(), [] { Library::instance()->notifyChanged(); });
+        }
+    }
+    if (file)
+        tellAbout(series, match.value("about").toMap());
     const auto known = anilistId > 0 ? knownOnAniList(anilistId, units, title, &titles)
-                                     : knownOnTmdb(match.value("tmdbId").toInt(), match.value("season").toInt(), units, title);
+                     : match.value("kind").toString() == QLatin1String("movie")
+                         ? QHash<QString, QVariantMap>()
+                         : knownOnTmdb(match.value("tmdbId").toInt(), match.value("season").toInt(), units, title);
     if (used)
         *used = titles;
     if (anilistId > 0 && !match.contains("banner"))
@@ -1692,13 +1838,38 @@ QVariantMap knownPage(QVariantMap page, bool byName, QList<int> *used = nullptr)
         keepMatch(series.value("id").toString(), match, chosen);
     series.insert("match", match);
     if (anilistId > 0)
-        series.insert("hasOrder", orderLikely(mediaObject(anilistId)));
+        tellOrder(series, mediaObject(anilistId));
     page.insert("series", series);
     page.insert("episodes", anime::dressed(units, known));
     return page;
 }
 
 } // namespace
+
+Anime::Watched Anime::watchedIn(const QString &seriesId) {
+    Watched out;
+    QStringList last; // finished ones, the newest first
+    for (const auto &row : Database::query(QStringLiteral("SELECT unit_key FROM progress WHERE series_id = ? AND completed = 1 ORDER BY updated_at DESC"), {seriesId}))
+        last.append(row.toMap().value("unit_key").toString());
+    out.episodes = int(last.size());
+    const auto match = Database::pref(matchKey(seriesId)).toMap();
+    out.match = match.value("anilistId").toInt();
+    out.sure = out.match > 0 && !match.value("by").toString().isEmpty();
+    const auto url = Database::scalar(QStringLiteral("SELECT source_url FROM series WHERE id = ?"), {seriesId}).toString();
+    const auto kept = url.isEmpty() ? std::nullopt : Database::cacheGet(QStringLiteral("anime-page:") + url, true);
+    if (!kept)
+        return out;
+    const auto units = QJsonDocument::fromJson(*kept).object().value("episodes").toArray().toVariantList();
+    out.titles = anime::titlesWatched(units, QSet<QString>(last.cbegin(), last.cend()));
+    QHash<QString, int> titleOf;
+    for (const auto &value : units)
+        if (const auto unit = value.toMap(); unit.value("anilistId").toInt() > 0)
+            titleOf.insert(unit.value("key").toString(), unit.value("anilistId").toInt());
+    for (const auto &key : std::as_const(last))
+        if (const int id = titleOf.value(key); id > 0 && !out.latest.contains(id))
+            out.latest.append(id);
+    return out;
+}
 
 // An AniList anime's ids elsewhere, from ani.zip's mappings (cached as
 // Anime::episodes caches them): {anilist, mal, kitsu, imdb, tmdb, tvdb,
@@ -1781,6 +1952,8 @@ QString Anime::sourceLabel(const QString &key) const {
 }
 
 Task *Anime::browse(const QString &key, const QString &listing, int page, const QString &query, const QVariantList &filters, bool refresh) {
+    if (key == local::kVideosKey)
+        Library::instance()->followOwnFiles();
     return Task::run([key, listing, page, query, filters, refresh]() -> QVariant {
         auto source = requireSource(key);
         // Popular and latest pages change slowly; a search is asked afresh.
@@ -2011,6 +2184,9 @@ Task *Anime::sourceAnime(const QString &url, const QVariantMap &summary) {
             }
         }
         series.insert("extra", extra);
+        // (As it was found once: it stays without a connection.)
+        if (source->key() == local::kVideosKey)
+            tellAbout(series, Database::pref(matchKey(seriesId)).toMap().value("about").toMap());
         own->page = {{"series", series}, {"episodes", units}, {"seasons", seasonList}};
         auto page = own->page;
         if (!units.isEmpty() && own->wanted) {
@@ -2169,9 +2345,15 @@ void Anime::setMatch(const QString &seriesId, const QVariantMap &match) {
     auto chosen = match;
     if (!chosen.isEmpty())
         chosen.insert("by", QStringLiteral("you"));
-    QMutexLocker locker(&g_matching);
-    ++g_chosen;
-    Database::setPref(matchKey(seriesId), chosen.isEmpty() ? QVariant() : QVariant(chosen));
+    {
+        QMutexLocker locker(&g_matching);
+        ++g_chosen;
+        // (What an own video had from the title before goes with it.)
+        if (const auto cover = Database::pref(matchKey(seriesId)).toMap().value("about").toMap().value("cover").toString(); !cover.isEmpty())
+            Database::exec(QStringLiteral("UPDATE series SET cover = '', description = '', genres = '' WHERE id = ? AND cover = ?"), {seriesId, cover});
+        Database::setPref(matchKey(seriesId), chosen.isEmpty() ? QVariant() : QVariant(chosen));
+    }
+    Trackers::corrected(seriesId, chosen.value("anilistId").toInt(), chosen.value("title").toString());
 }
 
 Task *Anime::watchFrom(const QVariantMap &media, const QStringList &only) {
@@ -2637,7 +2819,7 @@ Task *Anime::previewTile(const QString &key, const QVariantMap &tile) {
         const auto image = reader.read();
         QBuffer png;
         if (image.isNull() || !png.open(QIODevice::WriteOnly) ||
-            !image.scaled(240, 135, Qt::KeepAspectRatio, Qt::SmoothTransformation).save(&png, "PNG"))
+            !(w > 320 || h > 180 ? image.scaled(320, 180, Qt::KeepAspectRatio, Qt::SmoothTransformation) : image).save(&png, "PNG"))
             return {};
         return QStringLiteral("data:image/png;base64,") + QString::fromLatin1(png.data().toBase64());
     });

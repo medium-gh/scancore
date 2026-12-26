@@ -4,7 +4,8 @@ import Scancore
 
 // What plays and what comes next. Songs are Music's song maps ({id, title,
 // artists, audio, cover, anime, ...}); AudioPlayer plays them. The queue
-// lives as long as the app, so a song keeps going while pages change.
+// lives as long as the app, so a song keeps going while pages change, and
+// waits, paused, at the next start (keep, bringBack).
 QtObject {
     id: queue
     property var songs: []
@@ -43,7 +44,9 @@ QtObject {
         interval: Math.max(1, queue.sleepMinutes) * 60000
         onTriggered: {
             queue.sleepMinutes = 0
-            if (queue.current?.source === ":soundcloud") AudioPlayer.pause()
+            if (!AudioPlayer.playing) return
+            AudioPlayer.pause()
+            Router.toast(qsTranslate("WatchPage", "Paused by the sleep timer"), "info")
         }
     }
     property int index: -1
@@ -100,7 +103,6 @@ QtObject {
         const cloud = list?.[start || 0]?.source === ":soundcloud"
         songs = Array.from(list || []).filter(s => s && (s.audio || s.source || s.local) && (s.source === ":soundcloud") === cloud)
         if (songs.length === 0) return
-        if (!cloud) sleepAfter(0)
         index = Math.max(0, Math.min(songs.length - 1, start || 0))
         picked = of || Object.assign({}, songs[index], { kind: "song" })
         shuffleOrder()
@@ -274,9 +276,9 @@ QtObject {
     // The song playing, found on another source: it takes its place and
     // goes on from the same moment.
     // A music source's radio after `song` (Music app mode): its songs go
-    // after the rest, or in place of them with `replace`. A source without
-    // a radio adds nothing. The last song of a queue asks on its own
-    // (Settings: musicRadio).
+    // after the rest, or in place of them with `replace`. Where there are
+    // none nothing changes, and only who `asked` for a radio is told. The
+    // last song of a queue asks on its own (Settings: musicRadio).
     property var radioTask: null
     property string radioAfter: ""
     // Sources known to have an app mode (their songs offer a radio).
@@ -287,31 +289,32 @@ QtObject {
         all[key] = true
         appSources = all
     }
-    function radioFrom(song, replace) {
+    function radioFrom(song, replace, asked) {
         if (!song || !song.source || song.local || song.source === ":soundcloud") return
         radioAfter = song.id
         const task = Music.appRadio(song)
         radioTask = task
-        task.finished.connect(r => {
-            if (queue.radioTask !== task) return
-            if (!Array.isArray(r) || !r.length) {
-                if (replace) Router.toast(qsTr("No radio for this song"))
-                return
-            }
-            if (replace && queue.current && queue.current.id === song.id) {
-                queue.songs = [queue.current].concat(r.filter(x => x.id !== song.id))
-                queue.index = 0
-                queue.order = queue.songs.map((_, i) => i)
-                return
-            }
-            const have = {}
-            for (const x of queue.songs) have[x.id] = true
-            const more = r.filter(x => !have[x.id])
-            if (!more.length) return
-            const from = queue.songs.length
-            queue.songs = queue.songs.concat(more)
-            queue.order = queue.order.concat(more.map((_, i) => from + i))
-        })
+        task.finished.connect(r => { if (queue.radioTask === task) queue.goOnWith(r, song, replace, asked) })
+    }
+    // (A list from C++ is no JavaScript array: Array.isArray says no.)
+    function goOnWith(list, song, replace, asked) {
+        if (!list || !list.length) {
+            if (asked) Router.toast(qsTr("No radio for this song"))
+            return
+        }
+        if (replace && current && current.id === song.id) {
+            songs = [current].concat(list.filter(x => x.id !== song.id))
+            index = 0
+            order = songs.map((_, i) => i)
+            return
+        }
+        const have = {}
+        for (const x of songs) have[x.id] = true
+        const more = list.filter(x => !have[x.id])
+        if (!more.length) return
+        const from = songs.length
+        songs = songs.concat(more)
+        order = order.concat(more.map((_, i) => from + i))
     }
     // YouTube Music: a radio from an album, artist or playlist
     // ({playlistId, params, videoId}) played from its first song.
@@ -345,6 +348,7 @@ QtObject {
         streamTask = null
         finder = null
         waitsAt = 0
+        broughtBack = false
         if (nameOnly(song)) {
             AudioPlayer.stop(true)
             lookFor(song, found => {
@@ -378,6 +382,61 @@ QtObject {
             })
         }
         arrived(song)
+    }
+
+    // ---------------------------------------------- the queue after a restart
+    // Kept on this device as it changes: not SoundCloud's, which is for the
+    // session only, and nothing in incognito.
+    property bool keeping: false
+    property bool listChanged: false
+    property int keptFrom: 0
+    readonly property int keptMost: 500
+    function listNew() { if (keeping) { listChanged = true; keeper.restart() } }
+    onSongsChanged: listNew()
+    onOrderChanged: listNew()
+    onRepeatChanged: listNew()
+    onIndexChanged: if (keeping) keeper.restart()
+    property Timer keeper: Timer { interval: 500; onTriggered: queue.keep() }
+    function keep() {
+        if (!keeping || App.settings.incognito) return
+        const mine = active && current.source !== ":soundcloud"
+        // (Of a very long one, what is around the song playing.)
+        const at = position(index), many = songs.length > keptMost
+        if (mine && many && (at < keptFrom || at >= keptFrom + keptMost - 50)) listChanged = true
+        if (listChanged) {
+            listChanged = false
+            keptFrom = mine && many ? Math.max(0, Math.min(songs.length - keptMost, at - 100)) : 0
+            Music.keepQueue(!mine ? {} : { songs: many ? order.slice(keptFrom, keptFrom + keptMost).map(i => songs[i]) : songs,
+                                           order: many ? [] : order, repeat: repeat, shuffle: shuffle })
+        }
+        if (mine) keepPlace()
+    }
+    function keepPlace() {
+        if (!keeping || !current || current.source === ":soundcloud" || App.settings.incognito) return
+        const there = AudioPlayer.source !== "" || broughtBack ? AudioPlayer.position : waitsAt
+        Music.keepQueuePlace(songs.length > keptMost ? position(index) - keptFrom : index, current.id || "", Math.floor(there))
+    }
+    property var keptTask: null
+    // Until its first song plays.
+    property bool broughtBack: false
+    function askBack() {
+        const task = Music.keptQueue()
+        keptTask = task
+        task.finished.connect(kept => { queue.bringBack(kept); queue.keeping = true })
+        task.failed.connect(() => queue.keeping = true)
+    }
+    function bringBack(kept) {
+        const list = Array.from((kept || {}).songs || []).filter(s => s && (s.audio || s.source || s.local))
+        if (active || !list.length || App.settings.incognito) return
+        const at = (list[kept.index] || {}).id === kept.id ? kept.index : list.findIndex(s => s.id === kept.id)
+        const sequence = Array.from(kept.order || [])
+        shuffle = kept.shuffle === true
+        repeat = kept.repeat || "off"
+        songs = list
+        index = Math.max(0, at)
+        order = sequence.length === list.length && list.every((_, i) => sequence.indexOf(i) >= 0) ? sequence : list.map((_, i) => i)
+        broughtBack = true
+        AudioPlayer.waitAt(at < 0 ? 0 : kept.at || 0, Number(current.duration) || 0)
     }
 
     // -------------------------------------------- a song that does not play
@@ -426,7 +485,7 @@ QtObject {
     // Songs fade into each other (Settings: musicFade), in seconds.
     readonly property real fade: Number(App.settings.musicFade || 0)
     onFadeChanged: AudioPlayer.fade = fade
-    Component.onCompleted: { AudioPlayer.setEven(even); AudioPlayer.fade = fade; AudioPlayer.setSound(sound) }
+    Component.onCompleted: { AudioPlayer.setEven(even); AudioPlayer.fade = fade; AudioPlayer.setSound(sound); askBack() }
     // How songs sound (SoundSheet): the speed, the pitch in half tones, ten
     // bands in dB, less voice, silence skipped.
     readonly property var sound: ({
@@ -540,6 +599,7 @@ QtObject {
         const on = AudioPlayer.playing && current !== null
         listenedFrom = on ? Date.now() : 0
         listenedSong = on ? current : null
+        keepPlace()
         if (on && Scrobbler.active && (hearing.song !== current || !hearing.told)) hear(current, 0)
     }
     // Last.fm and ListenBrainz: a song counts once half of it, or four
@@ -582,7 +642,7 @@ QtObject {
         function onAdvanced() { queue.wentOn() }
         function onDurationChanged() { queue.tellPresence() }
         function onFailed() { queue.wontPlay(qsTr("%1 can't be played").arg(queue.current ? queue.current.title : "")) }
-        function onWanted() { if (queue.current && !queue.resolving && !queue.finding) queue.go(queue.index, queue.waitsAt) }
+        function onWanted() { if (queue.current && !queue.resolving && !queue.finding) queue.go(queue.index, queue.broughtBack ? AudioPlayer.position : queue.waitsAt) }
         function onDeviceRefused(name) { queue.wontPlay(qsTr("%1 can't play this song").arg(name)) }
         function onDeviceLost(name) { Router.toast(qsTr("%1 stopped answering").arg(name), "error") }
         function onNextRequested() { queue.next() }

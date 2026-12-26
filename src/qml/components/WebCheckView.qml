@@ -11,14 +11,19 @@ WebEngineView {
     // The user agent the extension met the check with, so the clearance
     // works for it; SCANCORE's again once the window closes.
     onStartUrlChanged: {
-        if (startUrl !== "https://www.novellist.co/sign-in") profile.httpUserAgent = App.siteAgent(startUrl)
+        if (!Trackers.signsInTo(startUrl)) profile.httpUserAgent = App.siteAgent(startUrl)
         url = startUrl
     }
     Component.onDestruction: {
         profile.httpUserAgent = App.defaultAgent()
         App.setSiteCheckOpen(false)
     }
-    readonly property bool signingIn: startUrl === "https://www.novellist.co/sign-in"
+    readonly property bool signingIn: Trackers.signsInTo(startUrl) !== ""
+    // (A sign-in without it ends after two days.)
+    onLoadingChanged: (info) => {
+        if (signingIn && info.status === WebEngineView.LoadSucceededStatus && String(info.url) === startUrl)
+            runJavaScript("(() => { const box = document.getElementById('rememberme'); if (box) box.checked = true })()")
+    }
     settings.javascriptCanOpenWindows: signingIn
     onNewWindowRequested: (request) => {
         if (signingIn && request.userInitiated && String(request.requestedUrl).startsWith("https://"))

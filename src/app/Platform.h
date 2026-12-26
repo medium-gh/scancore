@@ -24,6 +24,9 @@ bool openSiteCheck(const QString &url, const QString &title, const QString &done
 // there is no such window.
 bool openSignIn(const QString &url, const QString &home, const QString &script, const QString &title, const QString &close,
                 std::function<void(const QString &page, const QString &cookies)> done);
+// Chrome's own (reduced) user agent at the version of Android's web view, as
+// the extension host sends it; empty elsewhere.
+QByteArray webViewAgent();
 void setSiteCheckDone(std::function<void(const QString &url)> done);
 
 // Battery optimisation stops the app soon after it leaves the screen

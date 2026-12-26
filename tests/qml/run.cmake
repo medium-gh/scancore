@@ -48,3 +48,11 @@ message("${output}")
 if(NOT result EQUAL 0)
     message(FATAL_ERROR "QML behavior tests failed: ${result}")
 endif()
+# What the app would complain about in its log is a fault too. A service a
+# component asks for and the tests lack gets a stand-in in tests/qml/Scancore.
+string(REGEX MATCHALL "QWARN[^\n]*(TypeError|ReferenceError|Unable to assign|[Bb]inding loop)[^\n]*" complaints "${output}")
+list(LENGTH complaints count)
+if(count GREATER 0)
+    list(GET complaints 0 first)
+    message(FATAL_ERROR "The QML tests passed with ${count} complaints, the first: ${first}")
+endif()

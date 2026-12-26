@@ -32,7 +32,7 @@ std::shared_ptr<Source> requireSource(const QString &url) {
     if (!source) {
         const auto host = QUrl(url).host();
         if (ext::unwrapUrl(url) || host.isEmpty())
-            throw Error(QObject::tr("That source is not installed."));
+            throw Error(QObject::tr("That source is not installed."), ext::kSourceMissing);
         throw Error(QStringLiteral("SCANCORE does not support %1 yet.").arg(host));
     }
     return source;
@@ -48,8 +48,12 @@ QVariantMap bookMap(const Book &book, const QString &label) {
 
 QVariantList unitsFrom(const QList<ChapterRef> &chapters) {
     QVariantList units;
-    for (const auto &c : chapters)
-        units.append(QVariantMap{{"key", c.url}, {"url", c.url}, {"title", c.title}, {"number", c.number}});
+    for (const auto &c : chapters) {
+        QVariantMap unit{{"key", c.url}, {"url", c.url}, {"title", c.title}, {"number", c.number}};
+        if (!c.released.isEmpty())
+            unit.insert(QStringLiteral("released"), c.released);
+        units.append(unit);
+    }
     return units;
 }
 
@@ -211,6 +215,8 @@ Task *Novels::resolve(const QVariantMap &item, const QString &scope) {
 }
 
 Task *Novels::search(const QString &query, const QString &only) {
+    if (only == QLatin1String("local"))
+        Library::instance()->followOwnFiles();
     return Task::run([query = query.simplified(), only]() -> QVariant {
         // Books on this device are listed without a search.
         if (query.isEmpty() && only != QLatin1String("local"))
@@ -416,6 +422,78 @@ QVariantMap Novels::fetchChapter(const QString &chapterUrl, bool refresh) {
     // open instantly and offline.
     Database::cachePut(cacheKey, QJsonDocument::fromVariant(result).toJson(QJsonDocument::Compact), 14 * 86400);
     return result;
+}
+
+namespace {
+// The same letters whatever their case, accents and quotation marks, each in
+// its place.
+QString folded(QString text) {
+    for (auto &c : text) {
+        const auto u = c.unicode();
+        if (u == 0x2018 || u == 0x2019 || u == 0x02bc)
+            c = QLatin1Char('\'');
+        else if (u == 0x201c || u == 0x201d || u == 0x201e)
+            c = QLatin1Char('"');
+        else if (u == 0xa0)
+            c = QLatin1Char(' ');
+        else if (u >= 0xc0 && (u < 0x400 || (u >= 0x1e00 && u < 0x2000)) && c.decompositionTag() == QChar::Canonical)
+            c = c.decomposition().at(0);
+        c = c.toLower();
+    }
+    return text;
+}
+// The words round a place, the place itself in bold.
+QString wordsRound(const QString &text, qsizetype at, qsizetype length) {
+    auto from = std::max<qsizetype>(0, at - 36), to = std::min(text.size(), at + length + 90);
+    if (from > 0)
+        if (const auto gap = text.indexOf(QLatin1Char(' '), from); gap >= 0 && gap < at)
+            from = gap + 1;
+    return (from > 0 ? QStringLiteral("… ") : QString()) + text.mid(from, at - from).toHtmlEscaped() + QStringLiteral("<b>")
+        + text.mid(at, length).toHtmlEscaped() + QStringLiteral("</b>") + text.mid(at + length, to - at - length).toHtmlEscaped();
+}
+} // namespace
+
+Task *Novels::find(const QString &seriesId, const QStringList &chapters, const QString &text) {
+    return Task::run([seriesId, chapters, wanted = folded(text.simplified())]() -> QVariant {
+        QVariantList places;
+        int looked = 0;
+        const auto told = [&] { return QVariantMap{{"places", places}, {"looked", looked}}; };
+        QElapsedTimer since;
+        since.start();
+        for (int i = 0; !wanted.isEmpty() && i < chapters.size() && places.size() < 300; ++i) {
+            if (CancelScope::cancelled())
+                throw Error(QStringLiteral("Cancelled"), 499);
+            const auto &url = chapters[i];
+            QVariantList blocks = seriesId.isEmpty() ? QVariantList() : Downloads::localNovelChapter(seriesId, url).value("blocks").toList();
+            if (blocks.isEmpty())
+                if (const auto kept = Database::cacheGet(chapterCacheKey(url)))
+                    blocks = QJsonDocument::fromJson(*kept).toVariant().toMap().value("blocks").toList();
+            // (Read from its file, not kept: a whole book would be.)
+            if (blocks.isEmpty() && (url.startsWith(QLatin1String("file:")) || url.startsWith(QLatin1String("content:")))) {
+                try {
+                    QString title;
+                    for (const auto &b : requireSource(url)->chapter(url, title))
+                        blocks.append(QVariantMap{{"text", b.text}});
+                } catch (const Error &) {
+                }
+            }
+            if (blocks.isEmpty())
+                continue;
+            ++looked;
+            for (int b = 0; b < blocks.size() && places.size() < 300; ++b) {
+                const auto words = blocks[b].toMap().value("text").toString();
+                const auto plain = folded(words);
+                for (auto at = plain.indexOf(wanted); at >= 0 && places.size() < 300; at = plain.indexOf(wanted, at + wanted.size()))
+                    places.append(QVariantMap{{"chapter", i}, {"block", b}, {"start", at}, {"end", at + wanted.size()},
+                                              {"quote", words.mid(at, wanted.size())}, {"words", wordsRound(words, at, wanted.size())}});
+            }
+            if (since.elapsed() > 250) {
+                Task::report(told());
+                since.restart();
+            }
+        }
+        return told();
+    });
 }
 
 Task *Novels::chapter(const QString &chapterUrl, const QString &seriesId) {

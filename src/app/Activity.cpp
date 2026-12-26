@@ -215,7 +215,7 @@ void Activity::setMedia(const QString &media, const QString &seriesId) {
 void Activity::playing() { m_lastPlaying = QDateTime::currentMSecsSinceEpoch(); }
 
 void Activity::listened(const QVariantMap &song, int seconds, double position) {
-    if (seconds <= 0 || seconds > 600)
+    if (seconds <= 0 || seconds > 600 || App::instance()->incognito())
         return;
     const auto title = song.value(QStringLiteral("title")).toString().trimmed();
     if (title.isEmpty())

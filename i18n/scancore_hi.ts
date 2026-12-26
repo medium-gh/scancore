@@ -1319,6 +1319,10 @@
             <source>Remove downloads</source>
             <translation>डाउनलोड हटाएं</translation>
         </message>
+        <message>
+            <source>Find details</source>
+            <translation>विवरण खोजें</translation>
+        </message>
     </context>
     <context>
         <name>AnimePage</name>
@@ -3098,6 +3102,10 @@
             <source>Erase</source>
             <translation>मिटाएँ</translation>
         </message>
+        <message>
+            <source>First page alone</source>
+            <translation>पहला पृष्ठ अकेला</translation>
+        </message>
     </context>
     <context>
         <name>ComicsPage</name>
@@ -3586,6 +3594,10 @@
     </context>
     <context>
         <name>ConnectionsSettings</name>
+        <message>
+            <source>SCANCORE stops looking for them.</source>
+            <translation>SCANCORE इन्हें खोजना बंद कर देगा।</translation>
+        </message>
         <message>
             <source>Connections</source>
             <translation>कनेक्शन</translation>
@@ -4929,6 +4941,10 @@
         <message>
             <source>The end of extensions/host.log.</source>
             <translation>extensions/host.log का अंत।</translation>
+        </message>
+        <message>
+            <source>Text</source>
+            <translation>पाठ</translation>
         </message>
     </context>
     <context>
@@ -7622,6 +7638,18 @@
             <source>Nothing by that title</source>
             <translation>उस टाइटल से कुछ नहीं</translation>
         </message>
+        <message>
+            <source>Find details</source>
+            <translation>विवरण खोजें</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>कोई नहीं</translation>
+        </message>
+        <message>
+            <source>Movie</source>
+            <translation>फ़िल्म</translation>
+        </message>
     </context>
     <context>
         <name>MigrateDialog</name>
@@ -9292,6 +9320,10 @@
         <message>
             <source>Run on into the next chapter</source>
             <translation>अगले चैप्टर में आगे बढ़ें</translation>
+        </message>
+        <message>
+            <source>Tap the sides to turn pages</source>
+            <translation>पन्ना पलटने के लिए किनारों पर टैप करें</translation>
         </message>
     </context>
     <context>
@@ -12354,8 +12386,8 @@
             <translation>अपना यूज़रनेम और पासवर्ड डालें।</translation>
         </message>
         <message>
-            <source>NovelList did not accept that sign-in.</source>
-            <translation>NovelList ने वह साइन-इन स्वीकार नहीं किया।</translation>
+            <source>%1 did not accept that sign-in.</source>
+            <translation>%1 ने वह साइन-इन स्वीकार नहीं किया।</translation>
         </message>
         <message>
             <source>%1 did not accept the sign-in (%2).</source>
@@ -13610,6 +13642,10 @@
         <message>
             <source>Scroll bar in the vertical strip</source>
             <translation>वर्टिकल स्ट्रिप में स्क्रॉल बार</translation>
+        </message>
+        <message>
+            <source>Lift speech bubbles</source>
+            <translation>संवाद के बुलबुले बड़े करें</translation>
         </message>
     </context>
     <context>
@@ -15117,6 +15153,22 @@
             <source>Not interested</source>
             <translation>दिलचस्पी नहीं</translation>
         </message>
+        <message>
+            <source>Mark finished</source>
+            <translation>पूरा हुआ चिह्नित करें</translation>
+        </message>
+        <message>
+            <source>Mark not started</source>
+            <translation>शुरू नहीं किया चिह्नित करें</translation>
+        </message>
+        <message>
+            <source>Split into books</source>
+            <translation>अलग-अलग किताबों में बाँटें</translation>
+        </message>
+        <message>
+            <source>Join into one book</source>
+            <translation>एक किताब में जोड़ें</translation>
+        </message>
     </context>
     <context>
         <name>SeriesNotes</name>
@@ -15191,6 +15243,10 @@
     </context>
     <context>
         <name>SeriesPage</name>
+        <message>
+            <source>%1 is not installed here.</source>
+            <translation>%1 यहां इंस्टॉल नहीं है।</translation>
+        </message>
         <message>
             <source>Start reading</source>
             <translation>पढ़ना शुरू करें</translation>
@@ -15645,6 +15701,10 @@
         <message>
             <source>Connected: %1 shows and films found.</source>
             <translation>जुड़ गया: %1 शो और फ़िल्में मिलीं।</translation>
+        </message>
+        <message>
+            <source>Your Emby shows and films.</source>
+            <translation>आपके Emby शो और फ़िल्में।</translation>
         </message>
     </context>
     <context>
@@ -16623,8 +16683,8 @@
             <translation>ब्राउज़र जांच: </translation>
         </message>
         <message>
-            <source>Sign in to NovelList</source>
-            <translation>NovelList में साइन इन करें</translation>
+            <source>Sign in to %1</source>
+            <translation>%1 में साइन इन करें</translation>
         </message>
         <message>
             <source>Complete any check the site shows. When its normal page appears, press Done.</source>
@@ -17642,6 +17702,10 @@
             <source>Linked folder</source>
             <translation>लिंक किया गया फ़ोल्डर</translation>
         </message>
+        <message>
+            <source>Default source</source>
+            <translation>डिफ़ॉल्ट स्रोत</translation>
+        </message>
     </context>
     <context>
         <name>SplitPicker</name>
@@ -18641,8 +18705,8 @@
             <translation>टोकन इस्तेमाल करें</translation>
         </message>
         <message>
-            <source>Sign in to NovelList on the page that opened, then press Done there.</source>
-            <translation>खुले पेज पर NovelList में साइन इन करें, फिर वहीं हो गया दबाएँ।</translation>
+            <source>Sign in to %1 on the page that opened, then press Done there.</source>
+            <translation>खुले पेज पर %1 में साइन इन करें, फिर वहीं हो गया दबाएँ।</translation>
         </message>
         <message>
             <source>Use sign-in</source>
@@ -18681,8 +18745,8 @@
             <translation>हो गया</translation>
         </message>
         <message>
-            <source>Sign in to NovelList, then press Done.</source>
-            <translation>NovelList में साइन इन करें, फिर “हो गया” दबाएं।</translation>
+            <source>Sign in to %1, then press Done.</source>
+            <translation>%1 में साइन इन करें, फिर “हो गया” दबाएं।</translation>
         </message>
         <message>
             <source>Browser</source>
@@ -19462,8 +19526,8 @@
             <translation>हो गया</translation>
         </message>
         <message>
-            <source>Sign in to NovelList, then press Done.</source>
-            <translation>NovelList में साइन इन करें, फिर “हो गया” दबाएं।</translation>
+            <source>Sign in to %1, then press Done.</source>
+            <translation>%1 में साइन इन करें, फिर “हो गया” दबाएं।</translation>
         </message>
         <message>
             <source>Your server</source>
@@ -24658,6 +24722,10 @@
             <source>That server is not saved.</source>
             <translation>वह सर्वर सहेजा नहीं गया है।</translation>
         </message>
+        <message>
+            <source>This server has no secure connection. To use it anyway, start its address with http://</source>
+            <translation>इस सर्वर का कनेक्शन सुरक्षित नहीं है। फिर भी इस्तेमाल करने के लिए इसका पता http:// से शुरू करें</translation>
+        </message>
     </context>
     <context>
         <name>sc::Downloads</name>
@@ -25015,6 +25083,10 @@
             <source>Story order</source>
             <translation>कहानी के क्रम में</translation>
         </message>
+        <message>
+            <source>Reading Order</source>
+            <translation>पढ़ने का क्रम</translation>
+        </message>
     </context>
     <context>
         <name>PresetPicker</name>
@@ -25044,6 +25116,79 @@
         <message>
             <source>Player buttons</source>
             <translation>प्लेयर के बटन</translation>
+        </message>
+    </context>
+    <context>
+        <name>ArtistPicker</name>
+        <message>
+            <source>Pick artists</source>
+            <translation>कलाकार चुनें</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookFind</name>
+        <message>
+            <source>Find in this book</source>
+            <translation>इस किताब में खोजें</translation>
+        </message>
+        <message>
+            <source>%1 of %2 chapters are here</source>
+            <translation>%2 में से %1 अध्याय यहाँ हैं</translation>
+        </message>
+    </context>
+    <context>
+        <name>ListPicture</name>
+        <message>
+            <source>List as a picture</source>
+            <translation>सूची चित्र के रूप में</translation>
+        </message>
+    </context>
+    <context>
+        <name>JumpButton</name>
+        <message>
+            <source>Forward 20 seconds</source>
+            <translation>20 सेकंड आगे</translation>
+        </message>
+        <message>
+            <source>Back 20 seconds</source>
+            <translation>20 सेकंड पीछे</translation>
+        </message>
+    </context>
+    <context>
+        <name>AudiobooksPage</name>
+        <message>
+            <source>Audiobooks</source>
+            <translation>ऑडियोबुक</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Audiobooks</name>
+        <message>
+            <source>%1 could not be played.</source>
+            <translation>%1 चलाया नहीं जा सका।</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvRemoteSheet</name>
+        <message>
+            <source>TV remote</source>
+            <translation>टीवी रिमोट</translation>
+        </message>
+        <message>
+            <source>Enter the code shown on the TV</source>
+            <translation>टीवी पर दिख रहा कोड डालें</translation>
+        </message>
+        <message>
+            <source>The TV does not answer</source>
+            <translation>टीवी जवाब नहीं दे रहा</translation>
+        </message>
+        <message>
+            <source>Power</source>
+            <translation>पावर</translation>
+        </message>
+        <message>
+            <source>Open on the TV</source>
+            <translation>टीवी पर खोलें</translation>
         </message>
     </context>
 </TS>

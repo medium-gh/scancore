@@ -112,11 +112,20 @@ public final class BrowserCheck extends Activity {
         // Links and the check's own redirects stay in this view. Once the
         // site sets a new Cloudflare clearance the check is passed, and the
         // screen closes by itself.
+        final boolean checking = userAgent != null && !userAgent.isEmpty() && !intent.getBooleanExtra("browsing", false);
+        if (checking && state == null) {
+            // The pass it has was refused: with it the site would open here
+            // as if nothing were missing, and the reader come back to the
+            // same check.
+            cookies.setCookie(url, "cf_clearance=; Max-Age=0; Path=/");
+            for (String host = Uri.parse(url).getHost(); host != null && host.contains("."); host = host.substring(host.indexOf('.') + 1))
+                cookies.setCookie(url, "cf_clearance=; Max-Age=0; Path=/; Domain=" + host);
+        }
         final String before = clearance(cookies, url);
         // A site's check (not a sign-in): the view stays on that site. Ads
         // that send the page elsewhere on a tap, open pop-ups or pop-unders
         // are refused, and requests to ad networks never leave.
-        final boolean novelList = "https://www.novellist.co/sign-in".equals(url);
+        final boolean signingIn = SIGN_IN.containsKey(url);
         final boolean lockSite = userAgent != null && !userAgent.isEmpty();
         final String home = site(Uri.parse(url).getHost());
         settings.setSupportMultipleWindows(lockSite);
@@ -130,7 +139,7 @@ public final class BrowserCheck extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                if (novelList && request.isForMainFrame())
+                if (signingIn && request.isForMainFrame())
                     return !"https".equals(request.getUrl().getScheme());
                 if (!lockSite || !request.isForMainFrame()) return false;
                 Uri target = request.getUrl();
@@ -145,6 +154,13 @@ public final class BrowserCheck extends Activity {
                     return new WebResourceResponse("text/plain", "utf-8", 204, "No Content", null, new ByteArrayInputStream(new byte[0]));
                 return null;
             }
+
+            @Override
+            public void onPageFinished(WebView view, String address) {
+                // A sign-in without it ends after two days.
+                if (signingIn && url.equals(address))
+                    view.evaluateJavascript("(() => { const box = document.getElementById('rememberme'); if (box) box.checked = true })()", null);
+            }
         });
         // Looked for four times a second: a site's page behind the check
         // may never quite finish loading (ads, covers), and waiting for it
@@ -156,7 +172,7 @@ public final class BrowserCheck extends Activity {
                 if (isFinishing() || isDestroyed()) return;
                 String now = clearance(cookies, url);
                 String address = web.getUrl();
-                if (novelList) {
+                if (signingIn) {
                     // Only Done or Back reports the original site's cookies.
                     // Provider redirects and preliminary checks are not completion.
                     return;
@@ -174,6 +190,14 @@ public final class BrowserCheck extends Activity {
         setContentView(root);
         if (state == null) web.loadUrl(url);
         else web.restoreState(state);
+    }
+
+    // Trackers that are signed in to on their own site, and the address whose
+    // cookies are the sign-in (the same list as src/app/SignInPages.h).
+    private static final java.util.Map<String, String> SIGN_IN = new java.util.HashMap<>();
+    static {
+        SIGN_IN.put("https://www.novellist.co/sign-in", "https://www.novellist.co/sign-in");
+        SIGN_IN.put("https://www.novelupdates.com/login/", "https://www.novelupdates.com/wp-admin/");
     }
 
     // Browser checks that may move the page to their own site.
@@ -245,7 +269,7 @@ public final class BrowserCheck extends Activity {
         CookieManager cookies = CookieManager.getInstance();
         cookies.flush();
         if (getIntent().getBooleanExtra("browsing", false)) return;
-        String header = cookies.getCookie(url);
+        String header = cookies.getCookie(SIGN_IN.containsKey(url) ? SIGN_IN.get(url) : url);
         nativeDone(handedBack != null ? handedBack : url, header == null ? "" : header);
     }
 

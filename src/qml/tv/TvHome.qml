@@ -65,7 +65,7 @@ TvStage {
     function sourceCard(it, source) {
         const item = Object.assign({ media: "anime", source: source }, it)
         const genres = it.genres || item.extra?.genres || []
-        const details = Array.isArray(genres) ? genres.slice(0, 2).map(Router.word).join(", ") : String(genres)
+        const details = typeof genres !== "string" ? Array.from(genres).slice(0, 2).map(Router.word).join(", ") : String(genres)
         return { key: "src:" + source + ":" + (it.url || it.title), title: it.title, poster: it.cover || "", wide: "", series: item, logo: VideoPrefs.logoOf(item),
                  referer: Anime.imageReferer(source), meta: join([Anime.sourceLabel(source), it.year || item.extra?.year, details]), overview: strip(it.description),
                  watchable: true, open: () => Router.openSeries(item, null), play: () => Router.openSeries(item, null) }
@@ -93,6 +93,20 @@ TvStage {
         return { key: "s:" + (it.id || it.url), title: it.title, poster: it.cover || "", wide: "",
                  meta: "", overview: strip(it.description),
                  open: () => Router.openSeries(it, null), play: () => Router.openSeries(it, null) }
+    }
+
+    // The listener's own audiobooks (not a task: they are there, or not).
+    readonly property bool audiobooks: section === "novels" && Audiobooks.available
+    function audiobookRow() {
+        return { key: "audiobooks", title: qsTranslate("AudiobooksPage", "Audiobooks"), shape: "square", own: true,
+                 fetch: () => ({ done: true, ok: true, result: Audiobooks.books }), map: r => Array.from(r).slice(0, 40).map(b => ({
+                     key: "book:" + b.id, title: b.title, poster: b.cover || "", wide: "", sub: b.author, meta: b.author, audiobook: b,
+                     progress: b.state === "finished" ? 1 : b.state === "current" ? b.part : -1,
+                     open: () => Router.openAudiobook(b.id), play: () => Router.openAudiobook(b.id) })) }
+    }
+    Connections {
+        target: home.audiobooks ? Audiobooks : null
+        function onBooksChanged() { for (const r of home.rows) if (r.own) home.load(r, true) }
     }
 
     // A row: { key, title, note, shape, fetch: () => Task, map: result => [cards] }
@@ -164,6 +178,7 @@ TvStage {
         case "comics":
         case "novels":
             return [continueRow(section === "novels" ? "novel" : "comic", qsTr("Continue reading"))]
+                .concat(audiobooks && Audiobooks.books.length ? [audiobookRow()] : [])
                 .concat([0, 1, 2, 3, 4, 5].map(shelfRow))
         }
         const comics = Router.sectionShown("comics") ? [continueRow("comic", qsTr("Continue reading"))] : []
@@ -211,7 +226,7 @@ TvStage {
     function loadNear() {
         for (let i = 0; i < rows.length && i <= rowIndex + 3; ++i) load(rows[i])
     }
-    Component.onCompleted: { syncRows(); loadNear(); loadHero() }
+    Component.onCompleted: { if (audiobooks) Audiobooks.refresh(); syncRows(); loadNear(); loadHero() }
     onRowsChanged: loadNear()
 
     // The library changed (a title watched): its rows again, once shown.
@@ -361,6 +376,7 @@ TvStage {
         height: home.lead && home.hasHero ? 1080 : 754
         wide: home.focusedCard ? home.focusedCard.wide || "" : ""
         poster: home.focusedCard ? home.focusedCard.poster || "" : ""
+        square: !!(home.focusedCard && home.focusedCard.audiobook)
         referer: home.focusedCard ? home.focusedCard.referer || "" : ""
         settleDelay: home.zone === "hero" ? 0 : 260
         // Over the row in view, never behind its covers (its title sits 56 above).

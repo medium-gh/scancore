@@ -13,7 +13,7 @@ Item {
         property string dismissed: ""
         property var applied: []
         function setupOffer() { ++reads; return found }
-        function dismissSetupOffer(key) { dismissed = key }
+        function dismissSetupOffer(offer) { dismissed = offer.key }
         function applySetup(repos, packages) { applied = [repos, packages]; return job }
     }
     QtObject {

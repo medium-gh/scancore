@@ -117,7 +117,7 @@ TvStage {
                           !movie && tmdbSeasons.length ? (tmdbSeasons.length === 1 ? qsTr("1 season") : qsTr("%1 seasons").arg(tmdbSeasons.length)) : "",
                           show.rating || "", show.score ? "★ " + Math.round(show.score) + "%" : ""].concat((show.genres || []).slice(0, 2).map(Router.word)).filter(Boolean)
         const m = media
-        return [Router.word(m.status), m.year, !film && (m.episodes || episodes.length) ? qsTr("%1 episodes").arg(m.episodes || episodes.length) : "",
+        return [Router.word(m.status), m.year, !film && (m.episodes || episodes.length) > 1 ? qsTr("%1 episodes").arg(m.episodes || episodes.length) : "",
                 m.duration ? qsTr("%1 min").arg(m.duration) : "", m.score ? "★ " + m.score + "%" : ""].concat((m.genres || []).slice(0, 2).map(Router.word)).filter(Boolean)
     }
 
@@ -145,7 +145,7 @@ TvStage {
     }
     property var pending: null
     // The catalogue: find it on the sources (season `season`, from episode).
-    function watchFromSources(season, episode, keep) {
+    function watchFromSources(season, episode, keep, ask) {
         keeping = !!keep
         tmdbSeason = season || tmdbSeason
         pending = episode ? { season: tmdbSeason, number: episode } : null
@@ -154,7 +154,7 @@ TvStage {
         const names = [show.originalTitle].concat(movie || n <= 1 ? [] : [show.title + " Season " + n])
         watchFrom.start({ title: movie || n <= 1 ? show.title : show.title + " Season " + n,
                           titles: names.filter(Boolean), anilistId: 0, kind: movie ? "movie" : "series",
-                          season: movie ? 0 : n, externalIds: ids }, false)
+                          season: movie ? 0 : n, externalIds: ids }, false, !ask)
     }
     function watch(i) {
         if (tmdb) { watchFromSources(movie ? 0 : tmdbSeason, 0); return }
@@ -219,6 +219,7 @@ TvStage {
         id: family
         anilistId: page.tmdb ? 0 : page.fromSource ? (page.media.match || {}).anilistId || 0 : page.anilistId
         likely: page.media.hasOrder === true
+        unsure: page.media.orderUnsure === true
         wanted: page.orderSeen
         revision: page.libraryRevision
         own: {
@@ -341,7 +342,7 @@ TvStage {
         tv.ask({ kicker: kicker, title: title, options: [
             tmdb ? { value: "keep", label: qsTr("Add to library"), icon: "bookmark-plus" } : null,
             show.trailer || media.trailer ? { value: "trailer", label: qsTr("Trailer"), icon: "circle-play" } : null,
-            mode === "anilist" ? { value: "from", label: qsTr("Watch from"), icon: "server" } : null,
+            mode === "anilist" || tmdb && watchFrom.usual(movie ? "movie" : "series") ? { value: "from", label: qsTr("Watch from"), icon: "server" } : null,
             some && some.some(e => !watched(e)) ? { value: "season", label: qsTr("Mark season %1 watched").arg(seasonNumbers[seasonAt]), icon: "check" } : null,
             seen < episodes.length && !film ? { value: "all", label: qsTr("Mark all as watched"), icon: "check-check" } : null,
             seen > 0 ? { value: "none", label: film ? qsTr("Mark unwatched") : qsTr("Mark all as unwatched"), icon: "undo-2" } : null,
@@ -350,6 +351,7 @@ TvStage {
             onPick: (v) => {
                 if (v === "keep") watchFromSources(movie ? 0 : tmdbSeason, 0, true)
                 else if (v === "trailer") App.openUrl(show.trailer || media.trailer)
+                else if (v === "from" && tmdb) watchFromSources(movie ? 0 : tmdbSeason, 0, false, true)
                 else if (v === "from") sourcePicker.get().start(media, false)
                 else if (v === "filler") { Library.setSeriesSetting(seriesId, "noFiller", noFiller ? null : true); libraryRevision = Library.revision; showResume() }
                 else if (v === "season") Router.markUnits(item, some, true)

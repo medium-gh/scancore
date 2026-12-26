@@ -60,7 +60,7 @@ AbstractButton {
             !KeptSongs.can(track) ? null : KeptSongs.stateOf(track.id) ? { text: qsTr("Remove download"), icon: "trash", run: () => KeptSongs.drop([track.id]) }
                 : { text: qsTr("Download"), icon: "download", run: () => KeptSongs.keep([track]) },
             track.source === ":soundcloud" ? null : { text: qsTr("Watch the video"), icon: "tv", enabled: !!track.video || track.source === ":ytm", run: () => Router.openNowPlaying(track, true) },
-            MusicQueue.appSources[track.source] ? { text: qsTr("Start radio"), icon: "radio", run: () => { MusicQueue.playList([track], 0); MusicQueue.radioFrom(track, true) } } : null,
+            MusicQueue.appSources[track.source] ? { text: qsTr("Start radio"), icon: "radio", run: () => { MusicQueue.playList([track], 0); MusicQueue.radioFrom(track, true, true) } } : null,
             { text: qsTr("Play from another source"), icon: "arrow-right-left", run: () => { MusicQueue.askFrom = true; Router.openNowPlaying(track) } }
         ], lists, track.source === ":ytm" ? ytmLinks(track) : []))
     }

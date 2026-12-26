@@ -7,6 +7,7 @@ QtObject {
     property Component factory: Component {
         QtObject {
             property bool loading: true
+            readonly property bool done: !loading
             property bool ok: false
             property string error: ""
             property string verifyUrl: ""

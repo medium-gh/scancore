@@ -1,4 +1,5 @@
 #include "Music.h"
+#include "App.h"
 #include "KeptSongs.h"
 #include "Lyrics.h"
 #include "Playlists.h"
@@ -11,6 +12,7 @@
 #include "extensions/Manager.h"
 #include "plugins/Runtime.h"
 #include "sources/local/AudioTags.h"
+#include "sources/local/BookFiles.h"
 #include "sources/local/Local.h"
 
 #include <QObject>
@@ -24,13 +26,16 @@
 #include <QStandardPaths>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QMutex>
 #include <QRegularExpression>
 #include <QRandomGenerator>
 #include <QSet>
 #include <QUrl>
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
+#include <functional>
 
 namespace sc {
 
@@ -39,6 +44,8 @@ namespace {
 // Your files ---------------------------------------------------------------
 
 const QString kLocalIndex = QStringLiteral("music|local-index");
+// Raised when files are read better than before: known ones are read again.
+constexpr int kReading = 2;
 
 QString addressOf(const QString &path) {
     return path.startsWith(QLatin1String("content:")) ? path : QUrl::fromLocalFile(path).toString();
@@ -46,30 +53,6 @@ QString addressOf(const QString &path) {
 
 QString stampOf(const local::Entry &e) {
     return QStringLiteral("%1|%2").arg(e.size).arg(e.modified);
-}
-
-// The embedded picture, written once per version of the file.
-QString saveArt(const QString &path, const QString &stamp, const QByteArray &art) {
-    if (art.size() < 64)
-        return {};
-    const auto dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/music-art");
-    QDir().mkpath(dir);
-    const auto name = QString::fromLatin1(QCryptographicHash::hash((path + stamp).toUtf8(), QCryptographicHash::Sha1).toHex().left(20));
-    const auto file = dir + QLatin1Char('/') + name + (art.startsWith("\x89PNG") ? QStringLiteral(".png") : QStringLiteral(".jpg"));
-    if (!QFileInfo::exists(file)) {
-        QFile out(file);
-        if (!out.open(QIODevice::WriteOnly))
-            return {};
-        out.write(art);
-    }
-    return QUrl::fromLocalFile(file).toString();
-}
-
-// A folder's own picture (cover.jpg, folder.png, ...), for files without one.
-bool isFolderArt(const QString &name) {
-    static const QRegularExpression re(QStringLiteral("^(cover|folder|front|album|albumart[^.]*)\\.(jpe?g|png|webp)$"),
-                                       QRegularExpression::CaseInsensitiveOption);
-    return re.match(name).hasMatch();
 }
 
 QString baseName(const QString &name) {
@@ -388,12 +371,16 @@ Task *Music::localSongs() {
             before = QJsonDocument::fromJson(*hit).object();
         QJsonObject index;
         QVariantList songs;
+        // What lies in a folder of audiobooks is no song.
+        QSet<QString> books;
+        for (const auto &folder : local::audiobookFolders())
+            books.insert(local::placeKey(folder));
         // Folder by folder: the files' own pictures and lyrics sit beside them.
         QStringList pending = musicFolders();
         QSet<QString> seen;
         while (!pending.isEmpty() && songs.size() < 50000) {
             const auto dir = pending.takeFirst();
-            if (seen.contains(dir))
+            if (seen.contains(dir) || books.contains(local::placeKey(dir)))
                 continue;
             seen.insert(dir);
             const auto list = local::entries(dir);
@@ -404,7 +391,7 @@ Task *Music::localSongs() {
                     pending.append(e.path);
                 else if (e.name.endsWith(QLatin1String(".lrc"), Qt::CaseInsensitive))
                     lrcs.insert(baseName(e.name).toLower(), e.path);
-                else if (folderArt.isEmpty() && isFolderArt(e.name))
+                else if (folderArt.isEmpty() && local::isFolderArt(e.name))
                     folderArt = addressOf(e.path);
             }
             // "content://…/tree/primary%3AMusic%2FAlbum" is "Album".
@@ -415,16 +402,16 @@ Task *Music::localSongs() {
                 const auto stamp = stampOf(e);
                 QVariantMap song;
                 const auto known = before.value(e.path).toObject();
-                if (e.size >= 0 && known.value("stamp").toString() == stamp) {
+                if (e.size >= 0 && known.value("stamp").toString() == stamp && known.value("reading").toInt() == kReading) {
                     song = known.value("song").toObject().toVariantMap();
                 } else {
                     const auto tags = local::readAudioTags(e.path, e.name, true);
-                    song = songOfFile(e, folder, tags, saveArt(e.path, stamp, tags.art));
+                    song = songOfFile(e, folder, tags, local::saveArt(e.path, stamp, tags.art));
                 }
                 if (song.value("cover").toString().isEmpty())
                     song.insert("cover", folderArt);
                 song.insert("lrc", lrcs.value(baseName(e.name).toLower()));
-                index.insert(e.path, QJsonObject{{"stamp", stamp}, {"song", QJsonObject::fromVariantMap(song)}});
+                index.insert(e.path, QJsonObject{{"stamp", stamp}, {"reading", kReading}, {"song", QJsonObject::fromVariantMap(song)}});
                 songs.append(song);
             }
         }
@@ -729,7 +716,9 @@ QVariant appCall(const QString &key, const QString &method, const QJsonArray &ar
     } catch (const Error &e) {
         if (e.message().contains(QLatin1String("cannot do that")))
             return QVariantMap{{"unsupported", true}};
-        ext::Manager::recordSourceResult(key, e.message());
+        // (A song without a radio says nothing about the source.)
+        if (method != QLatin1String("musicRadio"))
+            ext::Manager::recordSourceResult(key, e.message());
         throw;
     }
     ext::Manager::recordSourceResult(key, {});
@@ -764,6 +753,35 @@ QVariant appCall(const QString &key, const QString &method, const QJsonArray &ar
                        {"songs", songs},
                        {"shelves", appShelves(key, name, o.value("shelves").toArray())}};
 }
+
+// Songs to go on with after one of an app source: the source's own radio
+// from it and, where that has few or none, more by its artist.
+QVariantList alike(const QVariantMap &song) {
+    const auto key = song.value("source").toString(), title = song.value("title").toString();
+    QVariantList out;
+    QSet<QString> seen{song.value("id").toString()};
+    const auto take = [&](const std::function<QVariantList()> &ask) {
+        try {
+            for (const auto &v : ask()) {
+                const auto it = v.toMap();
+                const auto id = it.value("id").toString();
+                // (Another upload of it is the same song.)
+                if (seen.contains(id) || it.value("title").toString().compare(title, Qt::CaseInsensitive) == 0)
+                    continue;
+                seen.insert(id);
+                out.append(v);
+            }
+        } catch (const Error &e) {
+            if (e.status() == 499)
+                throw;
+        }
+    };
+    if (const auto raw = song.value("raw").toMap(); !raw.isEmpty())
+        take([&] { return appCall(key, QStringLiteral("musicRadio"), {QJsonObject::fromVariantMap(raw)}).toList(); });
+    if (const auto artist = song.value("artists").toStringList().value(0); out.size() < 6 && !artist.isEmpty())
+        take([&] { return pluginSongs(key, QStringLiteral("searchSongs"), {artist, 1}); });
+    return out;
+}
 } // namespace
 
 Task *Music::appHome(const QString &key, const QString &tab) {
@@ -795,8 +813,7 @@ Task *Music::appRadio(const QVariantMap &song) {
     const auto key = song.value("source").toString();
     if (key == ytm::Key)
         return Task::run([raw = song.value("raw").toMap()]() -> QVariant { return ytm::radio(raw, {}).value("songs"); });
-    const auto raw = QJsonObject::fromVariantMap(song.value("raw").toMap());
-    return Task::run([key, raw]() -> QVariant { return appCall(key, QStringLiteral("musicRadio"), {raw}); });
+    return Task::run([song]() -> QVariant { return alike(song); });
 }
 
 Task *Music::streamOf(const QVariantMap &song, bool again) {
@@ -828,11 +845,102 @@ namespace {
 const QString kYtmHistory = QStringLiteral("music.ytmHistory");
 const QString kYtmSearches = QStringLiteral("music.ytmSearches");
 const QString kYtmMine = QStringLiteral("music.ytmMine");
+// The songs of the other sources played last, whole, and what came of them.
+const QString kHeard = QStringLiteral("music.heard");
+const QString kMine = QStringLiteral("music.mine");
 const QString kPicks = QStringLiteral("music.picks");
+const QString kQueue = QStringLiteral("music.queue");
+const QString kQueuePlace = QStringLiteral("music.queueAt");
 
 QVariantList withoutId(QVariantList list, const QString &id) {
     list.removeIf([&](const QVariant &v) { return v.toMap().value("id").toString() == id; });
     return list;
+}
+
+// How much each song was listened to lately, in seconds: a day counts half
+// as much every two weeks, and one that was skipped hardly at all.
+struct Listened {
+    double seconds = 0;
+    QString title, artist, cover;
+    int daysAgo = 90;
+};
+QHash<QString, Listened> listenedLately() {
+    QHash<QString, Listened> out;
+    const auto today = QDate::currentDate();
+    for (const auto &value : Database::query(QStringLiteral("SELECT song, day, title, artist, cover, SUM(seconds) AS seconds FROM music_plays "
+                                                            "WHERE day >= ? GROUP BY song, day ORDER BY day"),
+                                             {today.addDays(-90).toString(Qt::ISODate)})) {
+        const auto row = value.toMap();
+        auto &song = out[row.value("song").toString()];
+        const auto days = QDate::fromString(row.value("day").toString(), Qt::ISODate).daysTo(today);
+        song.seconds += row.value("seconds").toDouble() * std::exp2(-double(std::max<qint64>(0, days)) / 14.0);
+        song.title = row.value("title").toString();
+        song.artist = row.value("artist").toString();
+        song.cover = row.value("cover").toString();
+        song.daysAgo = std::max(0, int(days));
+    }
+    return out;
+}
+// (About a song's length: one heard through weighs one.)
+constexpr double kSong = 200;
+// A heart is as good as three plays, for a while.
+double heartOf(const QVariantMap &song) {
+    const auto at = song.value("savedAt").toLongLong();
+    return at > 0 ? 3 * std::exp2(-double(QDateTime::currentMSecsSinceEpoch() - at) / (60.0 * 864e5)) : 0;
+}
+// Heard, or skipped, in the last two weeks: nothing to suggest.
+constexpr int kFresh = 14;
+QSet<QString> heardLately(const QHash<QString, Listened> &lately) {
+    QSet<QString> out;
+    for (auto it = lately.cbegin(); it != lately.cend(); ++it)
+        if (it->daysAgo < kFresh)
+            out.insert(it.key());
+    return out;
+}
+// The shelves of songs without those. (Few left: as it was.)
+QVariantMap without(QVariantMap answer, const QSet<QString> &heard) {
+    auto shelves = answer.value("shelves").toList();
+    for (auto &value : shelves) {
+        auto shelf = value.toMap();
+        if (shelf.value("kind") != QLatin1String("songs"))
+            continue;
+        auto items = shelf.value("items").toList();
+        items.removeIf([&](const QVariant &song) { return heard.contains(song.toMap().value("id").toString()); });
+        if (items.size() < 4)
+            continue;
+        shelf.insert("items", items);
+        value = shelf;
+    }
+    answer.insert("shelves", shelves);
+    return answer;
+}
+
+// Suggestions as they are kept ({shelves, at}), and whether it is time for
+// newer ones: after six hours, or half an hour once something was played.
+QVariantMap withAge(QVariantMap kept, qint64 played) {
+    const auto at = kept.value("at").toLongLong(), age = QDateTime::currentMSecsSinceEpoch() - at;
+    kept.insert("stale", kept.value("shelves").toList().isEmpty() || age > 6 * 36e5 || (age > 18e5 && played > at));
+    return kept;
+}
+
+// The best of them, no two by the same artist: three songs of one say the
+// same three times.
+struct Weighed {
+    double sum = 0;
+    QVariantMap what;
+};
+QVariantList bestOf(QList<Weighed> all, int most) {
+    std::sort(all.begin(), all.end(), [](const Weighed &a, const Weighed &b) { return a.sum > b.sum; });
+    QVariantList out;
+    QSet<QString> artists;
+    for (const auto &w : std::as_const(all)) {
+        const auto artist = w.what.value("artists").toStringList().value(0).toLower();
+        if (out.size() == most || (!artist.isEmpty() && artists.contains(artist)))
+            continue;
+        artists.insert(artist);
+        out.append(w.what);
+    }
+    return out;
 }
 } // namespace
 
@@ -841,15 +949,17 @@ Task *Music::ytmHome(const QString &tab, const QString &next) {
 }
 
 Task *Music::ytmMine() const {
-    // The songs played most lately count most: a play halves in weight every
-    // two weeks.
     const auto now = QDateTime::currentMSecsSinceEpoch();
-    struct Weight { double sum = 0; QVariantMap what; };
-    QHash<QString, Weight> artists;
-    QList<Weight> songs;
+    QHash<QString, Weighed> artists;
+    QList<Weighed> songs;
+    const auto lately = listenedLately();
     for (const auto &v : ytmHistory()) {
         const auto song = v.toMap();
-        const double weight = std::max(1, song.value("plays").toInt()) * std::exp2(-double(now - song.value("playedAt").toLongLong()) / (14.0 * 864e5));
+        // (Played before that was counted, or without being counted: its
+        // plays say it.)
+        const auto heard = lately.constFind(song.value("id").toString());
+        const double weight = heard != lately.cend() ? heard->seconds / kSong
+            : std::max(1, song.value("plays").toInt()) * std::exp2(-double(now - song.value("playedAt").toLongLong()) / (14.0 * 864e5));
         songs.append({weight, song});
         for (const auto &a : song.value("artistLinks").toList()) {
             const auto artist = a.toMap();
@@ -868,16 +978,8 @@ Task *Music::ytmMine() const {
         artists[id].sum += 3;
         artists[id].what = {{"name", item.value("title")}, {"id", id}};
     }
-    const auto best = [](QList<Weight> all, int most) {
-        std::sort(all.begin(), all.end(), [](const Weight &a, const Weight &b) { return a.sum > b.sum; });
-        QVariantList out;
-        for (const auto &w : std::as_const(all))
-            if (out.size() < most)
-                out.append(w.what);
-        return out;
-    };
-    return Task::run([songs = best(songs, 3), artists = best(artists.values(), 6)]() -> QVariant {
-        auto out = ytm::mine(songs, artists, [](const QVariantMap &some) { Task::report(some); });
+    return Task::run([songs = bestOf(songs, 3), artists = bestOf(artists.values(), 6), heard = heardLately(lately)]() -> QVariant {
+        auto out = without(ytm::mine(songs, artists, [&](const QVariantMap &some) { Task::report(without(some, heard)); }), heard);
         out.insert("at", QDateTime::currentMSecsSinceEpoch());
         if (!out.value("shelves").toList().isEmpty())
             Database::setPref(kYtmMine, out);
@@ -885,7 +987,96 @@ Task *Music::ytmMine() const {
     });
 }
 
-QVariantMap Music::ytmMineKept() const { return Database::pref(kYtmMine).toMap(); }
+QVariantMap Music::ytmMineKept() const {
+    return withAge(Database::pref(kYtmMine).toMap(), ytmHistory().value(0).toMap().value("playedAt").toLongLong());
+}
+
+QVariantMap Music::mineKept(const QString &from) const {
+    qint64 played = 0;
+    for (const auto &v : Database::pref(kHeard).toList())
+        if (const auto song = v.toMap(); from == QLatin1String("all") || song.value("source").toString() == from) {
+            played = song.value("playedAt").toLongLong();
+            break;
+        }
+    return withAge(Database::pref(kMine).toMap().value(from).toMap(), played);
+}
+
+Task *Music::mine(const QString &from) {
+    QHash<QString, QString> names;
+    for (const auto &e : musicEntries())
+        if (e.enabled && e.blocked.isEmpty() && (from == QLatin1String("all") || e.key == from))
+            names.insert(e.key, e.name);
+    return Task::run([from, names]() -> QVariant {
+        QHash<QString, QVariantMap> whole;
+        for (const auto &v : Database::pref(kHeard).toList())
+            whole.insert(v.toMap().value("id").toString(), v.toMap());
+        QList<Weighed> songs;
+        const auto lately = listenedLately();
+        // Those with a heart count too, played lately or not.
+        QHash<QString, double> hearts;
+        for (const auto &v : Database::pref(kLibrary).toList()) {
+            const auto song = v.toMap();
+            const auto id = song.value("id").toString();
+            if (!names.contains(song.value("source").toString()))
+                continue;
+            hearts.insert(id, heartOf(song));
+            if (!lately.contains(id))
+                songs.append({hearts.value(id) * kSong, song});
+        }
+        for (auto it = lately.cbegin(); it != lately.cend(); ++it) {
+            const auto key = it.key().section(QLatin1Char('|'), 0, 0);
+            // Half a minute of it at least: not one that was skipped.
+            if (!names.contains(key) || it->seconds < 30)
+                continue;
+            auto song = whole.value(it.key());
+            if (song.isEmpty())
+                song = {{"id", it.key()}, {"title", it->title}, {"artists", it->artist.split(QStringLiteral(", "), Qt::SkipEmptyParts)},
+                        {"cover", it->cover}, {"source", key}};
+            songs.append({it->seconds + hearts.value(it.key()) * kSong, song});
+        }
+        QVariantList shelves;
+        const auto told = [&] { return QVariantMap{{"shelves", shelves}, {"at", QDateTime::currentMSecsSinceEpoch()}}; };
+        const auto heard = heardLately(lately);
+        QSet<QString> seen;
+        for (const auto &value : bestOf(songs, 3)) {
+            if (CancelScope::cancelled())
+                throw Error(QStringLiteral("Cancelled"), 499);
+            const auto song = value.toMap();
+            seen.insert(song.value("id").toString());
+            QVariantList items, again;
+            for (const auto &v : alike(song)) {
+                const auto id = v.toMap().value("id").toString();
+                if (items.size() == 24 || seen.contains(id))
+                    continue;
+                seen.insert(id);
+                (heard.contains(id) ? again : items).append(v);
+            }
+            // (Few that are new: those heard lately after them.)
+            if (items.size() < 4)
+                items += again;
+            if (items.size() < 4)
+                continue;
+            shelves.append(QVariantMap{{"title", QObject::tr("Because you played %1").arg(song.value("title").toString())}, {"subtitle", QString()}, {"kind", QStringLiteral("songs")},
+                                       {"items", items}, {"wide", false}, {"more", QVariant()}});
+            Task::report(told());
+        }
+        auto out = told();
+        if (songs.isEmpty())
+            return out;
+        // (Those of sources long gone make room. None answered: what there
+        // was stays, asked for again in ten minutes.)
+        auto kept = Database::pref(kMine).toMap();
+        if (kept.size() >= 6 && !kept.contains(from))
+            kept.clear();
+        if (shelves.isEmpty()) {
+            out.insert("shelves", kept.value(from).toMap().value("shelves"));
+            out.insert("at", out.value("at").toLongLong() - 350 * 60000);
+        }
+        kept.insert(from, out);
+        Database::setPref(kMine, kept);
+        return out;
+    });
+}
 
 Task *Music::ytmExplore() {
     return Task::run([]() -> QVariant { return ytm::explore(); });
@@ -1031,8 +1222,25 @@ void Music::ytmSetSaved(const QVariantMap &item, bool saved) {
 }
 
 void Music::played(const QVariantMap &song) {
-    if (song.value("source").toString() != ytm::Key)
+    if (App::instance()->incognito())
         return;
+    const auto source = song.value("source").toString(), id = song.value("id").toString();
+    if (source != ytm::Key) {
+        // Kept whole, for a radio from it (mine). SoundCloud's own site has
+        // its history itself.
+        if (source.isEmpty() || source.startsWith(QLatin1Char(':')) || id.isEmpty())
+            return;
+        QVariantMap kept;
+        for (const auto *key : {"id", "title", "artists", "cover", "duration", "source", "sourceName", "raw"})
+            kept.insert(QLatin1String(key), song.value(QLatin1String(key)));
+        kept.insert("playedAt", QDateTime::currentMSecsSinceEpoch());
+        auto all = withoutId(Database::pref(kHeard).toList(), id);
+        all.prepend(kept);
+        while (all.size() > 80)
+            all.removeLast();
+        Database::setPref(kHeard, all);
+        return;
+    }
     ytmPlayed(song);
     if (!ytm::signedIn() || !Database::pref(QStringLiteral("setting.ytmHistory"), true).toBool())
         return;
@@ -1069,6 +1277,67 @@ void Music::notePick(const QVariantMap &item) {
 
 void Music::forgetPick(const QString &id) {
     Database::setPref(kPicks, withoutId(picks(), id));
+}
+
+Task *Music::keptQueue() const {
+    return Task::run([]() -> QVariant {
+        auto out = Database::pref(kQueue).toMap();
+        if (!out.isEmpty())
+            out.insert(Database::pref(kQueuePlace).toMap());
+        return out;
+    });
+}
+
+void Music::keepQueue(const QVariantMap &queue) {
+    // In the background, the latest only: a long queue takes a moment.
+    static std::atomic<int> turn = 0;
+    runInBackground([queue, mine = ++turn] {
+        static QMutex one;
+        const QMutexLocker lock(&one);
+        if (mine != turn)
+            return;
+        auto kept = queue;
+        auto songs = kept.value("songs").toList();
+        for (auto &value : songs) {
+            auto song = value.toMap();
+            // (An address found for this run is no good in the next.)
+            for (const auto *key : {"stream", "headers", "queueIndex", "savedAt", "plays", "playedAt"})
+                song.remove(QLatin1String(key));
+            value = song;
+        }
+        kept.insert("songs", songs);
+        try {
+            Database::setPref(kQueue, songs.isEmpty() ? QVariant() : QVariant(kept));
+        } catch (const Error &) {
+        }
+    });
+}
+
+void Music::keepQueuePlace(int index, const QString &id, double at) {
+    Database::setPref(kQueuePlace, QVariantMap{{"index", index}, {"id", id}, {"at", at}});
+}
+
+QVariantMap Music::taste() const {
+    QHash<QString, double> sums;
+    QVariantMap heard;
+    const auto lately = listenedLately();
+    for (auto it = lately.cbegin(); it != lately.cend(); ++it) {
+        if (it->daysAgo < kFresh)
+            heard.insert(it.key(), it->daysAgo);
+        if (it->seconds >= 30)
+            for (const auto &artist : it->artist.split(QStringLiteral(", "), Qt::SkipEmptyParts))
+                sums[artist.toLower()] += it->seconds / kSong;
+    }
+    for (const auto &v : library())
+        for (const auto &artist : v.toMap().value("artists").toStringList())
+            sums[artist.toLower()] += heartOf(v.toMap());
+    double most = 0;
+    for (const auto sum : std::as_const(sums))
+        most = std::max(most, sum);
+    QVariantMap artists;
+    for (auto it = sums.cbegin(); most > 0 && it != sums.cend(); ++it)
+        artists.insert(it.key(), std::sqrt(it.value() / most));
+    return {{"artists", artists}, {"heard", heard}};
 }
 
 QVariantList Music::ytmHistory() const {

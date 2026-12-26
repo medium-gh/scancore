@@ -645,6 +645,14 @@ int main(int argc, char *argv[]) {
     // spinner that is done) goes while it is being drawn.
     if (qgetenv("QT_QUICK_BACKEND") == "software" && !qEnvironmentVariableIsSet("QSG_RENDER_LOOP"))
         qputenv("QSG_RENDER_LOOP", "basic");
+#if !defined(SCANCORE_PHONE) && QT_VERSION < QT_VERSION_CHECK(6, 11, 3)
+    // Qt clears up QML's memory in slices of 5 ms, and before 6.11.3 (and
+    // 6.12.1) what a page being built had just made could be thrown away
+    // between two of them: empty properties, or a crash (QTBUG-148459). In
+    // one go it cannot.
+    if (!qEnvironmentVariableIsSet("QV4_GC_TIMELIMIT"))
+        qputenv("QV4_GC_TIMELIMIT", "0");
+#endif
 #ifdef SCANCORE_HAVE_WEBENGINE
 #ifdef Q_OS_LINUX
     // Chromium's GPU compositor shares textures with Qt Quick through GBM;
@@ -692,6 +700,16 @@ int main(int argc, char *argv[]) {
         qputenv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--autoplay-policy=no-user-gesture-required");
 #endif
     QtWebView::initialize();
+#endif
+    // The one picture all icons share: Qt makes it as large as the window,
+    // 32 MB on a phone. Well over a hundred icons fit in this one, 4 MB.
+    for (const char *side : {"QSG_ATLAS_WIDTH", "QSG_ATLAS_HEIGHT"})
+        if (!qEnvironmentVariableIsSet(side))
+            qputenv(side, "1024");
+#ifdef Q_OS_ANDROID
+    // Qt 6.12 tells a resting finger as a mouse again ten times a second.
+    if (!qEnvironmentVariableIsSet("QT_QUICK_FRAME_SYNCHRONOUS_HOVER_INTERVAL"))
+        qputenv("QT_QUICK_FRAME_SYNCHRONOUS_HOVER_INTERVAL", "-1");
 #endif
 #ifdef SCANCORE_PHONE
     // Animations by the clock. Qt moves them a fixed step a frame, for the
@@ -748,13 +766,22 @@ int main(int argc, char *argv[]) {
             *nowhere = 1;
         });
     // Development hook, for a test profile: SCANCORE_SLOW_SITES="graphql.anilist.co=6000 api.ani.zip=down"
-    // has a site wait that many milliseconds before each answer, or never answer.
+    // has a site wait that many milliseconds before each answer, or never answer
+    // ("down:20": not in the first 20 seconds).
     if (const auto sites = qEnvironmentVariable("SCANCORE_SLOW_SITES"); !sites.isEmpty() && !testId.isNull()) {
-        QHash<QString, int> waits;
-        for (const auto &site : sites.split(QLatin1Char(' '), Qt::SkipEmptyParts))
-            waits.insert(site.section(QLatin1Char('='), 0, 0), site.endsWith(QLatin1String("=down")) ? -1 : site.section(QLatin1Char('='), 1).toInt());
-        sc::Http::setTestHandler([waits](const sc::Request &request) -> std::optional<sc::Response> {
-            const int wait = waits.value(request.url.host());
+        QHash<QString, int> waits, until;
+        for (const auto &site : sites.split(QLatin1Char(' '), Qt::SkipEmptyParts)) {
+            const auto host = site.section(QLatin1Char('='), 0, 0), how = site.section(QLatin1Char('='), 1);
+            waits.insert(host, how.startsWith(QLatin1String("down")) ? -1 : how.toInt());
+            if (how.startsWith(QLatin1String("down:")))
+                until.insert(host, how.mid(5).toInt());
+        }
+        QElapsedTimer since;
+        since.start();
+        sc::Http::setTestHandler([waits, until, since](const sc::Request &request) -> std::optional<sc::Response> {
+            int wait = waits.value(request.url.host());
+            if (const int seconds = until.value(request.url.host()); seconds > 0 && since.elapsed() > seconds * 1000)
+                wait = 0;
             for (int waited = 0; waited < wait && !sc::CancelScope::cancelled(); waited += 50)
                 QThread::msleep(50);
             if (wait >= 0)

@@ -129,6 +129,7 @@ Item {
         id: family
         anilistId: page.knownId
         likely: page.media.hasOrder === true
+        unsure: page.media.orderUnsure === true
         wanted: page.orderSeen || (page.aboutSeen && page.tab === "about")
         revision: page.libraryRevision
         // A source can have several of them in one list.
@@ -251,7 +252,7 @@ Item {
         if (!downloadSource) {
             if (!canDownload) return
             pendingDownload = list
-            downloadFrom.start(Object.assign({ anilistId: anilistId }, media), false)
+            downloadFrom.start(Object.assign({ anilistId: anilistId }, media), false, true)
             return
         }
         Downloads.enqueue(Object.assign({}, series, { id: seriesId }), list.map(ep => ({
@@ -266,7 +267,7 @@ Item {
     function keepNext(count) {
         if (count && !downloadSource) {
             pendingKeep = count
-            downloadFrom.start(Object.assign({ anilistId: anilistId }, media), false)
+            downloadFrom.start(Object.assign({ anilistId: anilistId }, media), false, true)
             return
         }
         Downloads.keep(Object.assign({}, series, { id: seriesId }), count, downloadSource || {}, episodes)
@@ -425,14 +426,18 @@ Item {
         return fromSource ? media.sourceLabel || "" : anilistId > 0 ? Anime.provider(anilistId).sourceLabel || "" : ""
     }
     readonly property bool muted: { App.dependOn(page.libraryRevision); return saved && Library.seriesSettings(seriesId).muted === true }
-    // Where its episodes' names come from can be changed (MatchSheet).
-    readonly property bool canMatch: fromSource && !film && episodes.length > 0
-    readonly property string matchName: match.own || !(match.anilistId || match.tmdbId) ? qsTr("The source") : match.title || "AniList"
+    // Where its episodes' names come from can be changed (MatchSheet); a video
+    // of the reader's own has its cover and all else from there too.
+    readonly property bool file: fromSource && (media.source || summary.source) === "aniyomi:local"
+    readonly property bool canMatch: fromSource && (file || !film) && episodes.length > 0
+    readonly property string matchLabel: file ? qsTr("Find details") : qsTr("Episode names")
+    readonly property string matchName: match.anilistId || match.tmdbId ? match.title || "AniList" : file ? "" : qsTr("The source")
     LazyPanel {
         id: matching
         MatchSheet {
             seriesId: page.seriesId
             show: page.media.title || ""
+            file: page.file
             onChosen: page.reload()
         }
     }
@@ -442,7 +447,7 @@ Item {
             { visible: !fromSource && hasSources, icon: "server", text: qsTr("Watch from"), value: sourceName, run: () => watchFrom.get().start(media, false) },
             { visible: !!media.trailer, icon: "circle-play", text: qsTr("Watch trailer"), run: () => App.openUrl(media.trailer) },
             { visible: tracked, icon: "link", text: qsTr("Tracking"), value: Router.trackedOn(seriesId), run: () => tracking.open() },
-            { visible: canMatch, icon: "type", text: qsTr("Episode names"), value: matchName, run: () => matching.open() },
+            { visible: canMatch, icon: file ? "search" : "type", text: matchLabel, value: matchName, run: () => matching.open() },
             Router.recommendEntry(Object.assign({}, series, { media: "anime", title: media.title || "", cover: media.cover || series.cover || "", anilistId: knownId })),
             saved ? muteEntry : { visible: false },
             { visible: knownId > 0, icon: "external-link", text: qsTr("Open on AniList"), run: () => App.openUrl("https://anilist.co/anime/" + knownId) },
@@ -597,6 +602,15 @@ Item {
                 onClicked: page.selecting ? page.endPicking() : listSheet.open()
             }
             IconButton {
+                visible: page.tab === "order" && family.rows.length > 1
+                anchors.verticalCenter: parent.verticalCenter
+                diameter: 44
+                iconSize: 20
+                iconName: "share-2"
+                tip: qsTranslate("PartyPanel", "Share")
+                onClicked: family.share(page.media.title)
+            }
+            IconButton {
                 id: wayButton
                 visible: page.tab === "order" && family.choice
                 anchors.verticalCenter: parent.verticalCenter
@@ -741,6 +755,7 @@ Item {
                     emptyText: page.fromSource ? qsTr("The source lists no episodes for it.")
                         : page.media.nextEpisode ? qsTr("Episode ") + page.media.nextEpisode + qsTr(" airs ") + Router.ago(page.media.nextAiringAt) + "." : qsTr("This show has not aired yet.")
                     emptyIcon: "calendar"
+                    errorTitle: page.fromSource && !!page.episodesTask && page.episodesTask.status === 404 ? qsTranslate("WatchPage", "Its source is not installed here.") : ""
                     onRetry: page.episodesTask = page.fromSource ? Anime.sourceAnime(page.sourceUrl, page.summary) : Anime.episodes(page.anilistId)
                 }
 
@@ -835,7 +850,7 @@ Item {
                         Router.friendsRow("anime", [page.media.title, page.media.romaji]),
                         { visible: page.tracked, icon: "link", label: qsTr("Tracking"), value: Router.trackedOn(page.seriesId), run: () => tracking.open() },
                         { visible: !page.fromSource && page.hasSources, icon: "server", label: qsTr("Watch from"), value: page.sourceName, run: () => watchFrom.get().start(page.media, false) },
-                        { visible: page.canMatch, icon: "type", label: qsTr("Episode names"), value: page.matchName, run: () => matching.open() },
+                        { visible: page.canMatch, icon: page.file ? "search" : "type", label: page.matchLabel, value: page.matchName, run: () => matching.open() },
                         { visible: !!page.media.trailer, icon: "circle-play", label: qsTr("Trailer"), external: true, run: () => App.openUrl(page.media.trailer) },
                         { visible: page.saved, icon: page.muted ? "bell-off" : "bell", label: qsTr("New episode alerts"), value: page.muted ? qsTr("Off") : qsTr("On"),
                           run: () => Library.setSeriesSetting(page.seriesId, "muted", page.muted ? undefined : true) }

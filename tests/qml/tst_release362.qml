@@ -49,6 +49,18 @@ Item {
             compare(VideoPrefs.rankVideos(state, {}, null).url, "720")
             App.setSetting("animeQuality", 0)
         }
+        // A cinema recording, a trailer or a file far too small only when
+        // there is nothing else.
+        function test_poorLast() {
+            const video = (id, title, size) => ({ id: id, title: title, url: id, size: size || 0 })
+            const best = (...videos) => VideoPrefs.rankVideos({ hosters: [{ state: "ready", name: "One", videos: videos }] }, {}, null).url
+            compare(best(video("cam", "Film 2026 1080p HDCAM"), video("good", "Film 2026 480p WEB")), "good")
+            compare(best(video("trailer", "Film.2026.Trailer.2160p.mkv"), video("good", "Film.2026.720p.mkv")), "good")
+            compare(best(video("tiny", "Film 1080p", 3e6), video("good", "Film 720p", 900e6)), "good")
+            compare(best(video("cam", "Film HDTS 720p")), "cam")
+            // Only as a word of its own.
+            compare(best(video("camp", "Camping 1080p"), video("low", "Camping 480p")), "camp")
+        }
         function test_resume() {
             verify(!VideoPrefs.confirmedSample(false, "Playing", 500, 0, false))
             verify(!VideoPrefs.confirmedSample(true, "Playing", 500, 1, false))

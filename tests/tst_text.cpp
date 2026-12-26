@@ -237,6 +237,15 @@ private slots:
         QCOMPARE(mp3.art, QByteArray("\xff\xd8JPEGDATA"));
         QCOMPARE(qRound(mp3.duration * 10), 261);
 
+        // Marked as Latin-1: what it says is, UTF-8 and Russian Windows' letters.
+        const auto marked = [&](const QByteArray &title) {
+            const auto one = frame("TIT2", QByteArray(1, 0) + title);
+            return read(QByteArray("ID3\x03\x00\x00\x00\x00\x00", 9) + QByteArray(1, char(one.size())) + one, "t.mp3").title;
+        };
+        QCOMPARE(marked("Caf\xe9 M\xfcller"), QStringLiteral("Caf\u00e9 M\u00fcller"));
+        QCOMPARE(marked("\xe3\x82\xb3\xe3\x83\x8d"), QStringLiteral("\u30b3\u30cd"));
+        QCOMPARE(marked("\xca\xe8\xed\xee - \xc3\xf0\xf3\xef\xef\xe0 1"), QStringLiteral("\u041a\u0438\u043d\u043e - \u0413\u0440\u0443\u043f\u043f\u0430 1"));
+
         // FLAC: STREAMINFO (44.1 kHz, 441000 samples) and Vorbis comments.
         QByteArray info(18, 0);
         info[10] = char(0x0a); info[11] = char(0xc4); info[12] = char(0x42); // 44100 << 4 | channels

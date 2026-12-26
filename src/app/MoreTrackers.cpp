@@ -1,12 +1,14 @@
 #include "TrackerCommon.h"
 #include "TrackerRules.h"
 #include "Library.h"
+#include "sources/catalogue/Catalogue.h"
 #include "sources/catalogue/Tmdb.h"
 #include "sources/servers/Servers.h"
 
 #include "core/Cookies.h"
 #include "core/Database.h"
 #include "core/Http.h"
+#include "core/NovelUpdates.h"
 #include "core/Task.h"
 
 #include <QObject>
@@ -19,6 +21,8 @@
 #include <QRegularExpression>
 #include <QThread>
 #include <QUrlQuery>
+
+#include <memory>
 
 #ifndef SCANCORE_SHIKIMORI_CLIENT_ID
 #define SCANCORE_SHIKIMORI_CLIENT_ID ""
@@ -183,6 +187,9 @@ void kitsuPush(const QVariant &id, const QString &media, int progress, int) {
     for (const auto &inc : body.value("included").toArray())
         total = inc.toObject().value("attributes").toObject().value(anime ? "episodeCount" : "chapterCount").toInt();
     if (!entry.isEmpty() && entry.value("attributes").toObject().value("progress").toInt() >= progress)
+        return;
+    // Past its end: a source that counts on from the season before.
+    if (anime && total > 0 && progress > total)
         return;
     const QJsonObject attributes{{"progress", progress},
                                  {"status", total > 0 && progress >= total ? "completed" : "current"}};
@@ -408,6 +415,8 @@ void shikimoriPush(const QVariant &id, const QString &media, int progress, int) 
         return;
     const auto info = shikimoriCall("GET", QStringLiteral("/%1/%2").arg(anime ? "animes" : "mangas", id.toString()));
     const int total = info.ok() ? json(info).value(field).toInt() : 0;
+    if (anime && total > 0 && progress > total)
+        return;
     QJsonObject rate{{field, progress}, {"status", total > 0 && progress >= total ? "completed" : "watching"}};
     if (!entry.isEmpty()) {
         shikimoriCall("PATCH", QStringLiteral("/v2/user_rates/%1").arg(entry.value("id").toInteger()), {{"user_rate", rate}});
@@ -883,6 +892,116 @@ QString novelListTokenFromCookies() {
     return QJsonDocument::fromJson(session).object().value("access_token").toString();
 }
 
+// ----------------------------------------------------------- Novel Updates
+
+// Novel Updates (novelupdates.com), web novels. It has no API: its reading
+// list is asked the way its own pages do (core/NovelUpdates.h), with the
+// cookies of a sign-in on its page inside SCANCORE.
+const QString kNovelUpdates = QStringLiteral("https://www.novelupdates.com");
+QMutex g_novelUpdatesMutex;
+
+QByteArray novelUpdatesAsk(const QString &path, const novelupdates::Account::Form &form) {
+    Request request;
+    request.url = QUrl(kNovelUpdates + path);
+    request.ownCookies = true;
+    request.headers = {{"Accept", "text/html"},
+                       {"User-Agent", "SCANCORE (+https://scancore.onl/)"},
+                       {"Cookie", account(QStringLiteral("novelupdates")).value("cookies").toString().toUtf8()}};
+    if (!form.isEmpty()) {
+        QUrlQuery query;
+        for (const auto &[name, value] : form)
+            query.addQueryItem(name, value);
+        request.method = "POST";
+        request.body = query.toString(QUrl::FullyEncoded).toUtf8();
+        request.headers.append(std::pair<QByteArray, QByteArray>("Content-Type", "application/x-www-form-urlencoded"));
+    }
+    const auto response = Http::send(request);
+    if (!response.ok())
+        throw Error(QObject::tr("%1 is unavailable right now (%2).").arg(QStringLiteral("Novel Updates")).arg(response.status), response.status);
+    return response.body;
+}
+
+// The account signed in now, with what it was asked lately. (Under the mutex.)
+novelupdates::Account &novelUpdates(bool anew = false) {
+    static std::unique_ptr<novelupdates::Account> account;
+    if (!account || anew)
+        account = std::make_unique<novelupdates::Account>(novelUpdatesAsk);
+    return *account;
+}
+
+QVariantList novelUpdatesSearch(const QString &, const QString &title) {
+    QVariantList out;
+    for (const auto &entry : catalogue::byKey(QStringLiteral("novelupdates"))->search(QStringLiteral("novel"), title, true, {})) {
+        bool numbered = false;
+        // (Its address where the page gave no number: no use here.)
+        if (entry.id.toLongLong(&numbered); !numbered)
+            continue;
+        out.append(QVariantMap{{"id", entry.id}, {"title", entry.title}, {"titles", cleanTitles(entry.titles)}, {"cover", entry.cover}});
+    }
+    return out;
+}
+
+// A novel opened from its catalogue says which one it is.
+QVariant novelUpdatesLookup(const QJsonObject &extra, const QString &) {
+    const auto id = extra.value("catalogId").toVariant().toString();
+    bool numbered = false;
+    id.toLongLong(&numbered);
+    return numbered && extra.value("catalog").toString() == QLatin1String("novelupdates") ? QVariant(id) : QVariant();
+}
+
+void novelUpdatesPush(const QVariant &id, const QString &, int progress, int) {
+    if (account(QStringLiteral("novelupdates")).isEmpty())
+        return;
+    QMutexLocker lock(&g_novelUpdatesMutex);
+    novelUpdates().read(id.toLongLong(), progress);
+}
+
+Standings novelUpdatesProgress(const QStringList &ids, const QString &) {
+    QList<qint64> series;
+    for (const auto &id : ids)
+        series.append(id.toLongLong());
+    QMutexLocker lock(&g_novelUpdatesMutex);
+    const auto found = novelUpdates().standings(series);
+    Standings out;
+    for (auto it = found.cbegin(); it != found.cend(); ++it)
+        out.insert(QString::number(it.key()), {it.value(), 0});
+    return out;
+}
+
+// Signed in on the site inside SCANCORE: the cookies that say so are kept
+// with the account and leave those every request and extension can use.
+QVariantMap novelUpdatesSignIn() {
+    const auto key = QStringLiteral("novelupdates");
+    auto &jar = CookieJar::shared();
+    QByteArrayList kept;
+    QString name;
+    for (const auto &cookie : jar.cookiesForUrl(QUrl(kNovelUpdates + QStringLiteral("/wp-admin/")))) {
+        const bool signedIn = cookie.name().startsWith("wordpress_logged_in_");
+        if (!signedIn && !cookie.name().startsWith("wordpress_sec_"))
+            continue;
+        if (signedIn)
+            name = novelupdates::nameIn(cookie.value());
+        kept.append(cookie.toRawForm(QNetworkCookie::NameAndValueOnly));
+        jar.deleteCookie(cookie);
+    }
+    jar.save();
+    if (name.isEmpty())
+        throw Error(QStringLiteral("Sign in to Novel Updates on the page that opened first."));
+    const auto before = account(key);
+    QMutexLocker lock(&g_novelUpdatesMutex);
+    setAccount(key, {{"cookies", QString::fromUtf8(kept.join("; "))}});
+    try {
+        novelUpdates(true).signedIn();
+    } catch (const Error &e) {
+        setAccount(key, before);
+        if (e.status() != 401)
+            throw;
+        throw Error(QObject::tr("%1 did not accept that sign-in.").arg(QStringLiteral("Novel Updates")));
+    }
+    setAccount(key, {{"cookies", QString::fromUtf8(kept.join("; "))}, {"name", name}});
+    return {{"name", name}};
+}
+
 } // namespace
 
 const QList<Service> &services() {
@@ -895,6 +1014,16 @@ const QList<Service> &services() {
         {QStringLiteral("bangumi"), QStringLiteral("Bangumi"), {"comic", "novel", "anime"}, [] { return true; }, bangumiSearch, bangumiPush},
         {QStringLiteral("simkl"), QStringLiteral("Simkl"), {"anime", "show", "movie"}, [] { return !kSimklId.isEmpty(); }, simklSearch, simklPush},
         {QStringLiteral("novellist"), QStringLiteral("NovelList"), {"novel"}, [] { return true; }, novelListSearch, novelListPush},
+        {QStringLiteral("novelupdates"), QStringLiteral("Novel Updates"), {"novel"},
+         [] {
+#if defined(Q_OS_ANDROID) || defined(SCANCORE_HAVE_WEBENGINE) || defined(SCANCORE_HAVE_NATIVE_BROWSER)
+             return true;
+#else
+             // Signing in takes a browser inside SCANCORE.
+             return false;
+#endif
+         },
+         novelUpdatesSearch, novelUpdatesPush},
         {QStringLiteral("mangabaka"), QStringLiteral("MangaBaka"), {"comic", "novel"}, [] { return true; }, mangabakaSearch, mangabakaPush},
     };
     for (auto &s : list) {
@@ -902,11 +1031,14 @@ const QList<Service> &services() {
             s.lookup = simklLookup;
         else if (s.key == QLatin1String("mangabaka"))
             s.lookup = mangabakaLookup;
+        else if (s.key == QLatin1String("novelupdates"))
+            s.lookup = novelUpdatesLookup;
         s.standings = s.key == QLatin1String("kitsu")          ? kitsuProgress
                       : s.key == QLatin1String("mangaupdates") ? muProgress
                       : s.key == QLatin1String("shikimori")    ? shikimoriProgress
                       : s.key == QLatin1String("bangumi")      ? bangumiProgress
                       : s.key == QLatin1String("novellist")    ? novelListProgress
+                      : s.key == QLatin1String("novelupdates") ? novelUpdatesProgress
                       : s.key == QLatin1String("mangabaka")    ? mangabakaProgress
                                                                : nullptr;
     }
@@ -964,12 +1096,14 @@ QVariantMap tokenSignIn(const QString &key, const QString &pasted) {
         const auto response = novelListCall("GET", QStringLiteral("/users/current"));
         if (!response.ok()) {
             setAccount(key, {});
-            throw Error(QObject::tr("NovelList did not accept that sign-in."));
+            throw Error(QObject::tr("%1 did not accept that sign-in.").arg(QStringLiteral("NovelList")));
         }
         const auto name = json(response).value("username").toString();
         setAccount(key, {{"token", token}, {"name", name.isEmpty() ? QStringLiteral("NovelList") : name}});
         return {{"name", name}};
     }
+    if (key == QLatin1String("novelupdates"))
+        return novelUpdatesSignIn();
     if (key == QLatin1String("mangabaka"))
         return mangabakaSignIn(pasted);
     const auto token = pasted.trimmed();

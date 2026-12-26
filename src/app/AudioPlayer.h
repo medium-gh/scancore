@@ -17,7 +17,8 @@ struct AudioCore;
 // asynchronous; events arrive on the interface thread. A second mpv opens
 // the next song when one is to fade into the other (setFade). Songs can
 // also play on a speaker or TV (playOn): everything here, and so every
-// player and the system's controls, is then about that device.
+// player and the system's controls, is then about that device. Audiobooks
+// have a player of their own (forBooks), which nothing of music hears of.
 class AudioPlayer : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -43,6 +44,10 @@ class AudioPlayer : public QObject {
 public:
     static AudioPlayer *instance();
     static AudioPlayer *create(QQmlEngine *, QJSEngine *) { return instance(); }
+    // The one audiobooks play in, made when the first is opened (Audiobooks
+    // alone uses it): no speakers, none of the system's controls, and a file
+    // tells its chapters.
+    static AudioPlayer *forBooks();
     ~AudioPlayer() override;
 
     bool available() const;
@@ -57,6 +62,18 @@ public:
     QString error() const { return m_error; }
     double fade() const { return m_fade; }
     void setFade(double seconds);
+    // It played to its end; play() would start it over.
+    bool ended() const { return m_ended; }
+    // It has to be opened again to go on (it failed).
+    bool stale() const { return m_stale; }
+    // Opens a file of a book there, playing or not.
+    void open(const QString &url, double start, bool paused) { play({url, {}, {}, 0}, start, paused); }
+    // Tells the system's controls of the song again, if they are its to
+    // have (after something else had them).
+    void updateControls();
+    // How much of the volume it plays at, 0 to 1 (the last seconds before a
+    // sleep timer stops it).
+    void setPart(double part);
     QString device() const { return m_device; }
     QString deviceName() const { return m_deviceName; }
 
@@ -75,7 +92,7 @@ public:
     Q_INVOKABLE void setGain(double gain);
     Q_INVOKABLE void setEven(bool even);
     // How songs sound here (a speaker or TV has its own say): {speed (0.5 to
-    // 2), pitch (half tones), bands (ten, in dB: 31 Hz to 16 kHz), lessVoice,
+    // 2, a book 3), pitch (half tones), bands (ten, in dB: 31 Hz to 16 kHz), lessVoice,
     // skipSilence}. What is left out is as recorded.
     Q_INVOKABLE void setSound(const QVariantMap &sound);
     // mpv's filters for it; "" for none.
@@ -84,6 +101,9 @@ public:
     Q_INVOKABLE void pause();
     Q_INVOKABLE void toggle();
     Q_INVOKABLE void seek(double seconds);
+    // Nothing is here yet, but where the queue's song will go on is shown
+    // (and moved by seek) until Play asks for it (wanted).
+    Q_INVOKABLE void waitAt(double seconds, double duration);
     // Quiet until the next load(), which is on its way with `more` (said as
     // loading); a speaker or TV stays the one it plays on.
     Q_INVOKABLE void stop(bool more = false);
@@ -121,6 +141,8 @@ signals:
     void deviceRefused(const QString &name);
     // Play was asked for with nothing here to play: the queue's song again.
     void wanted();
+    // What the file open says of its chapters: [{title, time}] (forBooks).
+    void chaptersFound(const QVariantList &chapters);
     // The system's next and previous buttons (the queue answers them).
     void nextRequested();
     void previousRequested();
@@ -131,7 +153,7 @@ private:
         QVariantMap headers;
         double gain = 0;
     };
-    explicit AudioPlayer(QObject *parent = nullptr);
+    explicit AudioPlayer(QObject *parent = nullptr, bool books = false);
     static QString playable(const QString &url, const QVariantMap &headers);
     std::shared_ptr<AudioCore> makeCore();
     void play(const Song &song, double start, bool paused);
@@ -159,8 +181,8 @@ private:
     void countOn();
     void leaveDevice(bool goOn);
     void tellFocus();
-    void updateControls();
 
+    const bool m_books;
     std::shared_ptr<AudioCore> m_core;  // the song playing
     std::shared_ptr<AudioCore> m_other; // the next one, or the one fading out
     QString m_source;
@@ -173,6 +195,8 @@ private:
     bool m_heard = false; // a sound of it has come
     bool m_ended = false;
     bool m_stale = false; // it has to be opened again to go on
+    bool m_waited = false; // while a failure is told: it was paused before
+    bool m_shown = false;  // a place without a song (waitAt)
     double m_position = 0;
     double m_cutAt = -1; // where it ran out too early last
     double m_reported = -1;

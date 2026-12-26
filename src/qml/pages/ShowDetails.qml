@@ -72,14 +72,14 @@ Item {
 
     // The episode pressed: played as soon as where to watch it is picked.
     property int wanted: 0
-    function watch(number, episode) {
+    function watch(number, episode, ask) {
         if (number > 0) season = number
         wanted = episode || 0
         const ids = { tmdb: tmdbId, imdb: show.imdbId || "", tvdb: show.tvdbId || 0 }
         const names = [show.originalTitle].concat(movie || number <= 1 ? [] : [show.title + " Season " + number])
         watchFrom.start({ title: movie || number <= 1 ? show.title : show.title + " Season " + number,
                           titles: names.filter(Boolean), anilistId: 0, kind: movie ? "movie" : "series",
-                          season: movie ? 0 : number, externalIds: ids }, false)
+                          season: movie ? 0 : number, externalIds: ids }, false, !ask)
     }
 
     WatchFromDialog {
@@ -100,6 +100,7 @@ Item {
 
     function moreItems() {
         return [
+            { visible: watchFrom.usual(movie ? "movie" : "series") !== "", icon: "server", text: qsTr("Watch from"), run: () => watch(movie ? 0 : season, 0, true) },
             { visible: !!show.trailer, icon: "circle-play", text: qsTr("Trailer"), run: () => App.openUrl(show.trailer) },
             Router.recommendEntry({ media: "anime", title: show.title || "", cover: show.cover || "", source: "", sourceUrl: Shows.pageUrl(kind, tmdbId) }),
             { icon: "external-link", text: qsTr("Open on TMDB"), run: () => App.openUrl(Shows.pageUrl(kind, tmdbId)) },
@@ -216,7 +217,7 @@ Item {
                     picture: page.show.banner || page.show.cover || ""
                     onOpened: (ep) => page.watch(page.season, ep.number)
                     onMenuRequested: (anchor, x, y, ep) => picker.openAt(anchor, x, y, [
-                        { text: qsTr("Watch from"), icon: "server", run: () => page.watch(page.season, ep.number) }])
+                        { text: qsTr("Watch from"), icon: "server", run: () => page.watch(page.season, ep.number, true) }])
                 }
                 EmptyLine {
                     visible: !!page.seasonTask && !page.seasonTask.loading && page.episodes.length === 0

@@ -30,19 +30,21 @@ Column {
             root.track(Trackers.anilistUseToken(address))
         }
     }
-    // NovelList's sign-in is open inside SCANCORE; once it is done, its
-    // sign-in cookie carries the token.
-    property bool awaitingNovelList: false
-    // NovelList signs in inside SCANCORE (Android's web view, or the built-in
-    // browser); without one, its token is pasted.
-    readonly property bool siteSignIn: service === "novellist" && (App.platform === "android" || App.embeddedBrowser === true)
+    // The tracker's own sign-in page is open inside SCANCORE; once it is
+    // done, the site's cookies are the sign-in.
+    property bool awaitingSite: false
+    // NovelList and Novel Updates sign in inside SCANCORE (Android's web
+    // view, or the built-in browser); without one, NovelList's token is
+    // pasted, and the other is not offered.
+    readonly property bool siteSignIn: (service === "novellist" || service === "novelupdates") && (App.platform === "android" || App.embeddedBrowser === true)
+    readonly property bool siteOnly: service === "novelupdates"
     Connections {
         target: App
-        enabled: root.awaitingNovelList
+        enabled: root.awaitingSite
         function onSiteChecked(address) {
-            if (String(address) !== Trackers.tokenPage("novellist")) return
-            root.awaitingNovelList = false
-            root.track(Trackers.useToken("novellist", ""))
+            if (String(address) !== Trackers.tokenPage(root.service)) return
+            root.awaitingSite = false
+            root.track(Trackers.useToken(root.service, ""))
         }
     }
     property var task: null
@@ -51,7 +53,7 @@ Column {
     readonly property string status: expired ? qsTr("%1 signed SCANCORE out, so progress is not reaching it. Connect again.").arg(label)
         : connected ? qsTr("Connected as ") + info.name
         : auth === "password" && entering ? qsTr("Your password goes only to %1.").arg(label)
-        : siteSignIn && entering ? qsTr("Sign in to NovelList on the page that opened, then press Done there.")
+        : siteSignIn && entering ? qsTr("Sign in to %1 on the page that opened, then press Done there.").arg(label)
         : auth === "token" && entering ? qsTr("Sign in on the page that opened, then paste the token it shows.")
         : waiting && auth === "pin" ? (Trackers.pin.code ? qsTr("Enter %1 on the page that opened.").arg(Trackers.pin.code) : qsTr("Asking Simkl for a code…"))
         : waiting && auth === "oauth" ? (service === "comick" ? qsTr("Waiting for you to allow SCANCORE on the page that opened…")
@@ -97,13 +99,13 @@ Column {
             }
         }
         if (siteSignIn) {
-            awaitingNovelList = true
+            awaitingSite = true
             entering = true
             const page = Trackers.tokenPage(service)
             if (App.platform === "android") {
-                if (!App.openSiteCheck(page, qsTr("Sign in to NovelList, then press Done."), qsTr("Done"))) {
-                    awaitingNovelList = false
-                    App.openUrl(page)
+                if (!App.openSiteCheck(page, qsTr("Sign in to %1, then press Done.").arg(label), qsTr("Done"))) {
+                    awaitingSite = false
+                    if (!siteOnly) App.openUrl(page)
                 }
             } else Router.openSiteCheck(page)
             return
@@ -126,7 +128,7 @@ Column {
             onClicked: root.connect()
         }
         ScButton {
-            visible: root.siteSignIn && root.entering && !root.connected
+            visible: root.siteSignIn && !root.siteOnly && root.entering && !root.connected
             text: qsTr("Browser")
             variant: "ghost"
             onClicked: App.openUrl(Trackers.tokenPage(root.service))
@@ -143,7 +145,7 @@ Column {
     // wide windows, stacked on phones.
     Grid {
         anchors.right: parent.right
-        visible: root.entering && !root.connected
+        visible: root.entering && !root.connected && !root.siteOnly
         columns: Theme.compact ? 1 : root.auth === "password" ? 3 : 2
         horizontalItemAlignment: Grid.AlignRight
         verticalItemAlignment: Grid.AlignVCenter

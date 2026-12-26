@@ -90,12 +90,14 @@ Item {
             radius: card.corner
             source: !visible ? "" : card.shape === "still" ? card.item.wide || "" : card.item.poster || ""
             referer: card.item.referer || ""
-            title: card.item.title || ""
+            title: card.item.icon ? "" : card.item.title || ""
             pixelScale: Tv.unit
             tint: Tv.surface2
             titleSize: card.shape === "poster" ? 26 : 28
             titleMargin: 22
         }
+        // One that is no title but does something.
+        Icon { visible: !!card.item.icon; anchors.centerIn: parent; name: card.item.icon || ""; size: 48; color: Tv.textMuted }
 
         // Episode, or Done.
         Rectangle {
@@ -158,15 +160,18 @@ Item {
             }
         }
         Rectangle {
+            // (On a round one, somebody picked: below, where there is room.)
+            readonly property bool picked: !!card.item.round
             visible: card.item.watched === true
+            z: picked ? 1 : 0
             anchors.right: parent.right
-            anchors.rightMargin: 14
-            y: 14
-            width: 38
-            height: 38
-            radius: 19
-            color: Qt.rgba(12 / 255, 12 / 255, 13 / 255, 0.72)
-            Icon { anchors.centerIn: parent; name: "check"; size: 22; color: Tv.text }
+            anchors.rightMargin: picked ? 8 : 14
+            y: picked ? parent.height - height - 8 : 14
+            width: picked ? 48 : 38
+            height: width
+            radius: width / 2
+            color: picked ? Tv.text : Qt.rgba(12 / 255, 12 / 255, 13 / 255, 0.72)
+            Icon { anchors.centerIn: parent; name: "check"; size: parent.picked ? 28 : 22; color: parent.picked ? Tv.bg : Tv.text }
         }
         // New episodes or chapters.
         Rectangle {

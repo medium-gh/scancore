@@ -1,5 +1,6 @@
 #include "Platform.h"
 
+#include "SignInPages.h"
 #include "Touch.h"
 
 #ifdef Q_OS_ANDROID
@@ -204,7 +205,7 @@ void jniSiteCheckDone(JNIEnv *env, jclass, jstring jurl, jstring jcookies) {
     // Pages try again once extensions have the cookies too.
     runInBackground([url] {
         try {
-            if (url != QLatin1String("https://www.novellist.co/sign-in"))
+            if (!signInPage(url))
                 ext::ExtensionSource::shareCookies(url);
         } catch (const Error &) {
             // The extension asks again if it still needs the check.
@@ -266,6 +267,22 @@ bool registerBrowserCheck() {
 #endif
 
 } // namespace
+
+QByteArray webViewAgent() {
+#ifdef Q_OS_ANDROID
+    // (Asked of the package: the web view itself takes a moment to load.)
+    const auto package = QJniObject::callStaticObjectMethod("android/webkit/WebView", "getCurrentWebViewPackage", "()Landroid/content/pm/PackageInfo;");
+    int major = package.isValid() ? package.getObjectField<jstring>("versionName").toString().section(QLatin1Char('.'), 0, 0).toInt() : 0;
+    if (major < 60) { // a maker's own numbering
+        const auto agent = QJniObject::callStaticObjectMethod("android/webkit/WebSettings", "getDefaultUserAgent", "(Landroid/content/Context;)Ljava/lang/String;",
+                                                              QNativeInterface::QAndroidApplication::context().object());
+        major = agent.isValid() ? agent.toString().section(QStringLiteral("Chrome/"), 1).section(QLatin1Char('.'), 0, 0).toInt() : 0;
+    }
+    if (major > 0)
+        return "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/" + QByteArray::number(major) + ".0.0.0 Mobile Safari/537.36";
+#endif
+    return {};
+}
 
 void setSiteCheckDone(std::function<void(const QString &)> done) { g_siteCheckDone = std::move(done); }
 
@@ -491,7 +508,7 @@ bool openSiteCheck(const QString &url, const QString &title, const QString &done
     // and Cloudflare refused the check.
     const QUrl address(url);
     const bool signInOnly = (address.host() == QLatin1String("anilist.co") && address.path().startsWith(QLatin1String("/api/v2/oauth/"))) ||
-                            url == QLatin1String("https://www.novellist.co/sign-in");
+                            signInPage(url);
     QJniObject::callStaticMethod<void>(
         kBrowserCheckClass, "start", "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)V",
         QNativeInterface::QAndroidApplication::context().object(), QJniObject::fromString(url).object<jstring>(),

@@ -578,7 +578,7 @@ Column {
             if (form.mode === "browser" && form.busy) form.task.cancel()
             image = ""
         }
-        background: Rectangle { color: Theme.surface; radius: Theme.radiusLg }
+        background: SurfacePanel { radius: Theme.radiusLg }
         contentItem: Column {
             spacing: 12
             Text {

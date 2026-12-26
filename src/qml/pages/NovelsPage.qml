@@ -100,7 +100,7 @@ Item {
         page: "novels"
         column: idle
         editing: page.editing
-        defaults: ["recent", "continue", "trending", "popular", "top", "newest", "lightnovels", "updated", "completed", "foryou", "saved", "latest"]
+        defaults: ["recent", "continue", "audiobooks", "trending", "popular", "top", "newest", "lightnovels", "updated", "completed", "foryou", "saved", "latest"]
         groups: [["trending", "popular", "top", "newest", "lightnovels", "updated", "completed"]]
     }
     Component.onCompleted: {
@@ -148,6 +148,9 @@ Item {
     // a page out of sight (another section, under a reader or the player)
     // only notes them and reloads once it shows again.
     property bool libraryStale: false
+    // The listener's own audiobooks are looked for as the page first shows.
+    property bool booksAsked: false
+    Timer { interval: 400; running: page.visible && !page.booksAsked; onTriggered: { page.booksAsked = true; Audiobooks.refresh() } }
     onVisibleChanged: if (visible && libraryStale) { libraryStale = false; refresh.restart() }
     Connections {
         target: Library
@@ -222,9 +225,10 @@ Item {
             { text: qsTr("This device"), icon: "folder-open", checked: mode === "local", run: () => choose("local") },
             null,
             { text: qsTr("Open a book file"), icon: "file-text", run: () => bookFile.open() },
+            Audiobooks.available ? { text: qsTranslate("AudiobooksPage", "Audiobooks"), icon: "headphones", run: () => Router.openAudiobooks() } : undefined,
             { text: qsTr("Extensions"), icon: "puzzle", detail: Extensions.updateCount > 1 ? qsTr("%1 updates").arg(Extensions.updateCount)
                 : Extensions.updateCount === 1 ? qsTr("1 update") : "", run: () => Router.openExtensions() }
-        ])
+        ].filter(p => p !== undefined))
     }
     readonly property bool wtrPlace: !!App.settings.wtrBookmark && /^https:\/\/(www\.)?wtr-lab\.com\//i.test(App.settings.wtrBookmark)
     function more() {
@@ -441,6 +445,21 @@ Item {
                             shareFor: going.progressFor
                             onOpened: (it, cover) => going.opened(it, cover)
                         }
+                    }
+                }
+                PageSection {
+                    arranger: idleLayout
+                    key: "audiobooks"
+                    label: qsTranslate("AudiobooksPage", "Audiobooks")
+                    Shelf {
+                        title: qsTranslate("AudiobooksPage", "Audiobooks")
+                        actionText: title
+                        onAction: Router.openAudiobooks()
+                        items: Array.from(Audiobooks.books).slice(0, 16)
+                        coverRatio: 1
+                        subtitleFor: (it) => it.author || ""
+                        progressFor: (it) => it.state === "finished" ? 1 : it.state === "current" ? it.part : -1
+                        onOpened: (it, cover) => Router.openAudiobook(it.id)
                     }
                 }
                 PageSection {

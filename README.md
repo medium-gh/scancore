@@ -49,21 +49,21 @@ No ads, no account needed, and it works offline.
 **Read**
 
 * Comics as a strip, page by page, two pages side by side or panel by panel. Hold a page to copy, look up or translate its text.
-* Novels in your own font, spacing and theme, with highlights, notes, reading aloud and a sleep timer.
-* Your own files: CBZ, CBR, 7z, PDF, EPUB, FB2 and MOBI.
+* Novels in your own font, spacing and theme, scrolled or page by page, with highlights, notes, reading aloud and a sleep timer.
+* Your own files: CBZ, CBR, 7z, PDF, EPUB, FB2 and MOBI, and audiobooks with chapters, speed and a sleep timer.
 
 **Watch and listen**
 
 * One video player for anime, series, films and your own folders: quality, dubs, two subtitle languages, skipping of intros and fillers, picture in picture.
-* Cast to Chromecast, DLNA and Roku, or watch together with friends and a chat.
+* Cast to Chromecast, DLNA and Roku, use SCANCORE as the remote of an Android TV, or watch together with friends and a chat.
 * Music from your files, extensions or YouTube Music, with lyrics and playlists. Turn it on under *Settings → Interface*.
 
 **Keep up**
 
 * One library for everything, with lists, saved filters, a calendar of what is coming up and an Updates page.
 * Downloads for offline, and notifications for new chapters and episodes.
-* Trackers: AniList, MyAnimeList, Kitsu, MangaUpdates, Bangumi, Simkl, NovelList, MangaBaka and Comick.
-* Your own servers: Komga, Kavita, Suwayomi, Jellyfin and OPDS.
+* Trackers: AniList, MyAnimeList, Kitsu, MangaUpdates, Bangumi, Simkl, Novel Updates, NovelList, MangaBaka and Comick.
+* Your own servers: Komga, Kavita, Suwayomi, Jellyfin, Emby and OPDS.
 
 **Make it yours**
 
@@ -90,7 +90,7 @@ Every file is on the [releases page](https://github.com/medium-gh/scancore/relea
 * **Windows:** the installer or the portable zip. If SmartScreen warns about an unknown app, choose *More info*, then *Run anyway*.
 * **macOS:** Intel and Apple silicon. The app is not notarised yet, so the first time, right-click it and choose *Open*.
 * **Linux (x86_64):** make the AppImage executable (it needs FUSE 2), or install the `.flatpak` with `flatpak install --user`.
-* **iPhone and iPad:** the IPA is unsigned, so sign and sideload it yourself. Not every extension runs there.
+* **iPhone and iPad:** the IPA is unsigned, so sign and sideload it yourself. Kotlin extensions do not run there, JavaScript ones and add-ons do.
 * **Episodes as files on a computer:** install FFmpeg on your PATH and choose a folder under *Settings → Storage → Anime downloads*. Each episode becomes one MKV there.
 
 </div>

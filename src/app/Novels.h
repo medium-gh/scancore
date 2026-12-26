@@ -48,6 +48,10 @@ public:
 
     static QVariantList fetchUnits(const QString &url);
     Q_INVOKABLE sc::Task *retryChapter(const QString &chapterUrl);
+    // Where `text` stands in a book, in the chapters (their addresses) that
+    // are here: saved, read lately, or in a file on this device. {places:
+    // [{chapter, block, start, end, quote, words}], looked}, more as it goes.
+    Q_INVOKABLE sc::Task *find(const QString &seriesId, const QStringList &chapters, const QString &text);
     static QVariantMap fetchChapter(const QString &chapterUrl, bool refresh = false);
     // True when fetchChapter would answer from the cache, without the network.
     static bool hasCachedChapter(const QString &chapterUrl);

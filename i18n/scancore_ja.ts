@@ -1319,6 +1319,10 @@
             <source>Remove downloads</source>
             <translation>ダウンロードを削除</translation>
         </message>
+        <message>
+            <source>Find details</source>
+            <translation>詳細を検索</translation>
+        </message>
     </context>
     <context>
         <name>AnimePage</name>
@@ -3098,6 +3102,10 @@
             <source>Erase</source>
             <translation>消す</translation>
         </message>
+        <message>
+            <source>First page alone</source>
+            <translation>最初のページは単独</translation>
+        </message>
     </context>
     <context>
         <name>ComicsPage</name>
@@ -3586,6 +3594,10 @@
     </context>
     <context>
         <name>ConnectionsSettings</name>
+        <message>
+            <source>SCANCORE stops looking for them.</source>
+            <translation>SCANCOREはこれらを探さなくなります。</translation>
+        </message>
         <message>
             <source>Connections</source>
             <translation>連携</translation>
@@ -4929,6 +4941,10 @@
         <message>
             <source>The end of extensions/host.log.</source>
             <translation>extensions/host.log の末尾。</translation>
+        </message>
+        <message>
+            <source>Text</source>
+            <translation>本文</translation>
         </message>
     </context>
     <context>
@@ -7621,6 +7637,18 @@
             <source>Nothing by that title</source>
             <translation>そのタイトルのものはありません</translation>
         </message>
+        <message>
+            <source>Find details</source>
+            <translation>詳細を検索</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>なし</translation>
+        </message>
+        <message>
+            <source>Movie</source>
+            <translation>映画</translation>
+        </message>
     </context>
     <context>
         <name>MigrateDialog</name>
@@ -9291,6 +9319,10 @@
         <message>
             <source>Run on into the next chapter</source>
             <translation>次の章へ続けて読む</translation>
+        </message>
+        <message>
+            <source>Tap the sides to turn pages</source>
+            <translation>左右をタップしてページをめくる</translation>
         </message>
     </context>
     <context>
@@ -12353,8 +12385,8 @@
             <translation>ユーザー名とパスワードを入力してください。</translation>
         </message>
         <message>
-            <source>NovelList did not accept that sign-in.</source>
-            <translation>NovelList がそのサインインを受け付けませんでした。</translation>
+            <source>%1 did not accept that sign-in.</source>
+            <translation>%1 がそのサインインを受け付けませんでした。</translation>
         </message>
         <message>
             <source>%1 did not accept the sign-in (%2).</source>
@@ -13609,6 +13641,10 @@
         <message>
             <source>Scroll bar in the vertical strip</source>
             <translation>縦読みのスクロールバー</translation>
+        </message>
+        <message>
+            <source>Lift speech bubbles</source>
+            <translation>吹き出しを拡大</translation>
         </message>
     </context>
     <context>
@@ -15116,6 +15152,22 @@
             <source>Not interested</source>
             <translation>興味なし</translation>
         </message>
+        <message>
+            <source>Mark finished</source>
+            <translation>聴き終えたことにする</translation>
+        </message>
+        <message>
+            <source>Mark not started</source>
+            <translation>まだ聴いていないことにする</translation>
+        </message>
+        <message>
+            <source>Split into books</source>
+            <translation>別々の本に分ける</translation>
+        </message>
+        <message>
+            <source>Join into one book</source>
+            <translation>1冊にまとめる</translation>
+        </message>
     </context>
     <context>
         <name>SeriesNotes</name>
@@ -15190,6 +15242,10 @@
     </context>
     <context>
         <name>SeriesPage</name>
+        <message>
+            <source>%1 is not installed here.</source>
+            <translation>%1はここにインストールされていません。</translation>
+        </message>
         <message>
             <source>Start reading</source>
             <translation>読み始める</translation>
@@ -15644,6 +15700,10 @@
         <message>
             <source>Connected: %1 shows and films found.</source>
             <translation>接続しました：番組と映画が %1 件見つかりました。</translation>
+        </message>
+        <message>
+            <source>Your Emby shows and films.</source>
+            <translation>あなたの Emby の番組と映画。</translation>
         </message>
     </context>
     <context>
@@ -16622,8 +16682,8 @@
             <translation>ブラウザ確認: </translation>
         </message>
         <message>
-            <source>Sign in to NovelList</source>
-            <translation>NovelList にログイン</translation>
+            <source>Sign in to %1</source>
+            <translation>%1 にログイン</translation>
         </message>
         <message>
             <source>Complete any check the site shows. When its normal page appears, press Done.</source>
@@ -17641,6 +17701,10 @@
             <source>Linked folder</source>
             <translation>関連付けたフォルダー</translation>
         </message>
+        <message>
+            <source>Default source</source>
+            <translation>標準のソース</translation>
+        </message>
     </context>
     <context>
         <name>SplitPicker</name>
@@ -18640,8 +18704,8 @@
             <translation>トークンを使う</translation>
         </message>
         <message>
-            <source>Sign in to NovelList on the page that opened, then press Done there.</source>
-            <translation>開いたページでNovelListにログインし、そこで「完了」を押してください。</translation>
+            <source>Sign in to %1 on the page that opened, then press Done there.</source>
+            <translation>開いたページで%1にログインし、そこで「完了」を押してください。</translation>
         </message>
         <message>
             <source>Use sign-in</source>
@@ -18680,8 +18744,8 @@
             <translation>完了</translation>
         </message>
         <message>
-            <source>Sign in to NovelList, then press Done.</source>
-            <translation>NovelList にログインして「完了」を押してください。</translation>
+            <source>Sign in to %1, then press Done.</source>
+            <translation>%1 にログインして「完了」を押してください。</translation>
         </message>
         <message>
             <source>Browser</source>
@@ -19461,8 +19525,8 @@
             <translation>完了</translation>
         </message>
         <message>
-            <source>Sign in to NovelList, then press Done.</source>
-            <translation>NovelList にログインして「完了」を押してください。</translation>
+            <source>Sign in to %1, then press Done.</source>
+            <translation>%1 にログインして「完了」を押してください。</translation>
         </message>
         <message>
             <source>Your server</source>
@@ -24657,6 +24721,10 @@
             <source>That server is not saved.</source>
             <translation>そのサーバーは保存されていません。</translation>
         </message>
+        <message>
+            <source>This server has no secure connection. To use it anyway, start its address with http://</source>
+            <translation>このサーバーは安全な接続に対応していません。それでも使うには、アドレスを http:// で始めてください</translation>
+        </message>
     </context>
     <context>
         <name>sc::Downloads</name>
@@ -25014,6 +25082,10 @@
             <source>Story order</source>
             <translation>物語の順</translation>
         </message>
+        <message>
+            <source>Reading Order</source>
+            <translation>読む順番</translation>
+        </message>
     </context>
     <context>
         <name>PresetPicker</name>
@@ -25043,6 +25115,79 @@
         <message>
             <source>Player buttons</source>
             <translation>プレーヤーのボタン</translation>
+        </message>
+    </context>
+    <context>
+        <name>ArtistPicker</name>
+        <message>
+            <source>Pick artists</source>
+            <translation>アーティストを選ぶ</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookFind</name>
+        <message>
+            <source>Find in this book</source>
+            <translation>この本の中を検索</translation>
+        </message>
+        <message>
+            <source>%1 of %2 chapters are here</source>
+            <translation>%2章中%1章がここにあります</translation>
+        </message>
+    </context>
+    <context>
+        <name>ListPicture</name>
+        <message>
+            <source>List as a picture</source>
+            <translation>リストを画像に</translation>
+        </message>
+    </context>
+    <context>
+        <name>JumpButton</name>
+        <message>
+            <source>Forward 20 seconds</source>
+            <translation>20秒進む</translation>
+        </message>
+        <message>
+            <source>Back 20 seconds</source>
+            <translation>20秒戻る</translation>
+        </message>
+    </context>
+    <context>
+        <name>AudiobooksPage</name>
+        <message>
+            <source>Audiobooks</source>
+            <translation>オーディオブック</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Audiobooks</name>
+        <message>
+            <source>%1 could not be played.</source>
+            <translation>%1を再生できませんでした。</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvRemoteSheet</name>
+        <message>
+            <source>TV remote</source>
+            <translation>テレビのリモコン</translation>
+        </message>
+        <message>
+            <source>Enter the code shown on the TV</source>
+            <translation>テレビに表示されたコードを入力</translation>
+        </message>
+        <message>
+            <source>The TV does not answer</source>
+            <translation>テレビが応答しません</translation>
+        </message>
+        <message>
+            <source>Power</source>
+            <translation>電源</translation>
+        </message>
+        <message>
+            <source>Open on the TV</source>
+            <translation>テレビで開く</translation>
         </message>
     </context>
 </TS>

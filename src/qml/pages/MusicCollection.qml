@@ -64,7 +64,7 @@ Item {
         if (ytm) { MusicQueue.playRadio(info.radio); return }
         if (!songs.length) return
         MusicQueue.playList(songs, 0, item)
-        MusicQueue.radioFrom(songs[0], true)
+        MusicQueue.radioFrom(songs[0], true, true)
     }
     function shuffleAll() {
         if (ytm && artist && info.shuffle) { MusicQueue.playRadio(info.shuffle); return }

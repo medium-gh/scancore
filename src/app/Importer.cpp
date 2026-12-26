@@ -11,6 +11,7 @@
 #include "core/Backups.h"
 #include "core/Database.h"
 #include "core/ListOrder.h"
+#include "core/Migration.h"
 #include "core/Parallel.h"
 #include "core/Proto.h"
 #include "core/Text.h"
@@ -37,13 +38,29 @@
 
 #include <cstring>
 #include <limits>
+#include <optional>
 
 namespace sc {
 
 namespace {
 
 const QString kUnmatched = QStringLiteral("import.unmatched");
+const QString kNames = QStringLiteral("import.sourceNames");
 QMutex g_unmatchedMutex;
+// Kept as read: a page asks for the whole list again with each title it looks
+// at, and with thousands waiting the app stood still for minutes.
+std::optional<QVariantList> g_unmatched;
+
+// (Both with g_unmatchedMutex locked.)
+QVariantList waitingList() {
+    if (!g_unmatched)
+        g_unmatched = Database::pref(kUnmatched).toList();
+    return *g_unmatched;
+}
+void setWaitingList(const QVariantList &list) {
+    Database::setPref(kUnmatched, list);
+    g_unmatched = list;
+}
 
 using backups::Item;
 using backups::parseLNReader;
@@ -220,6 +237,10 @@ struct Tally {
     int progress = 0;
     QList<Item> unmatched;
     QStringList saved;
+    // Titles that came in (as addUnmatched knows them), and series that
+    // stood without a source and have moved to one now.
+    QSet<QString> found;
+    QStringList left;
     // Reader settings per series (readerSeries), applied on the main thread.
     QVariantMap reader;
 };
@@ -366,6 +387,7 @@ void storeAnime(const Item &item, Tally &outcome) {
 // Counts a series brought in, with what is applied once the import is done.
 void stored(const QVariantMap &series, const Item &item, Tally &outcome) {
     outcome.saved.append(series.value("id").toString());
+    outcome.found.insert(item.media + titleKey(item.title()));
     ++outcome.imported;
     if (!item.reader.isEmpty() && series.value("media").toString() == QLatin1String("comic"))
         outcome.reader.insert(series.value("id").toString(), item.reader);
@@ -378,13 +400,89 @@ bool sameSource(const SourcePtr &source, const QString &name) {
     return !a.isEmpty() && !b.isEmpty() && (a == b || a.startsWith(b) || b.startsWith(a));
 }
 
+// The chapters or episodes the backup lists, as its extension would.
+QVariantList listedUnits(const Item &item) {
+    const bool anime = item.media == QLatin1String("anime");
+    QVariantList units;
+    for (const auto &e : item.episodes) {
+        const auto link = ext::wrapUrl(item.extensionKey, e.url);
+        const auto name = e.name.trimmed();
+        QVariantMap unit{{"key", link}, {"url", link}};
+        if (anime) {
+            const int n = int(units.size()) + 1;
+            unit.insert("number", e.number >= 0 ? QVariant(e.number) : QVariant(n));
+            unit.insert("title", name.isEmpty() ? QStringLiteral("Episode %1").arg(n) : name);
+        } else {
+            const auto number = e.number >= 0 ? (e.number == double(qint64(e.number)) ? QString::number(qint64(e.number)) : QString::number(e.number))
+                              : item.media == QLatin1String("comic") ? comics::chapterNumberFrom(name)
+                                                                     : QString();
+            unit.insert("number", number);
+            unit.insert("title", name.isEmpty() ? QStringLiteral("Chapter %1").arg(number.isEmpty() ? QString::number(units.size() + 1) : number) : name);
+            if (!e.group.isEmpty())
+                unit.insert("scanlator", e.group);
+            if (!e.released.isEmpty())
+                unit.insert("released", e.released);
+        }
+        units.append(unit);
+    }
+    return units;
+}
+
+// Has all that brings it back without asking anybody: its address, and its
+// chapters unless none was read.
+bool isWhole(const Item &item) {
+    return !item.extensionKey.isEmpty() && !item.url.isEmpty()
+        && (item.media == QLatin1String("anime") || !item.episodes.isEmpty()
+            || (item.doneLinks.isEmpty() && item.numbers.isEmpty() && item.count == 0 && item.updatedAt == 0));
+}
+
+// Into the library as the backup has it.
+void storeWhole(const Item &item, Tally &outcome) {
+    const auto url = ext::wrapUrl(item.extensionKey, item.url);
+    const QVariantMap series{{"id", Library::idFor(item.media, item.extensionKey, url)}, {"media", item.media}, {"source", item.extensionKey},
+                             {"sourceUrl", url}, {"title", item.title()}, {"cover", item.cover},
+                             {"author", item.author}, {"description", item.description}, {"genres", item.genres}};
+    outcome.progress += store(series, item.category, listedUnits(item), item);
+    stored(series, item, outcome);
+}
+
+// Its extension is here (switched off too).
+bool isHere(const Item &item) {
+    return item.media == QLatin1String("novel") ? novels::Registry::byKey(item.extensionKey) != nullptr
+         : item.media == QLatin1String("anime") ? anime::Registry::byKey(item.extensionKey) != nullptr
+                                                : comics::Registry::byKey(item.extensionKey) != nullptr;
+}
+
+// Found on another source: the one that stood in the library without a source
+// goes over to it, with its lists, notes and what was read.
+void leaveSourceless(const Item &item, const QString &id, Tally &outcome) {
+    if (item.media == QLatin1String("anime") || item.extensionKey.isEmpty() || item.url.isEmpty() || isHere(item))
+        return;
+    const auto old = Library::idFor(item.media, item.extensionKey, ext::wrapUrl(item.extensionKey, item.url));
+    if (old == id || !Database::scalar(QStringLiteral("SELECT 1 FROM library WHERE series_id = ?"), {old}).isValid())
+        return;
+    try {
+        migration::move(old, id);
+        Trackers::moveLinks(old, id, false);
+        outcome.left.append(old);
+    } catch (const Error &) {
+        // Both stay.
+    }
+}
+
 // Sources the repositories added here offer, installed or not:
 // {"aniyomi:<id>", ...}.
 QSet<QString> offeredSources() {
     QSet<QString> out;
-    for (const auto &package : ext::Manager::available())
+    for (const auto &package : ext::Manager::available()) {
+#ifdef Q_OS_IOS
+        // Listed there, but nothing of this kind can be installed.
+        if (package.kind == ext::Kind::Mihon)
+            continue;
+#endif
         for (const auto &source : package.sources)
             out.insert(ext::kindName(package.kind) + QLatin1Char(':') + source.id);
+    }
     return out;
 }
 
@@ -415,29 +513,14 @@ bool storeFound(const Item &item, Tally &outcome, bool searchEverywhere, const Q
         return true;
     };
 
-    // Anime on their own extension, installed here (switched off too) or
-    // offered by a repository here (their page offers to install it): the
-    // episodes the backup lists, as Aniyomi restores them, without asking
-    // the site. One request each made big libraries slow, and a site that
-    // failed sent its anime to be looked for on other sources and AniList,
-    // though often only that source has them. The library's update check
+    // On their own extension, installed here (switched off too) or offered by
+    // a repository here (their page offers to install it): what the backup
+    // lists, as the app it came from restores it, without asking the site.
+    // One request each made big libraries slow, and a site that was busy or
+    // failed left its series waiting to be found. The library's update check
     // fetches what is new.
-    if (anime && !item.extensionKey.isEmpty() && !item.url.isEmpty()
-        && (anime::Registry::byKey(item.extensionKey) || offered.contains(item.extensionKey))) {
-        const auto key = item.extensionKey;
-        for (const auto &e : item.episodes) {
-            const auto link = ext::wrapUrl(key, e.url);
-            const int n = int(units.size()) + 1;
-            units.append(QVariantMap{{"key", link},
-                                     {"url", link},
-                                     {"number", e.number >= 0 ? QVariant(e.number) : QVariant(n)},
-                                     {"title", e.name.trimmed().isEmpty() ? QStringLiteral("Episode %1").arg(n) : e.name.trimmed()}});
-        }
-        const auto url = ext::wrapUrl(key, item.url);
-        series = {{"id", Library::idFor(item.media, key, url)}, {"media", item.media}, {"source", key},
-                  {"sourceUrl", url}, {"title", item.title()}, {"cover", item.cover}};
-        outcome.progress += store(series, item.category, units, item);
-        stored(series, item, outcome);
+    if (isWhole(item) && (isHere(item) || offered.contains(item.extensionKey))) {
+        storeWhole(item, outcome);
         return true;
     }
     // The same extension or plugin installed here: the backup's own
@@ -714,19 +797,44 @@ void storeAnimeOnAniList(const QList<Item> &items, Tally &outcome) {
 // Comics, novels and extension anime, a few at a time so no site gets
 // flooded; anime left over are looked up on AniList.
 void storeAll(const QList<Item> &items, Tally &outcome, bool searchEverywhere) {
-    const bool fromExtensions = std::any_of(items.begin(), items.end(), [](const Item &item) {
-        return item.media == QLatin1String("anime") && !item.extensionKey.isEmpty();
-    });
+    const bool fromExtensions = std::any_of(items.begin(), items.end(), [](const Item &item) { return !item.extensionKey.isEmpty(); });
     const auto offered = fromExtensions ? offeredSources() : QSet<QString>();
+    // Titles in the library before: {media + titleKey: ids}.
+    QHash<QString, QStringList> before;
+    if (fromExtensions)
+        for (const auto &value : Database::query(QStringLiteral("SELECT s.id, s.media, s.title FROM library l JOIN series s ON s.id = l.series_id"))) {
+            const auto row = value.toMap();
+            before[row.value("media").toString() + titleKey(row.value("title").toString())].append(row.value("id").toString());
+        }
+    // On another source already (one it was moved to, or found on).
+    const auto elsewhere = [&before](const Item &item) {
+        const auto own = Library::idFor(item.media, item.extensionKey, ext::wrapUrl(item.extensionKey, item.url));
+        bool other = false;
+        for (const auto &t : item.titles)
+            for (const auto &id : before.value(item.media + titleKey(t))) {
+                if (id == own)
+                    return false;
+                other = true;
+            }
+        return other;
+    };
     for (int i = 0; i < items.size(); i += 4) {
         if (CancelScope::cancelled())
             throw Error(QStringLiteral("Cancelled"), 499);
         QList<std::function<Tally()>> jobs;
         for (const auto &item : items.mid(i, 4))
-            jobs.append([item, searchEverywhere, &offered] {
+            jobs.append([item, searchEverywhere, &offered, &elsewhere] {
                 Tally one;
-                if (!storeFound(item, one, searchEverywhere, offered))
-                    one.unmatched.append(item);
+                if (storeFound(item, one, searchEverywhere, offered)) {
+                    leaveSourceless(item, one.saved.value(0), one);
+                    return one;
+                }
+                // Nothing here has it: in the library all the same, as the
+                // backup lists it (with no chapters, if it was made without
+                // them), until a source is found for it.
+                if (item.media != QLatin1String("anime") && !item.extensionKey.isEmpty() && !item.url.isEmpty() && !elsewhere(item))
+                    storeWhole(item, one);
+                one.unmatched.append(item);
                 return one;
             });
         for (const auto &result : parallel(jobs)) {
@@ -735,6 +843,8 @@ void storeAll(const QList<Item> &items, Tally &outcome, bool searchEverywhere) {
             outcome.imported += result.value->imported;
             outcome.progress += result.value->progress;
             outcome.saved += result.value->saved;
+            outcome.found += result.value->found;
+            outcome.left += result.value->left;
             outcome.unmatched += result.value->unmatched;
             outcome.reader.insert(result.value->reader);
         }
@@ -752,9 +862,13 @@ void storeAll(const QList<Item> &items, Tally &outcome, bool searchEverywhere) {
         storeAnimeOnAniList(anime, outcome);
 }
 
-void addUnmatched(const QList<Item> &items) {
+// Those still without a source join the list, those that came in leave it.
+void addUnmatched(const QList<Item> &items, const QSet<QString> &found = {}) {
     QMutexLocker lock(&g_unmatchedMutex);
-    auto list = Database::pref(kUnmatched).toList();
+    auto list = waitingList();
+    list.removeIf([&](const QVariant &value) {
+        return found.contains(value.toMap().value("media").toString() + titleKey(value.toMap().value("title").toString()));
+    });
     QSet<QString> known;
     for (const auto &value : list)
         known.insert(value.toMap().value("media").toString() + titleKey(value.toMap().value("title").toString()));
@@ -763,15 +877,16 @@ void addUnmatched(const QList<Item> &items) {
             list.append(toMap(item));
             known.insert(item.media + titleKey(item.title()));
         }
-    Database::setPref(kUnmatched, list);
+    setWaitingList(list);
 }
 
 QVariantMap summary(const Tally &outcome) {
-    addUnmatched(outcome.unmatched);
+    addUnmatched(outcome.unmatched, outcome.found);
     return {{"imported", outcome.imported},
             {"unmatched", outcome.unmatched.size()},
             {"progress", outcome.progress},
             {"saved", outcome.saved},
+            {"left", outcome.left},
             {"reader", outcome.reader}};
 }
 
@@ -811,7 +926,33 @@ Importer *Importer::instance() {
 
 QVariantList Importer::unmatched() const {
     QMutexLocker lock(&g_unmatchedMutex);
-    return Database::pref(kUnmatched).toList();
+    return waitingList();
+}
+
+namespace {
+QMutex g_namesMutex;
+std::optional<QVariantMap> g_names;
+
+// What the backup calls the sources its series came from, for those that are
+// not here.
+void rememberNames(const QList<Item> &items) {
+    QMutexLocker lock(&g_namesMutex);
+    const auto before = Database::pref(kNames).toMap();
+    auto names = before;
+    for (const auto &item : items)
+        if (!item.extensionKey.isEmpty() && !item.sourceName.isEmpty())
+            names.insert(item.extensionKey, item.sourceName);
+    if (names != before)
+        Database::setPref(kNames, names);
+    g_names = names;
+}
+} // namespace
+
+QString Importer::nameOf(const QString &sourceKey) {
+    QMutexLocker lock(&g_namesMutex);
+    if (!g_names)
+        g_names = Database::pref(kNames).toMap();
+    return g_names->value(sourceKey).toString();
 }
 
 Task *Importer::finish(Task *task) {
@@ -827,6 +968,8 @@ Task *Importer::finish(Task *task) {
         const auto saved = value.toMap().value("saved").toStringList();
         for (const auto &id : saved)
             emit Library::instance()->saved(id);
+        for (const auto &id : value.toMap().value("moved").toStringList())
+            emit Library::instance()->removed(id);
         if (!saved.isEmpty())
             Library::instance()->notifyChanged();
         emit changed();
@@ -840,6 +983,7 @@ Task *Importer::importLNReader(const QUrl &file) {
         if (items.isEmpty())
             throw Error(QStringLiteral("This backup has no library."));
         Tally outcome;
+        rememberNames(items);
         storeAll(items, outcome, false);
         return summary(outcome);
     }));
@@ -1029,6 +1173,7 @@ Task *Importer::importMihon(const QUrl &file, const QVariantMap &prepare) {
                     Library::instance()->setCategoryHidden(id, true);
             });
         Tally outcome;
+        rememberNames(backup.items);
         // Only the sources the backup names; the rest wait for matchAll.
         storeAll(backup.items, outcome, false);
         auto result = summary(outcome);
@@ -1430,15 +1575,33 @@ QVariant match(const QList<Item> &waiting) {
             for (const auto &item : waiting)
                 tried.insert(item.media + titleKey(item.title()));
             QVariantList left;
-            for (const auto &value : Database::pref(kUnmatched).toList())
+            for (const auto &value : waitingList())
                 if (!tried.contains(value.toMap().value("media").toString() + titleKey(value.toMap().value("title").toString())))
                     left.append(value);
             for (const auto &item : outcome.unmatched)
                 left.append(toMap(item));
-            Database::setPref(kUnmatched, left);
+            setWaitingList(left);
         }
         return QVariantMap{{"matched", outcome.imported}, {"left", outcome.unmatched.size()}, {"progress", outcome.progress},
-                           {"saved", outcome.saved}, {"downloadsLinked", outcome.imported > 0 ? linkDownloads() : 0}};
+                           {"saved", outcome.saved}, {"moved", outcome.left}, {"downloadsLinked", outcome.imported > 0 ? linkDownloads() : 0}};
+}
+
+// Titles whose own source came since (installed, or a repository offers it)
+// are where they belong in the library: nothing to find for them.
+void settleWaiting() {
+    QMutexLocker lock(&g_unmatchedMutex);
+    auto list = waitingList();
+    if (std::none_of(list.begin(), list.end(), [](const QVariant &value) { return value.toMap().contains("extension"); }))
+        return;
+    const auto offered = offeredSources();
+    const auto gone = list.removeIf([&](const QVariant &value) {
+        const auto item = fromMap(value.toMap());
+        return !item.extensionKey.isEmpty() && (offered.contains(item.extensionKey) || isHere(item))
+            && Database::scalar(QStringLiteral("SELECT 1 FROM library WHERE series_id = ?"),
+                                {Library::idFor(item.media, item.extensionKey, ext::wrapUrl(item.extensionKey, item.url))}).isValid();
+    });
+    if (gone > 0)
+        setWaitingList(list);
 }
 
 QList<Item> waitingItems(bool pickedOnly) {
@@ -1474,6 +1637,7 @@ void Importer::lookForPicked() {
         return;
     m_looking = true;
     auto *task = finish(Task::run([]() -> QVariant {
+        settleWaiting();
         const auto waiting = waitingItems(true);
         // Once for each set of sources, not on every start.
         const auto sources = waiting.isEmpty() ? QString() : bookSources();
@@ -1542,9 +1706,9 @@ QString Importer::kindOf(const QUrl &file) const {
 void Importer::forget(const QString &title) {
     {
         QMutexLocker lock(&g_unmatchedMutex);
-        auto list = Database::pref(kUnmatched).toList();
+        auto list = waitingList();
         list.removeIf([&](const QVariant &value) { return value.toMap().value("title").toString() == title; });
-        Database::setPref(kUnmatched, list);
+        setWaitingList(list);
     }
     emit changed();
 }
@@ -1552,7 +1716,7 @@ void Importer::forget(const QString &title) {
 void Importer::forgetAll() {
     {
         QMutexLocker lock(&g_unmatchedMutex);
-        Database::setPref(kUnmatched, QVariantList());
+        setWaitingList(QVariantList());
     }
     emit changed();
 }

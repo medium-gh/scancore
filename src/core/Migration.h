@@ -29,6 +29,12 @@ struct Result {
 
 Result move(const QString &fromId, const QString &toId, const Options &options = {});
 
+// The same title at another address (an own file renamed or moved): everything
+// known of it goes on under `toId`, chapter by chapter, with `from` replaced
+// by `to` in its links. `title`: its new name, "" to leave it. False, and
+// nothing changed, when `toId` was read or saved by itself already.
+bool readdress(const QString &fromId, const QString &toId, const QString &from, const QString &to, const QString &title = {});
+
 // Series moved away from (not kept): {fromId: [toId, when]}. Progress for
 // such a series from before the move is not taken back in from other
 // devices, the website's history or live sync: deleting it here is not

@@ -50,7 +50,7 @@ struct AudioCore {
 namespace {
 
 constexpr uint64_t kLineUp = 100; // the reply to lineUp()
-enum Property : uint64_t { TimePos = 1, Duration, Pause, PausedForCache, IdleActive, Quiet };
+enum Property : uint64_t { TimePos = 1, Duration, Pause, PausedForCache, IdleActive, Quiet, Chapters };
 constexpr double kHurry = 4; // how much faster a silence goes
 
 #ifdef SCANCORE_HAVE_MPV
@@ -94,10 +94,12 @@ Fetch fetchOf(const QVariantMap &headers) {
 
 } // namespace
 
-AudioPlayer::AudioPlayer(QObject *parent) : QObject(parent) {
+AudioPlayer::AudioPlayer(QObject *parent, bool books) : QObject(parent), m_books(books) {
     m_core = makeCore();
     m_fadeStep.setInterval(40);
     connect(&m_fadeStep, &QTimer::timeout, this, &AudioPlayer::fadeOn);
+    if (m_books)
+        return;
 
     // The speaker or TV, when songs play on one. It says where it is about
     // once a second: counted on in between.
@@ -157,7 +159,10 @@ std::shared_ptr<AudioCore> AudioPlayer::makeCore() {
     option("replaygain-clip", "no");
     option("replaygain", m_even ? "track" : "no");
     option("cache", "yes");
-    option("demuxer-max-bytes", "32MiB");
+    // (A book is a file of this device: nothing to keep ready.)
+    option("demuxer-max-bytes", m_books ? "4MiB" : "32MiB");
+    if (m_books)
+        option("demuxer-max-back-bytes", "1MiB");
     option("network-timeout", "30");
     // Tests: more options as "name=value;name=value".
     for (const auto &pair : qEnvironmentVariable("SCANCORE_AUDIO_OPTIONS").split(QLatin1Char(';'), Qt::SkipEmptyParts))
@@ -197,6 +202,8 @@ void AudioPlayer::showControls(const QString &title, const QString &subtitle, co
 }
 
 void AudioPlayer::updateControls() {
+    if (m_books)
+        return;
     // An episode on a TV has them now.
     if (Cast::instance()->active() && !Cast::instance()->music())
         return;
@@ -211,6 +218,9 @@ void AudioPlayer::updateControls() {
     now.duration = duration();
     now.position = position();
     now.seekable = duration() > 0;
+    // A song that waits does not take them from the book that plays.
+    if (const auto &shown = MediaControls::instance()->current(); shown.active && shown.kind == QLatin1String("audiobook") && !now.playing)
+        return;
     MediaControls::instance()->show(now);
 }
 
@@ -229,6 +239,11 @@ AudioPlayer::~AudioPlayer() {
 
 AudioPlayer *AudioPlayer::instance() {
     static auto *player = new AudioPlayer(QCoreApplication::instance());
+    return player;
+}
+
+AudioPlayer *AudioPlayer::forBooks() {
+    static auto *player = new AudioPlayer(QCoreApplication::instance(), true);
     return player;
 }
 
@@ -273,6 +288,7 @@ void AudioPlayer::begin(const Song &song, double start, bool paused) {
     m_pauseWanted = false;
     m_paused = paused;
     m_position = start;
+    m_shown = false;
     m_cutAt = -1;
     m_reported = start;
     m_duration = 0;
@@ -430,6 +446,14 @@ void AudioPlayer::applyVolume(AudioCore &core) {
 #endif
 }
 
+void AudioPlayer::setPart(double part) {
+    part = std::clamp(part, 0.0, 1.0);
+    if (qFuzzyCompare(part + 1, m_core->part + 1))
+        return;
+    m_core->part = part;
+    applyVolume(*m_core);
+}
+
 void AudioPlayer::crossOver(double seconds) {
 #ifdef SCANCORE_HAVE_MPV
     std::swap(m_core, m_other);
@@ -547,7 +571,7 @@ QString AudioPlayer::filtersFor(const QVariantMap &sound) {
 
 void AudioPlayer::setSound(const QVariantMap &sound) {
     const auto filters = filtersFor(sound);
-    const double speed = std::clamp(sound.value("speed", 1).toDouble(), 0.5, 2.0);
+    const double speed = std::clamp(sound.value("speed", 1).toDouble(), 0.5, m_books ? 3.0 : 2.0);
     const double pitch = std::pow(2.0, std::clamp(sound.value("pitch", 0).toDouble(), -12.0, 12.0) / 12);
     if (filters == m_filters && qFuzzyCompare(speed, m_speed) && qFuzzyCompare(pitch, m_pitch))
         return;
@@ -641,12 +665,24 @@ void AudioPlayer::pause() {
 
 void AudioPlayer::toggle() { m_paused ? play() : pause(); }
 
+void AudioPlayer::waitAt(double seconds, double duration) {
+    if (!m_source.isEmpty() || m_loading)
+        return;
+    m_shown = true;
+    m_duration = std::max(0.0, duration);
+    m_position = std::max(0.0, seconds);
+    emit durationChanged();
+    emit positionChanged();
+}
+
 void AudioPlayer::seek(double seconds) {
-    if (m_source.isEmpty())
+    if (m_source.isEmpty() && !m_shown)
         return;
     m_position = std::max(0.0, seconds);
     m_reported = m_position;
     emit positionChanged();
+    if (m_source.isEmpty())
+        return;
     if (!m_device.isEmpty()) {
         m_base = m_position;
         m_since.start();
@@ -684,9 +720,12 @@ void AudioPlayer::stop(bool more) {
     m_next = {};
     m_ended = false;
     m_stale = false;
+    m_shown = false;
     m_loading = more;
-    if (!more)
-        m_paused = true;
+    // The next one plays once its address is here, whatever became of the one
+    // before (its end leaves the player paused); only Pause pressed until
+    // then, or a song that failed while it was paused, keeps it waiting.
+    m_paused = !more || m_waited;
     emit sourceChanged();
     emit loadingChanged();
     emit pausedChanged();
@@ -847,8 +886,12 @@ void AudioPlayer::deviceState() {
         emit loadingChanged();
         emit pausedChanged();
         const auto name = m_deviceName;
-        if (!cast->lost())
-            return emit deviceRefused(name);
+        if (!cast->lost()) {
+            m_waited = wasQuiet;
+            emit deviceRefused(name);
+            m_waited = false;
+            return;
+        }
         // Nobody was listening: it is found again when they do.
         if (wasQuiet)
             return;
@@ -961,6 +1004,8 @@ void AudioPlayer::drain(const std::shared_ptr<AudioCore> &core) {
             // One as long as the last changes nothing to tell of: asked.
             if (current)
                 mpv_get_property_async(mpv, Duration, "duration", MPV_FORMAT_DOUBLE);
+            if (current && m_books)
+                mpv_get_property_async(mpv, Chapters, "chapter-list", MPV_FORMAT_NODE);
             break;
         case MPV_EVENT_GET_PROPERTY_REPLY:
             if (event->error < 0)
@@ -996,6 +1041,29 @@ void AudioPlayer::drain(const std::shared_ptr<AudioCore> &core) {
                 core->quietTo = to;
                 if (started || ended)
                     hurry(*core, started && !(ended && to > from));
+                break;
+            }
+            case Chapters: {
+                QVariantList found;
+                if (has && p->format == MPV_FORMAT_NODE)
+                    if (const auto *list = static_cast<mpv_node *>(p->data); list->format == MPV_FORMAT_NODE_ARRAY)
+                        for (int i = 0; i < list->u.list->num; ++i) {
+                            const auto &entry = list->u.list->values[i];
+                            if (entry.format != MPV_FORMAT_NODE_MAP)
+                                continue;
+                            QVariantMap chapter;
+                            for (int k = 0; k < entry.u.list->num; ++k) {
+                                const auto key = QByteArrayView(entry.u.list->keys[k]);
+                                const auto &value = entry.u.list->values[k];
+                                if (key == "title" && value.format == MPV_FORMAT_STRING)
+                                    chapter.insert(QStringLiteral("title"), QString::fromUtf8(value.u.string));
+                                else if (key == "time" && value.format == MPV_FORMAT_DOUBLE)
+                                    chapter.insert(QStringLiteral("time"), value.u.double_);
+                            }
+                            found.append(chapter);
+                        }
+                if (!m_source.isEmpty())
+                    emit chaptersFound(found);
                 break;
             }
             case TimePos: {
@@ -1034,7 +1102,8 @@ void AudioPlayer::drain(const std::shared_ptr<AudioCore> &core) {
                 emit durationChanged();
                 break;
             case Pause:
-                if (m_ended || m_stale || m_paused == flag)
+                // (With nothing open it only says how it starts.)
+                if (m_ended || m_stale || m_source.isEmpty() || m_paused == flag)
                     break;
                 m_paused = flag;
                 emit pausedChanged();
@@ -1070,6 +1139,7 @@ void AudioPlayer::drain(const std::shared_ptr<AudioCore> &core) {
                 break;
             }
             if (end->reason == MPV_END_FILE_REASON_ERROR) {
+                const bool waited = m_paused && !m_ended;
                 m_loading = false;
                 m_paused = true;
                 m_stale = true;
@@ -1080,7 +1150,9 @@ void AudioPlayer::drain(const std::shared_ptr<AudioCore> &core) {
                 emit loadingChanged();
                 emit pausedChanged();
                 setError(QObject::tr("This song could not be played (%1).").arg(QString::fromUtf8(mpv_error_string(end->error))));
+                m_waited = waited;
                 emit failed(m_heard);
+                m_waited = false;
             } else if (end->reason == MPV_END_FILE_REASON_EOF && !m_source.isEmpty() && !m_ended) {
                 ranOut();
             }

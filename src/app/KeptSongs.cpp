@@ -4,6 +4,7 @@
 #include "Music.h"
 #include "core/ImageCache.h"
 #include "core/Profiles.h"
+#include "core/VideoSave.h"
 
 #include <QCryptographicHash>
 #include <QDateTime>
@@ -305,11 +306,14 @@ QVariantMap KeptSongs::fetch(const QVariantMap &song, const QString &folder) {
     QVariantMap stream;
     qint64 size = 0;
     QByteArray type;
+    QString ending;
     for (int attempt = 0;; ++attempt) {
         const auto audio = song.value("audio").toString();
         stream = audio.isEmpty() ? Music::streamNow(song, attempt > 0) : QVariantMap{{"url", audio}};
         const auto url = stream.value("url").toString();
-        if (url.contains(QLatin1String(".m3u8")) || url.contains(QLatin1String("/manifest/")))
+        // Sent in parts, which its address or its first line says.
+        bool inParts = url.contains(QLatin1String(".m3u8"));
+        if (!inParts && url.contains(QLatin1String("/manifest/")))
             throw Error(QObject::tr("This song can only be streamed."));
         Headers headers;
         const auto given = stream.value("headers").toMap();
@@ -320,7 +324,7 @@ QVariantMap KeptSongs::fetch(const QVariantMap &song, const QString &folder) {
             throw Error(QObject::tr("The song couldn't be saved."));
         size = 0;
         bool refused = false;
-        for (;;) {
+        while (!inParts) {
             Request request;
             request.url = QUrl(url);
             request.headers = headers;
@@ -346,6 +350,10 @@ QVariantMap KeptSongs::fetch(const QVariantMap &song, const QString &folder) {
                 refused = true;
                 break;
             }
+            if (size == 0 && answer.body.startsWith("#EXTM3U")) {
+                inParts = true;
+                break;
+            }
             if (type.isEmpty())
                 type = answer.contentType;
             if (part.write(answer.body) != answer.body.size())
@@ -359,6 +367,18 @@ QVariantMap KeptSongs::fetch(const QVariantMap &song, const QString &folder) {
                 break;
         }
         part.close();
+        if (inParts) {
+            try {
+                const auto saved = video::saveSong(QUrl(url), headers, partPath, kMost);
+                size = saved.bytes;
+                ending = saved.ending;
+            } catch (const Error &e) {
+                QFile::remove(partPath);
+                refused = e.status() >= 400 && e.status() != 499;
+                if (!refused)
+                    throw;
+            }
+        }
         if (!refused && size > 0)
             break;
         // The link may have been an old one: once more with another.
@@ -367,7 +387,7 @@ QVariantMap KeptSongs::fetch(const QVariantMap &song, const QString &folder) {
             throw Error(QObject::tr("The song couldn't be downloaded."));
         }
     }
-    const auto file = name + QLatin1Char('.') + endingOf(type, stream.value("mime").toString());
+    const auto file = name + QLatin1Char('.') + (ending.isEmpty() ? endingOf(type, stream.value("mime").toString()) : ending);
     QFile::remove(folder + QLatin1Char('/') + file);
     if (!QFile::rename(partPath, folder + QLatin1Char('/') + file))
         throw Error(QObject::tr("The song couldn't be saved."));

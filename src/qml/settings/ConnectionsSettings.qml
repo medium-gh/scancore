@@ -85,6 +85,7 @@ SettingsPane {
                     bangumi: ["list", Theme.dark ? "#f472b6" : "#db2777", ""],
                     simkl: ["brand-simkl", Theme.dark ? "#a3a3a3" : "#262626", ""],
                     novellist: ["book-text", Theme.dark ? "#34d399" : "#047857", ""],
+                    novelupdates: ["book-text", Theme.dark ? "#60a5fa" : "#1d4ed8", ""],
                     mangabaka: ["book-open", Theme.dark ? "#f59e0b" : "#b45309", ""]
                 }[modelData.key] || (modelData.auth === "server"
                     ? ["hard-drive", Theme.textMuted, qsTr("Your server")]
@@ -404,7 +405,7 @@ SettingsPane {
     ConfirmDialog {
         id: forgetConfirm
         heading: qsTr("Forget these titles?")
-        message: "They stay wherever you imported them from; SCANCORE stops looking for them."
+        message: qsTr("SCANCORE stops looking for them.")
         confirmText: qsTr("Forget all")
         destructive: true
         onConfirmed: Importer.forgetAll()

@@ -80,7 +80,8 @@ Dialog {
         Rectangle {
             visible: dialog.text !== ""
             width: parent.width
-            height: Math.min(260, reportText.implicitHeight + 20)
+            // (A phone on its side has little height: the buttons stay in.)
+            height: Math.min(260, reportText.implicitHeight + 20, Math.max(80, (dialog.parent ? dialog.parent.height : 900) - 240))
             radius: Theme.radiusMd
             color: Theme.surface2
             Flickable {

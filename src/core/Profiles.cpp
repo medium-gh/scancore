@@ -95,6 +95,16 @@ void load(const QString &dataDir) {
     g_switched = g_state.take(QStringLiteral("switched")).toBool();
     if (g_switched)
         save();
+    // Until 4.2.0 they lay beside each profile's library.
+    const QDir others(dataDir + QStringLiteral("/profiles"));
+    for (const auto &id : others.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+        const auto old = others.filePath(id + QStringLiteral("/cookies.txt"));
+        if (!QFile::exists(old))
+            continue;
+        QDir().mkpath(dataDir + QStringLiteral("/cookies"));
+        if (!QFile::rename(old, dataDir + QStringLiteral("/cookies/") + id + QStringLiteral(".txt")))
+            QFile::remove(old);
+    }
 }
 
 QString active() {
@@ -113,7 +123,17 @@ QString ownDir(const QString &id) {
 }
 
 QString databasePath(const QString &id) { return ownDir(id) + QStringLiteral("/scancore.db"); }
-QString cookiesPath(const QString &id) { return ownDir(id) + QStringLiteral("/cookies.txt"); }
+
+// The other profiles' cookies lie together in a folder of their own: Android's
+// backup leaves it out, and its rules can only name whole folders.
+QString cookiesPath(const QString &id) {
+    QMutexLocker locker(&g_lock);
+    const auto which = id.isEmpty() ? g_active : id;
+    if (which == QLatin1String(kDefault))
+        return g_dataDir + QStringLiteral("/cookies.txt");
+    QDir().mkpath(g_dataDir + QStringLiteral("/cookies"));
+    return g_dataDir + QStringLiteral("/cookies/") + which + QStringLiteral(".txt");
+}
 
 QVariantList list() {
     QMutexLocker locker(&g_lock);
@@ -231,6 +251,7 @@ bool remove(const QString &id) {
         g_state.insert(QStringLiteral("active"), g_active);
     save();
     QDir(g_dataDir + QStringLiteral("/profiles/") + id).removeRecursively();
+    QFile::remove(g_dataDir + QStringLiteral("/cookies/") + id + QStringLiteral(".txt"));
     return true;
 }
 

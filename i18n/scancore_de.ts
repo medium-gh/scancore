@@ -1319,6 +1319,10 @@
             <source>Remove downloads</source>
             <translation>Downloads entfernen</translation>
         </message>
+        <message>
+            <source>Find details</source>
+            <translation>Details suchen</translation>
+        </message>
     </context>
     <context>
         <name>AnimePage</name>
@@ -3098,6 +3102,10 @@
             <source>Erase</source>
             <translation>Löschen</translation>
         </message>
+        <message>
+            <source>First page alone</source>
+            <translation>Erste Seite allein</translation>
+        </message>
     </context>
     <context>
         <name>ComicsPage</name>
@@ -3586,6 +3594,10 @@
     </context>
     <context>
         <name>ConnectionsSettings</name>
+        <message>
+            <source>SCANCORE stops looking for them.</source>
+            <translation>SCANCORE sucht dann nicht mehr nach ihnen.</translation>
+        </message>
         <message>
             <source>Connections</source>
             <translation>Verbindungen</translation>
@@ -4929,6 +4941,10 @@
         <message>
             <source>The end of extensions/host.log.</source>
             <translation>Das Ende von extensions/host.log.</translation>
+        </message>
+        <message>
+            <source>Text</source>
+            <translation>Text</translation>
         </message>
     </context>
     <context>
@@ -7622,6 +7638,18 @@
             <source>Nothing by that title</source>
             <translation>Nichts mit diesem Titel</translation>
         </message>
+        <message>
+            <source>Find details</source>
+            <translation>Details suchen</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Keiner</translation>
+        </message>
+        <message>
+            <source>Movie</source>
+            <translation>Film</translation>
+        </message>
     </context>
     <context>
         <name>MigrateDialog</name>
@@ -9292,6 +9320,10 @@
         <message>
             <source>Run on into the next chapter</source>
             <translation>Weiter ins nächste Kapitel</translation>
+        </message>
+        <message>
+            <source>Tap the sides to turn pages</source>
+            <translation>Zum Blättern auf die Seitenränder tippen</translation>
         </message>
     </context>
     <context>
@@ -12354,8 +12386,8 @@
             <translation>Gib deinen Benutzernamen und dein Passwort ein.</translation>
         </message>
         <message>
-            <source>NovelList did not accept that sign-in.</source>
-            <translation>NovelList hat diese Anmeldung nicht akzeptiert.</translation>
+            <source>%1 did not accept that sign-in.</source>
+            <translation>%1 hat diese Anmeldung nicht akzeptiert.</translation>
         </message>
         <message>
             <source>%1 did not accept the sign-in (%2).</source>
@@ -13610,6 +13642,10 @@
         <message>
             <source>Scroll bar in the vertical strip</source>
             <translation>Bildlaufleiste im vertikalen Streifen</translation>
+        </message>
+        <message>
+            <source>Lift speech bubbles</source>
+            <translation>Sprechblasen herausheben</translation>
         </message>
     </context>
     <context>
@@ -15117,6 +15153,22 @@
             <source>Not interested</source>
             <translation>Kein Interesse</translation>
         </message>
+        <message>
+            <source>Mark finished</source>
+            <translation>Als beendet markieren</translation>
+        </message>
+        <message>
+            <source>Mark not started</source>
+            <translation>Als nicht begonnen markieren</translation>
+        </message>
+        <message>
+            <source>Split into books</source>
+            <translation>In einzelne Bücher teilen</translation>
+        </message>
+        <message>
+            <source>Join into one book</source>
+            <translation>Zu einem Buch verbinden</translation>
+        </message>
     </context>
     <context>
         <name>SeriesNotes</name>
@@ -15191,6 +15243,10 @@
     </context>
     <context>
         <name>SeriesPage</name>
+        <message>
+            <source>%1 is not installed here.</source>
+            <translation>%1 ist hier nicht installiert.</translation>
+        </message>
         <message>
             <source>Start reading</source>
             <translation>Lesen beginnen</translation>
@@ -15645,6 +15701,10 @@
         <message>
             <source>Connected: %1 shows and films found.</source>
             <translation>Verbunden: %1 Serien und Filme gefunden.</translation>
+        </message>
+        <message>
+            <source>Your Emby shows and films.</source>
+            <translation>Deine Serien und Filme von Emby.</translation>
         </message>
     </context>
     <context>
@@ -16623,8 +16683,8 @@
             <translation>Browserprüfung für </translation>
         </message>
         <message>
-            <source>Sign in to NovelList</source>
-            <translation>Bei NovelList anmelden</translation>
+            <source>Sign in to %1</source>
+            <translation>Bei %1 anmelden</translation>
         </message>
         <message>
             <source>Complete any check the site shows. When its normal page appears, press Done.</source>
@@ -17642,6 +17702,10 @@
             <source>Linked folder</source>
             <translation>Verknüpfter Ordner</translation>
         </message>
+        <message>
+            <source>Default source</source>
+            <translation>Standardquelle</translation>
+        </message>
     </context>
     <context>
         <name>SplitPicker</name>
@@ -18641,8 +18705,8 @@
             <translation>Token verwenden</translation>
         </message>
         <message>
-            <source>Sign in to NovelList on the page that opened, then press Done there.</source>
-            <translation>Melde dich auf der geöffneten Seite bei NovelList an und tippe dort auf Fertig.</translation>
+            <source>Sign in to %1 on the page that opened, then press Done there.</source>
+            <translation>Melde dich auf der geöffneten Seite bei %1 an und tippe dort auf Fertig.</translation>
         </message>
         <message>
             <source>Use sign-in</source>
@@ -18681,8 +18745,8 @@
             <translation>Fertig</translation>
         </message>
         <message>
-            <source>Sign in to NovelList, then press Done.</source>
-            <translation>Melde dich bei NovelList an und drücke dann auf „Fertig“.</translation>
+            <source>Sign in to %1, then press Done.</source>
+            <translation>Melde dich bei %1 an und drücke dann auf „Fertig“.</translation>
         </message>
         <message>
             <source>Browser</source>
@@ -19462,8 +19526,8 @@
             <translation>Fertig</translation>
         </message>
         <message>
-            <source>Sign in to NovelList, then press Done.</source>
-            <translation>Melde dich bei NovelList an und drücke dann auf „Fertig“.</translation>
+            <source>Sign in to %1, then press Done.</source>
+            <translation>Melde dich bei %1 an und drücke dann auf „Fertig“.</translation>
         </message>
         <message>
             <source>Your server</source>
@@ -24658,6 +24722,10 @@
             <source>That server is not saved.</source>
             <translation>Dieser Server ist nicht gespeichert.</translation>
         </message>
+        <message>
+            <source>This server has no secure connection. To use it anyway, start its address with http://</source>
+            <translation>Dieser Server hat keine sichere Verbindung. Um ihn trotzdem zu nutzen, beginne seine Adresse mit http://</translation>
+        </message>
     </context>
     <context>
         <name>sc::Downloads</name>
@@ -25015,6 +25083,10 @@
             <source>Story order</source>
             <translation>Nach Handlung</translation>
         </message>
+        <message>
+            <source>Reading Order</source>
+            <translation>Lesereihenfolge</translation>
+        </message>
     </context>
     <context>
         <name>PresetPicker</name>
@@ -25044,6 +25116,79 @@
         <message>
             <source>Player buttons</source>
             <translation>Tasten im Player</translation>
+        </message>
+    </context>
+    <context>
+        <name>ArtistPicker</name>
+        <message>
+            <source>Pick artists</source>
+            <translation>Künstler auswählen</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookFind</name>
+        <message>
+            <source>Find in this book</source>
+            <translation>In diesem Buch suchen</translation>
+        </message>
+        <message>
+            <source>%1 of %2 chapters are here</source>
+            <translation>%1 von %2 Kapiteln sind hier</translation>
+        </message>
+    </context>
+    <context>
+        <name>ListPicture</name>
+        <message>
+            <source>List as a picture</source>
+            <translation>Liste als Bild</translation>
+        </message>
+    </context>
+    <context>
+        <name>JumpButton</name>
+        <message>
+            <source>Forward 20 seconds</source>
+            <translation>20 Sekunden vor</translation>
+        </message>
+        <message>
+            <source>Back 20 seconds</source>
+            <translation>20 Sekunden zurück</translation>
+        </message>
+    </context>
+    <context>
+        <name>AudiobooksPage</name>
+        <message>
+            <source>Audiobooks</source>
+            <translation>Hörbücher</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Audiobooks</name>
+        <message>
+            <source>%1 could not be played.</source>
+            <translation>%1 konnte nicht abgespielt werden.</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvRemoteSheet</name>
+        <message>
+            <source>TV remote</source>
+            <translation>TV-Fernbedienung</translation>
+        </message>
+        <message>
+            <source>Enter the code shown on the TV</source>
+            <translation>Gib den Code ein, den der Fernseher zeigt</translation>
+        </message>
+        <message>
+            <source>The TV does not answer</source>
+            <translation>Der Fernseher antwortet nicht</translation>
+        </message>
+        <message>
+            <source>Power</source>
+            <translation>Ein/Aus</translation>
+        </message>
+        <message>
+            <source>Open on the TV</source>
+            <translation>Auf dem Fernseher öffnen</translation>
         </message>
     </context>
 </TS>

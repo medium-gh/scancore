@@ -282,6 +282,12 @@ ApplicationWindow {
                 if (row && row.id) Router.openSeries(row, null)
                 return
             }
+            // A show by its AniList number, from another device's remote.
+            const show = /^scancore:\/\/anime\/(\d+)$/.exec(lower)
+            if (show) {
+                Router.openSeries({ media: "anime", anilistId: Number(show[1]) }, null)
+                return
+            }
             if (/^scancore:\/\/friends\/?$/.test(lower)) {
                 Router.openFriends()
                 return
@@ -307,7 +313,7 @@ ApplicationWindow {
         function onBrowserCheckWanted(url) { Router.openSiteCheck(url) }
         // A browser check has been left; pages waiting on it load again.
         function onSiteChecked(url) {
-            if (url === Trackers.tokenPage("novellist")) return
+            if (Trackers.signsInTo(url)) return
             shell.toast(qsTr("Browser check done for %1").arg(url.replace(/^https?:\/\//, "").replace(/\/.*$/, "")), "success")
         }
     }
@@ -321,9 +327,11 @@ ApplicationWindow {
                 return
             }
             const offer = Extensions.setupOffer()
-            const count = (offer.packages || []).length
-            if (!offer.key || count === 0 || !(offer.devices || []).length || App.settings.setupOfferToasted === offer.key) return
-            App.setSetting("setupOfferToasted", offer.key)
+            const packages = Array.from(offer.packages || []), count = packages.length
+            // Said once for each extension.
+            const told = String(App.settings.setupOfferToasted || "").split("\n")
+            if (count === 0 || !(offer.devices || []).length || packages.every(id => told.indexOf(id) >= 0)) return
+            App.setSetting("setupOfferToasted", packages.join("\n"))
             shell.toast(count === 1 ? qsTr("1 extension from your other devices is not here") : qsTr("%1 extensions from your other devices are not here").arg(count),
                         "info", { label: qsTr("Review"), run: () => Router.openExtensionSetup(Extensions.setupOffer(), "account") })
         }
@@ -854,6 +862,7 @@ ApplicationWindow {
         function closePalette() { commandPalette.close() }
 
         function openShortcuts() { shortcutsSheet.open() }
+        function openTvRemote(device, link) { tvRemote.get()?.show(device, link) }
 
         function showWelcome() {
             onboarding.active = true
@@ -960,7 +969,7 @@ ApplicationWindow {
         active: Theme.glass
         sourceComponent: MultiEffect {
             id: glassFrost
-            source: Theme.glass && GlassScene.frostUsers > 0 ? glassStage : null
+            source: Theme.glass && GlassScene.frostUsers > 0 ? GlassScene.over || glassStage : null
             layer.enabled: Theme.glass && GlassScene.frostUsers > 0
             layer.textureSize: Qt.size(Math.ceil(width * Screen.devicePixelRatio / 2), Math.ceil(height * Screen.devicePixelRatio / 2))
             autoPaddingEnabled: false
@@ -1257,11 +1266,11 @@ ApplicationWindow {
         }
     }
 
-    // The room the phone's bar takes.
+    // The room the phone's bar takes, and an audiobook above it.
     Binding {
         target: GlassScene
         property: "clearance"
-        value: window.barRoom + window.underLine
+        value: window.barRoom + window.underLine + (tabBar.visible ? shell.playerRoom : 0)
     }
 
     // Readers and the player cover the whole window.
@@ -1292,6 +1301,8 @@ ApplicationWindow {
         // Readers that set edgeToEdge draw under the system bars and pad
         // their own controls; everything else stays inside the safe area.
         readonly property bool edgeToEdge: currentItem !== null && currentItem.edgeToEdge === true
+        // (Side by side it is half the window: its panels show the window's.)
+        Binding { target: GlassScene; property: "over"; value: immersive.depth > 0 && !splitPane.active && immersive.currentItem ? immersive.currentItem.glassBackdrop || null : null }
         // The window's own root, not ApplicationWindow's content, which Qt
         // (6.9 and later) pads by the safe area: inside it a reader could not
         // reach under the status bar and was told its inset was 0, so its
@@ -1401,11 +1412,17 @@ ApplicationWindow {
         anchors.fill: parent
         z: 50
         active: App.settings.onboarded !== true
-        sourceComponent: Onboarding {
-            ground: window.background
-            pages: shellView
-            pagesReady: shell.drawn[shell.section] === true
-            onFinished: onboarding.active = false
+        // By its address: a type named here is read with the window, shown
+        // or not.
+        source: Qt.resolvedUrl("components/Onboarding.qml")
+        onLoaded: {
+            item.ground = Qt.binding(() => window.background)
+            item.pages = shellView
+            item.pagesReady = Qt.binding(() => shell.drawn[shell.section] === true)
+        }
+        Connections {
+            target: onboarding.item
+            function onFinished() { onboarding.active = false }
         }
     }
     // A source was added that has some of the titles picked in the welcome.
@@ -1418,17 +1435,17 @@ ApplicationWindow {
 
     // The song playing, over the pages (not over a reader or the player),
     // above a bottom dock; the incognito badge sits above it. Phones carry
-    // it on their floating bar instead.
+    // it on their floating bar instead (an audiobook lies above that).
     Loader {
         id: miniPlayer
         sourceComponent: MiniPlayer {}
         parent: shellView
         z: 4
-        active: MusicQueue.active && !tabBar.visible
+        active: Audiobooks.active || (MusicQueue.active && !tabBar.visible)
         visible: active && immersive.depth === 0
         width: Math.min(parent.width - 24, 560)
         anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height - height - 10 - (retroBar.visible ? retroBar.barHeight
+        y: parent.height - height - 10 - (retroBar.visible ? retroBar.barHeight : tabBar.visible ? window.barRoom
             : dock.visible && dock.side !== "top" ? parent.height - dock.y : 0)
     }
 
@@ -1535,7 +1552,8 @@ ApplicationWindow {
         id: commandPalette
         active: !window.phoneOs && !window.tvUi && shell.settled && !onboarding.active
         asynchronous: true
-        sourceComponent: CommandPalette { z: 30 }
+        source: Qt.resolvedUrl("components/CommandPalette.qml")
+        onLoaded: item.z = 30
         function ready() {
             asynchronous = false
             active = true
@@ -1550,18 +1568,22 @@ ApplicationWindow {
     LockScreen {}
 
     // Popups need an Item parent for Overlay.overlay and keyboard focus.
+    // `from`: its file, read with the first use and not with the window.
     component DeferredPanel: QtObject {
-        required property Component panel
+        property Component panel
+        property url from
+        property var values: ({})
         property var instance: null
         function get() {
-            if (!instance) instance = panel.createObject(window.contentItem)
+            if (!instance) instance = (panel || Qt.createComponent(from)).createObject(window.contentItem, values)
             return instance
         }
         function open() { get()?.open() }
     }
     DeferredPanel {
         id: shortcutsSheet
-        panel: Component { ShortcutsSheet { z: 30 } }
+        from: Qt.resolvedUrl("components/ShortcutsSheet.qml")
+        values: ({ z: 30 })
     }
 
     UpdateBanner {
@@ -1619,16 +1641,16 @@ ApplicationWindow {
     }
     DeferredPanel {
         id: repositorySheet
-        panel: Component { AddRepositoryDialog {} }
+        from: Qt.resolvedUrl("components/AddRepositoryDialog.qml")
         function start(link) { get()?.start(link) }
     }
     DeferredPanel {
         id: addOnSheet
-        panel: Component { ServerDialog {} }
+        from: Qt.resolvedUrl("components/ServerDialog.qml")
     }
     DeferredPanel {
         id: setupSheet
-        panel: Component { ExtensionSetupDialog {} }
+        from: Qt.resolvedUrl("components/ExtensionSetupDialog.qml")
         function start(offer, from) { get()?.start(offer, from) }
     }
     Loader {
@@ -1656,19 +1678,23 @@ ApplicationWindow {
     }
     DeferredPanel {
         id: socialSheets
-        panel: Component { SocialSheets {} }
+        from: Qt.resolvedUrl("components/SocialSheets.qml")
+    }
+    DeferredPanel {
+        id: tvRemote
+        from: Qt.resolvedUrl("components/TvRemoteSheet.qml")
     }
     DeferredPanel {
         id: playlistPicker
-        panel: Component { PlaylistPicker {} }
+        from: Qt.resolvedUrl("components/PlaylistPicker.qml")
     }
     DeferredPanel {
         id: soundPanel
-        panel: Component { SoundSheet {} }
+        from: Qt.resolvedUrl("components/SoundSheet.qml")
     }
     DeferredPanel {
         id: notificationsPanel
-        panel: Component { NotificationsPanel {} }
+        from: Qt.resolvedUrl("components/NotificationsPanel.qml")
     }
     Timer { interval: 1500; running: true; onTriggered: shell.settled = true }
     Timer {

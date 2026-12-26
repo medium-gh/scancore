@@ -1,5 +1,6 @@
 #include "SourceFilter.h"
 #include "App.h"
+#include "BubbleShape.h"
 #include "core/QuietSites.h"
 #include "KeepAwake.h"
 
@@ -11,6 +12,7 @@
 #include "CrashLog.h"
 #include "Library.h"
 #include "Sync.h"
+#include "SignInPages.h"
 #include "Touch.h"
 #include "Live.h"
 #include "Extensions.h"
@@ -124,6 +126,7 @@ const QVariantMap kDefaults{
     {"readerGap", 0},
     {"readerDirection", "ltr"},
     {"readerSpread", "single"},
+    {"readerFirstAlone", true},
     {"readerCrop", false},
     // true (always), "controls" (only with the reader's controls) or false.
     {"readerProgressBar", true},
@@ -142,6 +145,9 @@ const QVariantMap kDefaults{
     // ones in animeMatchSources, all when empty) or "ask".
     {"animeTrackerPlayer", "extensions"},
     {"animeMatchSources", QStringList()},
+    // The source asked first, alone, by kind (comic, novel, anime, series,
+    // movie): what it has opens without a question.
+    {"defaultSources", QVariantMap()},
     // Episodes of a source's shows are named by "anilist" (and TMDB) or as
     // the "source" has them.
     {"sourceEpisodeNames", "anilist"},
@@ -161,6 +167,8 @@ const QVariantMap kDefaults{
     {"novelIndent", false},
     {"novelMargin", 32},
     {"novelDim", 0},
+    {"novelTapPages", false},
+    {"novelVolumeKeys", false},
     {"novelCustomBg", "#1b1a17"},
     {"novelCustomText", "#e6dfd2"},
     {"novelAutoScrollSpeed", 40},
@@ -241,6 +249,7 @@ const QVariantMap kDefaults{
     // Tap zones in the vertical strip too (on touch screens).
     {"readerStripTaps", false},
     {"readerVolumeKeys", false},
+    {"readerBubbles", true},
     // The readers' settings under a name, [{id, name, media, prefs}], and
     // the one each kind of comic uses, {strip: id, paged: id} (ReadingPreset).
     {"readerPresets", QVariantList()},
@@ -256,6 +265,7 @@ const QVariantMap kDefaults{
     {"chapterThumbnails", false},
     {"localFolders", QVariantList()},
     {"videoFolders", QVariantList()},
+    {"audiobookFolders", QVariantList()},
     {"comicDownloadFolder", QString()},
     {"animeDownloadFolder", QString()},
     {"comicDownloadFormat", QStringLiteral("cbz")},
@@ -432,6 +442,9 @@ static void runStartSteps(QObject *owner, const QVariantList &script) {
     }
 }
 
+bool App::severalFingers() { return touch::fingers().several; }
+bool App::idleFinger() { return touch::fingers().idle; }
+
 App::App(QObject *parent) : QObject(parent) {
     if (const auto script = startAction().value(QStringLiteral("script")).toList(); !script.isEmpty())
         runStartScript(this, script);
@@ -441,6 +454,7 @@ App::App(QObject *parent) : QObject(parent) {
         touch::setFriction(on("reducedMotion") || on("eink") ? 0 : glide == QLatin1String("short") ? 0.022 : glide == QLatin1String("long") ? 0.010 : 0.015);
     };
     connect(this, &App::settingsChanged, this, flings);
+    touch::whenFingersChange(this, [this] { emit fingersChanged(); });
     QTimer::singleShot(0, this, flings);
     // Settings restored before the event loop runs are not changes.
     QTimer::singleShot(0, this, [this] {
@@ -489,6 +503,9 @@ App::App(QObject *parent) : QObject(parent) {
         m_libraryTimer.start(hours * 3600 * 1000);
         Library::instance()->checkUpdates(true);
     });
+#ifdef Q_OS_ANDROID
+    Http::setCheckAgent(platform::webViewAgent);
+#endif
     platform::setSiteCheckDone([this](const QString &url) { emit siteChecked(url); });
     connect(this, &App::siteChecked, this, [this](const QString &url) { answerReader(url, true); });
     setClearanceSeen([this](const QString &domain) { emit siteCleared(domain); });
@@ -1103,7 +1120,7 @@ void App::finishSiteCheck(const QString &url) {
     QPointer<App> self(this);
     runInBackground([self, url] {
         try {
-            if (url != QLatin1String("https://www.novellist.co/sign-in"))
+            if (!signInPage(url))
                 ext::ExtensionSource::shareCookies(url);
         } catch (const Error &) {
             // The extension asks again if it still needs the check.
@@ -1862,6 +1879,7 @@ void App::startBackgroundWork() {
     connect(recovery, &QTimer::timeout, this, &App::checkRecovery);
     recovery->start(3600000);
     QTimer::singleShot(60000, this, &App::checkRecovery);
+    QTimer::singleShot(25000, this, [] { Library::instance()->followOwnFiles(); });
     // New chapters reach the notification area (and the system's
     // notifications) from Library::checkUpdates itself; a new SCANCORE
     // from here.
@@ -1982,15 +2000,7 @@ Task *App::pageFile(const QString &url, const QString &referer) const {
             format = QStringLiteral("png");
         }
         const auto suffix = format == QLatin1String("jpeg") ? QStringLiteral("jpg") : format;
-        // Under the app's files, which Android's share sheet and clipboard
-        // can hand to other apps. Pages shared earlier than an hour ago go.
-        const QDir dir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/shared"));
-        dir.mkpath(QStringLiteral("."));
-        const auto now = QDateTime::currentDateTime();
-        for (const auto &old : dir.entryInfoList({QStringLiteral("page-*")}, QDir::Files))
-            if (old.lastModified().secsTo(now) > 3600)
-                QFile::remove(old.absoluteFilePath());
-        const auto path = dir.filePath(QStringLiteral("page-%1.%2").arg(now.toMSecsSinceEpoch()).arg(suffix));
+        const auto path = instance()->sharedPath(QStringLiteral("page"), suffix);
         QSaveFile file(path);
         if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.commit())
             throw Error(tr("The page could not be saved for copying."));
@@ -2030,6 +2040,35 @@ bool App::savePicture(const QVariant &image, const QUrl &target) const {
     QFile out(target.isLocalFile() ? target.toLocalFile() : target.toString());
     const auto picture = image.value<QImage>().convertToFormat(QImage::Format_RGB32);
     return !picture.isNull() && out.open(QIODevice::WriteOnly | QIODevice::Truncate) && picture.save(&out, "PNG");
+}
+
+Task *App::bubbleAt(const QVariant &picture, const QPointF &at, const QRectF &page, const QSizeF &view, double most) const {
+    return Task::run([image = picture.value<QImage>(), at, page, view, most]() -> QVariant {
+        if (image.isNull() || view.isEmpty())
+            return QVariantMap{};
+        const double k = image.width() / view.width();
+        const auto shape = bubbles::find(image, (at * k).toPoint(), QRectF(page.topLeft() * k, page.size() * k).toRect(), most);
+        if (!shape)
+            return QVariantMap{};
+        QByteArray png;
+        QBuffer buffer(&png);
+        buffer.open(QIODevice::WriteOnly);
+        shape->mask.save(&buffer, "PNG", 80);
+        const auto back = [k](const QRect &r) { return QRectF(r.x() / k, r.y() / k, r.width() / k, r.height() / k); };
+        return QVariantMap{{"box", back(shape->box)}, {"frame", back(shape->frame)},
+                           {"mask", QStringLiteral("data:image/png;base64,") + QString::fromLatin1(png.toBase64())}};
+    });
+}
+
+QString App::sharedPath(const QString &name, const QString &suffix) const {
+    const QDir dir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/shared"));
+    dir.mkpath(QStringLiteral("."));
+    const auto now = QDateTime::currentDateTime();
+    // Those shared earlier than an hour ago go.
+    for (const auto &old : dir.entryInfoList({name + QStringLiteral("-*")}, QDir::Files))
+        if (old.lastModified().secsTo(now) > 3600)
+            QFile::remove(old.absoluteFilePath());
+    return dir.filePath(QStringLiteral("%1-%2.%3").arg(name).arg(now.toMSecsSinceEpoch()).arg(suffix));
 }
 
 bool App::shareFile(const QString &path, const QString &mime, const QString &subject) const {

@@ -11,10 +11,10 @@
 namespace sc {
 
 // Brings a library in from elsewhere: a Mihon or Tachiyomi backup, an
-// AniList list, a MyAnimeList export, or a connected Comick account. Anime arrive whole (they are found
-// by their AniList id). Comics come with their chapters read when their
-// site is one SCANCORE reads, and otherwise wait in a list of titles to
-// find, which `matchAll` searches every source for.
+// AniList list, a MyAnimeList export, or a connected Comick account. Anime
+// arrive whole (they are found by their AniList id). What a backup lists comes
+// with its chapters at once, whether its source is here or not. Titles without
+// a source wait in a list, which `matchAll` searches every source for.
 class Importer : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -27,6 +27,8 @@ public:
     static Importer *create(QQmlEngine *, QJSEngine *) { return instance(); }
 
     QVariantList unmatched() const;
+    // The name a backup gave a source that is not here ("" when none did).
+    static QString nameOf(const QString &sourceKey);
 
     // Each returns {imported, unmatched, progress} (progress: chapters and
     // episodes marked read).
@@ -40,8 +42,9 @@ public:
     // from an extension installed here are restored onto it exactly (its
     // own links, chapters and episodes read or watched with when, bookmarks,
     // the ones part-way, date added, list, chapter list and reader
-    // settings, trackers), and so are anime whose extension a repository
-    // here offers; other anime are found on AniList. The
+    // settings, trackers), and so are those whose extension a repository
+    // here offers; other anime are found on AniList, other comics are in the
+    // library and wait for a source as well. The
     // backup's lists are made in its order. `prepare` first adds
     // repositories ([urls]) and installs extensions ([{kind, pkg}]), as
     // previewMihon offers them. Also returns {lists,

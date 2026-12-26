@@ -117,7 +117,7 @@ FocusScope {
         } else if (path.startsWith("tv/")) {
             url = path.slice(3)
             // Now playing is there once: opened again, it is gone back to.
-            if (url === "TvNowPlaying.qml" && stack.currentItem && stack.currentItem.nowPlaying) return
+            if ((url === "TvNowPlaying.qml" || url === "TvAudiobook.qml") && stack.currentItem && stack.currentItem.nowPlaying) return
         } else if (path === "pages/SettingsPage.qml") {
             goSection("settings")
             return
@@ -143,6 +143,22 @@ FocusScope {
     function link(title, address) { ask({ title: title, link: address }) }
     function titleMenu(card) {
         if (!card) return
+        // One of the listener's own audiobooks.
+        if (card.audiobook) {
+            const book = card.audiobook, words = (text) => qsTranslate("SeriesMenu", text)
+            ask({ kicker: qsTranslate("AudiobooksPage", "Audiobooks"), title: book.title,
+                  options: [
+                      book.state === "finished" ? null : { value: "finished", label: words("Mark finished"), icon: "check" },
+                      book.state ? { value: "", label: words("Mark not started"), icon: "rotate-ccw" } : null,
+                      book.canSplit ? { value: "split", label: words("Split into books"), icon: "layers" } : null,
+                      book.canJoin ? { value: "join", label: words("Join into one book"), icon: "book-open" } : null].filter(Boolean),
+                  onPick: (v) => {
+                      if (v === "split") Audiobooks.split(book.id)
+                      else if (v === "join") Audiobooks.join(book.id)
+                      else Audiobooks.mark(book.id, v)
+                  } })
+            return
+        }
         const item = card.entry || card.series || (card.anime ? Anime.seriesFor(card.anime) : null)
         const id = item && item.id || ""
         if (item && item.members) {
@@ -195,7 +211,7 @@ FocusScope {
                   else if (v === "save") { Music.setSaved(song, !saved); if (!saved) Router.toast(qsTr("Saved to your library"), "success") }
                   else if (v === "keep") KeptSongs.keep([song])
                   else if (v === "drop") KeptSongs.drop([song.id])
-                  else if (v === "radio") { MusicQueue.playList([song], 0); MusicQueue.radioFrom(song, true) }
+                  else if (v === "radio") { MusicQueue.playList([song], 0); MusicQueue.radioFrom(song, true, true) }
                   else if (v === "album") Router.openMusicItem({ kind: "album", title: song.album || "", cover: song.cover || "", source: ":ytm", raw: { browseId: song.albumId, kind: "album" } })
                   else if (v === "video") Router.openNowPlaying(song, true)
                   else { const a = artists[Number(v.slice(6))]; Router.openMusicItem({ kind: "artist", title: a.name, source: ":ytm", raw: { browseId: a.id, kind: "artist" } }) }
@@ -344,9 +360,11 @@ FocusScope {
     }
 
     // --------------------------------------------------------------- start
+    // The bar as the page wants it.
+    function setBar() { topBar.shown = !sectionItem || sectionItem.wantsBar !== false }
     function startApp(fromOpening) {
         phase = "app"
-        topBar.shown = true
+        setBar()
         const it = sectionItem
         // The opening already started Home as the logo moved into place.
         // Only coming from the profile picker needs a fresh entrance.
@@ -395,7 +413,7 @@ FocusScope {
     function backToApp() {
         editFromApp = false
         phase = "app"
-        topBar.shown = !sectionItem || sectionItem.wantsBar !== false
+        setBar()
         const it = page
         if (it && typeof it.shownAgain === "function") it.shownAgain()
         else Qt.callLater(focusPage)
@@ -519,11 +537,11 @@ FocusScope {
             onOpenProfile: shellSheet.show({
                 kicker: tv.activeProfile.name || qsTr("Main"),
                 title: qsTr("Profile"),
-                options: (MusicQueue.active ? [{ label: qsTr("Now playing"), value: "playing", icon: "music" }] : []).concat([{ label: qsTr("Switch profile"), value: "switch", icon: "users" },
+                options: (MusicQueue.active || Audiobooks.active ? [{ label: qsTr("Now playing"), value: "playing", icon: Audiobooks.active ? "headphones" : "music" }] : []).concat([{ label: qsTr("Switch profile"), value: "switch", icon: "users" },
                           { label: qsTr("Settings"), value: "settings", icon: "settings" },
                           { label: qsTr("Exit"), value: "exit", icon: "log-out" }]),
                 onPick: (v) => {
-                    if (v === "playing") Router.openNowPlaying()
+                    if (v === "playing") { if (Audiobooks.active) Router.openAudiobook(); else Router.openNowPlaying() }
                     else if (v === "switch") tv.showProfiles(true)
                     else if (v === "settings") { tv.goSection("settings"); tv.focusPage() }
                     else if (App.platform === "android") App.moveToBackground()
@@ -642,7 +660,7 @@ FocusScope {
                 } else {
                     const it = tv.sectionItem
                     if (it && typeof it.enterFromStart === "function") it.enterFromStart()
-                    topBar.shown = true
+                    tv.setBar()
                 }
             }
             onFinished: {

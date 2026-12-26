@@ -1,6 +1,8 @@
 // Adapted from darkshadows34391/scancore e89d887 (GPL-3.0).
 #include "core/ChapterMerge.h"
 #include "core/DiscordActivity.h"
+#include "core/NovelUpdates.h"
+#include "core/Task.h"
 #include "app/SourceFilter.h"
 #include "app/TrackerRules.h"
 #include "core/SubtitleConvert.h"
@@ -8,6 +10,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QTest>
+#include <QUrlQuery>
 
 using namespace sc;
 
@@ -32,6 +35,14 @@ private slots:
         QCOMPARE(inside(a, "assets", "small_image").toString(), "logo");
         QCOMPARE(a["buttons"].toArray().size(), 2);
         QCOMPARE(a["buttons"].toArray()[0].toObject()["url"].toString(), "https://music.youtube.com/watch?v=ZRtdQ81jPUQ");
+        // A single: its title is not said a second time.
+        for (const auto *album : {"", "idol"}) {
+            auto single = song;
+            single["album"] = album;
+            const auto card = sc::discord::activity(single, false)["assets"].toObject();
+            QVERIFY(!card.contains("large_text"));
+            QVERIFY(card.contains("large_image"));
+        }
         // Kept private: nothing of it is left, the cover and links neither.
         const auto hidden = QJsonDocument(sc::discord::activity(song, true)).toJson();
         for (const auto *word : {"Idol", "YOASOBI", "googleusercontent", "youtube"})
@@ -126,6 +137,145 @@ private slots:
         QCOMPARE(tracking::novelListStatus(QString(), {{"status", "ONGOING"}, {"chapter_count", 3125}}, 3125), QStringLiteral("IN_PROGRESS"));
         QCOMPARE(tracking::novelListStatus(QString(), {{"status", "COMPLETED"}, {"chapter_count", 100}}, 100), QStringLiteral("COMPLETED"));
         QCOMPARE(tracking::novelListStatus(QStringLiteral("COMPLETED"), {}, 5), QStringLiteral("COMPLETED"));
+    }
+
+    // Novel Updates names releases, and keeps the one read last.
+    void novelUpdatesNames() {
+        using novelupdates::placeOf;
+        const auto is = [](const char *name, int volume, double from, double to, int part = 0) {
+            const auto place = placeOf(QString::fromUtf8(name));
+            return place.volume == volume && place.from == from && place.to == to && place.part == part;
+        };
+        QVERIFY(is("c12", 0, 12, 12));
+        QVERIFY(is("v2c5", 2, 5, 5));
+        QVERIFY(is("v2 c5.5", 2, 5.5, 5.5));
+        QVERIFY(is("c100-101", 0, 100, 101));
+        QVERIFY(is("c100-c104", 0, 100, 104));
+        QVERIFY(is("c12 part2", 0, 12, 12, 2));
+        QVERIFY(is("Volume 3 Chapter 7", 3, 7, 7));
+        for (const char *name : {"prologue", "v3 afterword", "SS2", "arc 3", ""})
+            QVERIFY2(!placeOf(QString::fromUtf8(name)).valid(), name);
+    }
+    void novelUpdatesReleases() {
+        const auto html = [](const QStringList &names) {
+            QString out = QStringLiteral("<ol class='sp_chp'>");
+            // Newest first, each with the chapter's page and the release.
+            for (int i = int(names.size()); i > 0; --i)
+                out += QStringLiteral("<li class='sp_li_chp'><a href='//www.novelupdates.com/series/x/'><i></i></a>"
+                                      "<a href='//www.novelupdates.com/extnu/%1/' data-id='%1'><span title='%2'>%2</span></a></li>").arg(1000 + i).arg(names[i - 1]);
+            return (out + QStringLiteral("</ol>")).toUtf8();
+        };
+        const auto at = [](const QList<novelupdates::Release> &all, int progress) {
+            const auto found = novelupdates::releaseFor(all, progress);
+            return found ? found->name : QString();
+        };
+        const auto plain = novelupdates::releasesIn(html({"prologue", "c1", "c2", "c3 part1", "c3 part2", "c4-5", "c6"}));
+        QCOMPARE(plain.size(), 7);
+        QCOMPARE(plain[0].id, 1007);
+        QCOMPARE(at(plain, 0), QString());
+        QCOMPARE(at(plain, 2), QStringLiteral("c2"));
+        QCOMPARE(at(plain, 3), QStringLiteral("c3 part2"));
+        // (The second half of a double chapter is not read yet.)
+        QCOMPARE(at(plain, 4), QStringLiteral("c3 part2"));
+        QCOMPARE(at(plain, 5), QStringLiteral("c4-5"));
+        QCOMPARE(at(plain, 90), QStringLiteral("c6"));
+        // Volumes whose chapters run on, and ones that start anew.
+        const auto on = novelupdates::releasesIn(html({"v1c1", "v1c2", "v2c3", "v2c4"}));
+        QVERIFY(!novelupdates::restarts(on));
+        QCOMPARE(at(on, 3), QStringLiteral("v2c3"));
+        const auto anew = novelupdates::releasesIn(html({"v1c1", "v1c2", "v1c3", "v2c1", "v2c2", "v3c1"}));
+        QVERIFY(novelupdates::restarts(anew));
+        QCOMPARE(at(anew, 3), QStringLiteral("v1c3"));
+        QCOMPARE(at(anew, 5), QStringLiteral("v2c2"));
+        QCOMPARE(at(anew, 9), QStringLiteral("v3c1"));
+        // The site is behind the reader's source: nothing to tick.
+        QCOMPARE(at(novelupdates::releasesIn(html({"c500", "c501"})), 12), QString());
+        QVERIFY(novelupdates::releasesIn("0").isEmpty());
+    }
+    void novelUpdatesReadingList() {
+        // The site in small: its lists, and what was asked of it.
+        struct Site {
+            QMap<int, QMap<int, QString>> lists{{0, {{11, "c3"}}}, {1, {}}, {2, {{22, ""}}}, {5, {{55, "v2c4"}}}};
+            QMap<int, QString> names{{0, "Reading"}, {1, "Completed"}, {2, "Plan to Read"}, {5, "On Hold"}};
+            QStringList asked;
+            bool signedIn = true, deaf = false;
+            QByteArray answer(const QString &path, const novelupdates::Account::Form &form) {
+                const auto number = [&path](const char *key) {
+                    return QUrlQuery(QUrl(path).query()).queryItemValue(QLatin1String(key)).toInt();
+                };
+                asked.append(path.section('?', 0, 0) + (form.isEmpty() ? QString() : QStringLiteral(":") + form.last().second));
+                if (path.startsWith("/reading-list/")) {
+                    if (!signedIn)
+                        return "<p>You must be logged in to use this feature.</p>";
+                    QString out = QStringLiteral("<div id='cssmenu'><ul>");
+                    for (auto it = names.cbegin(); it != names.cend(); ++it)
+                        out += QStringLiteral("<li><a href='https://www.novelupdates.com/reading-list/?list=%1'>%2</a></li>").arg(it.key()).arg(it.value());
+                    out += QStringLiteral("</ul></div><table>");
+                    const auto rows = lists.value(number("list"));
+                    for (auto it = rows.cbegin(); it != rows.cend(); ++it)
+                        out += QStringLiteral("<tr class='rl_links' data-sid='%1'><td><input type='checkbox'></td><td><a href='/series/n%1/'>Novel %1</a></td>"
+                                              "<td><a href='/extnu/9/'>%2</a></td><td><a href='/extnu/10/'>c9</a></td></tr>").arg(it.key()).arg(it.value());
+                    return (out + QStringLiteral("</table>")).toUtf8();
+                }
+                if (path.startsWith("/wp-admin/")) {
+                    if (!signedIn)
+                        return "0";
+                    QString out;
+                    for (int i = 9; i > 0; --i)
+                        out += QStringLiteral("<li class='sp_li_chp'><a href='#'></a><a href='//www.novelupdates.com/extnu/%1/'>c%1</a></li>").arg(i);
+                    return out.toUtf8();
+                }
+                if (deaf)
+                    return {};
+                const int sid = number("sid");
+                if (path.startsWith("/updatelist.php")) {
+                    QString was;
+                    for (auto &rows : lists)
+                        was += rows.take(sid);
+                    lists[number("lid")].insert(sid, was);
+                } else if (path.startsWith("/readinglist_update.php")) {
+                    for (auto &rows : lists)
+                        if (rows.contains(sid))
+                            rows[sid] = QStringLiteral("c%1").arg(number("rid"));
+                    // It may send on to a page that is not for apps.
+                    throw Error(QStringLiteral("403"), 403);
+                }
+                return {};
+            }
+        } site;
+        novelupdates::Account account([&site](const QString &path, const novelupdates::Account::Form &form) { return site.answer(path, form); });
+        QVERIFY(account.signedIn());
+        // Further on: ticked where it is.
+        account.read(11, 5);
+        QCOMPARE(site.lists[0][11], QStringLiteral("c5"));
+        // Not back, and nothing is asked twice within a few minutes.
+        site.asked.clear();
+        account.read(11, 4);
+        QCOMPARE(site.lists[0][11], QStringLiteral("c5"));
+        QCOMPARE(site.asked, QStringList());
+        // Planned, or on no list: being read now. On hold stays there.
+        account.read(22, 1);
+        QVERIFY(!site.lists[2].contains(22));
+        QCOMPARE(site.lists[0][22], QStringLiteral("c1"));
+        account.read(33, 7);
+        QCOMPARE(site.lists[0][33], QStringLiteral("c7"));
+        account.read(55, 9);
+        QCOMPARE(site.lists[5][55], QStringLiteral("c9"));
+        const auto standings = account.standings({11, 22, 33, 55, 66});
+        QCOMPARE(standings, (QHash<qint64, int>{{11, 5}, {22, 1}, {33, 7}, {55, 9}}));
+        // It says so when the site did not take it.
+        site.deaf = true;
+        QVERIFY_THROWS_EXCEPTION(Error, account.read(11, 8));
+        // Signed out.
+        site.signedIn = false;
+        novelupdates::Account other([&site](const QString &path, const novelupdates::Account::Form &form) { return site.answer(path, form); });
+        try {
+            other.read(11, 9);
+            QFAIL("read though signed out");
+        } catch (const Error &e) {
+            QCOMPARE(e.status(), 401);
+        }
+        QCOMPARE(novelupdates::nameIn("Some%20Reader%7C1790000000%7Ctoken%7Chash"), QStringLiteral("Some Reader"));
     }
 
     void mergesChapterGaps() {

@@ -100,6 +100,8 @@ Popup {
             { icon: "venetian-mask", label: App.settings.incognito === true ? qsTr("Turn incognito off") : qsTr("Turn incognito on"),
               run: () => Router.setIncognito(App.settings.incognito !== true) }
         ]
+        if (TvRemote.offered)
+            commands.push({ icon: "remote", label: qsTranslate("TvRemoteSheet", "TV remote"), run: () => Router.openTvRemote() })
         if (Lock.enabled)
             commands.push({ icon: "lock", label: qsTr("Lock SCANCORE"), run: () => Lock.lockNow() })
         if (Account.signedIn && !Account.localOnly)

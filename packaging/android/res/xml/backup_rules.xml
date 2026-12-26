@@ -4,6 +4,8 @@
      updates stay on the device (sign in again on a new phone). -->
 <full-backup-content>
     <exclude domain="file" path="cookies.txt" />
+    <exclude domain="file" path="cookies/" />
+    <exclude domain="file" path="tv-remote.json" />
     <exclude domain="file" path="extensions/" />
     <exclude domain="file" path="downloads/" />
     <exclude domain="file" path="updates/" />

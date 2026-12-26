@@ -18,6 +18,7 @@
 #include "sources/local/LocalSources.h"
 #include "sources/local/LocalVideos.h"
 #include "sources/local/MihonLayout.h"
+#include "sources/local/Moved.h"
 #include "core/Task.h"
 #include "core/ThemeLook.h"
 #include "core/UpdateRules.h"
@@ -310,12 +311,24 @@ private slots:
         QCOMPARE(profiles::maturity(child), int(profiles::Kids));
         QVERIFY(profiles::databasePath(child) != profiles::databasePath());
         QVERIFY(profiles::cookiesPath(child) != profiles::cookiesPath());
+        // Cookies kept beside a profile's library move to the folder that
+        // no backup takes, and go when the profile does.
+        const auto beside = scratch.filePath("profiles/" + child + "/cookies.txt");
+        QVERIFY(QDir().mkpath(QFileInfo(beside).path()));
+        QFile was(beside);
+        QVERIFY(was.open(QIODevice::WriteOnly) && was.write("kept") == 4);
+        was.close();
+        profiles::load(scratch.path());
+        QVERIFY(!QFile::exists(beside));
+        QCOMPARE(profiles::cookiesPath(child), scratch.filePath("cookies/" + child + ".txt"));
+        QCOMPARE(QFileInfo(profiles::cookiesPath(child)).size(), 4);
         const auto pin = QString::number(QRandomGenerator::global()->bounded(1000, 10000));
         QVERIFY(profiles::setPin(child, pin));
         QVERIFY(profiles::locked(child));
         QVERIFY(!profiles::checkPin(child, QString()));
         QVERIFY(profiles::checkPin(child, pin));
         QVERIFY(profiles::remove(child));
+        QVERIFY(!QFile::exists(scratch.filePath("cookies/" + child + ".txt")));
     }
 
     void restrictedSync() {
@@ -847,6 +860,102 @@ private slots:
         QVERIFY(!migration::chapterValue(QStringLiteral("Extra 2")));
     }
 
+    void ownFilesKeepTheirPlace() {
+        QTemporaryDir dir;
+        const auto root = QFileInfo(dir.path()).canonicalFilePath();
+        const auto folders = QStringLiteral("setting.localFolders");
+        Database::setPref(folders, QVariantList{root});
+        const auto tidy = qScopeGuard([&] { Database::setPref(folders, QVariantList()); });
+        const auto write = [&](const QString &name, int bytes, int day) {
+            QDir(root).mkpath(QFileInfo(name).path());
+            QFile file(root + QLatin1Char('/') + name);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            file.write(QByteArray(bytes, 'x'));
+            file.flush();
+            QVERIFY(file.setFileTime(QDateTime(QDate(2026, 1, day), QTime(12, 0)), QFileDevice::FileModificationTime));
+        };
+        const auto url = [&](const QString &name) { return QUrl::fromLocalFile(root + QLatin1Char('/') + name).toString(); };
+        const auto id = [&](const QString &name) { return QStringLiteral("comic:local:") + url(name); };
+        const auto keep = [&](const QString &name, const QString &title, const QStringList &chapters) {
+            Database::exec(QStringLiteral("INSERT INTO series(id, media, source, source_url, title) VALUES(?, 'comic', 'local', ?, ?)"), {id(name), url(name), title});
+            Database::exec(QStringLiteral("INSERT INTO library(series_id, category, added_at, changed_at) VALUES(?, 'paused', 1, 1)"), {id(name)});
+            int n = 0;
+            for (const auto &chapter : chapters) {
+                Database::exec(QStringLiteral("INSERT INTO units(series_id, unit_key, idx, number, title, url) VALUES(?, ?, ?, ?, '', ?)"), {id(name), url(chapter), n, QString::number(n + 1), url(chapter)});
+                ++n;
+            }
+            Database::exec(QStringLiteral("INSERT INTO progress(series_id, unit_key, unit_number, unit_url, position, percent, completed, updated_at) VALUES(?, ?, '1', ?, '{\"page\":7}', 0.4, 0, 500)"),
+                           {id(name), url(chapters.last()), url(chapters.last())});
+        };
+        const auto place = [&](const QString &name, const QString &chapter) {
+            return Database::one(QStringLiteral("SELECT position, percent, updated_at FROM progress WHERE series_id = ? AND unit_key = ? AND unit_url = ?"), {id(name), url(chapter), url(chapter)});
+        };
+        const auto inLibrary = [&](const QString &name) { return Database::scalar(QStringLiteral("SELECT category FROM library WHERE series_id = ?"), {id(name)}).toString(); };
+
+        write("One.cbz", 1000, 1);
+        write("Two/Ch 1.cbz", 2001, 2);
+        write("Two/Ch 2.cbz", 2002, 2);
+        write("Three.cbz", 3000, 3);
+        write("Four.cbz", 4000, 4);
+        keep("One.cbz", "One", {"One.cbz"});
+        keep("Two", "My name for it", {"Two/Ch 1.cbz", "Two/Ch 2.cbz"});
+        keep("Three.cbz", "Three", {"Three.cbz"});
+        keep("Four.cbz", "Four", {"Four.cbz"});
+        Database::exec(QStringLiteral("INSERT INTO bookmarks(series_id, unit_key, created_at) VALUES(?, ?, 1)"), {id("Two"), url("Two/Ch 1.cbz")});
+        Database::exec(QStringLiteral("INSERT INTO series_settings(series_id, value) VALUES(?, ?)"),
+                       {id("Two"), QStringLiteral("{\"pageMarks\":[{\"page\":3,\"unitKey\":\"%1\"}]}").arg(url("Two/Ch 1.cbz"))});
+        // Nothing has moved: they are only looked at.
+        QVERIFY(local::followMoves().isEmpty());
+
+        QDir at(root);
+        QVERIFY(at.rename("One.cbz", "One, the new name #1.cbz"));
+        QVERIFY(at.rename("Two", "Zwei"));
+        // Two copies: nobody can say which it is.
+        QVERIFY(QFile::remove(root + "/Three.cbz"));
+        write("Three a.cbz", 3000, 3);
+        write("Three b.cbz", 3000, 3);
+        // Another file of the same size alone is not it.
+        QVERIFY(QFile::remove(root + "/Four.cbz"));
+        write("Fourth.cbz", 4000, 20);
+        QCOMPARE(local::followMoves().size(), 2);
+
+        const auto one = place("One, the new name #1.cbz", "One, the new name #1.cbz");
+        QCOMPARE(one.value("position").toString(), QStringLiteral("{\"page\":7}"));
+        QCOMPARE(one.value("percent").toDouble(), 0.4);
+        QCOMPARE(one.value("updated_at").toInt(), 500);
+        QCOMPARE(inLibrary("One, the new name #1.cbz"), QStringLiteral("paused"));
+        QCOMPARE(inLibrary("One.cbz"), QString());
+        QCOMPARE(Database::scalar(QStringLiteral("SELECT title FROM series WHERE id = ?"), {id("One, the new name #1.cbz")}).toString(), QStringLiteral("One, the new name #1"));
+        QVERIFY(!place("Zwei", "Zwei/Ch 2.cbz").isEmpty());
+        QCOMPARE(Database::scalar(QStringLiteral("SELECT title FROM series WHERE id = ?"), {id("Zwei")}).toString(), QStringLiteral("My name for it"));
+        QCOMPARE(Database::scalar(QStringLiteral("SELECT unit_key FROM bookmarks WHERE series_id = ?"), {id("Zwei")}).toString(), url("Zwei/Ch 1.cbz"));
+        QVERIFY(Database::scalar(QStringLiteral("SELECT value FROM series_settings WHERE series_id = ?"), {id("Zwei")}).toString().contains(url("Zwei/Ch 1.cbz")));
+        QCOMPARE(inLibrary("Three.cbz"), QStringLiteral("paused"));
+        QCOMPARE(inLibrary("Four.cbz"), QStringLiteral("paused"));
+        // One of the copies gone again: now it is clear. Into the folder of
+        // one that was read itself meanwhile nothing is carried.
+        QVERIFY(QFile::remove(root + "/Three b.cbz"));
+        QCOMPARE(local::followMoves().size(), 1);
+        QCOMPARE(inLibrary("Three a.cbz"), QStringLiteral("paused"));
+        QVERIFY(!migration::readdress(id("Four.cbz"), id("Zwei"), url("Four.cbz"), url("Zwei")));
+        QCOMPARE(inLibrary("Four.cbz"), QStringLiteral("paused"));
+
+        // The folder is away (a card that is out): nothing changes, and it is
+        // all there when it is back.
+        QVERIFY(QDir().rename(root, root + "-out"));
+        QVERIFY(local::followMoves().isEmpty());
+        QVERIFY(QDir().rename(root + "-out", root));
+        QVERIFY(local::followMoves().isEmpty());
+        QCOMPARE(inLibrary("Zwei"), QStringLiteral("paused"));
+
+        // An unknown size never fits.
+        QVERIFY(local::samePlaces({{"a", "a.cbz", false, -1, 5}}, {{"b", "b.cbz", false, -1, 5}}).isEmpty());
+        QCOMPARE(local::samePlaces({{"a", "a.cbz", false, 9, 5}}, {{"b", "b.cbz", false, 9, 6}}).size(), 1);
+        QVERIFY(local::samePlaces({{"a", "a.cbz", false, 9, 5}}, {{"b", "b.pdf", false, 9, 5}}).isEmpty());
+        for (const auto *table : {"series", "units", "progress", "library", "bookmarks", "series_settings"})
+            Database::exec(QStringLiteral("DELETE FROM %1 WHERE %2 LIKE 'comic:local:%'").arg(QLatin1String(table), QLatin1String(table) == QLatin1String("series") ? QStringLiteral("id") : QStringLiteral("series_id")));
+    }
+
     void moveCarriesProgressAndEntry() {
         const auto from = QStringLiteral("comic:old:1");
         const auto to = QStringLiteral("comic:new:1");
@@ -1124,14 +1233,20 @@ private slots:
     // Mihon's backup as Mihon writes it today: lists in its order (empty
     // ones too, Default being none), a series in two lists, date added,
     // history, a chapter part-read, chapter and reader settings, hidden
-    // groups, other trackers and the extension repositories.
+    // groups, other trackers and the extension repositories. Its chapters come
+    // newest first, as the source lists them.
     void mihonBackup() {
         const auto chapter = [](const QString &link, float number, bool read, qint64 page = 0) {
             ProtoWriter c;
             c.text(1, link);
+            c.text(2, QStringLiteral("Chapter ") + QString::number(number));
+            c.text(3, QStringLiteral("Some Group"));
             c.boolean(4, read);
             c.varint(6, quint64(page));
+            c.varint(7, 1720000000000ull);
+            c.varint(8, 1700000000000ull + quint64(number) * 86400000ull);
             c.fixed32(9, number);
+            c.varint(10, quint64(3 - number));
             return c;
         };
         const auto category = [](const QString &name, quint64 order) {
@@ -1144,10 +1259,15 @@ private slots:
         manga.varint(1, 2499283573021220255ull);
         manga.text(2, QStringLiteral("/manga/x"));
         manga.text(3, QStringLiteral("Some Manga"));
+        manga.text(4, QStringLiteral("An Artist"));
+        manga.text(5, QStringLiteral("An Author"));
+        manga.text(6, QStringLiteral("What it is about."));
+        manga.text(7, QStringLiteral("Drama"));
+        manga.text(7, QStringLiteral("Mystery"));
         manga.varint(13, 1700000000000ull);
-        manga.message(16, chapter(QStringLiteral("/c/1"), 1, true));
-        manga.message(16, chapter(QStringLiteral("/c/2"), 2, false, 7));
         manga.message(16, chapter(QStringLiteral("/c/3"), 3, false));
+        manga.message(16, chapter(QStringLiteral("/c/2"), 2, false, 7));
+        manga.message(16, chapter(QStringLiteral("/c/1"), 1, true));
         // In "Favourites" (order 3) and "Weekly" (order 2): Weekly comes first.
         manga.varint(17, 3);
         manga.varint(17, 2);
@@ -1208,6 +1328,18 @@ private slots:
         QCOMPARE(item.settings.value("hiddenScanlators").toStringList(), QStringList{QStringLiteral("Bad Group")});
         QCOMPARE(item.reader.value("readerMode").toString(), QStringLiteral("paged"));
         QCOMPARE(item.reader.value("readerDirection").toString(), QStringLiteral("rtl"));
+        // All that puts it in the library without its source: the chapters,
+        // oldest first, and what it is.
+        QCOMPARE(item.episodes.size(), 3);
+        QCOMPARE(item.episodes[0].url, QStringLiteral("/c/1"));
+        QCOMPARE(item.episodes[2].url, QStringLiteral("/c/3"));
+        QCOMPARE(item.episodes[2].name, QStringLiteral("Chapter 3"));
+        QCOMPARE(item.episodes[2].number, 3.0);
+        QCOMPARE(item.episodes[0].group, QStringLiteral("Some Group"));
+        QCOMPARE(item.episodes[0].released, QStringLiteral("2023-11-15T22:13:20Z"));
+        QCOMPARE(item.author, QStringLiteral("An Author"));
+        QCOMPARE(item.description, QStringLiteral("What it is about."));
+        QCOMPARE(item.genres, (QStringList{QStringLiteral("Drama"), QStringLiteral("Mystery")}));
     }
 
     // LNReader's zip: the novel on its plugin, chapters read by link, the
@@ -1244,6 +1376,9 @@ private slots:
         QVERIFY(plain.bookmarkLinks.contains(QStringLiteral("/chapter/c2")));
         QVERIFY(plain.parts.contains(QStringLiteral("/chapter/c2")));
         QCOMPARE(plain.readAt.value(QStringLiteral("/chapter/c1")), qint64(1791999900));
+        QCOMPARE(plain.episodes.size(), 3);
+        QCOMPARE(plain.episodes[0].url, QStringLiteral("/chapter/c1"));
+        QCOMPARE(plain.episodes[2].url, QStringLiteral("/chapter/c3"));
         const auto &weekly = backup.items[1];
         QCOMPARE(weekly.titles, (QStringList{"Weekly Series", "My Custom Title"}));
         QCOMPARE(weekly.malId, 4242);
@@ -1263,7 +1398,9 @@ private slots:
             zip.addFile(QStringLiteral("Version.json"), QByteArray("{\"version\":\"2.0.0\"}"));
             const QJsonObject novel{{"id", 5}, {"path", "novel/lord"}, {"pluginId", "royalroad"}, {"name", "Lord of Mysteries"},
                                     {"cover", "https://example.com/c.jpg"}, {"inLibrary", 1}, {"isLocal", 0},
-                                    {"chapters", QJsonArray{QJsonObject{{"path", "c/1"}, {"unread", 0}, {"chapterNumber", 1}},
+                                    {"author", "Someone"}, {"summary", "A city in fog."}, {"genres", "Fantasy, Mystery"},
+                                    {"chapters", QJsonArray{QJsonObject{{"path", "c/1"}, {"unread", 0}, {"chapterNumber", 1},
+                                                                        {"name", "Crimson"}, {"releaseTime", "2024-05-01"}},
                                                             QJsonObject{{"path", "c/2"}, {"unread", 1}, {"progress", 40}, {"bookmark", 1}},
                                                             QJsonObject{{"path", "c/3"}, {"unread", 1}}}}};
             zip.addFile(QStringLiteral("NovelAndChapters/5.json"), QJsonDocument(novel).toJson());
@@ -1285,6 +1422,12 @@ private slots:
         QCOMPARE(item.parts.keys(), QStringList{QStringLiteral("c/2")});
         QCOMPARE(item.parts.value(QStringLiteral("c/2")).percent, 0.4);
         QCOMPARE(item.bookmarkLinks, QSet<QString>{QStringLiteral("c/2")});
+        QCOMPARE(item.episodes.size(), 3);
+        QCOMPARE(item.episodes[0].name, QStringLiteral("Crimson"));
+        QCOMPARE(item.episodes[0].released, QStringLiteral("2024-05-01"));
+        QCOMPARE(item.episodes[1].number, -1.0);
+        QCOMPARE(item.author, QStringLiteral("Someone"));
+        QCOMPARE(item.genres, (QStringList{QStringLiteral("Fantasy"), QStringLiteral("Mystery")}));
         QVERIFY_THROWS_EXCEPTION(Error, backups::parseLNReader(QByteArray("not a zip")));
     }
 

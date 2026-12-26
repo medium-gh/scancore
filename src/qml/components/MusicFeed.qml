@@ -48,7 +48,7 @@ Item {
     readonly property bool cloud: !ytm && from === ":soundcloud"
     // YouTube Music in place of the sources (Settings: musicMode).
     readonly property bool ytm: App.settings.musicMode === "ytm"
-    onYtmChanged: { view = 0; if (!ytm) askAll() }
+    onYtmChanged: { view = 0; if (!ytm) askAll(); loadOwn() }
     function pick(key) { App.setSetting("musicFrom", key); view = 0 }
 
     // Music app mode: a source with a home of its own (moods as tabs,
@@ -58,7 +58,7 @@ Item {
     property var appTasks: ({})
     property var appLast: ({})
     readonly property var appOff: Array.from(App.settings.musicAppOff || [])
-    readonly property bool appOn: !ytm && !!current && current.kind === "extension" && appOff.indexOf(from) < 0
+    readonly property bool appOn: !ytm && sourceOf(from)?.kind === "extension" && appOff.indexOf(from) < 0
     readonly property var app: appOn ? appLast[from] || null : null
     readonly property var appTask: appTasks[from] || null
     readonly property bool appLoading: appOn && !!appTask && appTask.loading
@@ -81,7 +81,7 @@ Item {
         const rest = appOff.filter(k => k !== key)
         App.setSetting("musicAppOff", on ? rest : rest.concat([key]))
     }
-    onFromChanged: if (appOn && !quiet && !appTasks[from]) loadApp("")
+    onFromChanged: { if (appOn && !quiet && !appTasks[from]) loadApp(""); loadOwn() }
     onAppOnChanged: if (appOn && !quiet && !appTasks[from]) loadApp("")
 
     // A source's own views (the strip under the pills): an app's tabs.
@@ -111,6 +111,66 @@ Item {
         return quiet ? [] : Playlists.all().map(p => Object.assign(p, { kind: "playlist", source: ":own", subtitle: p.count === 1 ? qsTr("1 song") : qsTr("%1 songs").arg(p.count) }))
     }
 
+    // What was listened to says what else there is ("Because you played"),
+    // in All and at each extension. Kept: there at once, and a newer one
+    // waits for the next visit unless it comes before anything was touched.
+    // Your own songs to hear now: by those heard most and with a heart first,
+    // none from the last days, two of an artist at most, others each day.
+    property var taste: null
+    function chance(text) {
+        let h = 2166136261
+        for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619)
+        h = Math.imul(h ^ (h >>> 15), 2246822507)
+        return ((h ^ (h >>> 13)) >>> 0) / 4294967296
+    }
+    function picksOf(list, most) {
+        if (!taste) return list.slice(0, most)
+        const day = Math.floor(Date.now() / 864e5) + "|"
+        const scored = list.map(s => {
+            let near = 0
+            for (const a of (s.artists || [])) near = Math.max(near, taste.artists[a.toLowerCase()] || 0)
+            const days = taste.heard[s.id]
+            return { s: s, n: near + chance(day + s.id) * 0.8 - (days === undefined ? 0 : days < 4 ? 2 : 0.3) }
+        }).sort((a, b) => b.n - a.n)
+        const out = [], by = {}, rest = []
+        for (const x of scored) {
+            const a = (x.s.artists || [])[0] || ""
+            if (out.length >= most) break
+            if (a && by[a] >= 2) { rest.push(x.s); continue }
+            by[a] = (by[a] || 0) + 1
+            out.push(x.s)
+        }
+        return out.concat(rest.slice(0, most - out.length))
+    }
+    property bool held: false
+    property var own: []
+    property real ownAt: 0
+    property var ownTask: null
+    property string ownOf: ""
+    property real came: 0
+    function loadOwn() {
+        if (quiet) return
+        if (!held || !taste) taste = Music.taste()
+        // Not `current`: it is still the last one while `from` changes.
+        const key = ytm || !(from === "all" ? extensionsOn.length : sourceOf(from)?.kind === "extension") ? "" : from
+        const kept = key ? Music.mineKept(key) : ({})
+        if (key !== ownOf || (kept.at || 0) !== ownAt) { own = kept.shelves || []; ownAt = kept.at || 0 }
+        const asking = key === ownOf && ownTask && ownTask.loading
+        ownOf = key
+        came = Date.now()
+        if (!key || !kept.stale || asking) return
+        const t = Music.mine(key), first = !own.length
+        ownTask = t
+        const show = r => {
+            if (feed.ownTask !== t || feed.ownOf !== key || feed.held || !(first || Date.now() - feed.came < 1200)) return
+            feed.own = r.shelves || []
+            feed.ownAt = r.at || 0
+        }
+        if (first) t.progressed.connect(show)
+        t.finished.connect(show)
+    }
+    onVisibleChanged: if (visible) loadOwn()
+
     // Each extension that is on: its popular songs.
     property var popular: ({})
     readonly property var extensionsOn: live.filter(s => s.kind === "extension")
@@ -137,30 +197,35 @@ Item {
     }
     readonly property bool retrying: !!failing && !!popular[failing.key] && popular[failing.key].loading
 
-    Component.onCompleted: { if (quiet) return; loadFiles(); askAll(); if (appOn) loadApp("") }
+    Component.onCompleted: { if (quiet) return; loadFiles(); askAll(); if (appOn) loadApp(""); loadOwn() }
     onFoldersChanged: loadFiles()
     onFilesOnChanged: loadFiles()
-    onExtensionsOnChanged: askAll()
+    onExtensionsOnChanged: { askAll(); if (from === "all") loadOwn() }
 
     function tag(song) {
         const key = MusicQueue.sourceKey(song)
         return { name: MusicQueue.sourceName(song), color: colorFor(key) }
     }
-    // Quick picks: the source's songs, or a mix of every source's.
+    // Quick picks: the source's songs, or a mix of every source's: what goes
+    // with the songs played, or what is popular while nothing was.
     readonly property var quick: {
         if (from === "files") return mine
         if (from === "saved") return saved
         if (current && current.kind === "extension") return songsOf(from)
         const lists = []
-        if (live.some(s => s.key === "saved")) lists.push(saved.slice(0, 12))
-        if (filesOn) lists.push(mine.slice(0, 12))
-        for (const s of extensionsOn) lists.push(songsOf(s.key).slice(0, 8))
+        if (live.some(s => s.key === "saved")) lists.push(picksOf(saved, 12))
+        if (filesOn) lists.push(picksOf(mine, 12))
+        if (from === "all" && own.length) for (const s of own) lists.push(s.items.slice(0, 8))
+        else for (const s of extensionsOn) lists.push(songsOf(s.key).slice(0, 8))
         const out = [], seen = {}
         for (let i = 0; out.length < 24 && lists.some(l => i < l.length); i++)
             for (const l of lists)
                 if (i < l.length && !seen[l[i].id]) { seen[l[i].id] = true; out.push(l[i]) }
         return out
     }
+    // (All has the first of each in Quick picks.)
+    readonly property var ownShelves: from !== "all" ? (view === 0 ? own : [])
+        : own.map(s => Object.assign({}, s, { items: s.items.slice(8) })).filter(s => s.items.length > 3)
     readonly property string quickTitle: from === "all" ? qsTr("Quick picks") : from === "files" ? qsTr("Your songs")
         : from === "saved" ? qsTr("Saved songs") : current ? qsTr("Popular on %1").arg(current.name) : ""
     readonly property var albums: {
@@ -189,8 +254,5 @@ Item {
         MusicQueue.playList(list, Math.floor(Math.random() * list.length), of)
         Router.toast(qsTr("Shuffling %1 songs").arg(list.length))
     }
-    // "content://…/tree/primary%3AMusic" is "Music".
-    function folderName(path) {
-        return decodeURIComponent(path).replace(/[\/\\:]+$/, "").replace(/^.*[\/\\:]/, "") || path
-    }
+    function folderName(path) { return Router.folderName(path) }
 }

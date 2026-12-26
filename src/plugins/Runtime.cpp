@@ -343,6 +343,12 @@ void Pending::finish(bool success, const QJsonValue &result, const QString &mess
     done.wakeAll();
 }
 
+namespace {
+// The page a site's check kept each plugin from, by its key.
+QMutex g_refusedMutex;
+QHash<QString, QUrl> g_refused;
+} // namespace
+
 // ---------------------------------------------------------------- Native
 Native::Native(Engine *engine) : QObject(engine), m_engine(engine) {}
 
@@ -405,13 +411,24 @@ int Native::fetch(const QString &url, const QString &method, const QVariantMap &
     if (method == QLatin1String("GET") && (path.endsWith(".epub") || path.endsWith("/reader-epub")))
         request.maxBytes = 48LL * 1024 * 1024;
     QByteArray contentType;
+    // A pass is only good for the browser it was given to, whatever browser
+    // the plugin says it is.
+    const bool passed = Http::passedCheck(request.url);
+    bool named = false;
     for (auto it = headers.begin(); it != headers.end(); ++it) {
         if (it.key() == QLatin1String("content-type")) {
             contentType = it.value().toString().toUtf8();
             continue;
         }
+        if (it.key().compare(QLatin1String("user-agent"), Qt::CaseInsensitive) == 0) {
+            if (passed)
+                continue;
+            named = true;
+        }
         request.headers.append({it.key().toUtf8(), it.value().toString().toUtf8()});
     }
+    if (!named)
+        request.headers.append({"User-Agent", Http::checkAgent()});
     if (kind == QLatin1String("form")) {
         // The browser picks the multipart boundary; a plugin's own
         // content type for a form would lack it.
@@ -471,7 +488,7 @@ int Native::fetch(const QString &url, const QString &method, const QVariantMap &
     }
     m_encodings.insert(id, encoding);
     // Waiting for the site holds a pool thread, not the plugin thread.
-    fanoutPool().start([request, cancel, deliver, id = m_engine->plugin().id] {
+    fanoutPool().start([request, cancel, deliver, id = m_engine->plugin().id, key = m_engine->plugin().key] {
         CancelScope scope(cancel);
         // Development: SCANCORE_PLUGIN_TRACE=1 logs every plugin request.
         static const bool trace = qEnvironmentVariableIsSet("SCANCORE_PLUGIN_TRACE");
@@ -482,6 +499,10 @@ int Native::fetch(const QString &url, const QString &method, const QVariantMap &
             if (trace)
                 qInfo().noquote() << "plugin" << id << request.method << request.url.toString() << "->" << response.status
                                   << response.body.size() << "bytes" << timer.elapsed() << "ms";
+            if (response.isChallenge()) {
+                QMutexLocker lock(&g_refusedMutex);
+                g_refused.insert(key, response.finalUrl);
+            }
             deliver(response, {});
         } catch (const Error &e) {
             if (trace)
@@ -781,6 +802,11 @@ QJsonValue Runtime::call(const PluginRef &plugin, const QString &method, const Q
     if (!pending->ok)
         throw Error(pending->error.isEmpty() ? QObject::tr("The plugin failed.") : pending->error, pending->status);
     return pending->value;
+}
+
+QUrl Runtime::takeRefused(const QString &key) {
+    QMutexLocker lock(&g_refusedMutex);
+    return g_refused.take(key);
 }
 
 QJsonObject Runtime::info(const PluginRef &plugin) {

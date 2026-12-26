@@ -1319,6 +1319,10 @@
             <source>Remove downloads</source>
             <translation>Xóa các bản tải</translation>
         </message>
+        <message>
+            <source>Find details</source>
+            <translation>Tìm chi tiết</translation>
+        </message>
     </context>
     <context>
         <name>AnimePage</name>
@@ -3098,6 +3102,10 @@
             <source>Erase</source>
             <translation>Xoá</translation>
         </message>
+        <message>
+            <source>First page alone</source>
+            <translation>Trang đầu đứng riêng</translation>
+        </message>
     </context>
     <context>
         <name>ComicsPage</name>
@@ -3586,6 +3594,10 @@
     </context>
     <context>
         <name>ConnectionsSettings</name>
+        <message>
+            <source>SCANCORE stops looking for them.</source>
+            <translation>SCANCORE sẽ ngừng tìm chúng.</translation>
+        </message>
         <message>
             <source>Connections</source>
             <translation>Kết nối</translation>
@@ -4929,6 +4941,10 @@
         <message>
             <source>The end of extensions/host.log.</source>
             <translation>Phần cuối của extensions/host.log.</translation>
+        </message>
+        <message>
+            <source>Text</source>
+            <translation>Văn bản</translation>
         </message>
     </context>
     <context>
@@ -7621,6 +7637,18 @@
             <source>Nothing by that title</source>
             <translation>Không có gì với tên đó</translation>
         </message>
+        <message>
+            <source>Find details</source>
+            <translation>Tìm chi tiết</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Không có</translation>
+        </message>
+        <message>
+            <source>Movie</source>
+            <translation>Phim</translation>
+        </message>
     </context>
     <context>
         <name>MigrateDialog</name>
@@ -9291,6 +9319,10 @@
         <message>
             <source>Run on into the next chapter</source>
             <translation>Đọc liền sang chương sau</translation>
+        </message>
+        <message>
+            <source>Tap the sides to turn pages</source>
+            <translation>Chạm hai bên để lật trang</translation>
         </message>
     </context>
     <context>
@@ -12353,8 +12385,8 @@
             <translation>Nhập tên người dùng và mật khẩu của bạn.</translation>
         </message>
         <message>
-            <source>NovelList did not accept that sign-in.</source>
-            <translation>NovelList không chấp nhận thông tin đăng nhập đó.</translation>
+            <source>%1 did not accept that sign-in.</source>
+            <translation>%1 không chấp nhận thông tin đăng nhập đó.</translation>
         </message>
         <message>
             <source>%1 did not accept the sign-in (%2).</source>
@@ -13609,6 +13641,10 @@
         <message>
             <source>Scroll bar in the vertical strip</source>
             <translation>Thanh cuộn ở chế độ cuộn dọc</translation>
+        </message>
+        <message>
+            <source>Lift speech bubbles</source>
+            <translation>Phóng to bong bóng thoại</translation>
         </message>
     </context>
     <context>
@@ -15116,6 +15152,22 @@
             <source>Not interested</source>
             <translation>Không quan tâm</translation>
         </message>
+        <message>
+            <source>Mark finished</source>
+            <translation>Đánh dấu đã nghe xong</translation>
+        </message>
+        <message>
+            <source>Mark not started</source>
+            <translation>Đánh dấu chưa bắt đầu</translation>
+        </message>
+        <message>
+            <source>Split into books</source>
+            <translation>Tách thành nhiều sách</translation>
+        </message>
+        <message>
+            <source>Join into one book</source>
+            <translation>Gộp thành một sách</translation>
+        </message>
     </context>
     <context>
         <name>SeriesNotes</name>
@@ -15190,6 +15242,10 @@
     </context>
     <context>
         <name>SeriesPage</name>
+        <message>
+            <source>%1 is not installed here.</source>
+            <translation>%1 chưa được cài ở đây.</translation>
+        </message>
         <message>
             <source>Start reading</source>
             <translation>Bắt đầu đọc</translation>
@@ -15644,6 +15700,10 @@
         <message>
             <source>Connected: %1 shows and films found.</source>
             <translation>Đã kết nối: tìm thấy %1 chương trình và phim.</translation>
+        </message>
+        <message>
+            <source>Your Emby shows and films.</source>
+            <translation>Phim bộ và phim lẻ Emby của bạn.</translation>
         </message>
     </context>
     <context>
@@ -16622,8 +16682,8 @@
             <translation>Kiểm tra trình duyệt cho </translation>
         </message>
         <message>
-            <source>Sign in to NovelList</source>
-            <translation>Đăng nhập NovelList</translation>
+            <source>Sign in to %1</source>
+            <translation>Đăng nhập %1</translation>
         </message>
         <message>
             <source>Complete any check the site shows. When its normal page appears, press Done.</source>
@@ -17641,6 +17701,10 @@
             <source>Linked folder</source>
             <translation>Thư mục đã liên kết</translation>
         </message>
+        <message>
+            <source>Default source</source>
+            <translation>Nguồn mặc định</translation>
+        </message>
     </context>
     <context>
         <name>SplitPicker</name>
@@ -18640,8 +18704,8 @@
             <translation>Dùng token</translation>
         </message>
         <message>
-            <source>Sign in to NovelList on the page that opened, then press Done there.</source>
-            <translation>Đăng nhập NovelList trên trang vừa mở, rồi bấm Xong ở đó.</translation>
+            <source>Sign in to %1 on the page that opened, then press Done there.</source>
+            <translation>Đăng nhập %1 trên trang vừa mở, rồi bấm Xong ở đó.</translation>
         </message>
         <message>
             <source>Use sign-in</source>
@@ -18680,8 +18744,8 @@
             <translation>Xong</translation>
         </message>
         <message>
-            <source>Sign in to NovelList, then press Done.</source>
-            <translation>Đăng nhập NovelList rồi nhấn Xong.</translation>
+            <source>Sign in to %1, then press Done.</source>
+            <translation>Đăng nhập %1 rồi nhấn Xong.</translation>
         </message>
         <message>
             <source>Browser</source>
@@ -19461,8 +19525,8 @@
             <translation>Xong</translation>
         </message>
         <message>
-            <source>Sign in to NovelList, then press Done.</source>
-            <translation>Đăng nhập NovelList rồi nhấn Xong.</translation>
+            <source>Sign in to %1, then press Done.</source>
+            <translation>Đăng nhập %1 rồi nhấn Xong.</translation>
         </message>
         <message>
             <source>Your server</source>
@@ -24657,6 +24721,10 @@
             <source>That server is not saved.</source>
             <translation>Máy chủ đó chưa được lưu.</translation>
         </message>
+        <message>
+            <source>This server has no secure connection. To use it anyway, start its address with http://</source>
+            <translation>Máy chủ này không có kết nối an toàn. Nếu vẫn muốn dùng, hãy bắt đầu địa chỉ bằng http://</translation>
+        </message>
     </context>
     <context>
         <name>sc::Downloads</name>
@@ -25014,6 +25082,10 @@
             <source>Story order</source>
             <translation>Theo thứ tự cốt truyện</translation>
         </message>
+        <message>
+            <source>Reading Order</source>
+            <translation>Thứ tự đọc</translation>
+        </message>
     </context>
     <context>
         <name>PresetPicker</name>
@@ -25043,6 +25115,79 @@
         <message>
             <source>Player buttons</source>
             <translation>Các nút của trình phát</translation>
+        </message>
+    </context>
+    <context>
+        <name>ArtistPicker</name>
+        <message>
+            <source>Pick artists</source>
+            <translation>Chọn nghệ sĩ</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookFind</name>
+        <message>
+            <source>Find in this book</source>
+            <translation>Tìm trong sách này</translation>
+        </message>
+        <message>
+            <source>%1 of %2 chapters are here</source>
+            <translation>%1 trên %2 chương có ở đây</translation>
+        </message>
+    </context>
+    <context>
+        <name>ListPicture</name>
+        <message>
+            <source>List as a picture</source>
+            <translation>Danh sách dạng ảnh</translation>
+        </message>
+    </context>
+    <context>
+        <name>JumpButton</name>
+        <message>
+            <source>Forward 20 seconds</source>
+            <translation>Tua tới 20 giây</translation>
+        </message>
+        <message>
+            <source>Back 20 seconds</source>
+            <translation>Lùi 20 giây</translation>
+        </message>
+    </context>
+    <context>
+        <name>AudiobooksPage</name>
+        <message>
+            <source>Audiobooks</source>
+            <translation>Sách nói</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Audiobooks</name>
+        <message>
+            <source>%1 could not be played.</source>
+            <translation>Không thể phát %1.</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvRemoteSheet</name>
+        <message>
+            <source>TV remote</source>
+            <translation>Điều khiển TV</translation>
+        </message>
+        <message>
+            <source>Enter the code shown on the TV</source>
+            <translation>Nhập mã hiện trên TV</translation>
+        </message>
+        <message>
+            <source>The TV does not answer</source>
+            <translation>TV không phản hồi</translation>
+        </message>
+        <message>
+            <source>Power</source>
+            <translation>Nguồn</translation>
+        </message>
+        <message>
+            <source>Open on the TV</source>
+            <translation>Mở trên TV</translation>
         </message>
     </context>
 </TS>

@@ -289,6 +289,9 @@ QtObject {
     }
     // ------------------------------------------------ friends
     function openFriends() { push("pages/FriendsPage.qml", {}) }
+    // The remote of a TV (one of Cast's `devices`; none: it asks which), and
+    // a link of ours to open there.
+    function openTvRemote(device, link) { if (shell) shell.openTvRemote(device || null, link || "") }
     // Series of the library shown as one (Seasons.gather).
     function openSet(tile) { push("pages/SetPage.qml", { setId: tile.setId, members: tile.members, title: tile.title }) }
     function openSharedList(code) { push("pages/SharedListPage.qml", { code: String(code) }) }
@@ -428,6 +431,17 @@ QtObject {
     }
     function openExtensions() { if (App.tv) openSettings("sources/extensions"); else push("pages/ExtensionsPage.qml", {}) }
     function openExtensionsDiagnostics() { if (App.tv) openSettings("sources/diagnostics"); else push("pages/ExtensionsDiagnostics.qml", {}) }
+    // A step of a source's test (Extensions.testSource) in words, and how it went.
+    function testStep(step) {
+        return ({ popular: qsTranslate("ComicsPage", "Popular"), search: qsTranslate("MusicPage", "Search"), details: qsTranslate("SeriesMenu", "Details"),
+                  chapters: qsTranslate("ComicReader", "Chapters"), episodes: qsTranslate("AnimeDetails", "Episodes"), pages: qsTranslate("ComicReader", "Pages"),
+                  picture: qsTranslate("AnimeSettings", "Picture"), text: qsTranslate("ExtensionsDiagnostics", "Text"), videos: qsTranslate("WatchPage", "Video") })[step] || step
+    }
+    function testOutcome(row) {
+        if (row.state === "left" || row.state === "busy") return ""
+        return [row.state === "none" ? qsTranslate("MusicSearch", "Nothing") : row.count > 1 ? String(row.count) : "",
+                qsTranslate("InterfaceSettings", "%1 s").arg((row.ms / 1000).toFixed(1))].filter(Boolean).join(" · ")
+    }
     // Changes several at once, with an Undo that puts back exactly what was.
     function undoable(ids, progress, message, change) {
         const kept = Library.keep(ids, progress)
@@ -655,6 +669,21 @@ QtObject {
         if (App.tv) push("tv/TvNowPlaying.qml", { startWithVideo: !!video })
         else if (shell) shell.openImmersive("pages/NowPlayingPage.qml", { startWithVideo: !!video })
     }
+    // A folder's name: "content://…/tree/primary%3AMusic%2FAlbum" (Android) is
+    // "Album".
+    function folderName(path) {
+        const plain = /^content:/.test(path) ? decodeURIComponent(path) : String(path)
+        return plain.replace(/[\/\\:]+$/, "").replace(/^.*[\/\\:]/, "") || plain
+    }
+    // The listener's own audiobooks, and the player: with an id, that book
+    // goes on where it was left.
+    function openAudiobooks() { push("pages/AudiobooksPage.qml") }
+    function openAudiobook(id) {
+        if (id) Audiobooks.open(id)
+        if (!Audiobooks.active) return
+        if (App.tv) push("tv/TvAudiobook.qml", {})
+        else if (shell) shell.openImmersive("pages/AudiobookPlayer.qml", {})
+    }
     // An album, artist, playlist, radio or mood of a music source (Music
     // app mode).
     function openMusicItem(item) {
@@ -681,6 +710,9 @@ QtObject {
     function openAniListSignIn() {
         if (shell) shell.openImmersive("pages/AniListSignIn.qml", {})
     }
+
+    // Artists for Music's Home were picked (ArtistPicker).
+    signal artistsPicked()
 
     // Google's sign-in for YouTube Music, inside SCANCORE.
     readonly property bool canSignInYtm: (App.embeddedBrowser || App.platform === "android") && !App.tv

@@ -8,6 +8,7 @@
 #include <QEventLoop>
 #include <QHash>
 #include <QNetworkAccessManager>
+#include <QNetworkCookie>
 #include <QNetworkInformation>
 #include <QNetworkReply>
 #include <QNetworkRequest>
@@ -34,6 +35,8 @@ std::atomic_bool g_shutdown = false;
 
 std::mutex g_uaMutex;
 QByteArray g_userAgent = Http::BrowserUA;
+QByteArray g_checkAgent;
+std::function<QByteArray()> g_findCheckAgent;
 
 std::atomic_bool g_hasTestHandler = false;
 std::mutex g_testMutex;
@@ -658,6 +661,26 @@ QByteArray Http::userAgent() {
     return g_userAgent;
 }
 
+void Http::setCheckAgent(std::function<QByteArray()> find) {
+    std::lock_guard lock(g_uaMutex);
+    g_findCheckAgent = std::move(find);
+    g_checkAgent.clear();
+}
+
+QByteArray Http::checkAgent() {
+    std::lock_guard lock(g_uaMutex);
+    if (g_findCheckAgent) {
+        g_checkAgent = g_findCheckAgent();
+        g_findCheckAgent = nullptr;
+    }
+    return g_checkAgent.isEmpty() ? g_userAgent : g_checkAgent;
+}
+
+bool Http::passedCheck(const QUrl &url) {
+    const auto cookies = CookieJar::shared().cookiesForUrl(url);
+    return std::any_of(cookies.begin(), cookies.end(), [](const QNetworkCookie &c) { return c.name() == "cf_clearance"; });
+}
+
 void Http::setTestHandler(TestHandler handler) {
     std::lock_guard lock(g_testMutex);
     g_testHandler = std::move(handler);
@@ -728,7 +751,7 @@ Response sendOnce(const Request &request) {
         throw Error(QStringLiteral("Cancelled"), 499);
 
     QNetworkRequest req(request.url);
-    req.setHeader(QNetworkRequest::UserAgentHeader, Http::userAgent());
+    req.setHeader(QNetworkRequest::UserAgentHeader, Http::passedCheck(request.url) ? Http::checkAgent() : Http::userAgent());
     // Covers come from extensions and plugins too: one pointing at SCANCORE's
     // own site gets no session.
     if (request.ownCookies || (request.lane == Lane::Images && CookieJar::isProtected(request.url))) {
@@ -1035,7 +1058,8 @@ Response Http::getOk(const QUrl &url, const Headers &headers, int timeoutMs) {
         throw Error(QStringLiteral("%1 asked for a browser check. Open it once in SCANCORE to pass it.").arg(url.host()),
                     403, QStringLiteral("%1://%2/").arg(url.scheme(), url.host()));
     if (!response.ok())
-        throw Error(QStringLiteral("%1 responded with HTTP %2.").arg(url.host()).arg(response.status),
+        throw Error((response.status >= 500 ? QObject::tr("%1 is unavailable right now (%2).") : QStringLiteral("%1 responded with HTTP %2."))
+                        .arg(url.host()).arg(response.status),
                     response.status);
     return response;
 }

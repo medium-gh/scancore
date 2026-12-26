@@ -39,16 +39,37 @@ Item {
 
     readonly property var history: { App.dependOn(Music.ytmRevision); return Music.ytmHistory() }
     readonly property var savedItems: { App.dependOn(Music.ytmRevision); return Music.ytmSaved() }
-    // Quick picks: a radio after the last song played, asked once a visit.
+    // Newer lists show right after coming here, before anything was touched;
+    // later ones wait for the next visit.
+    property bool held: false
+    property real came: 0
+    function late() { return held || Date.now() - came > 1200 }
+    onVisibleChanged: if (visible) visit()
+    function visit() {
+        came = Date.now()
+        if (quickNext) { quick = quickNext; quickNext = null }
+        loadMine()
+        loadQuick()
+    }
+    // Quick picks: a radio after the last song played.
+    property var quick: []
+    property var quickNext: null
     property var quickTask: null
     property string quickSeed: ""
     function loadQuick() {
         const seed = history.length ? history[0] : null
-        if (!seed || !seed.raw) return
+        if (!seed || !seed.raw || seed.id === quickSeed) return
         quickSeed = seed.id
-        quickTask = Music.ytmRadio({ videoId: seed.raw.videoId })
+        const t = Music.ytmRadio({ videoId: seed.raw.videoId })
+        quickTask = t
+        t.finished.connect(r => {
+            if (feed.quickTask !== t) return
+            const songs = r.songs.filter(s => s.id !== seed.id).slice(0, 20)
+            if (feed.quick.length && feed.late()) feed.quickNext = songs
+            else feed.quick = songs
+        })
+        t.failed.connect(() => { if (feed.quickTask === t) feed.quickSeed = "" })
     }
-    readonly property var quick: quickTask && quickTask.ok ? quickTask.result.songs.filter(s => s.id !== quickSeed).slice(0, 20) : []
     // Speed dial: the songs played most, then albums and artists saved.
     readonly property var speedDial: {
         const songs = history.slice().sort((a, b) => (b.plays - a.plays) || (b.playedAt - a.playedAt))
@@ -62,16 +83,24 @@ Item {
     readonly property bool signedIn: !!Music.ytmAccount.name
     property var mineTask: null
     property var mine: ({})
-    function loadMine() {
-        mine = signedIn ? {} : Music.ytmMineKept()
-        if (signedIn || !history.length) return
-        // Kept for six hours, or until it was never made.
-        if ((mine.shelves || []).length && Date.now() - mine.at < 6 * 36e5) return
-        const t = Music.ytmMine()
+    // Nothing to make one from yet: artists can be picked for it.
+    readonly property bool canPick: !signedIn
+    readonly property bool blank: canPick && !history.length && !savedItems.length
+    // `anew`: other artists were picked.
+    function loadMine(anew) {
+        const kept = signedIn || anew ? ({}) : Music.ytmMineKept()
+        if ((kept.at || 0) !== (mine.at || 0)) mine = kept
+        if (signedIn || !(history.length || savedItems.some(i => i.kind === "artist"))) return
+        if (!anew && (!kept.stale || (mineTask && mineTask.loading))) return
+        const t = Music.ytmMine(), first = !(mine.shelves || []).length
         mineTask = t
         // (While nothing is shown yet, each shelf as it comes in.)
-        if (!(mine.shelves || []).length) t.progressed.connect(r => { if (feed.mineTask === t) feed.mine = r })
-        t.finished.connect(r => { if (feed.mineTask === t) feed.mine = r })
+        if (first) t.progressed.connect(r => { if (feed.mineTask === t) feed.mine = r })
+        t.finished.connect(r => { if (feed.mineTask === t && (first || !feed.late())) feed.mine = r })
+    }
+    Connections {
+        target: Router
+        function onArtistsPicked() { feed.loadMine(true) }
     }
     readonly property bool ownHome: personal && !signedIn && (mine.shelves || []).length >= 2
     readonly property var homeShelves: ownHome ? mine.shelves : home ? home.shelves : []
@@ -100,7 +129,7 @@ Item {
         if (tab === "explore" && !exploreTask) exploreTask = Music.ytmExplore()
         fresh()
     }
-    Component.onCompleted: { Music.ytmPull(); loadMine(); loadHome(""); loadQuick(); if (tab === "explore") exploreTask = Music.ytmExplore() }
+    Component.onCompleted: { Music.ytmPull(); visit(); loadHome(""); if (tab === "explore") exploreTask = Music.ytmExplore() }
     // Somebody else: other lists.
     function again() {
         moods = []

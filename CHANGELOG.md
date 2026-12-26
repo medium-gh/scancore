@@ -2,6 +2,37 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 4.3.0 — 2026-12-27
+
+Novels can be read page by page, audiobooks play from your own files, comics lift their speech bubbles, SCANCORE is a remote for Android TV, and a backup from another app is in your library at once.
+
+- **Pages in novels.** Tap the sides to turn pages instead of scrolling, swipe, or use the volume keys. Each page begins with the line that did not fit on the last one.
+- **Search in a book.** Find words in a novel and jump from one place to the next.
+- **Speech bubbles.** Double-tap or hold a bubble in a comic to read it large, in pages and in strips.
+- **Two pages.** The first page can stand by itself so that spreads line up, and a double tap goes to the panel you tapped.
+- **Watch Order.** It is there even when AniList does not answer.
+- **Reading Order.** The same for comics and novels: the parts of a series in the order to read them, with how far you are in each. On TV as well.
+- **Audiobooks.** Books from your own files, under Novels: chapters, speed, a sleep timer, and each goes on where you stopped. A folder of files counts as one book.
+- **Remote for Android TV.** Your phone, tablet or computer moves around on the TV, changes the volume, types there and opens the show you are looking at. You find it where you cast.
+- **Sharing.** A watch order can be sent on as text, and a list of yours as a picture.
+- **Moving here.** Everything in a backup from another app is in your library at once, with its chapters and what you read. Titles whose source you do not have wait there until you add one. If something was missing before, restore the same backup again.
+- **Your own videos.** Find details gives them a cover, a description and episode names. Nothing is looked up before you ask.
+- **Your own files.** A file you rename or move keeps its place, history and lists.
+- **Your own servers.** Emby joins Jellyfin, so far tried with a simulated server only. Jellyfin shows pictures while you seek, and comics on a server open page by page instead of being fetched whole.
+- **A usual source.** Choose which source opens first for comics, novels and shows.
+- **Testing a source.** Diagnostics goes through a source step by step and says where it stops.
+- **Music.** The queue is there again after a restart, the next song no longer starts paused, radio plays on, and suggestions follow what you listen to. New are a sleep timer, incognito and favourite artists. Song titles in old encodings are readable.
+- **Song files.** WMA, APE and WavPack play too.
+- **Novel Updates** is a tracker now, for novels: sign in on its own page, and it follows the chapter you read. On Windows, Mac and Android.
+- **Trackers.** Episodes count for the right season, and a match you put right counts there too.
+- **Videos** start again 5 seconds before the place you left.
+- **Your place** in a novel or a strip stays when the screen turns.
+- **Browser checks.** On Android, some novel sources asked for the same check again after it was passed. Fixed, and the check opens on the page that needs it.
+- **Scrolling a comic** no longer zooms or opens the bars when a second finger brushes the screen (issue 73).
+- **Turning the screen.** On Android 10 to 13, part of the app could stay cut off after turning. That should be gone; tell us if you still see it.
+- **Damaged archives** no longer fill the memory.
+- **Glass.** The small player no longer turns black after a reader or player was open.
+
 ## 4.2.0 — 2026-12-26
 
 Shows get a watch order, titles and sources are easy to put right after a move to another device, the readers remember ways of reading, and the player shows the buttons you choose.

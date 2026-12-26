@@ -460,7 +460,8 @@ Rectangle {
         unsupported = false
         skipTask = null
         const p = Library.progressMap(series.id)[episodes[i].key]
-        resumeAt = recoveryPosition || (p && !p.completed && p.position ? (p.position.seconds || 0) : 0)
+        // A few seconds before where it was left, to find the way back in.
+        resumeAt = recoveryPosition || (p && !p.completed && p.position ? Math.max(0, (p.position.seconds || 0) - 5) : 0)
         currentUrl = ""
         currentId = ""
         currentVideo = ({})
@@ -497,7 +498,7 @@ Rectangle {
             asked = true
             // Picks by itself when one extension clearly has it, unless
             // Settings → Anime says to ask.
-            watchFrom.start(media, App.settings.animeTrackerPlayer !== "ask")
+            watchFrom.start(media, App.settings.animeTrackerPlayer !== "ask", true)
         }
         if (publishAnimeActivity)
             tellPresence()
@@ -1001,7 +1002,11 @@ Rectangle {
             if (App.settings.autoNext !== false) watch.goNext()
         }
     }
-    CastPicker { id: castPicker; onPicked: (device) => watch.castTo(device) }
+    CastPicker {
+        id: castPicker
+        link: watch.knownId > 0 ? "scancore://anime/" + watch.knownId : ""
+        onPicked: (device) => watch.castTo(device)
+    }
 
     function isCurrent(stream) {
         return stream.type === "video" ? currentId === stream.id : stream.type !== "hoster" && currentUrl === stream.url

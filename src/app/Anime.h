@@ -43,6 +43,16 @@ public:
     // An AniList anime's ids elsewhere (ani.zip): {anilist, mal, kitsu, imdb,
     // tmdb, tvdb, tvdbSeason, episodes}. Blocking; cached.
     static QJsonObject idsOf(int anilistId);
+    // What was watched of a source's show, by AniList's titles in its list, as
+    // its page was last kept. Blocking.
+    struct Watched {
+        QHash<int, int> titles; // {AniList id: its highest episode watched}
+        QList<int> latest;      // those begun, the one watched last first
+        int match = 0;          // the title the show is taken for
+        bool sure = false;      // chosen by hand, or by an id
+        int episodes = 0;       // how many episodes were finished
+    };
+    static Watched watchedIn(const QString &seriesId);
 
     bool webPlayerAvailable() const;
     bool nativePlayerAvailable() const;
@@ -66,7 +76,14 @@ public:
     // [cards as search()'s, with `kind`: "" or "side story", "summary", …],
     // story: [ids in the story's order, when that is another one], whole}.
     // Kept on the device; the kept one comes first (progressed).
-    Q_INVOKABLE sc::Task *watchOrder(int anilistId);
+    // Of a "comic" or a "novel": the order to read those in. Its rows have
+    // `chapters`, and `entry` to find one on the sources by.
+    Q_INVOKABLE sc::Task *watchOrder(int anilistId, const QString &media = QStringLiteral("anime"));
+    // Whether a comic or a novel seems to have one, by what is kept here
+    // (empty: nobody knows yet), and the question that settles it. Any
+    // thread; the question throws when AniList does not answer.
+    static std::optional<bool> mayHaveOrder(int anilistId);
+    static void askWhetherOrder(int anilistId);
     // What the library has of these titles, from AniList or a source: {id:
     // {id, source, sourceUrl, title, cover, category, saved, done, at}}.
     Q_INVOKABLE sc::Task *watchedOf(const QVariantList &anilistIds);
@@ -114,7 +131,9 @@ public:
     Q_INVOKABLE sc::Task *sourceAnime(const QString &url, const QVariantMap &summary = {});
     // The title a source's show was taken for: {anilistId | tmdbId, title},
     // {own} for the source's own list, {none} or empty; `by` "you" when it
-    // was chosen (setMatch; an empty one is looked for again).
+    // was chosen (setMatch; an empty one is looked for again). The reader's
+    // own videos are looked for by nobody but them; what they pick gives the
+    // cover and the description too.
     Q_INVOKABLE QVariantMap matchOf(const QString &seriesId) const;
     Q_INVOKABLE void setMatch(const QString &seriesId, const QVariantMap &match);
     // Which episode comes after `number` of a show in the library: fillers

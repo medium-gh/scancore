@@ -8,6 +8,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QMap>
+#include <QTimeZone>
 
 #include <algorithm>
 
@@ -112,11 +113,20 @@ bool parseEntry(QByteArrayView bytes, bool anime, quint64 &source, Item &item, Q
     };
     QList<Merged> parts;
     QString customTitle;
+    QString artist;
+    QList<std::pair<qint64, Episode>> chapters; // by their place in the source's list
     while (m.next()) {
         switch (m.field()) {
         case 1: source = m.varint(); break;
         case 2: item.url = m.text(); break;
         case 3: title = m.text(); break;
+        case 4: artist = m.text().trimmed(); break;
+        case 5: item.author = m.text().trimmed(); break;
+        case 6: item.description = m.text().trimmed(); break;
+        case 7:
+            if (const auto genre = m.text().trimmed(); !genre.isEmpty())
+                item.genres.append(genre);
+            break;
         case 9: item.cover = m.text(); break;
         case 13: item.addedAt = qint64(m.varint()) / 1000; break;
         case 14:
@@ -126,9 +136,10 @@ bool parseEntry(QByteArrayView bytes, bool anime, quint64 &source, Item &item, Q
                 m.skip();
             break;
         case 16: {
-            // BackupChapter / BackupEpisode: url 1, name 2, read or seen 4,
-            // bookmark 5, last page (or second) 6, number 9, changed 11,
-            // (episodes) total seconds 16.
+            // BackupChapter / BackupEpisode: url 1, name 2, scanlator 3, read
+            // or seen 4, bookmark 5, last page (or second) 6, uploaded 8
+            // (milliseconds), number 9, place in the source's list 10 (0 the
+            // newest), changed 11, (episodes) total seconds 16.
             Proto unit(m.bytes());
             bool read = false;
             bool bookmark = false;
@@ -136,23 +147,30 @@ bool parseEntry(QByteArrayView bytes, bool anime, quint64 &source, Item &item, Q
             qint64 changed = 0;
             double at = 0;
             double total = 0;
+            qint64 uploaded = 0;
+            qint64 place = 0;
             QString link;
             QString name;
+            QString group;
             while (unit.next()) {
                 switch (unit.field()) {
                 case 1: link = unit.text(); break;
                 case 2: name = unit.text(); break;
+                case 3: group = unit.text().trimmed(); break;
                 case 4: read = unit.varint() != 0; break;
                 case 5: bookmark = unit.varint() != 0; break;
                 case 6: at = unit.number(); break;
+                case 8: uploaded = qint64(unit.varint()); break;
                 case 9: number = unit.number(); break;
+                case 10: place = qint64(unit.varint()); break;
                 case 11: changed = qint64(unit.varint()); break;
                 case 16: total = unit.number(); break;
                 default: unit.skip();
                 }
             }
-            if (anime && !link.isEmpty())
-                item.episodes.append({link, name, number});
+            if (!link.isEmpty())
+                chapters.append({place, {link, name, number, group,
+                                         uploaded > 0 ? QDateTime::fromMSecsSinceEpoch(uploaded, QTimeZone::UTC).toString(Qt::ISODate) : QString()}});
             if (bookmark && !link.isEmpty())
                 item.bookmarkLinks.insert(link);
             if (read) {
@@ -261,6 +279,12 @@ bool parseEntry(QByteArrayView bytes, bool anime, quint64 &source, Item &item, Q
         throw Error(QStringLiteral("This backup is damaged."));
     if (!favorite || title.isEmpty())
         return false;
+    if (item.author.isEmpty())
+        item.author = artist;
+    if (!anime)
+        std::stable_sort(chapters.begin(), chapters.end(), [](const auto &a, const auto &b) { return a.first > b.first; });
+    for (const auto &chapter : std::as_const(chapters))
+        item.episodes.append(chapter.second);
     item.titles = {title};
     if (!customTitle.isEmpty() && customTitle.compare(title, Qt::CaseInsensitive) != 0)
         item.titles.append(customTitle);
@@ -274,6 +298,8 @@ bool parseEntry(QByteArrayView bytes, bool anime, quint64 &source, Item &item, Q
         source = part.source;
         item.url = part.url;
         item.merged = true;
+        // (Its list has the chapters of every part.)
+        item.episodes.clear();
     }
     item.count = int(tracked);
     // Chapter list and reader settings are for comics; the anime page has
@@ -546,6 +572,10 @@ QList<Item> parseLNReader(const QByteArray &zip) {
         item.extensionKey = QStringLiteral("lnreader:") + plugin;
         if (const auto cover = novel.value("cover").toString(); cover.startsWith(QLatin1String("http")))
             item.cover = cover;
+        item.author = novel.value("author").toString().trimmed();
+        item.description = novel.value("summary").toString().trimmed();
+        for (const auto &genre : novel.value("genres").toString().split(QLatin1Char(','), Qt::SkipEmptyParts))
+            item.genres.append(genre.trimmed());
         if (auto lists = listsOf.value(novel.value("id").toInteger()); !lists.isEmpty()) {
             item.category = lists.takeFirst();
             item.otherCategories = lists;
@@ -555,6 +585,9 @@ QList<Item> parseLNReader(const QByteArray &zip) {
             const auto link = chapter.value("path").toString();
             if (link.isEmpty())
                 continue;
+            const auto day = chapter.value("releaseTime").toString().left(10);
+            item.episodes.append({link, chapter.value("name").toString(), chapter.value("chapterNumber").toDouble(-1), {},
+                                  QDate::fromString(day, Qt::ISODate).isValid() ? day : QString()});
             if (chapter.value("bookmark").toBool() || chapter.value("bookmark").toInt() == 1)
                 item.bookmarkLinks.insert(link);
             const bool unread = chapter.value("unread").toBool() || chapter.value("unread").toInt() == 1;

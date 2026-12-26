@@ -48,17 +48,23 @@ Item {
         icon: media === "novel" ? "book-text" : "book-open", title: resumeInfo.label, short: resumeInfo.brief, detail: resumeInfo.detail,
         share: resumeInfo.share, busy: busy, run: () => page.openAt(page.resumeInfo.index)
     })
+    // Its source is not on this device (a title from a backup, mostly): what
+    // is stored of it shows all the same.
+    readonly property bool missing: !!task && task.done && !task.ok && task.status === 424
+    readonly property string sourceName: local || !series.source || series.source === "anilist" ? "" : series.sourceLabel || Comics.sourceLabel(series.source)
     readonly property bool busy: !sourceless && !!task && task.loading && chapters.length === 0
 
     property var task: load()
     property string filter: ""
     property bool selecting: false
-    // "chapters", "about" or "talk".
+    // "chapters", "order", "about" or "talk".
     property string tab: "chapters"
+    property bool orderSeen: false
     property bool aboutSeen: false
     property bool talkSeen: false
     onTabChanged: {
         if (tab === "about") { aboutSeen = true; loadRelated() }
+        else if (tab === "order") orderSeen = true
         else if (tab === "talk") talkSeen = true
         if (tab !== "chapters") { finding = false; if (selecting) endSelection() }
     }
@@ -67,10 +73,23 @@ Item {
         const out = [{ key: "chapters", label: kind ? kind.name : qsTr("Chapters"), count: kind ? kind.count : chapters.length, choice: !!kind },
                      { key: "about", label: qsTr("About") }]
         if (sourceless) out.shift()
+        if (family.there) out.splice(1, 0, { key: "order", label: family.name })
         if (!local) out.push({ key: "talk", label: qsTr("Discussion"), count: talkCount })
         return out
     }
     property int talkCount: 0
+    // Its family in the order to read it.
+    BookOrder {
+        id: family
+        media: page.media === "novel" ? "novel" : "comic"
+        wanted: page.orderSeen
+        revision: page.libraryRevision
+        asks: page.visible && !(page.task && page.task.loading)
+        onThereChanged: if (!there && page.tab === "order") page.tab = page.tabs[0].key
+        onWants: (entry) => readFrom.get().start(entry)
+    }
+    // (Again when an answer may have brought it.)
+    function findOrder() { if (!local) family.find(seriesId, series) }
     // Finding a chapter: the field is over the tabs.
     property bool finding: false
     // Something new here: what it is about is said at the top. Settled when
@@ -128,6 +147,7 @@ Item {
     function loadRelated() {
         if (relatedTask || local || !(series.title || (series.extra && series.extra.anilist))) return
         relatedTask = Comics.related(series, media === "novel" ? "novel" : "comic")
+        relatedTask.finished.connect(() => findOrder())
     }
     readonly property var related: relatedTask && relatedTask.ok ? relatedTask.result : []
     onLibraryRevisionChanged: loadTime()
@@ -156,7 +176,7 @@ Item {
         { label: side ? qsTr("Type") : qsTr("Rating"), value: side ? Router.word(series.type) : rated },
         { label: qsTr("Left to read"), value: timeLeft },
         { label: qsTr("Time read"), value: timeRead },
-        { label: qsTr("Source"), value: local ? "" : series.sourceLabel || series.source || "" }
+        { label: qsTr("Source"), value: sourceName }
     ]
     // Export as EPUB, while it runs and once it is saved.
     property var epubTask: null
@@ -553,6 +573,7 @@ Item {
         // A value from here on, not a binding that follows every change.
         libraryRevision = Library.revision
         loadTime()
+        findOrder()
         fresh = !local && !sourceless && !saved && !begun
         if (sourceless) tab = "about"
         // Opening a series sees its new chapters (the badges go) without
@@ -567,6 +588,7 @@ Item {
     Connections {
         target: page.task
         function onFinished() {
+            page.findOrder()
             // What is above the list grows once details arrive; the page
             // stays at its top unless the reader has already scrolled.
             if (!list.moving && list.contentY - list.originY < 40)
@@ -859,6 +881,15 @@ Item {
                     text: gap ? qsTr("Possible gap between chapters %1 and %2").arg(gap.from).arg(gap.to) : ""
                 }
 
+                NoticeRow {
+                    visible: page.missing && page.chapters.length > 0
+                    iconName: "puzzle"
+                    tone: Theme.textMuted
+                    // (Without a name, its key says nothing.)
+                    text: page.sourceName && page.sourceName.indexOf(":") < 0 ? qsTr("%1 is not installed here.").arg(page.sourceName)
+                                                                              : qsTranslate("WatchPage", "Its source is not installed here.")
+                }
+
                 // Which chapters to pick at once.
                 PickWhich {
                     visible: page.selecting
@@ -875,7 +906,8 @@ Item {
                     width: parent.width
                     height: visible ? Math.max(220, needs) : 0
                     // (StateView shows itself when needed.)
-                    task: page.busy ? null : page.task
+                    task: page.busy || (page.missing && page.chapters.length > 0) ? null : page.task
+                    errorTitle: page.missing ? qsTranslate("WatchPage", "Its source is not installed here.") : ""
                     empty: !!page.task && page.task.ok && (page.chapters.length === 0 || page.rows.length === 0)
                     emptyTitle: page.chapters.length > 0 ? qsTr("No chapters match") : qsTr("No chapters available")
                     emptyText: page.chapters.length > 0 ? (page.filtersOn > 0 && !page.filter ? qsTr("Your filters hide every chapter.") : qsTr("Nothing matches that search."))
@@ -886,7 +918,8 @@ Item {
                 }
                 Row {
                     visible: !page.local && !!page.task && page.task.done && !page.task.ok
-                    anchors.horizontalCenter: parent.horizontalCenter
+                    // (Under the line that says so; else in the middle, under the error.)
+                    x: page.missing && page.chapters.length > 0 ? Theme.gutter : (parent.width - width) / 2
                     spacing: 8
                     bottomPadding: 12
                     InstallSource {
@@ -904,6 +937,24 @@ Item {
                         visible: !!page.summary.id && !!page.summary.title
                         text: qsTr("Move to another source")
                         onClicked: migrate.get().start([Object.assign({}, page.series, { id: page.seriesId, media: page.media, sourceUrl: page.url })])
+                    }
+                }
+            }
+
+            // ---------------------------------------------- what to read when
+            Loader {
+                width: parent.width
+                active: page.orderSeen
+                visible: page.tab === "order"
+                opacity: arrive.shown
+                transform: Translate { x: arrive.dx; y: arrive.dy }
+                sourceComponent: Item {
+                    implicitHeight: rows.height
+                    WatchOrderList {
+                        id: rows
+                        width: Math.min(parent.width, 820 + 2 * sides)
+                        order: family
+                        onHere: if (!page.sourceless) list.switchTab("chapters")
                     }
                 }
             }
@@ -938,6 +989,7 @@ Item {
                         seriesId: page.local ? "" : page.seriesId
                         media: page.media
                         title: page.series.title || ""
+                        onInfoChanged: if (info) page.findOrder()
                         onOpenChapter: (number) => {
                             const index = page.chapters.findIndex(c => Number(c.number) === number)
                             if (index >= 0) page.openAt(index)
@@ -1156,6 +1208,26 @@ Item {
             active: page.selecting || page.filtersOn > 0
             tip: page.selecting ? qsTr("Cancel") : qsTr("Chapter list")
             onClicked: page.selecting ? page.endSelection() : listSheet.open()
+        }
+        IconButton {
+            visible: page.tab === "order" && family.rows.length > 1
+            anchors.verticalCenter: parent.verticalCenter
+            diameter: 44
+            iconSize: 20
+            iconName: "share-2"
+            tip: qsTranslate("PartyPanel", "Share")
+            onClicked: family.share(page.shown.title || "")
+        }
+        IconButton {
+            id: wayButton
+            visible: page.tab === "order" && family.choice
+            anchors.verticalCenter: parent.verticalCenter
+            diameter: 44
+            iconSize: 20
+            iconName: "arrow-up-down"
+            tip: family.ways[family.told ? 1 : 0].label
+            onClicked: kindMenu.openAt(wayButton, 0, height, family.ways.map(w => ({
+                text: w.label, checked: (w.value === "story") === family.told, run: () => { arrive.rise(); family.choose(w.value) } })))
         }
     }
     FindBar {

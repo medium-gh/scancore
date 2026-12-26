@@ -4,15 +4,28 @@ import Scancore
 
 // The song playing, small, over every page: its cover, title and singer,
 // play/pause and next, and a thin line of how far it is. Tapping it opens
-// Now Playing; swiping it up does too.
+// Now Playing; swiping it up does too. While an audiobook is open it is the
+// book's: its chapter for the singer, and 20 seconds on for next.
 AbstractButton {
     id: mini
+    readonly property bool book: Audiobooks.active
     readonly property var song: MusicQueue.current
+    readonly property string name: book ? Audiobooks.title : song ? song.title : ""
+    readonly property string picture: (book ? Audiobooks.cover : song ? song.cover : "") || ""
+    readonly property real part: book ? Audiobooks.chapterLength > 0 ? Audiobooks.chapterAt / Audiobooks.chapterLength : 0
+        : AudioPlayer.duration > 0 ? AudioPlayer.position / AudioPlayer.duration : 0
+    readonly property bool paused: book ? !Audiobooks.playing : AudioPlayer.paused
+    readonly property bool waiting: book ? Audiobooks.loading : MusicQueue.busy
+    readonly property bool goesOn: book || MusicQueue.hasNext
+    readonly property string onText: book ? qsTranslate("JumpButton", "Forward 20 seconds") : qsTr("Next")
+    function openIt() { if (book) Router.openAudiobook(); else Router.openNowPlaying() }
+    function toggle() { if (book) Audiobooks.toggle(); else AudioPlayer.toggle() }
+    function goOn() { if (book) Audiobooks.jump(20); else MusicQueue.next() }
     implicitHeight: 60
     focusPolicy: Qt.TabFocus
     hoverEnabled: true
-    Accessible.name: song ? qsTr("Now playing: %1").arg(song.title) : ""
-    onClicked: Router.openNowPlaying()
+    Accessible.name: name ? qsTr("Now playing: %1").arg(name) : ""
+    onClicked: openIt()
 
     DragHandler {
         target: null
@@ -22,7 +35,7 @@ AbstractButton {
         onActiveTranslationChanged: if (active) went = activeTranslation.y
         onActiveChanged: {
             if (active) went = 0
-            else if (went < -30) Router.openNowPlaying()
+            else if (went < -30) mini.openIt()
         }
     }
 
@@ -39,7 +52,7 @@ AbstractButton {
             anchors.leftMargin: Theme.retro ? 0 : 10
             anchors.bottomMargin: 0
             height: 2
-            width: (parent.width - (Theme.retro ? 0 : 20)) * (AudioPlayer.duration > 0 ? AudioPlayer.position / AudioPlayer.duration : 0)
+            width: (parent.width - (Theme.retro ? 0 : 20)) * Math.min(1, mini.part)
             color: Theme.retro ? Theme.tile : Theme.accent
         }
     }
@@ -51,8 +64,8 @@ AbstractButton {
             width: Theme.retro ? mini.height : 44
             height: width
             radius: Theme.retro ? 0 : Theme.radiusSm
-            source: mini.song ? mini.song.cover || "" : ""
-            title: mini.song ? mini.song.anime || mini.song.album || mini.song.title || "" : ""
+            source: mini.picture
+            title: mini.book ? mini.name : mini.song ? mini.song.anime || mini.song.album || mini.song.title || "" : ""
         }
         Column {
             anchors.left: art.right
@@ -62,7 +75,7 @@ AbstractButton {
             anchors.verticalCenter: parent.verticalCenter
             Text {
                 width: parent.width
-                text: mini.song ? mini.song.title : ""
+                text: mini.name
                 color: Theme.text
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.retro ? Theme.textLg : Theme.textMd
@@ -70,15 +83,15 @@ AbstractButton {
                 elide: Text.ElideRight
             }
             Text {
-                visible: !AudioPlayer.device
+                visible: mini.book ? text.length > 0 : !AudioPlayer.device
                 width: parent.width
-                text: mini.song ? MusicQueue.artistsOf(mini.song) || mini.song.anime || mini.song.album || "" : ""
+                text: mini.book ? Audiobooks.error || (Audiobooks.chapters.length > 1 ? Audiobooks.chapterTitle : Audiobooks.author) : mini.song ? MusicQueue.artistsOf(mini.song) || mini.song.anime || mini.song.album || "" : ""
                 color: Theme.textMuted
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm
                 elide: Text.ElideRight
             }
-            DeviceName { visible: AudioPlayer.device !== ""; room: parent.width; size: Theme.textSm }
+            DeviceName { visible: !mini.book && AudioPlayer.device !== ""; room: parent.width; size: Theme.textSm }
         }
         Row {
             id: buttons
@@ -89,42 +102,49 @@ AbstractButton {
             RingButton {
                 visible: Theme.retro
                 anchors.verticalCenter: parent.verticalCenter
-                iconName: MusicQueue.busy ? "loader-circle" : AudioPlayer.paused ? "play" : "pause"
+                iconName: mini.waiting ? "loader-circle" : mini.paused ? "play" : "pause"
                 diameter: 38
-                Accessible.name: AudioPlayer.paused ? qsTr("Play") : qsTr("Pause")
-                onClicked: AudioPlayer.toggle()
+                Accessible.name: mini.paused ? qsTr("Play") : qsTr("Pause")
+                onClicked: mini.toggle()
             }
             RingButton {
                 visible: Theme.retro
                 anchors.verticalCenter: parent.verticalCenter
-                iconName: "skip-forward"
+                iconName: mini.book ? "rotate-cw" : "skip-forward"
                 diameter: 38
-                enabled: MusicQueue.hasNext
-                Accessible.name: qsTr("Next")
-                onClicked: MusicQueue.next()
+                enabled: mini.goesOn
+                Accessible.name: mini.onText
+                onClicked: mini.goOn()
             }
             IconButton {
                 visible: !Theme.retro
-                iconName: MusicQueue.busy ? "loader-circle" : AudioPlayer.paused ? "play" : "pause"
+                iconName: mini.waiting ? "loader-circle" : mini.paused ? "play" : "pause"
                 iconSize: 20
                 diameter: 42
-                tip: AudioPlayer.paused ? qsTr("Play") : qsTr("Pause")
-                onClicked: AudioPlayer.toggle()
+                tip: mini.paused ? qsTr("Play") : qsTr("Pause")
+                onClicked: mini.toggle()
             }
             IconButton {
-                visible: !Theme.retro
+                visible: !Theme.retro && !mini.book
                 iconName: "skip-forward"
                 diameter: 42
-                enabled: MusicQueue.hasNext
-                tip: qsTr("Next")
-                onClicked: MusicQueue.next()
+                enabled: mini.goesOn
+                tip: mini.onText
+                onClicked: mini.goOn()
+            }
+            JumpButton {
+                visible: !Theme.retro && mini.book
+                ahead: true
+                iconSize: 24
+                diameter: 42
+                iconColor: hovered ? Theme.text : Theme.textMuted
             }
             IconButton {
                 visible: mini.width >= 360
                 iconName: "x"
                 diameter: 42
                 tip: qsTr("Stop")
-                onClicked: MusicQueue.clear()
+                onClicked: mini.book ? Audiobooks.close() : MusicQueue.clear()
             }
         }
     }

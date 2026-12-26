@@ -4,6 +4,10 @@ QtObject {
     property string settingsJump: ""
     property var rowPlaces: ({})
     property var animeStatus: ({})
+    property var wordPlaces: ({})
+    function sectionShown(section) { return true }
+    function shelfWord(key) { return key }
+    function keepTask(old, task) { return task.result }
     readonly property bool showAnimeStatus: true
     property int menus: 0
     function seriesMenu(item, anchor, x, y) { menus++ }

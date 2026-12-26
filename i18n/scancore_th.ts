@@ -1319,6 +1319,10 @@
             <source>Remove downloads</source>
             <translation>ลบที่ดาวน์โหลด</translation>
         </message>
+        <message>
+            <source>Find details</source>
+            <translation>ค้นหารายละเอียด</translation>
+        </message>
     </context>
     <context>
         <name>AnimePage</name>
@@ -3098,6 +3102,10 @@
             <source>Erase</source>
             <translation>ลบ</translation>
         </message>
+        <message>
+            <source>First page alone</source>
+            <translation>หน้าแรกเดี่ยว</translation>
+        </message>
     </context>
     <context>
         <name>ComicsPage</name>
@@ -3586,6 +3594,10 @@
     </context>
     <context>
         <name>ConnectionsSettings</name>
+        <message>
+            <source>SCANCORE stops looking for them.</source>
+            <translation>SCANCORE จะหยุดค้นหารายการเหล่านี้</translation>
+        </message>
         <message>
             <source>Connections</source>
             <translation>การเชื่อมต่อ</translation>
@@ -4929,6 +4941,10 @@
         <message>
             <source>The end of extensions/host.log.</source>
             <translation>ส่วนท้ายของ extensions/host.log</translation>
+        </message>
+        <message>
+            <source>Text</source>
+            <translation>ข้อความ</translation>
         </message>
     </context>
     <context>
@@ -7621,6 +7637,18 @@
             <source>Nothing by that title</source>
             <translation>ไม่มีเรื่องชื่อนั้น</translation>
         </message>
+        <message>
+            <source>Find details</source>
+            <translation>ค้นหารายละเอียด</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>ไม่มี</translation>
+        </message>
+        <message>
+            <source>Movie</source>
+            <translation>ภาพยนตร์</translation>
+        </message>
     </context>
     <context>
         <name>MigrateDialog</name>
@@ -9291,6 +9319,10 @@
         <message>
             <source>Run on into the next chapter</source>
             <translation>อ่านต่อไปตอนถัดไป</translation>
+        </message>
+        <message>
+            <source>Tap the sides to turn pages</source>
+            <translation>แตะด้านข้างเพื่อพลิกหน้า</translation>
         </message>
     </context>
     <context>
@@ -12353,8 +12385,8 @@
             <translation>ใส่ชื่อผู้ใช้และรหัสผ่านของคุณ</translation>
         </message>
         <message>
-            <source>NovelList did not accept that sign-in.</source>
-            <translation>NovelList ไม่ยอมรับการเข้าสู่ระบบนั้น</translation>
+            <source>%1 did not accept that sign-in.</source>
+            <translation>%1 ไม่ยอมรับการเข้าสู่ระบบนั้น</translation>
         </message>
         <message>
             <source>%1 did not accept the sign-in (%2).</source>
@@ -13609,6 +13641,10 @@
         <message>
             <source>Scroll bar in the vertical strip</source>
             <translation>แถบเลื่อนในโหมดแนวตั้ง</translation>
+        </message>
+        <message>
+            <source>Lift speech bubbles</source>
+            <translation>ขยายบอลลูนคำพูด</translation>
         </message>
     </context>
     <context>
@@ -15116,6 +15152,22 @@
             <source>Not interested</source>
             <translation>ไม่สนใจ</translation>
         </message>
+        <message>
+            <source>Mark finished</source>
+            <translation>ทำเครื่องหมายว่าฟังจบแล้ว</translation>
+        </message>
+        <message>
+            <source>Mark not started</source>
+            <translation>ทำเครื่องหมายว่ายังไม่ได้เริ่ม</translation>
+        </message>
+        <message>
+            <source>Split into books</source>
+            <translation>แยกเป็นหลายเล่ม</translation>
+        </message>
+        <message>
+            <source>Join into one book</source>
+            <translation>รวมเป็นเล่มเดียว</translation>
+        </message>
     </context>
     <context>
         <name>SeriesNotes</name>
@@ -15190,6 +15242,10 @@
     </context>
     <context>
         <name>SeriesPage</name>
+        <message>
+            <source>%1 is not installed here.</source>
+            <translation>ไม่ได้ติดตั้ง %1 ที่นี่</translation>
+        </message>
         <message>
             <source>Start reading</source>
             <translation>เริ่มอ่าน</translation>
@@ -15644,6 +15700,10 @@
         <message>
             <source>Connected: %1 shows and films found.</source>
             <translation>เชื่อมต่อแล้ว: พบรายการและภาพยนตร์ %1 เรื่อง</translation>
+        </message>
+        <message>
+            <source>Your Emby shows and films.</source>
+            <translation>รายการและภาพยนตร์จาก Emby ของคุณ</translation>
         </message>
     </context>
     <context>
@@ -16622,8 +16682,8 @@
             <translation>ตรวจเบราว์เซอร์สำหรับ </translation>
         </message>
         <message>
-            <source>Sign in to NovelList</source>
-            <translation>ลงชื่อเข้าใช้ NovelList</translation>
+            <source>Sign in to %1</source>
+            <translation>ลงชื่อเข้าใช้ %1</translation>
         </message>
         <message>
             <source>Complete any check the site shows. When its normal page appears, press Done.</source>
@@ -17641,6 +17701,10 @@
             <source>Linked folder</source>
             <translation>โฟลเดอร์ที่เชื่อมโยง</translation>
         </message>
+        <message>
+            <source>Default source</source>
+            <translation>แหล่งเริ่มต้น</translation>
+        </message>
     </context>
     <context>
         <name>SplitPicker</name>
@@ -18640,8 +18704,8 @@
             <translation>ใช้โทเค็น</translation>
         </message>
         <message>
-            <source>Sign in to NovelList on the page that opened, then press Done there.</source>
-            <translation>ลงชื่อเข้าใช้ NovelList ในหน้าที่เปิดขึ้น แล้วกด เสร็จ ที่นั่น</translation>
+            <source>Sign in to %1 on the page that opened, then press Done there.</source>
+            <translation>ลงชื่อเข้าใช้ %1 ในหน้าที่เปิดขึ้น แล้วกด เสร็จ ที่นั่น</translation>
         </message>
         <message>
             <source>Use sign-in</source>
@@ -18680,8 +18744,8 @@
             <translation>เสร็จ</translation>
         </message>
         <message>
-            <source>Sign in to NovelList, then press Done.</source>
-            <translation>ลงชื่อเข้าใช้ NovelList แล้วกดเสร็จ</translation>
+            <source>Sign in to %1, then press Done.</source>
+            <translation>ลงชื่อเข้าใช้ %1 แล้วกดเสร็จ</translation>
         </message>
         <message>
             <source>Browser</source>
@@ -19461,8 +19525,8 @@
             <translation>เสร็จ</translation>
         </message>
         <message>
-            <source>Sign in to NovelList, then press Done.</source>
-            <translation>ลงชื่อเข้าใช้ NovelList แล้วกดเสร็จ</translation>
+            <source>Sign in to %1, then press Done.</source>
+            <translation>ลงชื่อเข้าใช้ %1 แล้วกดเสร็จ</translation>
         </message>
         <message>
             <source>Your server</source>
@@ -24657,6 +24721,10 @@
             <source>That server is not saved.</source>
             <translation>เซิร์ฟเวอร์นั้นไม่ได้บันทึกไว้</translation>
         </message>
+        <message>
+            <source>This server has no secure connection. To use it anyway, start its address with http://</source>
+            <translation>เซิร์ฟเวอร์นี้ไม่มีการเชื่อมต่อที่ปลอดภัย หากยังต้องการใช้ ให้เริ่มที่อยู่ด้วย http://</translation>
+        </message>
     </context>
     <context>
         <name>sc::Downloads</name>
@@ -25014,6 +25082,10 @@
             <source>Story order</source>
             <translation>ตามลำดับเนื้อเรื่อง</translation>
         </message>
+        <message>
+            <source>Reading Order</source>
+            <translation>ลำดับการอ่าน</translation>
+        </message>
     </context>
     <context>
         <name>PresetPicker</name>
@@ -25043,6 +25115,79 @@
         <message>
             <source>Player buttons</source>
             <translation>ปุ่มในเครื่องเล่น</translation>
+        </message>
+    </context>
+    <context>
+        <name>ArtistPicker</name>
+        <message>
+            <source>Pick artists</source>
+            <translation>เลือกศิลปิน</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookFind</name>
+        <message>
+            <source>Find in this book</source>
+            <translation>ค้นหาในเล่มนี้</translation>
+        </message>
+        <message>
+            <source>%1 of %2 chapters are here</source>
+            <translation>มี %1 จาก %2 ตอนอยู่ที่นี่</translation>
+        </message>
+    </context>
+    <context>
+        <name>ListPicture</name>
+        <message>
+            <source>List as a picture</source>
+            <translation>รายการเป็นรูปภาพ</translation>
+        </message>
+    </context>
+    <context>
+        <name>JumpButton</name>
+        <message>
+            <source>Forward 20 seconds</source>
+            <translation>ไปข้างหน้า 20 วินาที</translation>
+        </message>
+        <message>
+            <source>Back 20 seconds</source>
+            <translation>ย้อนกลับ 20 วินาที</translation>
+        </message>
+    </context>
+    <context>
+        <name>AudiobooksPage</name>
+        <message>
+            <source>Audiobooks</source>
+            <translation>หนังสือเสียง</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Audiobooks</name>
+        <message>
+            <source>%1 could not be played.</source>
+            <translation>เล่น %1 ไม่ได้</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvRemoteSheet</name>
+        <message>
+            <source>TV remote</source>
+            <translation>รีโมตทีวี</translation>
+        </message>
+        <message>
+            <source>Enter the code shown on the TV</source>
+            <translation>ป้อนรหัสที่แสดงบนทีวี</translation>
+        </message>
+        <message>
+            <source>The TV does not answer</source>
+            <translation>ทีวีไม่ตอบสนอง</translation>
+        </message>
+        <message>
+            <source>Power</source>
+            <translation>เปิด/ปิดเครื่อง</translation>
+        </message>
+        <message>
+            <source>Open on the TV</source>
+            <translation>เปิดบนทีวี</translation>
         </message>
     </context>
 </TS>

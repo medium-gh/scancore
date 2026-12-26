@@ -22,12 +22,16 @@
 #include "sources/comics/Registry.h"
 #include "sources/novels/Registry.h"
 #include "sources/anime/Registry.h"
+#include "sources/local/LocalVideos.h"
+#include "sources/local/Moved.h"
 
 #include <QObject>
 #include <QElapsedTimer>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <algorithm>
+#include <atomic>
+#include <memory>
 #include <QMutex>
 #include <QCollator>
 #include <QUuid>
@@ -161,7 +165,20 @@ const QString kEntrySelect = QStringLiteral(R"(
 
 } // namespace
 
-Library::Library(QObject *parent) : QObject(parent) {}
+Library::Library(QObject *parent) : QObject(parent) {
+    // An own title read or saved for the first time: its file is looked at
+    // now, so that it is known again even if it is renamed before the next look.
+    const auto note = [this, seen = std::make_shared<QSet<QString>>()](const QString &id) {
+        if (id.section(QLatin1Char(':'), 1, 1) != QLatin1String("local") && !id.startsWith(QStringLiteral("anime:%1:").arg(local::kVideosKey)))
+            return;
+        if (seen->contains(id))
+            return;
+        seen->insert(id);
+        QTimer::singleShot(1500, this, [this] { followOwnFiles(true); });
+    };
+    connect(this, &Library::saved, this, note);
+    connect(this, &Library::progressRecorded, this, note);
+}
 
 Library *Library::instance() {
     static auto *library = [] {
@@ -1983,6 +2000,21 @@ QVariantList Library::seriesOn(const QString &media, const QString &source) cons
                                              {media, source}))
         out.append(shapeEntry(value.toMap()));
     return withAllEdits(out);
+}
+
+void Library::followOwnFiles(bool now) {
+    static std::atomic<qint64> last{0};
+    const auto at = Database::now();
+    if (at - last.exchange(at) < 30 && !now)
+        return;
+    runInBackground([this] {
+        const auto moved = local::followMoves();
+        if (moved.isEmpty())
+            return;
+        for (const auto &[from, to] : moved)
+            Trackers::moveLinks(from, to, false);
+        QMetaObject::invokeMethod(this, [this] { notifyChanged(); });
+    });
 }
 
 Task *Library::migrate(const QString &fromId, const QString &toId, const QVariantMap &options) {

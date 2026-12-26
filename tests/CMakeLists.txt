@@ -95,6 +95,34 @@ if(UNIX AND NOT APPLE AND NOT ANDROID)
         "-DSTART=\"fixtures\":\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures\"" -DLIMIT=120
         -P ${CMAKE_CURRENT_SOURCE_DIR}/app/run.cmake)
     set_tests_properties(reader_presets PROPERTIES TIMEOUT 180)
+    # The next song plays by itself when its address is asked for in its turn.
+    add_test(NAME next_song COMMAND ${CMAKE_COMMAND}
+        -DAPP=$<TARGET_FILE:scancore> -DPROBE=${CMAKE_CURRENT_SOURCE_DIR}/app/NextSong.qml
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/next-song
+        "-DSTART=\"fixtures\":\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures\"" -DLIMIT=80
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/app/run.cmake)
+    set_tests_properties(next_song PROPERTIES TIMEOUT 120)
+    # A whole backup in the library at once, with none of its sources here.
+    add_test(NAME moving_here COMMAND ${CMAKE_COMMAND}
+        -DAPP=$<TARGET_FILE:scancore> -DPROBE=${CMAKE_CURRENT_SOURCE_DIR}/app/MovingHere.qml
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/moving-here
+        "-DSTART=\"backup\":\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/komikku-1.14.1.tachibk\",\"titles\":4" -DLIMIT=80
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/app/run.cmake)
+    set_tests_properties(moving_here PROPERTIES TIMEOUT 120)
+    # The queue is there again, paused, at the next start.
+    add_test(NAME kept_queue COMMAND ${CMAKE_COMMAND}
+        -DAPP=$<TARGET_FILE:scancore> -DPROBE=${CMAKE_CURRENT_SOURCE_DIR}/app/KeptQueue.qml
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/kept-queue
+        "-DSTART=\"fixtures\":\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures\"" -DLIMIT=80
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/app/run.cmake)
+    set_tests_properties(kept_queue PROPERTIES TIMEOUT 120)
+    # Audiobooks: which files are one, the place, speed, timer and chapters.
+    add_test(NAME audiobook_player COMMAND ${CMAKE_COMMAND}
+        -DAPP=$<TARGET_FILE:scancore> -DPROBE=${CMAKE_CURRENT_SOURCE_DIR}/app/Audiobooks.qml
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/audiobook-player
+        "-DSTART=\"fixtures\":\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures\"" -DLIMIT=110
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/app/run.cmake)
+    set_tests_properties(audiobook_player PROPERTIES TIMEOUT 150)
     # A comic and a book from tests/fixtures open in their readers (the
     # release workflow's smoke run also plays a video on Windows and macOS).
     add_test(NAME smoke COMMAND ${CMAKE_COMMAND}
@@ -134,6 +162,11 @@ qt_add_executable(scancore_watchorder_tests tst_watchorder.cpp)
 target_link_libraries(scancore_watchorder_tests PRIVATE scancore_core Qt6::Test)
 target_compile_definitions(scancore_watchorder_tests PRIVATE SCANCORE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 add_test(NAME watchorder COMMAND scancore_watchorder_tests)
+# And the order to read comics and novels in.
+qt_add_executable(scancore_readingorder_tests tst_readingorder.cpp)
+target_link_libraries(scancore_readingorder_tests PRIVATE scancore_core Qt6::Test)
+target_compile_definitions(scancore_readingorder_tests PRIVATE SCANCORE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+add_test(NAME readingorder COMMAND scancore_readingorder_tests)
 
 # What pages keep of their tasks.
 qt_add_executable(scancore_task_tests tst_task.cpp ${PROJECT_SOURCE_DIR}/src/core/Task.cpp)
@@ -152,7 +185,7 @@ add_test(NAME library COMMAND scancore_library_tests)
 
 # OPDS catalogues: feeds, sections, search, streamed pages and files.
 qt_add_executable(scancore_opds_tests tst_opds.cpp)
-target_link_libraries(scancore_opds_tests PRIVATE scancore_core Qt6::Test)
+target_link_libraries(scancore_opds_tests PRIVATE scancore_core Qt6::Test Qt6::CorePrivate)
 target_compile_definitions(scancore_opds_tests PRIVATE SCANCORE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 add_test(NAME opds COMMAND scancore_opds_tests)
 
@@ -176,6 +209,15 @@ qt_add_executable(scancore_text_tests tst_text.cpp)
 target_link_libraries(scancore_text_tests PRIVATE scancore_core Qt6::Test)
 add_test(NAME text COMMAND scancore_text_tests)
 
+# Audiobooks: which files are one book, chapters, places, the sleep timer.
+qt_add_executable(scancore_audiobook_tests tst_audiobooks.cpp
+    ${PROJECT_SOURCE_DIR}/src/app/SleepTimer.cpp ${PROJECT_SOURCE_DIR}/src/app/SleepTimer.h
+    ${PROJECT_SOURCE_DIR}/src/app/SoundFocus.cpp ${PROJECT_SOURCE_DIR}/src/app/SoundFocus.h)
+target_include_directories(scancore_audiobook_tests PRIVATE ${PROJECT_SOURCE_DIR}/src)
+target_compile_definitions(scancore_audiobook_tests PRIVATE FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures")
+target_link_libraries(scancore_audiobook_tests PRIVATE scancore_core Qt6::Test)
+add_test(NAME audiobooks COMMAND scancore_audiobook_tests)
+
 # Touches: how lists are thrown and which one takes a swipe.
 if(TARGET Qt6::QuickPrivate)
     qt_add_executable(scancore_touch_tests tst_touch.cpp ${PROJECT_SOURCE_DIR}/src/app/Touch.cpp)
@@ -193,6 +235,11 @@ target_include_directories(scancore_video_tests PRIVATE ${PROJECT_SOURCE_DIR}/sr
 target_link_libraries(scancore_video_tests PRIVATE scancore_core Qt6::Test)
 add_test(NAME video COMMAND scancore_video_tests)
 
+qt_add_executable(scancore_bubble_tests tst_bubbles.cpp ${PROJECT_SOURCE_DIR}/src/app/BubbleShape.cpp)
+target_include_directories(scancore_bubble_tests PRIVATE ${PROJECT_SOURCE_DIR}/src)
+target_link_libraries(scancore_bubble_tests PRIVATE Qt6::Gui Qt6::Test)
+add_test(NAME bubbles COMMAND scancore_bubble_tests)
+
 qt_add_executable(scancore_feature_tests tst_features.cpp)
 target_link_libraries(scancore_feature_tests PRIVATE scancore_core Qt6::Test)
 add_test(NAME features COMMAND scancore_feature_tests)
@@ -204,6 +251,11 @@ qt_add_executable(scancore_cast_tests tst_cast.cpp
 target_include_directories(scancore_cast_tests PRIVATE ${PROJECT_SOURCE_DIR}/src ${PROJECT_SOURCE_DIR}/src/app)
 target_link_libraries(scancore_cast_tests PRIVATE scancore_core Qt6::Test)
 add_test(NAME cast COMMAND scancore_cast_tests)
+
+# The remote for Android TV: its key, its messages and a simulated TV.
+qt_add_executable(scancore_tvremote_tests tst_tvremote.cpp)
+target_link_libraries(scancore_tvremote_tests PRIVATE scancore_core Qt6::Test)
+add_test(NAME tvremote COMMAND scancore_tvremote_tests)
 
 # The player going to the next episode while it draws (libmpv, OpenGL).
 if(SCANCORE_HAVE_MPV AND NOT ANDROID)
@@ -272,6 +324,6 @@ endforeach()
 
 # Comics in RAR, 7z and tar files.
 qt_add_executable(scancore_archives_tests tst_archives.cpp)
-target_link_libraries(scancore_archives_tests PRIVATE scancore_core Qt6::Gui Qt6::Test)
+target_link_libraries(scancore_archives_tests PRIVATE scancore_core Qt6::Gui Qt6::Test Qt6::CorePrivate)
 target_compile_definitions(scancore_archives_tests PRIVATE SCANCORE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 add_test(NAME archives COMMAND scancore_archives_tests)

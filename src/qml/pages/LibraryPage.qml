@@ -348,6 +348,8 @@ Item {
             { text: checking ? qsTr("Checking…") : qsTr("Check for updates"), icon: "refresh-cw", enabled: !checking, run: () => checkTask = Library.checkUpdates() },
             { text: qsTr("Upcoming", "release radar"), icon: "calendar", run: () => Router.openUpcoming() },
             unfinished.length > 1 ? { text: qsTr("Surprise me"), icon: "shuffle", run: () => Router.openSeries(unfinished[Math.floor(Math.random() * unfinished.length)], null) } : undefined]
+        if (!songs && entries.length > 0)
+            items.push({ text: qsTranslate("ListPicture", "List as a picture"), icon: "image", run: () => listPicture.get().show(category === "all" ? mediaOptions.find(o => o.value === media).label : categoryLabel, entries) })
         if (!songs) {
             items.push(null, { text: qsTr("Notes"), icon: "file-text", run: () => Router.shell.push("pages/ReadingIndex.qml", {}) },
                 { text: qsTr("Library health"), icon: "activity", detail: caring ? String(Upkeep.attention) : "",
@@ -395,6 +397,7 @@ Item {
 
     ActionMenu { id: menu }
     LazyPanel { id: filterSheet; LibraryFilters { library: page } }
+    LazyPanel { id: listPicture; ListPicture {} }
     ConfirmDialog {
         id: viewName
         property string viewId: ""

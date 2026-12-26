@@ -20,12 +20,15 @@ struct Part {
     QVariantMap position;
 };
 
-// An episode as an Aniyomi backup lists it: the extension's own link,
-// its name and number (-1 when it has none).
+// A chapter or episode as a backup lists it: the extension's own link, its
+// name and number (-1 when it has none), who translated it and the day it
+// came out (ISO).
 struct Episode {
     QString url;
     QString name;
     double number = -1;
+    QString group = {};
+    QString released = {};
 };
 
 // One series from elsewhere.
@@ -51,9 +54,13 @@ struct Item {
     QHash<QString, Part> parts;
     // When each was last read or watched (history), seconds.
     QHash<QString, qint64> readAt;
-    // Anime: every episode the backup lists, so one whose extension is
-    // installed comes back without asking its site.
+    // Every chapter or episode the backup lists (chapters: the oldest first),
+    // so the series comes back without asking its site.
     QList<Episode> episodes;
+    // What the backup knows about it, until its page is opened.
+    QString author;
+    QString description;
+    QStringList genres;
     int anilistId = 0;
     int malId = 0;
     // Other trackers SCANCORE has: {"kitsu", "mangaupdates", "shikimori",

@@ -73,6 +73,8 @@ public:
     // AniList and Bangumi: a token their page shows.
     Q_INVOKABLE sc::Task *useToken(const QString &service, const QString &token);
     Q_INVOKABLE QString tokenPage(const QString &service) const;
+    // The tracker a page inside SCANCORE signs in to ("NovelList"), else "".
+    Q_INVOKABLE QString signsInTo(const QString &url) const;
     // The page of a linked entry on its service.
     Q_INVOKABLE QString entryUrl(const QString &service, const QString &media, const QVariant &id) const;
     // What trackers see a series of `media` as: its section, or "show" or
@@ -114,6 +116,9 @@ public:
 
     // A chapter or episode of this series was finished (Library).
     static void unitFinished(const QString &seriesId);
+    // The title of a show was put right on its page: links made for the wrong
+    // one go to the same title there. Nothing new is linked.
+    static void corrected(const QString &seriesId, int anilistId, const QString &title);
     // A series moved to another source: its links (and misses) go with it.
     static void moveLinks(const QString &fromId, const QString &toId, bool keepOld);
     // Links a series without sending its progress (imports).

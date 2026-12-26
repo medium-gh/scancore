@@ -17,6 +17,8 @@ TvControl {
     property int foot: 48
     readonly property int rowHeight: 88
     readonly property int pitch: rowHeight + 4
+    // Whether a row has a menu (an audiobook's chapters have none).
+    property bool menus: true
     // One picked up to be moved: Up and Down take it along.
     property bool carrying: false
 
@@ -27,7 +29,7 @@ TvControl {
     // The last ones are near: more, if there are.
     signal wanted()
 
-    holdable: true
+    holdable: menus
     onActivated: { if (carrying) carrying = false; else if (rows[current]) played(current) }
     onHeld: if (!carrying && rows[current]) menu(current)
     onCurrentChanged: { if (!still) currentKey = keyOf(rows[current]); if (current > rows.length - 6) wanted() }
@@ -59,7 +61,7 @@ TvControl {
             else leaving("down")
             return true
         case Qt.Key_Left: if (!carrying) leaving("left"); return true
-        case Qt.Key_Right: if (!carrying && !event.isAutoRepeat && rows[current]) menu(current); return true
+        case Qt.Key_Right: if (menus && !carrying && !event.isAutoRepeat && rows[current]) menu(current); return true
         }
         return false
     }
@@ -97,7 +99,7 @@ TvControl {
             readonly property var row: list.rows[index] || ({})
             readonly property bool song: list.isSong(row)
             readonly property bool lit: list.focused && list.current === index
-            readonly property bool playing: song && MusicQueue.current !== null && MusicQueue.current.id === row.id
+            readonly property bool playing: row.here === true || song && MusicQueue.current !== null && MusicQueue.current.id === row.id
             readonly property color ink: lit ? Tv.focusInk : Tv.text
             readonly property color faint: lit ? Qt.rgba(Tv.focusInk.r, Tv.focusInk.g, Tv.focusInk.b, 0.62) : Tv.textMuted
             width: view.width
@@ -178,7 +180,7 @@ TvControl {
                     font.features: ({ "tnum": 1 })
                 }
                 Icon {
-                    visible: slot.lit
+                    visible: slot.lit && list.menus
                     anchors.verticalCenter: parent.verticalCenter
                     name: list.carrying ? "arrow-up-down" : slot.song ? "ellipsis" : "chevron-right"
                     size: 28
@@ -187,7 +189,7 @@ TvControl {
             }
             TapHandler {
                 onTapped: { list.forceActiveFocus(Qt.MouseFocusReason); list.current = slot.index; list.played(slot.index) }
-                onLongPressed: { list.forceActiveFocus(Qt.MouseFocusReason); list.current = slot.index; list.menu(slot.index) }
+                onLongPressed: { list.forceActiveFocus(Qt.MouseFocusReason); list.current = slot.index; if (list.menus) list.menu(slot.index) }
             }
         }
     }

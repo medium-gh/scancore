@@ -1319,6 +1319,10 @@
             <source>Remove downloads</source>
             <translation>İndirilenleri kaldır</translation>
         </message>
+        <message>
+            <source>Find details</source>
+            <translation>Ayrıntıları bul</translation>
+        </message>
     </context>
     <context>
         <name>AnimePage</name>
@@ -3098,6 +3102,10 @@
             <source>Erase</source>
             <translation>Sil</translation>
         </message>
+        <message>
+            <source>First page alone</source>
+            <translation>İlk sayfa tek başına</translation>
+        </message>
     </context>
     <context>
         <name>ComicsPage</name>
@@ -3586,6 +3594,10 @@
     </context>
     <context>
         <name>ConnectionsSettings</name>
+        <message>
+            <source>SCANCORE stops looking for them.</source>
+            <translation>SCANCORE bunları aramayı bırakır.</translation>
+        </message>
         <message>
             <source>Connections</source>
             <translation>Bağlantılar</translation>
@@ -4929,6 +4941,10 @@
         <message>
             <source>The end of extensions/host.log.</source>
             <translation>extensions/host.log dosyasının sonu.</translation>
+        </message>
+        <message>
+            <source>Text</source>
+            <translation>Metin</translation>
         </message>
     </context>
     <context>
@@ -7621,6 +7637,18 @@
             <source>Nothing by that title</source>
             <translation>Bu adla bir şey yok</translation>
         </message>
+        <message>
+            <source>Find details</source>
+            <translation>Ayrıntıları bul</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Yok</translation>
+        </message>
+        <message>
+            <source>Movie</source>
+            <translation>Film</translation>
+        </message>
     </context>
     <context>
         <name>MigrateDialog</name>
@@ -9291,6 +9319,10 @@
         <message>
             <source>Run on into the next chapter</source>
             <translation>Sonraki bölüme geç</translation>
+        </message>
+        <message>
+            <source>Tap the sides to turn pages</source>
+            <translation>Sayfa çevirmek için kenarlara dokun</translation>
         </message>
     </context>
     <context>
@@ -12353,8 +12385,8 @@
             <translation>Kullanıcı adını ve şifreni gir.</translation>
         </message>
         <message>
-            <source>NovelList did not accept that sign-in.</source>
-            <translation>NovelList bu girişi kabul etmedi.</translation>
+            <source>%1 did not accept that sign-in.</source>
+            <translation>%1 bu girişi kabul etmedi.</translation>
         </message>
         <message>
             <source>%1 did not accept the sign-in (%2).</source>
@@ -13609,6 +13641,10 @@
         <message>
             <source>Scroll bar in the vertical strip</source>
             <translation>Dikey şeritte kaydırma çubuğu</translation>
+        </message>
+        <message>
+            <source>Lift speech bubbles</source>
+            <translation>Konuşma balonlarını büyüt</translation>
         </message>
     </context>
     <context>
@@ -15116,6 +15152,22 @@
             <source>Not interested</source>
             <translation>İlgilenmiyorum</translation>
         </message>
+        <message>
+            <source>Mark finished</source>
+            <translation>Bitti olarak işaretle</translation>
+        </message>
+        <message>
+            <source>Mark not started</source>
+            <translation>Başlanmadı olarak işaretle</translation>
+        </message>
+        <message>
+            <source>Split into books</source>
+            <translation>Ayrı kitaplara böl</translation>
+        </message>
+        <message>
+            <source>Join into one book</source>
+            <translation>Tek kitapta birleştir</translation>
+        </message>
     </context>
     <context>
         <name>SeriesNotes</name>
@@ -15190,6 +15242,10 @@
     </context>
     <context>
         <name>SeriesPage</name>
+        <message>
+            <source>%1 is not installed here.</source>
+            <translation>%1 burada yüklü değil.</translation>
+        </message>
         <message>
             <source>Start reading</source>
             <translation>Okumaya başla</translation>
@@ -15644,6 +15700,10 @@
         <message>
             <source>Connected: %1 shows and films found.</source>
             <translation>Bağlandı: %1 dizi ve film bulundu.</translation>
+        </message>
+        <message>
+            <source>Your Emby shows and films.</source>
+            <translation>Emby dizilerin ve filmlerin.</translation>
         </message>
     </context>
     <context>
@@ -16622,8 +16682,8 @@
             <translation>Tarayıcı denetimi: </translation>
         </message>
         <message>
-            <source>Sign in to NovelList</source>
-            <translation>NovelList'te oturum aç</translation>
+            <source>Sign in to %1</source>
+            <translation>%1'te oturum aç</translation>
         </message>
         <message>
             <source>Complete any check the site shows. When its normal page appears, press Done.</source>
@@ -17641,6 +17701,10 @@
             <source>Linked folder</source>
             <translation>Bağlı klasör</translation>
         </message>
+        <message>
+            <source>Default source</source>
+            <translation>Varsayılan kaynak</translation>
+        </message>
     </context>
     <context>
         <name>SplitPicker</name>
@@ -18640,8 +18704,8 @@
             <translation>Belirteci kullan</translation>
         </message>
         <message>
-            <source>Sign in to NovelList on the page that opened, then press Done there.</source>
-            <translation>Açılan sayfada NovelList'te oturum aç, sonra orada Tamam'a bas.</translation>
+            <source>Sign in to %1 on the page that opened, then press Done there.</source>
+            <translation>Açılan sayfada %1'te oturum aç, sonra orada Tamam'a bas.</translation>
         </message>
         <message>
             <source>Use sign-in</source>
@@ -18680,8 +18744,8 @@
             <translation>Tamam</translation>
         </message>
         <message>
-            <source>Sign in to NovelList, then press Done.</source>
-            <translation>NovelList'te oturum aç, sonra Tamam'a bas.</translation>
+            <source>Sign in to %1, then press Done.</source>
+            <translation>%1'te oturum aç, sonra Tamam'a bas.</translation>
         </message>
         <message>
             <source>Browser</source>
@@ -19461,8 +19525,8 @@
             <translation>Tamam</translation>
         </message>
         <message>
-            <source>Sign in to NovelList, then press Done.</source>
-            <translation>NovelList'te oturum aç, sonra Tamam'a bas.</translation>
+            <source>Sign in to %1, then press Done.</source>
+            <translation>%1'te oturum aç, sonra Tamam'a bas.</translation>
         </message>
         <message>
             <source>Your server</source>
@@ -24657,6 +24721,10 @@
             <source>That server is not saved.</source>
             <translation>O sunucu kayıtlı değil.</translation>
         </message>
+        <message>
+            <source>This server has no secure connection. To use it anyway, start its address with http://</source>
+            <translation>Bu sunucunun güvenli bağlantısı yok. Yine de kullanmak için adresini http:// ile başlat</translation>
+        </message>
     </context>
     <context>
         <name>sc::Downloads</name>
@@ -25014,6 +25082,10 @@
             <source>Story order</source>
             <translation>Hikâye sırası</translation>
         </message>
+        <message>
+            <source>Reading Order</source>
+            <translation>Okuma sırası</translation>
+        </message>
     </context>
     <context>
         <name>PresetPicker</name>
@@ -25043,6 +25115,79 @@
         <message>
             <source>Player buttons</source>
             <translation>Oynatıcı düğmeleri</translation>
+        </message>
+    </context>
+    <context>
+        <name>ArtistPicker</name>
+        <message>
+            <source>Pick artists</source>
+            <translation>Sanatçı seç</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookFind</name>
+        <message>
+            <source>Find in this book</source>
+            <translation>Bu kitapta bul</translation>
+        </message>
+        <message>
+            <source>%1 of %2 chapters are here</source>
+            <translation>%2 bölümden %1 tanesi burada</translation>
+        </message>
+    </context>
+    <context>
+        <name>ListPicture</name>
+        <message>
+            <source>List as a picture</source>
+            <translation>Listeyi resim yap</translation>
+        </message>
+    </context>
+    <context>
+        <name>JumpButton</name>
+        <message>
+            <source>Forward 20 seconds</source>
+            <translation>20 saniye ileri</translation>
+        </message>
+        <message>
+            <source>Back 20 seconds</source>
+            <translation>20 saniye geri</translation>
+        </message>
+    </context>
+    <context>
+        <name>AudiobooksPage</name>
+        <message>
+            <source>Audiobooks</source>
+            <translation>Sesli kitaplar</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Audiobooks</name>
+        <message>
+            <source>%1 could not be played.</source>
+            <translation>%1 oynatılamadı.</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvRemoteSheet</name>
+        <message>
+            <source>TV remote</source>
+            <translation>TV kumandası</translation>
+        </message>
+        <message>
+            <source>Enter the code shown on the TV</source>
+            <translation>TV&apos;de görünen kodu gir</translation>
+        </message>
+        <message>
+            <source>The TV does not answer</source>
+            <translation>TV yanıt vermiyor</translation>
+        </message>
+        <message>
+            <source>Power</source>
+            <translation>Güç</translation>
+        </message>
+        <message>
+            <source>Open on the TV</source>
+            <translation>TV&apos;de aç</translation>
         </message>
     </context>
 </TS>

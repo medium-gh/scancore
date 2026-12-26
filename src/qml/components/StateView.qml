@@ -8,6 +8,8 @@ PageMiddle {
     property var task: null
     property bool loading: task ? task.loading : false
     property string error: task && !task.loading && task.error !== "Cancelled" ? task.error : ""
+    // Said in place of "Something went wrong" and what the error says.
+    property string errorTitle: ""
     property string verifyUrl: task && !task.loading ? (task.verifyUrl || "") : ""
     property bool empty: false
     property string emptyTitle: qsTr("Nothing here yet")
@@ -67,7 +69,7 @@ PageMiddle {
             anchors.horizontalCenter: parent.horizontalCenter
             active: root.blankShown
             visible: active
-            sourceComponent: BlankCover { broken: root.error.length > 0 }
+            sourceComponent: BlankCover { broken: root.error.length > 0 && root.errorTitle.length === 0 }
         }
         Rectangle {
             visible: !root.compact && !root.blankShown
@@ -86,7 +88,7 @@ PageMiddle {
         Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: root.error.length > 0 ? qsTr("Something went wrong") : root.emptyTitle
+            text: root.error.length > 0 ? root.errorTitle || qsTr("Something went wrong") : root.emptyTitle
             color: Theme.text
             font.family: Theme.fontDisplay
             font.pixelSize: root.compact ? Theme.textMd : Theme.textLg
@@ -96,7 +98,7 @@ PageMiddle {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             visible: text.length > 0
-            text: root.error.length > 0 ? root.error : root.emptyText
+            text: root.error.length === 0 ? root.emptyText : root.errorTitle.length > 0 ? "" : root.error
             color: Theme.textMuted
             font.family: Theme.fontSans
             font.pixelSize: Theme.textSm

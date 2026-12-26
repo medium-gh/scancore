@@ -419,11 +419,17 @@ TvStage {
                     page.ytm ? { label: qsTr("Related"), icon: "sparkles", run: () => page.show("related") } : null,
                     page.video ? { label: qsTr("Back to the song"), icon: "music", run: () => page.showVideo(false) }
                         : page.clip.can ? { label: qsTr("Watch the video"), icon: "tv", run: () => page.showVideo(true) } : null,
-                    { label: qsTr("Play from another source"), icon: "arrow-right-left", run: () => page.askFrom() }].filter(Boolean), true)
+                    { label: qsTr("Play from another source"), icon: "arrow-right-left", run: () => page.askFrom() },
+                    { label: qsTranslate("WatchPage", "Sleep timer"), icon: "moon", run: () => page.askSleep() }].filter(Boolean), true)
             }
         }
     }
 
+    function askSleep() {
+        tv.ask({ title: qsTranslate("WatchPage", "Sleep timer"),
+                 options: [0, 15, 30, 45, 60, 90].map(n => ({ value: n, label: n ? qsTranslate("WatchPage", "%1 minutes").arg(n) : qsTranslate("WatchPage", "Off"), detail: "" })),
+                 onPick: (n) => MusicQueue.sleepAfter(n) })
+    }
     // The same song elsewhere: asked of every other source, then chosen.
     property var asked: []
     readonly property bool asking: asked.some(a => a.task.loading)

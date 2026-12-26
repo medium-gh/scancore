@@ -1319,6 +1319,10 @@
             <source>Remove downloads</source>
             <translation>다운로드 삭제</translation>
         </message>
+        <message>
+            <source>Find details</source>
+            <translation>세부정보 찾기</translation>
+        </message>
     </context>
     <context>
         <name>AnimePage</name>
@@ -3098,6 +3102,10 @@
             <source>Erase</source>
             <translation>지우기</translation>
         </message>
+        <message>
+            <source>First page alone</source>
+            <translation>첫 페이지 단독</translation>
+        </message>
     </context>
     <context>
         <name>ComicsPage</name>
@@ -3586,6 +3594,10 @@
     </context>
     <context>
         <name>ConnectionsSettings</name>
+        <message>
+            <source>SCANCORE stops looking for them.</source>
+            <translation>SCANCORE가 더 이상 찾지 않습니다.</translation>
+        </message>
         <message>
             <source>Connections</source>
             <translation>연결</translation>
@@ -4929,6 +4941,10 @@
         <message>
             <source>The end of extensions/host.log.</source>
             <translation>extensions/host.log의 끝부분.</translation>
+        </message>
+        <message>
+            <source>Text</source>
+            <translation>본문</translation>
         </message>
     </context>
     <context>
@@ -7621,6 +7637,18 @@
             <source>Nothing by that title</source>
             <translation>그 제목으로 된 것이 없습니다</translation>
         </message>
+        <message>
+            <source>Find details</source>
+            <translation>세부정보 찾기</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>없음</translation>
+        </message>
+        <message>
+            <source>Movie</source>
+            <translation>영화</translation>
+        </message>
     </context>
     <context>
         <name>MigrateDialog</name>
@@ -9291,6 +9319,10 @@
         <message>
             <source>Run on into the next chapter</source>
             <translation>다음 챕터로 이어 읽기</translation>
+        </message>
+        <message>
+            <source>Tap the sides to turn pages</source>
+            <translation>양옆을 탭하여 페이지 넘기기</translation>
         </message>
     </context>
     <context>
@@ -12353,8 +12385,8 @@
             <translation>사용자 이름과 비밀번호를 입력하세요.</translation>
         </message>
         <message>
-            <source>NovelList did not accept that sign-in.</source>
-            <translation>NovelList에서 해당 로그인을 받아들이지 않았습니다.</translation>
+            <source>%1 did not accept that sign-in.</source>
+            <translation>%1에서 해당 로그인을 받아들이지 않았습니다.</translation>
         </message>
         <message>
             <source>%1 did not accept the sign-in (%2).</source>
@@ -13609,6 +13641,10 @@
         <message>
             <source>Scroll bar in the vertical strip</source>
             <translation>세로 스크롤의 스크롤 막대</translation>
+        </message>
+        <message>
+            <source>Lift speech bubbles</source>
+            <translation>말풍선 확대</translation>
         </message>
     </context>
     <context>
@@ -15116,6 +15152,22 @@
             <source>Not interested</source>
             <translation>관심 없음</translation>
         </message>
+        <message>
+            <source>Mark finished</source>
+            <translation>다 들은 것으로 표시</translation>
+        </message>
+        <message>
+            <source>Mark not started</source>
+            <translation>듣지 않은 것으로 표시</translation>
+        </message>
+        <message>
+            <source>Split into books</source>
+            <translation>여러 권으로 나누기</translation>
+        </message>
+        <message>
+            <source>Join into one book</source>
+            <translation>한 권으로 합치기</translation>
+        </message>
     </context>
     <context>
         <name>SeriesNotes</name>
@@ -15190,6 +15242,10 @@
     </context>
     <context>
         <name>SeriesPage</name>
+        <message>
+            <source>%1 is not installed here.</source>
+            <translation>%1이(가) 여기에 설치되어 있지 않습니다.</translation>
+        </message>
         <message>
             <source>Start reading</source>
             <translation>읽기 시작</translation>
@@ -15644,6 +15700,10 @@
         <message>
             <source>Connected: %1 shows and films found.</source>
             <translation>연결됨: 프로그램과 영화 %1개를 찾았습니다.</translation>
+        </message>
+        <message>
+            <source>Your Emby shows and films.</source>
+            <translation>내 Emby의 영상과 영화.</translation>
         </message>
     </context>
     <context>
@@ -16622,8 +16682,8 @@
             <translation>브라우저 확인: </translation>
         </message>
         <message>
-            <source>Sign in to NovelList</source>
-            <translation>NovelList에 로그인</translation>
+            <source>Sign in to %1</source>
+            <translation>%1에 로그인</translation>
         </message>
         <message>
             <source>Complete any check the site shows. When its normal page appears, press Done.</source>
@@ -17641,6 +17701,10 @@
             <source>Linked folder</source>
             <translation>연결된 폴더</translation>
         </message>
+        <message>
+            <source>Default source</source>
+            <translation>기본 소스</translation>
+        </message>
     </context>
     <context>
         <name>SplitPicker</name>
@@ -18640,8 +18704,8 @@
             <translation>토큰 사용</translation>
         </message>
         <message>
-            <source>Sign in to NovelList on the page that opened, then press Done there.</source>
-            <translation>열린 페이지에서 NovelList에 로그인한 뒤 거기서 완료를 누르세요.</translation>
+            <source>Sign in to %1 on the page that opened, then press Done there.</source>
+            <translation>열린 페이지에서 %1에 로그인한 뒤 거기서 완료를 누르세요.</translation>
         </message>
         <message>
             <source>Use sign-in</source>
@@ -18680,8 +18744,8 @@
             <translation>완료</translation>
         </message>
         <message>
-            <source>Sign in to NovelList, then press Done.</source>
-            <translation>NovelList에 로그인한 뒤 완료를 누르세요.</translation>
+            <source>Sign in to %1, then press Done.</source>
+            <translation>%1에 로그인한 뒤 완료를 누르세요.</translation>
         </message>
         <message>
             <source>Browser</source>
@@ -19461,8 +19525,8 @@
             <translation>완료</translation>
         </message>
         <message>
-            <source>Sign in to NovelList, then press Done.</source>
-            <translation>NovelList에 로그인한 뒤 완료를 누르세요.</translation>
+            <source>Sign in to %1, then press Done.</source>
+            <translation>%1에 로그인한 뒤 완료를 누르세요.</translation>
         </message>
         <message>
             <source>Your server</source>
@@ -24657,6 +24721,10 @@
             <source>That server is not saved.</source>
             <translation>저장되지 않은 서버입니다.</translation>
         </message>
+        <message>
+            <source>This server has no secure connection. To use it anyway, start its address with http://</source>
+            <translation>이 서버는 보안 연결을 지원하지 않습니다. 그래도 사용하려면 주소를 http://로 시작하세요</translation>
+        </message>
     </context>
     <context>
         <name>sc::Downloads</name>
@@ -25014,6 +25082,10 @@
             <source>Story order</source>
             <translation>이야기 순서</translation>
         </message>
+        <message>
+            <source>Reading Order</source>
+            <translation>읽는 순서</translation>
+        </message>
     </context>
     <context>
         <name>PresetPicker</name>
@@ -25043,6 +25115,79 @@
         <message>
             <source>Player buttons</source>
             <translation>플레이어 버튼</translation>
+        </message>
+    </context>
+    <context>
+        <name>ArtistPicker</name>
+        <message>
+            <source>Pick artists</source>
+            <translation>아티스트 선택</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookFind</name>
+        <message>
+            <source>Find in this book</source>
+            <translation>이 책에서 찾기</translation>
+        </message>
+        <message>
+            <source>%1 of %2 chapters are here</source>
+            <translation>%2개 중 %1개 화가 여기에 있음</translation>
+        </message>
+    </context>
+    <context>
+        <name>ListPicture</name>
+        <message>
+            <source>List as a picture</source>
+            <translation>목록을 이미지로</translation>
+        </message>
+    </context>
+    <context>
+        <name>JumpButton</name>
+        <message>
+            <source>Forward 20 seconds</source>
+            <translation>20초 앞으로</translation>
+        </message>
+        <message>
+            <source>Back 20 seconds</source>
+            <translation>20초 뒤로</translation>
+        </message>
+    </context>
+    <context>
+        <name>AudiobooksPage</name>
+        <message>
+            <source>Audiobooks</source>
+            <translation>오디오북</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Audiobooks</name>
+        <message>
+            <source>%1 could not be played.</source>
+            <translation>%1을(를) 재생할 수 없습니다.</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvRemoteSheet</name>
+        <message>
+            <source>TV remote</source>
+            <translation>TV 리모컨</translation>
+        </message>
+        <message>
+            <source>Enter the code shown on the TV</source>
+            <translation>TV에 표시된 코드를 입력하세요</translation>
+        </message>
+        <message>
+            <source>The TV does not answer</source>
+            <translation>TV가 응답하지 않습니다</translation>
+        </message>
+        <message>
+            <source>Power</source>
+            <translation>전원</translation>
+        </message>
+        <message>
+            <source>Open on the TV</source>
+            <translation>TV에서 열기</translation>
         </message>
     </context>
 </TS>

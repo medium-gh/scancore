@@ -420,10 +420,12 @@ fi
 # containers; the network with TLS and HLS's AES-128.
 decoders=h264,hevc,vp8,vp9,av1,libdav1d,mpeg1video,mpeg2video,mpeg4,h263,msmpeg4v3
 decoders+=,aac,aac_fixed,aac_latm,mp1,mp2,mp3,mp3float,opus,vorbis,ac3,eac3,dca,truehd,flac,alac
+decoders+=,wmav1,wmav2,wmapro,wmalossless,ape,wavpack
 decoders+=,pcm_s16le,pcm_s16be,pcm_s24le,pcm_s32le,pcm_f32le,pcm_u8,pcm_alaw,pcm_mulaw
 decoders+=,ass,ssa,srt,subrip,webvtt,mov_text,text,microdvd,hdmv_pgs_subtitle,dvb_subtitle,dvd_subtitle
 decoders+=,png,mjpeg,bmp,webp,gif
 demuxers=hls,dash,mov,matroska,mpegts,flv,avi,mpegps,ogg,aac,mp3,ac3,eac3,flac,wav,h264,hevc
+demuxers+=,asf,ape,wv
 demuxers+=,webvtt,ass,srt,microdvd,concat,data,image_png_pipe,image_jpeg_pipe,image_webp_pipe
 parsers=h264,hevc,vp8,vp9,av1,mpeg4video,mpegvideo,h263,aac,aac_latm,mpegaudio,ac3,dca,opus,vorbis,flac,dvbsub,dvdsub,png,mjpeg
 protocols=file,http,https,tcp,tls,crypto,data,httpproxy,async,cache,subfile
