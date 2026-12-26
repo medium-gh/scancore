@@ -133,7 +133,6 @@ public:
     virtual bool readable(const QString &) { return true; }
     // This source's own link for a series page link from elsewhere (a
     // tracker's "where to read"), or empty when it cannot tell.
-    virtual QString seriesLink(const QUrl &) const { return {}; }
     // Referer sent with image requests for this source.
     virtual QString imageReferer() const { return m_config.base + QLatin1Char('/'); }
     // Other headers its images need.

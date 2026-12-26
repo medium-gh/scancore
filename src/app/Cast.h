@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QHash>
 #include <QHostAddress>
 #include <QObject>
 #include <QPointer>
@@ -50,7 +51,10 @@ class Cast : public QObject {
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
-    // [{id, name, kind: chromecast|dlna|roku}]: those with a screen.
+    // [{id, name, kind: chromecast|dlna|roku|remote, address, remote,
+    // service}]: those with a screen. `remote` is the port of its remote
+    // service, 0 without one (TvRemote); of the kind "remote" are those that
+    // have nothing else.
     Q_PROPERTY(QVariantList devices READ devices NOTIFY devicesChanged)
     // The same and the ones that only play sound; `screen` tells them apart.
     Q_PROPERTY(QVariantList speakers READ speakers NOTIFY devicesChanged)
@@ -58,6 +62,8 @@ class Cast : public QObject {
     // Casting (connecting, playing, paused, …) to `deviceName`.
     Q_PROPERTY(bool active READ active NOTIFY stateChanged)
     Q_PROPERTY(QString deviceName READ deviceName NOTIFY stateChanged)
+    // The same as in `devices`; empty while nothing is cast.
+    Q_PROPERTY(QVariantMap device READ device NOTIFY deviceChanged)
     // Songs play there, not an episode.
     Q_PROPERTY(bool music READ music NOTIFY stateChanged)
     // The device's volume, 0 to 100; -1 when it does not say (a Roku only
@@ -82,6 +88,7 @@ public:
     bool searching() const { return m_searchEnds.isActive(); }
     bool active() const;
     QString deviceName() const;
+    QVariantMap device() const;
     bool music() const { return m_music; }
     double volume() const { return m_volume; }
     void setVolume(double level);
@@ -110,8 +117,11 @@ public:
     // Stops it on the device and ends casting.
     Q_INVOKABLE void stop();
 
-    // For tests: a device at a known address ("chromecast", "dlna" or
-    // "roku"; for DLNA, `address` is its description's URL; for Roku, the
+    // Where the TV with this remote service is now; empty when unknown.
+    QString remoteAddress(const QString &service) const;
+
+    // For tests: a device at a known address ("chromecast", "dlna", "roku"
+    // or "remote"; for DLNA, `address` is its description's URL; for Roku, the
     // IP or host, port 8060 unless given).
     Q_INVOKABLE void addDevice(const QString &kind, const QString &name, const QString &address, int port = 8009);
     // Manual fallback when discovery is blocked: asks `address` whether it
@@ -134,10 +144,18 @@ public:
         QUrl rendering;   // DLNA: RenderingControl's (its volume)
         bool screen = true;
     };
+    // A TV's remote service: `service` stays the same at another address.
+    struct Remote {
+        QString service;
+        QString name;
+        QHostAddress host;
+        int port = 0;
+    };
 
 signals:
     void devicesChanged();
     void stateChanged();
+    void deviceChanged();
     void positionChanged();
     void volumeChanged();
 
@@ -151,6 +169,10 @@ private:
     // A Chromecast by its address, when nothing else answered there.
     void describeChromecast(const QString &host);
     void found(const Device &device);
+    void foundRemote(const Remote &remote);
+    // Some TVs do not announce it: asked at the address itself.
+    void probeRemote(const QHostAddress &host, const QString &name);
+    QVariantMap describeDevice(const Device &device) const;
     void probeAddress(const QString &address);
     const Device *known(const QString &id) const;
     void start(const Device &device, const CastMedia &media);
@@ -166,6 +188,8 @@ private:
     QTimer m_searchEnds;
     QTimer m_searchPulse;
     QList<Device> m_devices;
+    QList<Remote> m_remotes;
+    QSet<QHostAddress> m_asked;
     QSet<QString> m_described;
     std::unique_ptr<CastSession> m_session;
     QString m_state;

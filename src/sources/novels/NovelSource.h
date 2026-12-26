@@ -32,6 +32,8 @@ struct ChapterRef {
     QString url;
     QString title;
     QString number;
+    // The day it came out (ISO), where the source says.
+    QString released;
 };
 
 // One paragraph of chapter text. `html` carries only the escaped text with

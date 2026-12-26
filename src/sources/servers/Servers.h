@@ -24,7 +24,7 @@ namespace sc::servers {
 // (registerImages) and no password is ever kept in a link.
 struct Server {
     QString id;
-    QString kind; // "komga", "kavita", "suwayomi", "opds", "jellyfin" or "addon"
+    QString kind; // "komga", "kavita", "suwayomi", "opds", "jellyfin", "emby" or "addon"
     QString label;
     // Up to the server's root, no trailing slash; an OPDS catalogue's own
     // feed address.
@@ -38,6 +38,11 @@ struct Server {
     // the library: only when the reader allowed it.
     bool events = false;
 };
+
+// An address as typed, with how it is asked: at home (a private address, a
+// name of the home's own) http, for hardly a server there has a certificate;
+// on the internet https, so no password goes out readable.
+QString withScheme(const QString &typed);
 
 QList<Server> load();
 void save(const QList<Server> &servers);
@@ -55,6 +60,8 @@ std::unique_ptr<novels::Source> createNovelSource(const Server &server);
 // for the others.
 std::unique_ptr<ext::AnimeSource> createAnimeSource(const Server &server);
 Headers jellyfinHeaders(const Server &server, bool fresh);
+// Jellyfin or Emby.
+bool isVideoServer(const QString &kind);
 void forgetJellyfinLogins();
 // Where an episode of a Jellyfin server got to (or that it was watched),
 // sent to the server so its other apps resume there. `episodeUrl` as the
@@ -76,5 +83,8 @@ void trackerPush(const Server &server, const QVariant &id, int progress);
 
 // Lets the image cache fetch "server:<id>" images with their login. Once.
 void registerImages();
+// `length` bytes of a file on a server from `from` (from its end when below
+// 0), and how large it is. Throws, also when the server sends whole files only.
+QByteArray bytesOf(const QUrl &url, const Headers &headers, qint64 from, qint64 length, qint64 *size = nullptr);
 
 } // namespace sc::servers

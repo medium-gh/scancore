@@ -1,10 +1,12 @@
 #include "Story.h"
 
 #include "Account.h"
+#include "Anime.h"
 #include "TrackerCommon.h"
 #include "core/Database.h"
 #include "core/Http.h"
 #include "core/Text.h"
+#include "core/WatchOrder.h"
 #include "sources/catalogue/Catalogue.h"
 
 #include <QObject>
@@ -21,7 +23,7 @@ namespace {
 // catalogue entry when it is not in the library.
 const char *kFields = R"(
   id idMal type format status(version: 2) chapters volumes episodes countryOfOrigin
-  startDate { year } averageScore isAdult siteUrl
+  startDate { year } popularity averageScore isAdult siteUrl
   title { romaji english native } synonyms coverImage { large }
 )";
 
@@ -58,11 +60,15 @@ QJsonObject relationsOf(int id) {
     if (auto cached = Database::cacheGet(key))
         return QJsonDocument::fromJson(*cached).object();
     const auto query = QStringLiteral(
-        "query ($id: Int) { Media(id: $id) { %1 relations { edges { relationType node { %1 "
-        "relations { edges { relationType node { %1 } } } } } } } }")
+        "query ($id: Int) { Media(id: $id) { %1 relations { edges { relationType(version: 2) node { %1 "
+        "relations { edges { relationType(version: 2) node { %1 } } } } } } } }")
                            .arg(QString::fromLatin1(kFields));
     const auto media = anilist(query, {{"id", id}}).value("Media").toObject();
     Database::cachePut(key, QJsonDocument(media).toJson(QJsonDocument::Compact), 3 * 86400);
+    // Their pages know from it whether there is an order to read them in.
+    watchorder::note(media);
+    for (const auto &edge : media.value("relations").toObject().value("edges").toArray())
+        watchorder::note(edge.toObject().value("node").toObject());
     return media;
 }
 
@@ -141,6 +147,16 @@ int matchedId(const QString &seriesId, const QString &media, const QString &titl
     return id;
 }
 
+// Series by the AniList entry they were matched with.
+QHash<QString, int> matchedSeries() {
+    QHash<QString, int> out;
+    const auto prefix = QStringLiteral("story:match:");
+    for (const auto &value : Database::query(QStringLiteral("SELECT key, value FROM cache WHERE key >= ? AND key < ?"), {prefix, QStringLiteral("story:match;")}))
+        if (const auto row = value.toMap(); row.value("value").toByteArray().toInt() > 0)
+            out.insert(row.value("key").toString().mid(prefix.size()), row.value("value").toByteArray().toInt());
+    return out;
+}
+
 QVariantMap pointsFor(const QList<int> &ids, bool fresh) {
     QVariantMap out;
     QStringList missing;
@@ -188,40 +204,6 @@ QHash<int, QJsonObject> animeInfo(const QList<int> &ids) {
             const auto media = data.value(QStringLiteral("a%1").arg(missing[i])).toObject();
             out.insert(missing[i], media);
             Database::cachePut(QStringLiteral("story:anime:%1").arg(missing[i]), QJsonDocument(media).toJson(QJsonDocument::Compact), 86400);
-        }
-    }
-    return out;
-}
-
-// A comic's source novel, if AniList knows one (a week in the cache).
-QHash<int, QJsonObject> sourceNovels(const QList<int> &ids) {
-    QHash<int, QJsonObject> out;
-    QList<int> missing;
-    for (const int id : ids) {
-        if (auto cached = Database::cacheGet(QStringLiteral("story:novel:%1").arg(id)))
-            out.insert(id, QJsonDocument::fromJson(*cached).object());
-        else
-            missing.append(id);
-    }
-    for (int at = 0; at < missing.size(); at += 20) {
-        QStringList parts;
-        for (int i = at; i < std::min(at + 20, int(missing.size())); ++i)
-            parts.append(QStringLiteral("c%1: Media(id: %1) { relations { edges { relationType node { %2 } } } }")
-                             .arg(missing[i])
-                             .arg(QString::fromLatin1(kFields)));
-        const auto data = anilist(QStringLiteral("query { %1 }").arg(parts.join(QLatin1Char(' '))), {});
-        for (int i = at; i < std::min(at + 20, int(missing.size())); ++i) {
-            QJsonObject novel;
-            for (const auto &edge : data.value(QStringLiteral("c%1").arg(missing[i])).toObject().value("relations").toObject().value("edges").toArray()) {
-                const auto e = edge.toObject();
-                const auto node = e.value("node").toObject();
-                if (e.value("relationType").toString() == QLatin1String("SOURCE") && mediaOf(node) == QLatin1String("novel")) {
-                    novel = node;
-                    break;
-                }
-            }
-            out.insert(missing[i], novel);
-            Database::cachePut(QStringLiteral("story:novel:%1").arg(missing[i]), QJsonDocument(novel).toJson(QJsonDocument::Compact), 7 * 86400);
         }
     }
     return out;
@@ -346,7 +328,7 @@ QVariantList workOutCards() {
         caughtUp.append(id);
         comics.insert(id, row);
     }
-    const auto novels = caughtUp.isEmpty() ? QHash<int, QJsonObject>() : sourceNovels(caughtUp.mid(0, 20));
+    const auto novels = caughtUp.isEmpty() ? QHash<int, QJsonObject>() : catalogue::sourceNovels(caughtUp.mid(0, 20));
     for (auto it = novels.begin(); it != novels.end(); ++it) {
         const auto novel = it.value();
         if (novel.isEmpty())
@@ -462,6 +444,90 @@ Task *Story::forms(const QString &seriesId, const QString &media, const QString 
             return x.value("year").toInt() < y.value("year").toInt();
         });
         return QVariantMap{{"anilistId", id}, {"media", ownMedia}, {"forms", forms}};
+    });
+}
+
+Task *Story::orderOf(const QString &seriesId, const QVariantMap &series, bool ask) {
+    return Task::run([seriesId, series, ask]() -> QVariant {
+        const auto extra = series.value(QStringLiteral("extra")).toMap();
+        int id = seriesId.isEmpty() ? 0 : tracking::anilistIdOf(seriesId);
+        if (id <= 0)
+            id = extra.value(QStringLiteral("anilist")).toInt();
+        // One a catalogue lists.
+        for (const auto &from : {extra, series}) {
+            if (id <= 0 && from.value(QStringLiteral("catalog")).toString() == QLatin1String("anilist"))
+                id = from.value(QStringLiteral("catalogId")).toInt();
+            if (id <= 0)
+                id = from.value(QStringLiteral("ids")).toMap().value(QStringLiteral("anilist")).toInt();
+        }
+        // Else the one its titles were matched with, now or before.
+        const auto title = series.value(QStringLiteral("title")).toString();
+        bool unmatched = false;
+        if (id <= 0 && !seriesId.isEmpty()) {
+            const auto key = QStringLiteral("story:match:") + seriesId;
+            const bool known = Database::cacheGet(key).has_value();
+            if (ask && !known && !title.isEmpty())
+                id = matchedId(seriesId, series.value(QStringLiteral("media")).toString(), title);
+            else
+                id = Database::cacheGet(key, true).value_or(QByteArray()).toInt();
+            unmatched = !ask && !known && !title.isEmpty();
+        }
+        id = std::max(id, 0);
+        auto likely = id > 0 ? Anime::mayHaveOrder(id) : std::nullopt;
+        if (ask && id > 0 && !likely) {
+            Anime::askWhetherOrder(id);
+            likely = Anime::mayHaveOrder(id);
+        }
+        return QVariantMap{{"anilistId", id}, {"likely", likely.value_or(false)}, {"unsure", !likely && (id > 0 || unmatched)}};
+    });
+}
+
+Task *Story::readOf(const QVariantList &anilistIds) {
+    return Task::run([anilistIds]() -> QVariant {
+        QSet<int> wanted;
+        for (const auto &id : anilistIds)
+            if (id.toInt() > 0)
+                wanted.insert(id.toInt());
+        const auto links = tracking::allLinks();
+        const auto matches = matchedSeries();
+        QVariantMap out;
+        for (const auto &value : Database::query(QStringLiteral(R"(
+                SELECT s.id, s.media, s.source, s.source_url AS sourceUrl, s.title, s.cover, s.extra, l.category, l.series_id IS NOT NULL AS saved,
+                       (SELECT MAX(p.updated_at) FROM progress p WHERE p.series_id = s.id) AS at
+                FROM series s LEFT JOIN library l ON l.series_id = s.id
+                WHERE s.media IN ('comic', 'novel') AND (l.series_id IS NOT NULL OR EXISTS (SELECT 1 FROM progress p WHERE p.series_id = s.id))
+             )"))) {
+            auto row = value.toMap();
+            const auto seriesId = row.value("id").toString();
+            const auto extra = QJsonDocument::fromJson(row.take("extra").toString().toUtf8()).object();
+            int id = links.value(seriesId).toMap().value("anilist").toMap().value("id").toInt();
+            if (id <= 0)
+                id = extra.value("anilist").toVariant().toInt();
+            if (id <= 0 && extra.value("catalog").toString() == QLatin1String("anilist"))
+                id = extra.value("catalogId").toVariant().toInt();
+            if (id <= 0)
+                id = matches.value(seriesId);
+            if (!wanted.contains(id))
+                continue;
+            const auto key = QString::number(id);
+            const auto other = out.value(key).toMap();
+            const int done = std::max(other.value("done").toInt(), tracking::progressOf(seriesId));
+            // Of two copies, the one in the library that was read last.
+            const auto rank = [](const QVariantMap &copy) { return std::pair(copy.value("saved").toBool(), copy.value("at").toLongLong()); };
+            if (!other.isEmpty() && rank(other) >= rank(row)) {
+                row = other;
+            } else {
+                // Its last chapter's number (some lists count from elsewhere).
+                const auto units = Database::query(QStringLiteral("SELECT COUNT(*) AS n, MAX(CAST(number AS REAL)) AS last FROM units WHERE series_id = ?"), {seriesId}).value(0).toMap();
+                const double last = units.value("last").toDouble();
+                row.insert("latest", last > 0 && last < 100000 ? int(last) : units.value("n").toInt());
+            }
+            if (other.value("category").toString() == QLatin1String("completed"))
+                row.insert("category", other.value("category"));
+            row.insert("done", done);
+            out.insert(key, row);
+        }
+        return out;
     });
 }
 

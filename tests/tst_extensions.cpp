@@ -55,6 +55,20 @@ class FixtureServer {
 public:
     FixtureServer() {
         Http::setTestHandler([this](const Request &request) -> std::optional<Response> {
+            // GitHub's: what is served as "github.com/…"; a page that leads
+            // elsewhere says so with "-> address".
+            if (request.url.host().endsWith(QLatin1String("github.com"))) {
+                QMutexLocker lock(&m_mutex);
+                const auto place = request.url.host() + request.url.path();
+                m_asked.append(place);
+                Response response;
+                response.body = m_overrides.value(place);
+                response.finalUrl = request.url;
+                response.status = m_overrides.contains(place) ? 200 : request.url.host().startsWith(QLatin1String("api.")) ? 403 : 404;
+                if (response.body.startsWith("-> "))
+                    response.finalUrl = QUrl(QString::fromLatin1(response.body.mid(3)));
+                return response;
+            }
             if (request.url.host() != QLatin1String("repo.test"))
                 return std::nullopt;
             QMutexLocker lock(&m_mutex);
@@ -99,11 +113,17 @@ public:
         QMutexLocker lock(&m_mutex);
         return m_requests;
     }
+    // What GitHub was asked since the last time.
+    QStringList asked() {
+        QMutexLocker lock(&m_mutex);
+        return std::exchange(m_asked, {});
+    }
 
 private:
     QMutex m_mutex;
     QHash<QString, QByteArray> m_overrides;
     int m_requests = 0;
+    QStringList m_asked;
 };
 
 // The extension host, answered from a script of canned results.
@@ -1042,20 +1062,19 @@ private slots:
     }
 
     // An Echo list: each extension's latest release (not a pre-release) is
-    // its file and version; installed as an .eapk with its author's key,
-    // which an update must keep; its source is a music one.
+    // its file and version, looked up as it is installed; installed as an
+    // .eapk with its author's key, which an update must keep; its source is
+    // a music one.
     void echoInstall() {
         const auto preview = Manager::preview(QStringLiteral("https://repo.test/echo/extensions.json"));
         QCOMPARE(preview.repo.kind, Kind::Echo);
         QCOMPARE(preview.packages.size(), 2);
-        const auto &first = preview.packages[0];
-        QCOMPARE(first.versionName, QStringLiteral("v1.2"));
-        QCOMPARE(first.versionCode, QDateTime::fromString(QStringLiteral("2026-10-20T10:00:00Z"), Qt::ISODate).toSecsSinceEpoch());
-        QCOMPARE(first.fileUrl, QStringLiteral("https://repo.test/apk/tiny-alpha.apk"));
-        // Not on GitHub: nothing to install from.
-        QCOMPARE(preview.packages[1].versionCode, 0);
+        QCOMPARE(preview.packages[0].versionCode, 0);
         Manager::add(preview);
         const auto installed = Manager::install(Kind::Echo, QStringLiteral("testecho"));
+        QCOMPARE(installed.package.versionName, QStringLiteral("v1.2"));
+        QCOMPARE(installed.package.versionCode, QDateTime::fromString(QStringLiteral("2026-10-20T10:00:00Z"), Qt::ISODate).toSecsSinceEpoch());
+        QCOMPARE(installed.package.fileUrl, QStringLiteral("https://repo.test/apk/tiny-alpha.apk"));
         QVERIFY(installed.trusted);
         QVERIFY(installed.path.endsWith(QLatin1String(".eapk")));
         QCOMPARE(installed.signers, QStringList{key("alpha")});
@@ -1064,6 +1083,7 @@ private slots:
         QCOMPARE(sources[0].key, QStringLiteral("echo:1270673316770206241"));
         QCOMPARE(sources[0].signer, key("alpha"));
         QVERIFY(sources[0].blocked.isEmpty());
+        // Not on GitHub: nothing to install from.
         QVERIFY_THROWS_EXCEPTION(Error, Manager::install(Kind::Echo, QStringLiteral("elsewhere")));
 
         // A new release signed with another key is offered and refused.
@@ -1076,6 +1096,42 @@ private slots:
         QVERIFY(now[0].update);
         QCOMPARE(now[0].update->versionName, QStringLiteral("v1.4"));
         QVERIFY_THROWS_EXCEPTION(Error, Manager::install(Kind::Echo, QStringLiteral("testecho")));
+        m_server->reset();
+        Manager::uninstall(Kind::Echo, QStringLiteral("testecho"));
+        Manager::removeRepository(preview.repo.url);
+    }
+
+    // GitHub refuses (it answers 60 questions an hour): its pages say the
+    // same. A list is read without asking it about every extension there.
+    void echoInstallWhenGitHubRefuses() {
+        m_server->serve(QStringLiteral("echo/github.json"),
+                        "[{\"id\": \"testecho\", \"name\": \"Test Echo\", \"updateUrl\": \"https://api.github.com/repos/one/old/releases/latest\"},"
+                        " {\"id\": \"other\", \"name\": \"Other\", \"updateUrl\": \"https://api.github.com/repos/one/other/releases\"}]");
+        m_server->serve(QStringLiteral("github.com/one/old/releases/latest"), "-> https://github.com/one/new/releases/tag/v1%2B2");
+        m_server->serve(QStringLiteral("github.com/one/new/releases/expanded_assets/v1+2"),
+                        "<a href=\"/one/new/releases/download/v1%2B2/notes.txt\"></a><a href=\"/one/new/releases/download/v1%2B2/test%20echo.eapk\"></a>"
+                        "<relative-time datetime=\"2026-10-20T09:59:00Z\"></relative-time>");
+        m_server->serve(QStringLiteral("github.com/one/new/releases.atom"),
+                        "<feed><updated>2026-11-01T00:00:00Z</updated>"
+                        "<entry><updated>2026-11-01T00:00:00Z</updated><link href=\"https://github.com/one/new/releases/tag/v2-beta\"/></entry>"
+                        "<entry><updated>2026-10-20T10:00:00Z</updated><link href=\"https://github.com/one/new/releases/tag/v1%2B2\"/></entry></feed>");
+        m_server->serve(QStringLiteral("github.com/one/new/releases/download/v1+2/test echo.eapk"), fixture(QStringLiteral("tiny-alpha.apk")));
+        const auto preview = Manager::preview(QStringLiteral("https://repo.test/echo/github.json"));
+        QCOMPARE(preview.packages.size(), 2);
+        Manager::add(preview);
+        QCOMPARE(m_server->asked(), QStringList());
+        const auto installed = Manager::install(Kind::Echo, QStringLiteral("testecho"));
+        QCOMPARE(installed.package.versionName, QStringLiteral("v1+2"));
+        QCOMPARE(installed.package.versionCode, QDateTime::fromString(QStringLiteral("2026-10-20T10:00:00Z"), Qt::ISODate).toSecsSinceEpoch());
+        QCOMPARE(installed.package.fileUrl, QStringLiteral("https://github.com/one/new/releases/download/v1%2B2/test echo.eapk"));
+        QCOMPARE(m_server->asked().size(), 5);
+        // It said no: not asked again for now, and only about what is here.
+        Database::exec(QStringLiteral("DELETE FROM cache WHERE key LIKE 'echo-release|%'"));
+        Manager::refresh(preview.repo.url);
+        const auto asked = m_server->asked();
+        QCOMPARE(asked.size(), 3);
+        QVERIFY(!asked.first().startsWith(QLatin1String("api.")));
+        QVERIFY(!Manager::installed(Kind::Echo).first().update);
         m_server->reset();
         Manager::uninstall(Kind::Echo, QStringLiteral("testecho"));
         Manager::removeRepository(preview.repo.url);

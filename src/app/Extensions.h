@@ -69,6 +69,9 @@ public:
     // this session ({package: [{host, requests, last}]}), the end of the
     // host's log and the system, as one report that can be copied.
     Q_INVOKABLE sc::Task *diagnostics();
+    // One source asked for everything a reader would, step after step
+    // (sources/SourceTest.h); each change comes as the task's partial result.
+    Q_INVOKABLE sc::Task *testSource(const QString &key);
 
     int revision() const { return m_revision; }
     QStringList installing() const;
@@ -157,7 +160,8 @@ public:
     // come from: {repos, packages, rows: [{id, name}], devices: [name],
     // series: n, key}; empty when there is nothing (or it was put aside).
     Q_INVOKABLE QVariantMap setupOffer() const;
-    Q_INVOKABLE void dismissSetupOffer(const QString &key);
+    // Puts aside what an offer holds: it is not offered again.
+    Q_INVOKABLE void dismissSetupOffer(const QVariantMap &offer);
     // Adds the repositories, then installs the extensions in the
     // background: {repos, queued, missing, error}.
     Q_INVOKABLE sc::Task *applySetup(const QStringList &repos, const QStringList &packages);

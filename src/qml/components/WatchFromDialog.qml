@@ -27,6 +27,13 @@ Item {
     function named(m) {
         return m.sourceLabel + (["", "en", "*", "all"].includes(m.language || "") ? "" : " · " + m.language.toUpperCase())
     }
+    // The user's default source for a kind (Settings → Sources), when it is
+    // here; and the one being asked alone now, before all the others.
+    function usual(kind) {
+        const key = (App.settings.defaultSources || {})[kind || "anime"] || ""
+        return extensionSources.some(s => s.key === key) ? key : ""
+    }
+    property string alone: ""
     function stopSearch() {
         const old = task
         task = null
@@ -34,15 +41,23 @@ Item {
     }
     function search() {
         stopSearch()
-        task = Anime.watchFrom(media, ticked)
+        task = Anime.watchFrom(media, alone ? [alone] : ticked)
+    }
+    // It does not have it: the others, as ever.
+    function askOthers() {
+        alone = ""
+        search()
+        if (task.done) task.ok ? decide(task.result) : quiet && !shown && open()
     }
     function tick(key) {
+        alone = ""
         if (key === "all") ticked = []
         else ticked = ticked.indexOf(key) >= 0 ? ticked.filter(k => k !== key) : ticked.concat([key])
         search()
     }
 
     function lookIn(keys) {
+        alone = ""
         ticked = keys
         search()
     }
@@ -54,17 +69,20 @@ Item {
     signal dismissed()
     property bool picked: false
 
-    function start(entry, quietly) {
+    // `usually`: the default source's goes without a question.
+    function start(entry, quietly, usually) {
         media = entry
         quiet = !!quietly
+        alone = usually ? usual(entry.kind) : ""
         picked = false
         seasonsTask = null
         seasonsOf = null
         ticked = Array.from(App.settings.animeMatchSources || []).filter(k => extensionSources.some(s => s.key === k))
         search()
+        if (alone && task.done) task.ok ? decide(task.result) : askOthers()
         // Quietly, it only shows when there is a choice to make.
-        if (!quiet) open()
-        else if (task.done) task.ok ? decide(task.result) : open()
+        if (!quiet) picked || shown || open()
+        else if (!alone && task && task.done && !picked && !shown) task.ok ? decide(task.result) : open()
     }
 
     // Looks only in `keys` and plays the match when there is one to pick
@@ -72,6 +90,7 @@ Item {
     function startWith(entry, keys) {
         media = entry
         quiet = true
+        alone = ""
         picked = false
         seasonsTask = null
         seasonsOf = null
@@ -96,6 +115,7 @@ Item {
     }
 
     function decide(result) {
+        if (alone) return result.matches.length ? choose(result.matches[0]) : askOthers()
         if (!quiet) return
         // Found by its ids: exact, so it plays without asking.
         const exact = result.matches.filter(m => m.byId)
@@ -108,7 +128,10 @@ Item {
     Connections {
         target: logic.task
         function onFinished(result) { logic.decide(result) }
-        function onFailed() { if (logic.quiet && !logic.shown) logic.open() }
+        function onFailed() {
+            if (logic.alone) logic.askOthers()
+            else if (logic.quiet && !logic.shown) logic.open()
+        }
     }
     Connections {
         target: logic.seasonsTask
@@ -120,6 +143,7 @@ Item {
     // Going, and gone.
     function leaving() {
         quiet = false
+        alone = ""
         stopSearch()
     }
     function wentAway() { if (!picked) dismissed() }

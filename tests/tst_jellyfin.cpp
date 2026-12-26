@@ -57,13 +57,15 @@ class Jellyfin : public QObject {
     std::shared_ptr<ext::AnimeSource> source() { return anime::Registry::byKey(QStringLiteral("aniyomi:server-j1")); }
 
     std::optional<Response> answer(const Request &request) {
-        if (request.url.host() != QLatin1String("jellyfin.test"))
+        // (Emby: the same calls, its login in headers of its own.)
+        const bool emby = request.url.host() == QLatin1String("emby.test");
+        if (!emby && request.url.host() != QLatin1String("jellyfin.test"))
             return std::nullopt;
         const auto path = request.url.path();
         const QUrlQuery query(request.url);
         QByteArray auth;
         for (const auto &[k, v] : request.headers)
-            if (k.compare("Authorization", Qt::CaseInsensitive) == 0)
+            if (k.compare(emby ? "X-Emby-Authorization" : "Authorization", Qt::CaseInsensitive) == 0)
                 auth = v;
         Response r;
         r.finalUrl = request.url;
@@ -112,6 +114,15 @@ class Jellyfin : public QObject {
                 {"Id", "e2"},
                 {"Name", "Episode 2"},
                 {"UserData", QJsonObject{{"PlaybackPositionTicks", 6000000000.0}}},
+                {"RunTimeTicks", 14000000000.0},
+                {"Chapters", QJsonArray{QJsonObject{{"StartPositionTicks", 0}, {"Name", "One"}, {"MarkerType", "Chapter"}},
+                                        QJsonObject{{"StartPositionTicks", 300000000.0}, {"MarkerType", "IntroStart"}},
+                                        QJsonObject{{"StartPositionTicks", 1200000000.0}, {"MarkerType", "IntroEnd"}},
+                                        QJsonObject{{"StartPositionTicks", 13000000000.0}, {"MarkerType", "CreditsStart"}}}},
+                {"Trickplay", QJsonObject{{"ms2", QJsonObject{
+                    {"640", QJsonObject{{"Width", 640}, {"Height", 360}, {"TileWidth", 10}, {"TileHeight", 10}, {"ThumbnailCount", 130}, {"Interval", 10000}}},
+                    {"320", QJsonObject{{"Width", 320}, {"Height", 180}, {"TileWidth", 10}, {"TileHeight", 10}, {"ThumbnailCount", 130}, {"Interval", 10000}}},
+                    {"160", QJsonObject{{"Width", 160}, {"Height", 90}, {"TileWidth", 10}, {"TileHeight", 10}, {"ThumbnailCount", 130}, {"Interval", 10000}}}}}}},
                 {"MediaSources", QJsonArray{QJsonObject{
                                      {"Id", "ms2"},
                                      {"Container", "mkv"},
@@ -141,7 +152,7 @@ class Jellyfin : public QObject {
             json(QJsonObject{{"Items", QJsonArray{QJsonObject{{"Type", "Intro"}, {"StartTicks", 0}, {"EndTicks", 900000000.0}},
                                                   QJsonObject{{"Type", "Outro"}, {"StartTicks", 13000000000.0}, {"EndTicks", 13900000000.0}},
                                                   QJsonObject{{"Type", "Commercial"}, {"StartTicks", 1}, {"EndTicks", 2}}}}});
-        } else if (path.startsWith(QLatin1String("/UserItems/")) && path.endsWith(QLatin1String("/UserData"))) {
+        } else if (path.startsWith(emby ? QLatin1String("/Users/u1/Items/") : QLatin1String("/UserItems/")) && path.endsWith(QLatin1String("/UserData"))) {
             if (m_oldServer) {
                 r.status = 404;
                 return r;
@@ -158,6 +169,15 @@ class Jellyfin : public QObject {
     }
 
 private slots:
+    // An address typed without how to ask: at home http, on the internet https.
+    void addressesGetTheirScheme() {
+        for (const char *home : {"192.168.1.20:8096", "10.0.0.5", "nas:25600", "nas.local/komga", "media.lan", "localhost:5000", "100.101.2.3:8096", "[fd00::1]:8096"})
+            QCOMPARE(servers::withScheme(QLatin1String(home)), QStringLiteral("http://") + QLatin1String(home));
+        for (const char *away : {"media.example.com", "media.example.com:8096/jellyfin", "8.8.8.8:8096", "local.example.com"})
+            QCOMPARE(servers::withScheme(QLatin1String(away)), QStringLiteral("https://") + QLatin1String(away));
+        QCOMPARE(servers::withScheme(QStringLiteral("http://media.example.com")), QStringLiteral("http://media.example.com"));
+    }
+
     void initTestCase() {
         QStandardPaths::setTestModeEnabled(true);
         QVERIFY(m_dir.isValid());
@@ -170,7 +190,12 @@ private slots:
         server.url = QStringLiteral("http://jellyfin.test");
         server.username = QStringLiteral("anna");
         server.password = QStringLiteral("secret");
-        servers::save({server});
+        auto emby = server;
+        emby.id = QStringLiteral("e1");
+        emby.kind = QStringLiteral("emby");
+        emby.label = QStringLiteral("Home Emby");
+        emby.url = QStringLiteral("http://emby.test");
+        servers::save({server, emby});
         anime::Registry::rebuild();
         QVERIFY(source());
     }
@@ -311,6 +336,46 @@ private slots:
         QCOMPARE(hls.value("resume").toDouble(), 600.0);
 
         QVERIFY_THROWS_EXCEPTION(Error, s->hosters(QStringLiteral("aniyomi:server-j1:episode/e9")));
+    }
+
+    // Pictures while seeking: which sheet, and where on it.
+    void seekPictures() {
+        auto s = source();
+        const auto list = s->videoThumbnails(QStringLiteral("jellyfin:e2:original"));
+        QCOMPARE(list.size(), 130);
+        const auto tile = list[113].toObject();
+        QCOMPARE(tile.value("ms").toInt(), 1130000);
+        QCOMPARE(tile.value("url").toString(), QStringLiteral("http://jellyfin.test/Videos/e2/Trickplay/320/1.jpg?MediaSourceId=ms2"));
+        QCOMPARE(tile.value("x").toInt(), 960);
+        QCOMPARE(tile.value("y").toInt(), 180);
+        QCOMPARE(tile.value("w").toInt(), 320);
+        QCOMPARE(tile.value("h").toInt(), 180);
+        QVERIFY(s->videoThumbnails(QStringLiteral("jellyfin:e9:original")).isEmpty());
+    }
+
+    void emby() {
+        auto s = anime::Registry::byKey(QStringLiteral("aniyomi:server-e1"));
+        QVERIFY(s);
+        QVERIFY(!servers::createSource(*servers::byId(QStringLiteral("e1"))));
+        QCOMPARE(s->browse(QStringLiteral("latest"), 1).items.size(), 3);
+        const auto videos = anime::videoList(s->hosters(QStringLiteral("aniyomi:server-e1:episode/e2"))[0].toObject().value("videos").toArray());
+        QCOMPARE(videos.size(), 2);
+        const auto original = videos[0].toMap();
+        const auto headers = original.value("headers").toMap();
+        QCOMPARE(headers.value("X-Emby-Token").toString(), QStringLiteral("tok1"));
+        QVERIFY(!headers.contains("Authorization"));
+        // The opening and the credits, from its marks among the chapters.
+        const auto skips = original.value("skips").toList();
+        QCOMPARE(skips.size(), 2);
+        QCOMPARE(skips[0].toMap().value("start").toDouble(), 30.0);
+        QCOMPARE(skips[0].toMap().value("end").toDouble(), 120.0);
+        QCOMPARE(skips[1].toMap().value("type").toString(), QStringLiteral("ed"));
+        QCOMPARE(skips[1].toMap().value("end").toDouble(), 1400.0);
+        const auto sent = m_userData.size();
+        servers::videoWatched(QStringLiteral("aniyomi:server-e1"), QStringLiteral("aniyomi:server-e1:episode/e8"), 61.5, false);
+        QCOMPARE(m_userData.size(), sent + 1);
+        QVERIFY(m_userData.last().startsWith("/Users/u1/Items/e8/UserData"));
+        m_userData.removeLast();
     }
 
     void loginAgain() {

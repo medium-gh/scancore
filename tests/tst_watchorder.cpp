@@ -252,6 +252,24 @@ private slots:
         QVERIFY(!likely(only, clean));
     }
 
+    void kept() {
+        // Without AniList: what was kept of the family says there is an order.
+        const auto two = made(2, 20210101, "TV", {{"PREQUEL", 1}});
+        const auto one = made(1, 20200101, "TV", {{"SEQUEL", 2}, {"SIDE_STORY", 3}});
+        const auto kept = [&](int id) { return id == 2 ? two : QJsonObject(); };
+        const auto edges = keptEdges(one, kept);
+        // (3 was never kept: nothing is made up about it.)
+        QCOMPARE(edges.size(), 1);
+        const auto edge = edges[0].toObject(), node = edge.value("node").toObject();
+        QCOMPARE(edge.value("relationType").toString(), QStringLiteral("SEQUEL"));
+        QCOMPARE(node.value("id").toInt(), 2);
+        QCOMPARE(node.value("title").toObject().value("romaji").toString(), QStringLiteral("Title 2"));
+        QVERIFY(!node.contains("relations"));
+        QVERIFY(likely(edges));
+        QVERIFY(keptEdges({}, kept).isEmpty());
+        QVERIFY(!likely(keptEdges({}, kept)));
+    }
+
     void clips() {
         // Adverts, songs and what was never made are left out.
         const auto found = find(1, {made(1, 20200101, "TV", {{"SIDE_STORY", 2}, {"SIDE_STORY", 3}, {"SEQUEL", 4}, {"SIDE_STORY", 5}}),

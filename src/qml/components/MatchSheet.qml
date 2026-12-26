@@ -8,24 +8,27 @@ SheetDialog {
     id: sheet
     property string seriesId
     property string show
+    // A video of the reader's own: a show or a film, with nothing but its name.
+    property bool file: false
     property var match: ({})
     property var titles: null
     property var others: null
     signal chosen()
-    heading: qsTr("Episode names from")
+    heading: file ? qsTr("Find details") : qsTr("Episode names from")
 
     readonly property bool looking: (!!titles && titles.loading) || (!!others && others.loading)
     readonly property var found: {
         const list = titles && titles.ok ? Array.from(titles.result.results || []).slice(0, 8).map(t => ({
             anilistId: t.anilistId, title: t.title, cover: t.cover || "",
-            detail: [Router.word(t.format), t.year, t.episodes ? qsTr("%1 episodes").arg(t.episodes) : ""].filter(Boolean).join(" · ") })) : []
+            detail: [Router.word(t.format), t.year, t.episodes > 1 ? qsTr("%1 episodes").arg(t.episodes) : ""].filter(Boolean).join(" · ") })) : []
         return list.concat(others && others.ok ? Array.from(others.result.results || []).slice(0, 6).map(t => ({
-            tmdbId: t.tmdbId, title: t.title, cover: t.cover || "", detail: [qsTr("Series"), t.year].filter(Boolean).join(" · ") })) : [])
+            tmdbId: t.tmdbId, kind: t.kind, title: t.title, cover: t.cover || "",
+            detail: [t.kind === "movie" ? qsTr("Movie") : qsTr("Series"), t.year].filter(Boolean).join(" · ") })) : [])
     }
     function look(text) {
         if (!text) return
         titles = Anime.search({ q: text })
-        others = Shows.available ? Shows.search("tv", text) : null
+        others = Shows.available ? Shows.search(file ? "all" : "tv", text) : null
     }
     function choose(what) {
         Anime.setMatch(seriesId, what)
@@ -39,7 +42,8 @@ SheetDialog {
     }
 
     SheetChips {
-        options: [{ text: qsTr("Automatic"), on: sheet.match.by !== "you", run: () => sheet.choose({}) },
+        options: sheet.file ? [{ text: qsTr("None"), on: !(sheet.match.anilistId || sheet.match.tmdbId), run: () => sheet.choose({}) }]
+               : [{ text: qsTr("Automatic"), on: sheet.match.by !== "you", run: () => sheet.choose({}) },
                   { text: qsTr("The source"), on: sheet.match.own === true, run: () => sheet.choose({ own: true }) }]
     }
     SearchField {
@@ -78,7 +82,7 @@ SheetDialog {
                     hoverEnabled: true
                     Accessible.name: modelData.title + ", " + modelData.detail
                     onClicked: sheet.choose(modelData.anilistId ? { anilistId: modelData.anilistId, title: modelData.title }
-                                                                : { tmdbId: modelData.tmdbId, title: modelData.title })
+                                                                : { tmdbId: modelData.tmdbId, kind: modelData.kind, title: modelData.title })
                     background: Rectangle {
                         anchors.fill: parent
                         anchors.leftMargin: -10

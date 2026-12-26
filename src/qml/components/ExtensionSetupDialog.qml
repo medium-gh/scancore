@@ -27,8 +27,10 @@ Dialog {
         task = Extensions.applySetup(offer.repos || [], offer.packages || [])
         task.finished.connect((r) => {
             dialog.close()
-            if (r.queued === 0 && r.repos === 0)
-                Router.toast(r.error || qsTr("Nothing to install: everything is here already."), r.error ? "error" : "info")
+            if (r.error || r.missing)
+                Router.toast(r.error || qsTranslate("TvExtensionSetup", "Some extensions are no longer available."), "error")
+            else if (r.queued === 0 && r.repos === 0)
+                Router.toast(qsTr("Nothing to install: everything is here already."), "info")
             else if (r.queued === 0)
                 Router.toast(r.repos === 1 ? qsTr("1 repository added") : qsTr("%1 repositories added").arg(r.repos), "success")
             else
@@ -146,7 +148,7 @@ Dialog {
                 text: dialog.from === "link" ? qsTr("Cancel") : qsTr("Not now")
                 enabled: !dialog.applying
                 onClicked: {
-                    if (dialog.from !== "link" && dialog.offer.key) Extensions.dismissSetupOffer(dialog.offer.key)
+                    if (dialog.from !== "link" && dialog.offer.key) Extensions.dismissSetupOffer(dialog.offer)
                     dialog.close()
                 }
             }

@@ -8,6 +8,7 @@ import Scancore
 Popup {
     id: sheet
     readonly property color ink: Theme.retro ? Theme.text : "#ffffff"
+    readonly property color mark: Theme.retro ? Theme.accent : PlayerLook.accent
     readonly property bool away: AudioPlayer.device !== ""
     // The list only changes when there is another one: rows are not made
     // again each time the search says something.
@@ -72,7 +73,7 @@ Popup {
                 anchors.verticalCenter: parent.verticalCenter
                 name: place.iconName
                 size: 18
-                color: place.current ? Theme.accent : Theme.alpha(sheet.ink, 0.75)
+                color: place.current ? sheet.mark : Theme.alpha(sheet.ink, 0.75)
             }
             Text {
                 x: 44
@@ -92,7 +93,7 @@ Popup {
                 anchors.verticalCenter: parent.verticalCenter
                 name: "check"
                 size: 16
-                color: Theme.accent
+                color: sheet.mark
             }
             Spinner {
                 visible: place.waiting
@@ -163,10 +164,12 @@ Popup {
                 Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; name: "volume-2"; size: 18; color: Theme.alpha(sheet.ink, 0.75) }
                 ScSlider {
                     id: loud
+                    fill: sheet.mark
+                    track: Theme.alpha(sheet.ink, 0.22)
                     visible: Cast.volume >= 0
                     x: 44
                     anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - 44 - 14
+                    width: parent.width - 44 - (control.visible ? 52 : 14)
                     from: 0
                     to: 100
                     value: pressed ? value : Math.max(0, Cast.volume)
@@ -176,11 +179,23 @@ Popup {
                 Row {
                     visible: Cast.volume < 0
                     anchors.right: parent.right
-                    anchors.rightMargin: 4
+                    anchors.rightMargin: control.visible ? 48 : 4
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 8
                     IconButton { iconName: "minus"; iconColor: sheet.ink; diameter: 40; tip: qsTr("Quieter"); onClicked: Cast.stepVolume(-1) }
                     IconButton { iconName: "plus"; iconColor: sheet.ink; diameter: 40; tip: qsTr("Louder"); onClicked: Cast.stepVolume(1) }
+                }
+                IconButton {
+                    id: control
+                    visible: Cast.device.remote > 0
+                    anchors.right: parent.right
+                    anchors.rightMargin: 4
+                    anchors.verticalCenter: parent.verticalCenter
+                    iconName: "remote"
+                    iconColor: sheet.ink
+                    diameter: 40
+                    tip: qsTranslate("TvRemoteSheet", "TV remote")
+                    onClicked: { sheet.close(); Router.openTvRemote(Cast.device) }
                 }
             }
             Text {

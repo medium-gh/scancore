@@ -2,7 +2,7 @@ import QtQuick
 import Scancore
 
 // Diagnostics on the TV, for when an extension misbehaves: the runtime, a
-// timed test of one source, the sites contacted and the log's end.
+// test of one source step by step, the sites contacted and the log's end.
 TvPage {
     id: page
     title: qsTr("Diagnostics")
@@ -21,20 +21,13 @@ TvPage {
     }
     property string tested: options.length ? options[0].value : ""
     property var test: null
-    property string outcome
-    property bool failed: false
-    function stopTest() { if (test && test.loading) test.cancel(); test = null; outcome = "" }
-    function runTest() {
-        const o = options.find(x => x.value === tested)
-        if (!o) return
-        const service = o.kind === "aniyomi" || o.kind === "cloudstream" ? Anime : o.kind === "lnreader" ? Novels : Comics
-        const from = Date.now(), took = () => ((Date.now() - from) / 1000).toFixed(1)
-        // A cache hit is not evidence that the source is reachable.
-        const t = service.browse(tested, "popular", 1, "", [], true)
-        test = t
-        outcome = ""
-        t.finished.connect((r) => { if (page.test !== t) return; page.failed = false; page.outcome = qsTr("Answered in %1 s with %2 titles.").arg(took()).arg((r.items || []).length); page.task = Extensions.diagnostics() })
-        t.failed.connect((e) => { if (page.test !== t || t.status === 499) return; page.failed = true; page.outcome = qsTr("Failed after %1 s: %2").arg(took()).arg(e); page.task = Extensions.diagnostics() })
+    readonly property bool testing: !!test && test.loading
+    readonly property var steps: test ? Array.from((test.ok ? test.result : test.partial) || []) : []
+    function stopTest() { if (testing) test.cancel(); test = null }
+    function runTest() { if (tested) test = Extensions.testSource(tested) }
+    Connections {
+        target: page.test
+        function onFinished() { page.task = Extensions.diagnostics() }
     }
     Component.onDestruction: stopTest()
     text: report.log || ""
@@ -48,7 +41,9 @@ TvPage {
             { kind: "info", label: qsTr("System"), icon: "info", shown: !!page.report.system, value: page.report.system || "" }] },
         { label: qsTr("Test a source"), shown: page.options.length > 0, rows: [
             { kind: "choice", label: qsTr("Source"), icon: "globe", options: page.options, at: page.tested, set: (v) => { page.stopTest(); page.tested = v } },
-            { kind: "action", label: qsTr("Test"), icon: "gauge", busy: !!page.test && page.test.loading, sub: page.failed ? "" : page.outcome, error: page.failed ? page.outcome : "", run: () => { if (!page.test || !page.test.loading) page.runTest() } }] },
+            { kind: "action", label: page.testing ? qsTranslate("TvExtensionsPage", "Stop") : qsTr("Test"), icon: "gauge", error: page.test && page.test.error || "", run: () => page.testing ? page.stopTest() : page.runTest() }]
+            .concat(page.steps.map(s => ({ kind: "info", label: Router.testStep(s.step), icon: s.state === "ok" ? "circle-check" : s.state === "failed" || s.state === "none" ? "circle-alert" : "circle",
+                                           busy: s.state === "busy", dim: s.state === "left", value: Router.testOutcome(s), error: s.error || "" }))) },
         { label: qsTr("Sites contacted"), rows: page.contacted.map(c => ({ kind: "page", label: c.name, icon: "globe", sub: c.hosts.map(h => h.host).join(", "), value: String(c.hosts.reduce((n, h) => n + h.requests, 0)),
             run: () => page.pane.ask({ title: c.name, text: c.hosts.map(h => h.host + "  ·  " + h.requests + (h.last > 0 ? "  ·  " + Router.ago(Math.round(h.last / 1000)) : "")).join("\n") }) })) }
     ]

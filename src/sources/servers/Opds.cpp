@@ -2,7 +2,9 @@
 
 #include "Servers.h"
 #include "core/Database.h"
+#include "sources/local/Local.h"
 #include "sources/local/LocalSources.h"
+#include "sources/local/ZipParts.h"
 
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -445,9 +447,8 @@ public:
         return out;
     }
 
-    // A book's file, fetched once into the cache a piece at a time (big
-    // files never sit whole in memory); its local path.
-    QString file(const Link &link) {
+    // Where a book's file is kept once it is fetched.
+    QString placeOf(const Link &link) const {
         const auto ext = [&] {
             const auto t = link.type.toLower();
             if (t.contains(QLatin1String("epub"))) return QStringLiteral("epub");
@@ -462,6 +463,47 @@ public:
         const auto path = dir + QLatin1Char('/') +
                           QString::fromLatin1(QCryptographicHash::hash(link.href.toUtf8(), QCryptographicHash::Sha1).toHex().left(20)) +
                           QLatin1Char('.') + ext;
+        return path;
+    }
+
+    // The pages of a CBZ, each fetched by itself when it is wanted, so a large
+    // one opens as fast as a small one. None for what is not worth it (small)
+    // or not possible that way: the file is fetched whole then.
+    QList<comics::Panel> pages(const Link &link) {
+        const auto path = placeOf(link);
+        const auto ext = QFileInfo(path).suffix();
+        if ((ext != QLatin1String("cbz") && ext != QLatin1String("zip")) || QFileInfo(path).size() > 0 || !zip::canInflate())
+            return {};
+        try {
+            const QUrl url(link.href);
+            qint64 size = 0;
+            const auto end = bytesOf(url, headers(), -1, zip::kTail, &size);
+            if (size < 8 * 1024 * 1024)
+                return {};
+            auto parts = zip::list(size, [&](qint64 from, qint64 length) {
+                const auto have = size - end.size();
+                return from >= have ? end.mid(from - have, length) : bytesOf(url, headers(), from, length);
+            });
+            if (!parts)
+                return {};
+            parts->removeIf([](const zip::Part &p) { return !local::isImage(p.name) || p.name.contains(QLatin1String("__MACOSX")); });
+            const auto collator = local::naturalOrder();
+            std::stable_sort(parts->begin(), parts->end(), [&](const auto &a, const auto &b) { return collator.compare(a.name, b.name) < 0; });
+            QList<comics::Panel> out;
+            for (const auto &part : std::as_const(*parts))
+                out.append({link.href + QLatin1Char('#') + zip::mark(part), 0, 0});
+            return out;
+        } catch (const Error &e) {
+            if (e.status() == 499)
+                throw;
+            return {};
+        }
+    }
+
+    // A book's file, fetched once into the cache a piece at a time (big
+    // files never sit whole in memory); its local path.
+    QString file(const Link &link) {
+        const auto path = placeOf(link);
         if (QFileInfo(path).size() > 0)
             return path;
         QSaveFile out(path);
@@ -476,7 +518,15 @@ public:
             request.headers.append(QPair<QByteArray, QByteArray>("Range", QStringLiteral("bytes=%1-%2").arg(from).arg(from + piece - 1).toLatin1()));
             request.timeoutMs = 120000;
             request.maxBytes = piece + 1024;
-            auto response = Http::send(request);
+            Response response;
+            try {
+                response = Http::send(request);
+            } catch (const Error &e) {
+                // More than was asked for: a server that sends whole files only.
+                if (from > 0 || e.status() != 502)
+                    throw;
+                response.status = 200;
+            }
             if (response.status == 200) {
                 // No ranges: the whole file in one answer (up to 1 GB).
                 if (from > 0)
@@ -748,6 +798,8 @@ public:
             return out;
         }
         // A file: fetched, then read as a file on this device.
+        if (const auto single = m_client.pages(linkFrom(url)); !single.isEmpty())
+            return single;
         const auto path = m_client.file(linkFrom(url));
         return local()->panels(QUrl::fromLocalFile(path).toString());
     }

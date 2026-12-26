@@ -1,6 +1,7 @@
 #include "Local.h"
 #include "Archives.h"
 #include "ComicExport.h"
+#include "ZipParts.h"
 #include <QObject>
 #include <QJsonArray>
 
@@ -111,12 +112,82 @@ void touch(const QString &file) {
         marker.write(QByteArray::number(QDateTime::currentSecsSinceEpoch()));
 }
 
+// A ZIP file whose entries are unpacked up to a limit. QZipReader makes room
+// for all an entry holds, however much more that is than it says, so it only
+// lists them and says what is not deflated.
+class ZipFile {
+public:
+    explicit ZipFile(QIODevice &device) : m_device(device), m_reader(&device), m_entries(m_reader.fileInfoList()) {}
+    bool readable() const { return m_reader.isReadable(); }
+    const QList<QZipReader::FileInfo> &entries() const { return m_entries; }
+    // `tooLarge`: it holds more than `most` (nothing is returned then).
+    QByteArray read(const QString &name, qint64 most, bool *tooLarge = nullptr) {
+        const auto refuse = [&] {
+            if (tooLarge)
+                *tooLarge = true;
+            return QByteArray();
+        };
+        const auto at = std::find_if(m_entries.cbegin(), m_entries.cend(), [&](const auto &entry) { return entry.filePath == name; });
+        if (at == m_entries.cend())
+            return {};
+        if (at->size > most)
+            return refuse();
+        if (zip::canInflate())
+            if (const auto packed = deflated(int(at - m_entries.cbegin())))
+                return zip::inflated(*packed, at->size, most, tooLarge);
+        return m_reader.fileData(name);
+    }
+
+private:
+    // An entry's deflated bytes; none when it is stored, locked or odd.
+    std::optional<QByteArray> deflated(int index) {
+        if (!m_listed)
+            list();
+        const auto place = m_places.value(index);
+        if (m_places.size() != m_entries.size() || place.method != 8 || place.flags & 1 || !m_device.seek(place.at))
+            return {};
+        const auto header = m_device.read(30);
+        if (header.size() < 30 || !header.startsWith("PK\3\4") || !m_device.seek(place.at + 30 + u16(header, 26) + u16(header, 28)))
+            return {};
+        return m_device.read(std::min<qint64>(place.size, m_device.size()));
+    }
+    // Where each one starts, from the directory at the file's end.
+    void list() {
+        m_listed = true;
+        const auto tail = std::min<qint64>(m_device.size(), 22 + 65535);
+        if (!m_device.seek(m_device.size() - tail))
+            return;
+        const auto end = m_device.read(tail);
+        const auto at = end.lastIndexOf("PK\5\6");
+        if (at < 0 || at + 22 > end.size() || !m_device.seek(u32(end, at + 16)))
+            return;
+        const auto all = m_device.read(std::min<qint64>(u32(end, at + 12), m_device.size()));
+        for (qsizetype p = 0; p + 46 <= all.size() && all.mid(p, 4) == "PK\1\2"; p += 46 + u16(all, p + 28) + u16(all, p + 30) + u16(all, p + 32))
+            m_places.append({u16(all, p + 8), u16(all, p + 10), u32(all, p + 20), u32(all, p + 42)});
+    }
+    static int u16(const QByteArray &d, qsizetype at) { return uchar(d[at]) | uchar(d[at + 1]) << 8; }
+    static qint64 u32(const QByteArray &d, qsizetype at) { return qint64(u16(d, at)) | qint64(u16(d, at + 2)) << 16; }
+    struct Place {
+        int flags = 0, method = -1;
+        qint64 size = 0, at = 0;
+    };
+    QIODevice &m_device;
+    QZipReader m_reader;
+    QList<QZipReader::FileInfo> m_entries;
+    QList<Place> m_places;
+    bool m_listed = false;
+};
+
+[[noreturn]] void refuseArchive(const QString &archive) { throw Error(QObject::tr("%1 could not be opened.").arg(QFileInfo(archive).fileName())); }
+
 void unpackZip(const QString &archive, const QString &target) {
-    QZipReader reader(archive);
-    if (!reader.isReadable())
+    QFile file(archive);
+    file.open(QIODevice::ReadOnly);
+    ZipFile zip(file);
+    if (!zip.readable())
         throw Error(QStringLiteral("%1 could not be opened as a ZIP archive.").arg(QFileInfo(archive).fileName()));
     QStringList names;
-    for (const auto &entry : reader.fileInfoList())
+    for (const auto &entry : zip.entries())
         if (entry.isFile && isImage(entry.filePath) && !entry.filePath.contains(QLatin1String("__MACOSX")))
             names.append(entry.filePath);
     naturalSort(names);
@@ -124,8 +195,12 @@ void unpackZip(const QString &archive, const QString &target) {
     for (const auto &name : names) {
         if (CancelScope::cancelled())
             throw Error(QStringLiteral("Cancelled"), 499);
+        bool tooLarge = false;
+        const auto page = zip.read(name, kMostOfOne, &tooLarge);
+        if (tooLarge)
+            refuseArchive(archive);
         QFile out(QStringLiteral("%1/%2.%3").arg(target).arg(index++, 4, 10, QLatin1Char('0')).arg(suffix(name)));
-        if (!out.open(QIODevice::WriteOnly) || out.write(reader.fileData(name)) < 0)
+        if (!out.open(QIODevice::WriteOnly) || out.write(page) < 0)
             throw Error(QStringLiteral("Could not unpack %1.").arg(QFileInfo(archive).fileName()));
     }
 }
@@ -378,14 +453,16 @@ QString cover(const QString &path) {
         return QUrl::fromLocalFile(file + QStringLiteral(".img")).toString();
     QByteArray data;
     if (kZip.contains(s)) {
-        QZipReader reader(path);
+        QFile zipped(path);
+        zipped.open(QIODevice::ReadOnly);
+        ZipFile zip(zipped);
         QStringList names;
-        for (const auto &entry : reader.fileInfoList())
+        for (const auto &entry : zip.entries())
             if (entry.isFile && isImage(entry.filePath) && !entry.filePath.contains(QLatin1String("__MACOSX")))
                 names.append(entry.filePath);
         naturalSort(names);
         if (!names.isEmpty())
-            data = reader.fileData(names.first());
+            data = zip.read(names.first(), kMostOfOne);
     } else if (s == QLatin1String("pdf") && canRenderPdf()) {
         data = g_pdf.render(path, 0, 500);
     } else if (QFileInfo::exists(cacheFor(info) + QStringLiteral("/.done"))) {
@@ -421,9 +498,12 @@ QString cacheFile(const QString &path, const QString &name) {
     return dir + QLatin1Char('/') + name;
 }
 
-QByteArray zipEntry(const QString &archive, const QString &name) {
-    QZipReader reader(archive);
-    return reader.isReadable() ? reader.fileData(name) : QByteArray();
+QByteArray zipEntry(const QString &archive, const QString &name, qint64 most) {
+    QFile file(archive);
+    if (!file.open(QIODevice::ReadOnly))
+        return {};
+    ZipFile zip(file);
+    return zip.readable() ? zip.read(name, most) : QByteArray();
 }
 
 QStringList zipEntries(const QString &archive) {
@@ -467,12 +547,14 @@ QHash<QString, QByteArray> unzip(const QByteArray &zip, qint64 maxFile) {
     buffer.setData(zip);
     if (!buffer.open(QIODevice::ReadOnly))
         return out;
-    QZipReader reader(&buffer);
-    if (!reader.isReadable() || reader.status() != QZipReader::NoError)
+    ZipFile files(buffer);
+    if (!files.readable())
         return out;
-    for (const auto &info : reader.fileInfoList())
-        if (info.isFile && info.size <= maxFile)
-            out.insert(info.filePath, reader.fileData(info.filePath));
+    for (const auto &info : files.entries()) {
+        bool tooLarge = !info.isFile;
+        if (const auto data = tooLarge ? QByteArray() : files.read(info.filePath, maxFile, &tooLarge); !tooLarge)
+            out.insert(info.filePath, data);
+    }
     return out;
 }
 

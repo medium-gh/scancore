@@ -49,7 +49,7 @@ TvPage {
     empty: repositories.length ? qsTr("Nothing installed yet.") : ""
     groups: [
         { rows: [
-            { kind: "page", label: page.word(page.offered, qsTr("1 extension to set up"), qsTr("%1 extensions to set up")), icon: "download", tint: "#4ade80", shown: page.offered > 0 || (page.offer.repos || []).length > 0,
+            { kind: "page", label: page.offered === 0 ? qsTranslate("ExtensionsPage", "Repositories from your other devices") : page.word(page.offered, qsTr("1 extension to set up"), qsTr("%1 extensions to set up")), icon: "download", tint: "#4ade80", shown: page.offered > 0 || (page.offer.repos || []).length > 0,
               sub: (page.offer.devices || []).length ? qsTr("From %1").arg(page.offer.devices.join(", ")) : "", run: () => Router.openExtensionSetup(page.offer, "account") },
             { kind: "action", label: qsTr("Install the Extensions runtime"), icon: "download", shown: page.needsRuntime, busy: Extensions.busyWith === "runtime",
               sub: Extensions.busyWith === "runtime" ? Extensions.status : qsTr("About 100 MB"), run: () => { if (!Extensions.busy) Extensions.installRuntime() } },

@@ -45,6 +45,9 @@ void naturalSort(QStringList &names);
 // A file or folder name as a title: no extension, underscores as spaces.
 QString titleFrom(const QString &path);
 
+// A page or a chapter is never this large: a damaged or hostile file.
+constexpr qint64 kMostOfOne = 512LL * 1024 * 1024;
+
 // The pages of a chapter, as addresses the image loader reads: image files
 // of a folder, pages unpacked from an archive into the cache, or one
 // "pdfpage:" address per PDF page.
@@ -56,8 +59,9 @@ QString cover(const QString &path);
 // cover, say); its folder exists.
 QString cacheFile(const QString &path, const QString &name);
 
-// One file inside a ZIP (EPUB and CBZ), or nothing.
-QByteArray zipEntry(const QString &archive, const QString &name);
+// One file inside a ZIP (EPUB and CBZ), or nothing; nothing too when it
+// holds more than `most`, whatever size it says it has.
+QByteArray zipEntry(const QString &archive, const QString &name, qint64 most = kMostOfOne);
 QStringList zipEntries(const QString &archive);
 // Gzip data unpacked (a Mihon backup, a MyAnimeList export), or nothing.
 QByteArray gunzip(const QByteArray &data);

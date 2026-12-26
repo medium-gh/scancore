@@ -48,8 +48,24 @@ TvStage {
     function loadRelated() {
         if (relatedTask || local || !(series.title || (series.extra && series.extra.anilist))) return
         relatedTask = Comics.related(series, media === "novel" ? "novel" : "comic")
+        relatedTask.finished.connect(() => findOrder())
     }
     Timer { id: relatedWait; interval: 3000; onTriggered: page.loadRelated() }
+    // Its family in the order to read it.
+    BookOrder {
+        id: family
+        media: page.media === "novel" ? "novel" : "comic"
+        wanted: page.orderSeen
+        revision: page.libraryRevision
+        asks: page.visible && !(page.task && page.task.loading)
+        onWants: (entry) => readFrom.get().start(entry)
+    }
+    function findOrder() { if (!local) family.find(seriesId, series) }
+    property bool orderSeen: false
+    onTabChanged: if (tab === "order") {
+        orderSeen = true
+        if (family.error) family.ask()
+    }
 
     // ------------------------------------------------- order and filters
     // The series' own, as on phones and computers.
@@ -133,6 +149,7 @@ TvStage {
     Component.onCompleted: {
         libraryRevision = Library.revision
         if (seriesId) Library.markSeen(seriesId)
+        findOrder()
         if (task && task.done) loadRelated(); else relatedWait.start()
         if (sourceless) tab = "more"
         enter(0)
@@ -141,6 +158,7 @@ TvStage {
     Connections {
         target: page.task
         function onFinished() {
+            page.findOrder()
             page.loadRelated()
             if (page.autoResume) { page.autoResume = false; page.openResume() }
         }
@@ -224,14 +242,26 @@ TvStage {
 
     // ------------------------------------------------------------ focus
     // "about", "buttons", "tabs" (with the ranges beside them), "list" or
-    // "more" (titles like it).
+    // "more" (titles: its reading order, or those like it).
     property string zone: "buttons"
     property string tab: "chapters"
     property int buttonAt: 0
     property int tabAt: 0
     readonly property var buttonItems: [findButton, playButton, saveButton, moreButton, retryButton].filter(b => b.visible)
-    readonly property bool hasMore: moreCards.length > 0
-    readonly property var tabs: hasMore && !sourceless ? ["chapters", "more"] : []
+    readonly property var lists: [sourceless ? "" : "chapters", family.there ? "order" : "", moreCards.length > 0 ? "more" : ""].filter(Boolean)
+    onListsChanged: if (lists.length && lists.indexOf(tab) < 0) tab = lists[0]
+    function listName(key) { return key === "chapters" ? qsTr("Chapters") : key === "order" ? family.name : qsTr("More like this") }
+    // (One alone is only a heading.)
+    readonly property var tabs: lists.length > 1 ? lists : []
+    // One more of them: the remote stays on the one it was on.
+    property var tabsWere: []
+    onTabsChanged: {
+        if (zone === "tabs") {
+            tabAt = tabAt < tabsWere.length ? Math.max(0, tabs.indexOf(tabsWere[tabAt])) : tabAt + tabs.length - tabsWere.length
+            Qt.callLater(focusIn)
+        }
+        tabsWere = tabs
+    }
     // Places to jump to in a long list.
     readonly property int rangeSize: [50, 100, 200, 250, 500, 1000, 2000].find(n => rows.length / n <= 8) || 5000
     readonly property var ranges: {
@@ -243,21 +273,24 @@ TvStage {
         }
         return out.length > 1 ? out : []
     }
-    readonly property int rangeAt: Math.min(ranges.length - 1, Math.floor(list.current / rangeSize))
-    readonly property int stopCount: tabs.length + ranges.length + 1
+    // Those, or the two ways through its reading order.
+    readonly property var chips: tab === "order" ? (family.choice ? family.ways : []) : ranges
+    readonly property int chipAt: tab === "order" ? (family.told ? 1 : 0) : Math.min(ranges.length - 1, Math.floor(list.current / rangeSize))
+    readonly property int stopCount: tabs.length + chips.length + (tab === "chapters" ? 1 : 0)
     readonly property bool raised: zone === "tabs" || zone === "list" || zone === "more"
-    readonly property bool listed: tab === "chapters" ? rows.length > 0 : hasMore
+    readonly property var cards: tab === "order" ? orderCards : moreCards
+    readonly property bool listed: tab === "chapters" ? rows.length > 0 : cards.length > 0
 
-    function tabStop(i) { return i < tabs.length ? tabStops.itemAt(i) : i < tabs.length + ranges.length ? rangeStops.itemAt(i - tabs.length) : filterButton }
+    function tabStop(i) { return i < tabs.length ? tabStops.itemAt(i) : i < tabs.length + chips.length ? rangeStops.itemAt(i - tabs.length) : filterButton }
     function focusIn() {
         if (zone === "list" && rows.length) list.forceActiveFocus()
-        else if (zone === "more" && hasMore) moreGrid.forceActiveFocus()
+        else if (zone === "more" && cards.length) moreGrid.forceActiveFocus()
         else if (zone === "tabs") (tabStop(Math.min(tabAt, stopCount - 1)) || filterButton).forceActiveFocus()
         else if (zone === "about" && about.stop) about.forceActiveFocus()
         else { zone = "buttons"; (buttonItems[Math.max(0, Math.min(buttonAt, buttonItems.length - 1))] || playButton).forceActiveFocus() }
     }
     function to(z) { zone = z; focusIn() }
-    function toBody() { to(tab === "more" ? "more" : "list") }
+    function toBody() { to(tab === "chapters" ? "list" : "more") }
     function shownAgain() { focusIn() }
     function back() {
         if (raised) { to("buttons"); return true }
@@ -274,6 +307,7 @@ TvStage {
             if (zone === "about") to("buttons")
             // Straight into the chapters; the ranges are above them.
             else if (zone === "buttons" && listed) toBody()
+            else if (zone === "buttons" && tab === "order" && tabs.length) to("tabs")
             else if (zone === "tabs" && listed) toBody()
         } else if (!horizontal) return
         event.accepted = true
@@ -291,6 +325,10 @@ TvStage {
     }
     readonly property var moreCards: relatedTask && relatedTask.ok ? Array.from(relatedTask.result || []).filter(m => m.cover)
         .map(m => ({ key: String(m.id || m.title), title: m.title, poster: m.cover, sub: m.year ? String(m.year) : "", item: m })) : []
+    readonly property var orderCards: tab !== "order" ? [] : family.rows.map(r => ({
+        key: "o" + r.anilistId, title: r.title, poster: r.coverSmall || r.cover, ep: String(r.place), watched: r.done, here: r.open,
+        progress: r.at > 0 && !r.done && r.all > 0 ? r.at / r.all : -1,
+        sub: (r.next ? [qsTranslate("NowPlayingPage", "Up next")] : []).concat(family.facts(r)).join(" · "), part: r }))
 
     TvBackdrop {
         anchors.right: parent.right
@@ -451,14 +489,14 @@ TvStage {
             y: 700
             height: 60
             spacing: 12
-            visible: page.listed
+            visible: page.listed || page.tab === "order"
             opacity: page.rise(300)
             transform: Translate { y: page.lift(300) }
             Text {
                 visible: page.tabs.length === 0
                 anchors.verticalCenter: parent.verticalCenter
                 rightPadding: 16
-                text: page.sourceless ? qsTr("More like this") : qsTr("Chapters")
+                text: page.listName(page.tab)
                 color: Tv.text
                 font.family: Tv.display
                 font.pixelSize: 32
@@ -472,14 +510,14 @@ TvStage {
                     required property string modelData
                     required property int index
                     anchors.verticalCenter: parent.verticalCenter
-                    text: modelData === "chapters" ? qsTr("Chapters") : qsTr("More like this")
+                    text: page.listName(modelData)
                     on: page.tab === modelData
                     onActiveFocusChanged: if (activeFocus) { page.zone = "tabs"; page.tabAt = index }
                     onActivated: page.tab = modelData
                 }
             }
             Rectangle {
-                visible: page.tabs.length > 0 && page.ranges.length > 0
+                visible: page.tabs.length > 0 && page.chips.length > 0
                 anchors.verticalCenter: parent.verticalCenter
                 width: 1.5
                 height: 32
@@ -487,15 +525,19 @@ TvStage {
             }
             Repeater {
                 id: rangeStops
-                model: page.ranges
+                model: page.chips
                 TvPill {
                     required property var modelData
                     required property int index
                     anchors.verticalCenter: parent.verticalCenter
                     text: modelData.label
-                    on: page.rangeAt === index
+                    on: page.chipAt === index
                     onActiveFocusChanged: if (activeFocus) { page.zone = "tabs"; page.tabAt = page.tabs.length + index }
-                    onActivated: { list.jump(modelData.at); page.to("list") }
+                    onActivated: {
+                        if (page.tab === "order") { family.choose(modelData.value); return }
+                        list.jump(modelData.at)
+                        page.to("list")
+                    }
                 }
             }
         }
@@ -542,25 +584,49 @@ TvStage {
             font.family: Tv.sans
             font.pixelSize: 26
         }
+        Text {
+            x: 120
+            y: 800
+            width: parent.width - 240
+            visible: page.tab === "order" && family.error.length > 0
+            text: family.error
+            color: Tv.textMuted
+            font.family: Tv.sans
+            font.pixelSize: 24
+            wrapMode: Text.Wrap
+        }
+        Spinner {
+            x: 120
+            y: 800
+            visible: page.tab === "order" && !page.orderCards.length && !family.error
+            size: 44
+        }
         Item {
-            x: 120 - 14
-            y: 786 - 14
-            width: parent.width - 240 + 28
-            height: 1080 + 628 - 786 + 14
+            // (Room for the frame around the one in focus.)
+            x: 120 - 20
+            y: 786 - 20
+            width: parent.width - 240 + 40
+            height: 1080 + 628 - 786 + 20
             clip: true
-            visible: page.tab === "more"
+            visible: page.tab !== "chapters"
             TvGrid {
                 id: moreGrid
-                x: 14
-                y: 14 - currentRow * rowPitch
+                x: 20
+                y: 20 - currentRow * rowPitch
                 cardWidth: 216
                 columnGap: 28
-                columns: Math.max(4, Math.floor((parent.width - 28 + 28) / (216 + 28)))
-                items: page.moreCards
+                columns: Math.max(4, Math.floor((parent.width - 40 + 28) / (216 + 28)))
+                items: page.cards
+                // The order opens on the title whose page this is.
+                readonly property string listed: page.tab + (page.tab === "order" ? items.length > 0 : "")
+                onListedChanged: current = Math.max(0, page.tab === "order" ? items.findIndex(c => c.here) : 0)
                 Behavior on y { NumberAnimation { duration: Tv.ms(420); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
                 onActiveFocusChanged: if (activeFocus) page.zone = "more"
-                onLeaving: (d) => { if (d === "up") page.to(page.sourceless ? "buttons" : "tabs") }
-                onOpened: (card) => readFrom.get().start(card.item)
+                onLeaving: (d) => { if (d === "up") page.to(page.stopCount ? "tabs" : "buttons") }
+                onOpened: (card) => {
+                    if (!card.part) readFrom.get().start(card.item)
+                    else if (!card.part.open) family.open(card.part, null)
+                }
             }
         }
         Spinner {

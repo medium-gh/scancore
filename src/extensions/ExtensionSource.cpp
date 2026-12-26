@@ -250,7 +250,7 @@ QString ExtensionSource::checkAgent(const QString &url) {
         const auto base = QUrl(e.baseUrl).host();
         return !base.isEmpty() && (hostMatches(host, base) || hostMatches(base, host));
     });
-    return extensionSite ? extensionAgent() : QString::fromUtf8(Http::userAgent());
+    return extensionSite ? extensionAgent() : QString::fromUtf8(Http::checkAgent());
 }
 
 QString ExtensionSource::statusName(int status) {

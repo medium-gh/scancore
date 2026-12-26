@@ -11,6 +11,7 @@
 #include <QSet>
 #include <QUrlQuery>
 
+#include <algorithm>
 #include <cmath>
 #include <functional>
 
@@ -127,10 +128,68 @@ QPair<QString, int> currentSeason() {
     return {QString::fromLatin1(m <= 3 ? "winter" : m <= 6 ? "spring" : m <= 9 ? "summer" : "fall"), now.year()};
 }
 
-} // namespace
+// How two titles belong together, in AniList's words; "" for what no watch
+// order follows (a shared character, the book it is from).
+QString relationFor(const QString &role) {
+    static const QHash<QString, QString> types{{"prequel", "PREQUEL"},
+                                               {"sequel", "SEQUEL"},
+                                               {"side_story", "SIDE_STORY"},
+                                               {"parent_story", "PARENT"},
+                                               {"full_story", "PARENT"},
+                                               {"summary", "SUMMARY"},
+                                               {"spinoff", "SPIN_OFF"},
+                                               {"alternative_setting", "ALTERNATIVE"},
+                                               {"alternative_version", "ALTERNATIVE"}};
+    return types.value(role);
+}
 
-QJsonObject toAniList(const QJsonObject &anime, const QJsonArray &includedArray) {
-    const auto included = index(includedArray);
+const QHash<QString, QString> &formats() {
+    static const QHash<QString, QString> words{{"TV", "TV"},   {"movie", "MOVIE"},     {"OVA", "OVA"},
+                                               {"ONA", "ONA"}, {"special", "SPECIAL"}, {"music", "MUSIC"}};
+    return words;
+}
+
+// An anime's relations as AniList's edges, by Kitsu's ids.
+QJsonArray edgesOf(const QJsonObject &anime, const Included &included) {
+    QJsonArray out;
+    for (const auto &relation : related(anime, QStringLiteral("mediaRelationships"), included)) {
+        const auto type = relationFor(relation.value("attributes").toObject().value("role").toString());
+        if (type.isEmpty())
+            continue;
+        for (const auto &other : related(relation, QStringLiteral("destination"), included)) {
+            if (other.value("type").toString() != QLatin1String("anime"))
+                continue;
+            const auto a = other.value("attributes").toObject();
+            out.append(QJsonObject{{"relationType", type},
+                                   {"node", QJsonObject{{"id", other.value("id").toString().toInt()},
+                                                        {"type", "ANIME"},
+                                                        {"format", formats().value(a.value("subtype").toString())},
+                                                        {"episodes", a.value("episodeCount").toInt()},
+                                                        {"duration", a.value("episodeLength").toInt()},
+                                                        {"isAdult", a.value("nsfw").toBool()}}}});
+        }
+    }
+    return out;
+}
+
+// Kitsu's id of an AniList anime. Throws 404 when it has none.
+QString kitsuIdOf(int anilistId) {
+    const auto mapping = get(QStringLiteral("/mappings"),
+                             {{"filter[externalSite]", "anilist/anime"}, {"filter[externalId]", QString::number(anilistId)}, {"include", "item"}},
+                             30 * 86400);
+    QString kitsuId;
+    for (const auto &m : mapping.value("data").toArray()) {
+        const auto item = m.toObject().value("relationships").toObject().value("item").toObject().value("data").toObject();
+        if (item.value("type").toString() == QLatin1String("anime"))
+            kitsuId = item.value("id").toString();
+    }
+    if (kitsuId.isEmpty())
+        throw Error(QStringLiteral("Anime not found."), 404);
+    return kitsuId;
+}
+
+// An anime in AniList's shape; its id is 0 when Kitsu has none of AniList's.
+QJsonObject shaped(const QJsonObject &anime, const Included &included) {
     int anilistId = 0;
     int malId = 0;
     for (const auto &mapping : related(anime, QStringLiteral("mappings"), included)) {
@@ -141,12 +200,8 @@ QJsonObject toAniList(const QJsonObject &anime, const QJsonArray &includedArray)
         else if (site == QLatin1String("myanimelist/anime"))
             malId = a.value("externalId").toString().toInt();
     }
-    if (anilistId <= 0)
-        return {};
     const auto a = anime.value("attributes").toObject();
     const auto titles = a.value("titles").toObject();
-    static const QHash<QString, QString> formats{{"TV", "TV"},           {"movie", "MOVIE"}, {"OVA", "OVA"},
-                                                 {"ONA", "ONA"},         {"special", "SPECIAL"}, {"music", "MUSIC"}};
     static const QHash<QString, QString> statuses{{"current", "RELEASING"}, {"finished", "FINISHED"},
                                                   {"upcoming", "NOT_YET_RELEASED"}, {"unreleased", "NOT_YET_RELEASED"},
                                                   {"tba", "NOT_YET_RELEASED"}};
@@ -168,7 +223,7 @@ QJsonObject toAniList(const QJsonObject &anime, const QJsonArray &includedArray)
                               {"userPreferred", a.value("canonicalTitle").toString()}}},
         {"synonyms", a.value("abbreviatedTitles").toArray()},
         {"description", a.value("synopsis").toString()},
-        {"format", formats.value(a.value("subtype").toString())},
+        {"format", formats().value(a.value("subtype").toString())},
         {"status", statuses.value(a.value("status").toString())},
         {"episodes", a.value("episodeCount").toInt()},
         {"duration", a.value("episodeLength").toInt()},
@@ -200,6 +255,59 @@ QJsonObject toAniList(const QJsonObject &anime, const QJsonArray &includedArray)
     media.insert("studios", QJsonObject{{"nodes", studios}});
     media.insert("relations", QJsonObject{{"edges", QJsonArray()}});
     return media;
+}
+
+// These anime (Kitsu's ids) with what they belong to, by Kitsu's ids too;
+// `anilist` gets which of AniList's each is.
+void askFamily(QList<int> ids, watchorder::Titles &titles, QHash<int, int> &anilist) {
+    // (The same question each time: its answer is kept.)
+    std::sort(ids.begin(), ids.end());
+    for (qsizetype from = 0; from < ids.size(); from += kPage) {
+        if (CancelScope::cancelled())
+            throw Error(QStringLiteral("Cancelled"), 499);
+        const auto some = ids.mid(from, kPage);
+        QStringList names;
+        for (const int id : some)
+            names.append(QString::number(id));
+        const auto document = get(QStringLiteral("/anime"),
+                                  {{"filter[id]", names.join(QLatin1Char(','))},
+                                   {"page[limit]", QString::number(kPage)},
+                                   {"include", "categories,mappings,mediaRelationships.destination"},
+                                   {"fields[categories]", "title"},
+                                   {"fields[mappings]", "externalSite,externalId"},
+                                   {"fields[manga]", "slug"},
+                                   {"fields[anime]", "canonicalTitle,titles,subtype,status,startDate,nextRelease,episodeCount,episodeLength,"
+                                                     "averageRating,userCount,nsfw,posterImage,categories,mappings,mediaRelationships"}},
+                                  7 * 86400);
+        // (One asked for is not included a second time where another names it.)
+        const auto data = document.value("data").toArray();
+        auto everything = document.value("included").toArray();
+        for (const auto &one : data)
+            everything.append(one);
+        const auto included = index(everything);
+        QJsonArray media;
+        for (const auto &value : data) {
+            const auto anime = value.toObject();
+            const int id = anime.value("id").toString().toInt();
+            auto title = shaped(anime, included);
+            anilist.insert(id, title.value("id").toInt());
+            title.insert("id", id);
+            title.insert("relations", QJsonObject{{"edges", edgesOf(anime, included)}});
+            media.append(title);
+        }
+        watchorder::add(titles, media);
+        // (One Kitsu no longer has is not asked for again.)
+        for (const int id : some)
+            if (!titles.contains(id))
+                titles.insert(id, {});
+    }
+}
+
+} // namespace
+
+QJsonObject toAniList(const QJsonObject &anime, const QJsonArray &included) {
+    const auto media = shaped(anime, index(included));
+    return media.value("id").toInt() > 0 ? media : QJsonObject();
 }
 
 QJsonArray list(const QString &listing) {
@@ -268,23 +376,49 @@ QJsonObject search(const QVariantMap &filters) {
 }
 
 QJsonObject media(int anilistId) {
-    const auto mapping = get(QStringLiteral("/mappings"),
-                             {{"filter[externalSite]", "anilist/anime"}, {"filter[externalId]", QString::number(anilistId)}, {"include", "item"}},
-                             30 * 86400);
-    QString kitsuId;
-    for (const auto &m : mapping.value("data").toArray()) {
-        const auto item = m.toObject().value("relationships").toObject().value("item").toObject().value("data").toObject();
-        if (item.value("type").toString() == QLatin1String("anime"))
-            kitsuId = item.value("id").toString();
-    }
-    if (kitsuId.isEmpty())
-        throw Error(QStringLiteral("Anime not found."), 404);
-    const auto document = get(QStringLiteral("/anime/") + kitsuId,
-                              {{"include", "categories,mappings,animeProductions.producer"}}, 6 * 3600);
-    const auto media = toAniList(document.value("data").toObject(), document.value("included").toArray());
+    const auto document = get(QStringLiteral("/anime/") + kitsuIdOf(anilistId),
+                              {{"include", "categories,mappings,animeProductions.producer,mediaRelationships.destination"}}, 6 * 3600);
+    const auto anime = document.value("data").toObject();
+    auto media = toAniList(anime, document.value("included").toArray());
     if (media.isEmpty())
         throw Error(QStringLiteral("Anime not found."), 404);
+    media.insert("kin", edgesOf(anime, index(document.value("included").toArray())));
     return media;
+}
+
+Family family(int anilistId, const std::function<bool(const QJsonObject &)> &shown) {
+    const int seed = kitsuIdOf(anilistId).toInt();
+    watchorder::Titles titles;
+    watchorder::Order order;
+    QHash<int, int> anilist;
+    // Each answer goes one step on in the family.
+    for (int asked = 0;; ++asked) {
+        order = watchorder::arrange(seed, titles, shown);
+        if (order.missing.isEmpty() || asked == 14)
+            break;
+        try {
+            askFamily(order.missing, titles, anilist);
+        } catch (const Error &) {
+            // What there is of it.
+            if (CancelScope::cancelled() || order.release.size() < 2)
+                throw;
+            break;
+        }
+    }
+    Family out;
+    for (const auto &place : std::as_const(order.release)) {
+        const int id = anilist.value(place.id);
+        if (id <= 0 || out.titles.contains(id))
+            continue;
+        auto title = titles.value(place.id);
+        title.insert("id", id);
+        out.titles.insert(id, title);
+        out.order.release.append({id, place.kind});
+    }
+    for (const auto &place : std::as_const(order.story))
+        if (const int id = anilist.value(place.id); id > 0)
+            out.order.story.append({id, place.kind});
+    return out;
 }
 
 namespace {

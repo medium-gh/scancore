@@ -23,6 +23,8 @@ struct WrappedUrl {
     QString url;
 };
 std::optional<WrappedUrl> unwrapUrl(const QString &url);
+// The status of the error where a title's source is not on this device.
+constexpr int kSourceMissing = 424;
 
 // Where extensions run: the Kotlin host for Mihon and Aniyomi extensions
 // (a helper process on desktop, in-process on Android) and the JavaScript

@@ -27,6 +27,7 @@ class Plugins : public QObject {
                        QStringLiteral(SCANCORE_SOURCE_DIR "/tests/fixtures/plugins/fixture.js")};
     QByteArray m_lastSearch;
     Headers m_redirectHeaders;
+    Headers m_asked;
     int m_busyCalls = 0;
 
 private slots:
@@ -74,6 +75,11 @@ private slots:
                 r.headers = {{"Location", QUrlQuery(request.url).queryItemValue(QStringLiteral("to"), QUrl::FullyDecoded).toUtf8()}};
             } else if (path == QLatin1String("/inspect-headers")) {
                 m_redirectHeaders = request.headers;
+            } else if (path == QLatin1String("/checked")) {
+                // Cloudflare: only the browser that has its pass gets in.
+                m_asked = request.headers;
+                r.status = 403;
+                r.body = "<title>Just a moment...</title>";
             } else if (path == QLatin1String("/busy")) {
                 // Refused until asked again, naming the delay in the query.
                 if (++m_busyCalls == 1) {
@@ -240,6 +246,68 @@ private slots:
         check(QStringLiteral("Royal Road's bot check could not be passed."),
               QStringLiteral("https://www.royalroad.com/"));
         check(QStringLiteral("The site is unavailable."), QString());
+    }
+
+    // A site's check: plugins ask as the browser it is passed in, a pass is
+    // used with no other name, and the check opens on the page that was
+    // refused.
+    void passesAreForOneBrowser() {
+        ext::SourceEntry entry;
+        entry.key = QStringLiteral("lnreader:checked");
+        entry.id = QStringLiteral("checked");
+        entry.baseUrl = QStringLiteral("https://www.novels.test/");
+        entry.path = QStringLiteral(SCANCORE_SOURCE_DIR "/tests/fixtures/plugins/checked.js");
+        PluginSource source(entry);
+        const auto agent = [this] {
+            QByteArrayList all;
+            for (const auto &[name, value] : m_asked)
+                if (name.compare("User-Agent", Qt::CaseInsensitive) == 0)
+                    all.append(value);
+            return all.join('|');
+        };
+        const auto verify = [&](const QString &page) {
+            try {
+                source.browse(QStringLiteral("search"), 1, page, {});
+            } catch (const Error &error) {
+                return error.verifyUrl();
+            }
+            return QStringLiteral("no error");
+        };
+        int found = 0;
+        Http::setCheckAgent([&] { ++found; return QByteArray("Web view 150"); });
+        source.browse(QStringLiteral("popular"), 1, {}, {});
+        QCOMPARE(agent(), QByteArray("Web view 150"));
+        const auto page = QStringLiteral("https://novels.test/checked?s=a%20b");
+        QCOMPARE(verify(page), page);
+        QCOMPARE(agent(), QByteArray("Plugin"));
+        QNetworkCookie pass("cf_clearance", "1");
+        pass.setDomain(QStringLiteral(".novels.test"));
+        pass.setPath(QStringLiteral("/"));
+        pass.setExpirationDate(QDateTime::currentDateTimeUtc().addDays(1));
+        QVERIFY(CookieJar::shared().insertCookie(pass));
+        QVERIFY(Http::passedCheck(QUrl(page)) && !Http::passedCheck(QUrl(QStringLiteral("https://other.test/"))));
+        QCOMPARE(verify(page), page);
+        QCOMPARE(agent(), QByteArray("Web view 150"));
+        QCOMPARE(found, 1);
+        // Another site's page is not the source's to open.
+        QCOMPARE(verify(QStringLiteral("https://music.test/checked")), QString());
+        CookieJar::shared().deleteCookie(pass);
+        Http::setCheckAgent({});
+        QCOMPARE(Http::checkAgent(), Http::userAgent());
+    }
+
+    // When a chapter came out goes along with it.
+    void chapterDates() {
+        ext::SourceEntry entry;
+        entry.key = m_plugin.key;
+        entry.id = m_plugin.id;
+        entry.path = m_plugin.path;
+        PluginSource source(entry);
+        QList<novels::ChapterRef> chapters;
+        source.book(source.search(QStringLiteral("first")).first().url, chapters);
+        QCOMPARE(chapters.size(), 2);
+        QCOMPARE(chapters[0].released, QStringLiteral("2026-01-01"));
+        QVERIFY(chapters[1].released.isEmpty());
     }
 
     void browsesAndFilters() {

@@ -106,6 +106,54 @@ SettingsPane {
         }
     }
 
+    // The source asked first, alone, for each kind.
+    readonly property var choices: {
+        App.dependOn(Extensions.revision)
+        const on = (list) => list.filter(s => s.enabled && s.key !== "local").map(s => ({ value: s.key, label: s.label + (["", "en", "*", "all"].includes(s.language || "") ? "" : " · " + s.language.toUpperCase()) }))
+        return { comic: on(Comics.sources()), novel: on(Novels.sources()), anime: on(Anime.sources()) }
+    }
+    component Usual: Select {
+        required property string kind
+        readonly property var usual: App.settings.defaultSources || ({})
+        model: [{ value: "", label: qsTranslate("AnimeSettings", "Ask") }].concat(pane.choices[kind === "comic" || kind === "novel" ? kind : "anime"])
+        value: usual[kind] || ""
+        onPicked: (v) => App.setSetting("defaultSources", Object.assign({}, usual, { [kind]: v }))
+    }
+    SettingsGroup {
+        title: qsTr("Default source")
+        visible: pane.choices.comic.length > 1 || pane.choices.novel.length > 1 || pane.choices.anime.length > 1
+        SettingRow {
+            visible: pane.choices.comic.length > 1
+            iconName: "book-open"
+            title: qsTr("Comics")
+            Usual { kind: "comic"; title: qsTr("Comics") }
+        }
+        SettingRow {
+            visible: pane.choices.novel.length > 1
+            iconName: "book-text"
+            title: qsTr("Novels")
+            Usual { kind: "novel"; title: qsTr("Novels") }
+        }
+        SettingRow {
+            visible: pane.choices.anime.length > 1
+            iconName: "tv"
+            title: qsTranslate("ShowsPage", "Anime")
+            Usual { kind: "anime"; title: qsTranslate("ShowsPage", "Anime") }
+        }
+        SettingRow {
+            visible: pane.choices.anime.length > 1
+            iconName: "tv"
+            title: qsTranslate("ShowsPage", "Shows")
+            Usual { kind: "series"; title: qsTranslate("ShowsPage", "Shows") }
+        }
+        SettingRow {
+            visible: pane.choices.anime.length > 1
+            iconName: "circle-play"
+            title: qsTranslate("ShowsPage", "Movies")
+            Usual { kind: "movie"; title: qsTranslate("ShowsPage", "Movies") }
+        }
+    }
+
     // The reader's own Komga, Kavita, Suwayomi, OPDS and Jellyfin servers,
     // and add-ons.
     ServerDialog { id: serverDialog; onClosed: pane.serversChanged() }

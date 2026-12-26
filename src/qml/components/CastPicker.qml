@@ -3,13 +3,21 @@ import QtQuick.Controls.Basic
 import Scancore
 
 // The TVs, Chromecasts and Rokus on this network, to cast an episode to.
-// Looks for them while open; picking one emits picked(device). Discovery
+// Looks for them while open; picking one emits picked(device). A TV with a
+// remote service has a second button, for its remote (TvRemoteSheet); one
+// that has nothing else is there for that alone. Discovery
 // can be blocked on some Wi-Fi, so one can also be added by its address.
 Dialog {
     id: dialog
     enter: Motion.popIn
     exit: Motion.popOut
     signal picked(var device)
+    // What its remote may open there.
+    property string link: ""
+    function control(device) {
+        close()
+        Router.openTvRemote(device, link)
+    }
 
     parent: Overlay.overlay
     anchors.centerIn: parent
@@ -33,6 +41,7 @@ Dialog {
     function kindLabel(kind) {
         if (kind === "chromecast") return qsTr("Chromecast")
         if (kind === "roku") return qsTr("Roku TV")
+        if (kind === "remote") return qsTranslate("TvRemoteSheet", "TV remote")
         return qsTr("TV (DLNA)")
     }
 
@@ -59,14 +68,16 @@ Dialog {
                 Spinner { visible: Cast.searching; size: 16; anchors.verticalCenter: parent.verticalCenter }
             }
             Repeater {
-                model: Cast.devices
+                // (A TV paired before that hides from the search.)
+                model: Cast.searching || !TvRemote.offered ? Cast.devices : Array.from(Cast.devices).concat(Array.from(TvRemote.others))
                 AbstractButton {
                     id: row
                     required property var modelData
-                    width: parent.width
+                    width: parent ? parent.width : 0
                     height: 48
                     hoverEnabled: true
                     onClicked: {
+                        if (modelData.kind === "remote") return dialog.control(modelData)
                         dialog.close()
                         dialog.picked(modelData)
                     }
@@ -77,10 +88,18 @@ Dialog {
                     contentItem: Row {
                         leftPadding: 12
                         spacing: 12
-                        Icon { anchors.verticalCenter: parent.verticalCenter; name: row.modelData.kind === "chromecast" ? "cast" : "tv"; size: 18; color: Theme.textMuted }
+                        Icon { anchors.verticalCenter: parent.verticalCenter; name: row.modelData.kind === "chromecast" ? "cast" : row.modelData.kind === "remote" ? "remote" : "tv"; size: 18; color: Theme.textMuted }
                         Column {
                             anchors.verticalCenter: parent.verticalCenter
-                            Text { text: row.modelData.name; color: Theme.text; font.family: Theme.fontSans; font.pixelSize: Theme.textMd; font.weight: Font.Medium }
+                            Text {
+                                width: Math.min(implicitWidth, row.width - 42 - (remote.visible ? 60 : 12))
+                                text: row.modelData.name
+                                elide: Text.ElideRight
+                                color: Theme.text
+                                font.family: Theme.fontSans
+                                font.pixelSize: Theme.textMd
+                                font.weight: Font.Medium
+                            }
                             Text {
                                 text: dialog.kindLabel(row.modelData.kind)
                                 color: Theme.textFaint
@@ -88,6 +107,17 @@ Dialog {
                                 font.pixelSize: Theme.textXs
                             }
                         }
+                    }
+                    IconButton {
+                        id: remote
+                        visible: row.modelData.remote > 0 && row.modelData.kind !== "remote"
+                        anchors.right: parent.right
+                        anchors.rightMargin: 6
+                        anchors.verticalCenter: parent.verticalCenter
+                        diameter: 40
+                        iconName: "remote"
+                        tip: qsTranslate("TvRemoteSheet", "TV remote")
+                        onClicked: dialog.control(row.modelData)
                     }
                 }
             }

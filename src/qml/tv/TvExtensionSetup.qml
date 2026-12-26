@@ -51,7 +51,7 @@ Popup {
     }
     function dismiss() {
         if (applying || !visible) return
-        if (offer.key) service.dismissSetupOffer(offer.key)
+        if (offer.key) service.dismissSetupOffer(offer)
         close()
     }
     function install() {

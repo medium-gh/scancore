@@ -14,6 +14,7 @@
 #include "core/Parallel.h"
 #include "core/Text.h"
 #include "extensions/Runtime.h"
+#include "sources/SourceTest.h"
 #include "sources/anime/Registry.h"
 #include "sources/comics/Registry.h"
 #include "sources/novels/Registry.h"
@@ -340,6 +341,10 @@ Task *Extensions::diagnostics() {
         }
         return out;
     });
+}
+
+Task *Extensions::testSource(const QString &key) {
+    return Task::run([key]() -> QVariant { return sourcetest::run(key, [](const QVariantList &steps) { Task::report(steps); }); });
 }
 
 QStringList Extensions::installing() const { return QStringList(m_installing.begin(), m_installing.end()); }
@@ -1015,7 +1020,17 @@ Task *Extensions::setSourceSetting(const QString &key, const QString &setting, c
 namespace {
 
 const auto kElsewherePref = QStringLiteral("ext.elsewhere");
+// Offers put aside up to 4.2: the key of a whole offer.
 const auto kDismissedPref = QStringLiteral("ext.setupDismissed");
+// Repositories and extensions put aside, each for itself.
+const auto kLeftPref = QStringLiteral("ext.setupLeft");
+
+void leaveOut(const QStringList &things) {
+    auto left = Database::pref(kLeftPref).toStringList() + things;
+    left.removeDuplicates();
+    if (!things.isEmpty())
+        Database::setPref(kLeftPref, left);
+}
 
 QString packageId(ext::Kind kind, const QString &pkg) { return ext::kindName(kind) + QLatin1Char(':') + pkg; }
 
@@ -1074,18 +1089,19 @@ QVariantMap Extensions::setupOffer() const {
     QStringList repos;
     QStringList packages;
     QStringList devices;
+    const auto left = Database::pref(kLeftPref).toStringList();
     // What the account's other devices have.
     const auto elsewhere = Database::pref(kElsewherePref).toMap();
     for (auto it = elsewhere.begin(); it != elsewhere.end(); ++it) {
         const auto entry = it.value().toMap();
         bool gives = false;
         for (const auto &url : entry.value("repos").toStringList())
-            if (!reposHere.contains(url) && !repos.contains(url)) {
+            if (!reposHere.contains(url) && !repos.contains(url) && !left.contains(url)) {
                 repos.append(url);
                 gives = true;
             }
         for (const auto &id : entry.value("packages").toStringList())
-            if (!installedHere.contains(id) && !packages.contains(id)) {
+            if (!installedHere.contains(id) && !packages.contains(id) && !left.contains(id)) {
                 packages.append(id);
                 gives = true;
             }
@@ -1099,12 +1115,15 @@ QVariantMap Extensions::setupOffer() const {
         const auto row = value.toMap();
         const auto key = row.value("source").toString();
         const auto kind = key.section(QLatin1Char(':'), 0, 0);
-        if (!ext::kindFrom(kind) || sourcesHere.contains(key) || !bySource.contains(key))
+        if (!ext::kindFrom(kind) || sourcesHere.contains(key) || !bySource.contains(key) || left.contains(bySource.value(key)))
             continue;
         series += row.value("n").toInt();
         if (const auto id = bySource.value(key); !installedHere.contains(id) && !packages.contains(id))
             packages.append(id);
     }
+    // One from a file, or gone from its repository: nothing here has it.
+    if (repos.isEmpty())
+        packages.removeIf([&](const QString &id) { return !names.contains(id); });
     if (repos.isEmpty() && packages.isEmpty())
         return {};
     const auto key = QString::fromLatin1(
@@ -1119,8 +1138,8 @@ QVariantMap Extensions::setupOffer() const {
     return {{"repos", repos}, {"packages", packages}, {"rows", rows}, {"devices", devices}, {"series", series}, {"key", key}};
 }
 
-void Extensions::dismissSetupOffer(const QString &key) {
-    Database::setPref(kDismissedPref, key);
+void Extensions::dismissSetupOffer(const QVariantMap &offer) {
+    leaveOut(offer.value("repos").toStringList() + offer.value("packages").toStringList());
     emit setupOfferChanged();
 }
 
@@ -1148,6 +1167,9 @@ Task *Extensions::applySetup(const QStringList &repos, const QStringList &packag
         for (const auto &package : ext::Manager::available())
             if (want.remove(packageId(package.kind, package.pkg)) && !ext::Manager::installedPackage(package.kind, package.pkg))
                 wanted.append(package);
+        // No repository has these: asking again would change nothing.
+        if (failed.isEmpty())
+            leaveOut(QStringList(want.begin(), want.end()));
         if (!wanted.isEmpty())
             QMetaObject::invokeMethod(this, [this, wanted] { installInBackground(wanted); });
         QMetaObject::invokeMethod(this, [this] {

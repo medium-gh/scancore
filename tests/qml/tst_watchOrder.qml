@@ -45,6 +45,29 @@ Item {
             verify(!made({ likely: false, wanted: false }).there)
             verify(!made({ anilistId: 0, likely: true }).there)
         }
+        function test_unsure() {
+            // AniList did not answer: asked for the order itself, until it does.
+            const order = made({ wanted: false, unsure: true, rest: 20 })
+            compare(Anime.orders.length, 1)
+            verify(!order.there)
+            Anime.orders[0].task.fail("busy")
+            verify(!order.there)
+            tryVerify(() => Anime.orders.length === 2)
+            answer(order, [title(1), title(2)])
+            verify(order.there)
+            // Known now: opening the tab asks nobody again.
+            order.wanted = true
+            compare(Anime.orders.length, 2)
+            compare(order.rows.length, 2)
+            // Not for ever, and not once the page knows better.
+            const silent = made({ anilistId: 5, wanted: false, unsure: true, rest: 5 })
+            const before = Anime.orders.length
+            for (let i = 0; i < 5; ++i) { Anime.orders[Anime.orders.length - 1].task.fail("busy"); wait(40) }
+            compare(Anime.orders.length, before + 4)
+            verify(!silent.there)
+            silent.likely = true
+            verify(silent.there)
+        }
         function test_next_data() {
             return [
                 { tag: "nothing watched", known: {}, next: 1 },
@@ -59,6 +82,18 @@ Item {
             const order = made()
             answer(order, [title(1), title(2), title(3, { kind: "side story", format: "MOVIE", episodes: 1 }), title(4), title(5, { rawStatus: "NOT_YET_RELEASED", episodes: 0 })], [], data.known)
             compare(nextOf(order), data.next)
+        }
+        function test_share() {
+            const order = made()
+            answer(order, [title(1), title(2, { kind: "side story", format: "MOVIE", episodes: 1 }), title(3, { year: 0 })])
+            order.share("Title 1")
+            const lines = App.sentOn.split("\n")
+            compare(lines[0], "Title 1 · Watch Order")
+            compare(lines[2], "1. Title 1 (2001) · 12 episodes")
+            compare(lines[3], "2. Title 2 (2002) · Side story")
+            compare(lines[4], "3. Title 3 · 12 episodes")
+            compare(lines[6], "SCANCORE · scancore.onl")
+            compare(lines.length, 7)
         }
         function test_airing() {
             const order = made()
@@ -125,6 +160,10 @@ Item {
             // The library's own, on the source it is watched on.
             rows[2].clicked()
             compare(Router.opened[1].sourceUrl, "aniyomi:9:/x")
+            // (Gone before the order it shows.)
+            spy.target = null
+            list.destroy()
+            wait(1)
         }
         SignalSpy { id: spy; signalName: "here" }
     }

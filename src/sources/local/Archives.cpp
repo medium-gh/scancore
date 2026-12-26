@@ -1,4 +1,5 @@
 #include "Archives.h"
+#include "Local.h"
 
 #include "core/Http.h"
 
@@ -132,8 +133,7 @@ void readArchive(const QString &path, const std::function<bool(const QString &)>
         la_int64_t offset = 0;
         int state = ARCHIVE_OK;
         while ((state = archive_read_data_block(a, &block, &size, &offset)) == ARCHIVE_OK || state == ARCHIVE_WARN) {
-            // A page is never this large: a damaged or hostile file.
-            if (offset < 0 || offset + la_int64_t(size) > 512LL * 1024 * 1024)
+            if (offset < 0 || offset + la_int64_t(size) > kMostOfOne)
                 refuse(path, a);
             if (offset > data.size())
                 data.append(qsizetype(offset - data.size()), '\0');

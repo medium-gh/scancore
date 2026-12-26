@@ -311,6 +311,24 @@ QVariantList dressed(const QVariantList &units, const QHash<QString, QVariantMap
     return out;
 }
 
+QHash<int, int> titlesWatched(const QVariantList &units, const QSet<QString> &done) {
+    QHash<int, int> out;
+    for (const auto &value : units) {
+        const auto unit = value.toMap();
+        const int id = unit.value("anilistId").toInt();
+        if (id <= 0)
+            continue;
+        int &most = out[id];
+        if (done.contains(unit.value("key").toString()))
+            most = std::max(most, unit.value("entryNumber").toInt());
+    }
+    return out;
+}
+
+int withinTotal(int number, int total, int watched) {
+    return total > 0 && number > total ? std::clamp(watched, 0, total) : number;
+}
+
 EpisodeMarks marksOnPage(const QByteArray &html) {
     static const QRegularExpression row(QStringLiteral(R"(<tr class="episode-list-data">(.*?)</tr>)"), QRegularExpression::DotMatchesEverythingOption);
     static const QRegularExpression number(QStringLiteral(R"(class="episode-number[^"]*"[^>]*data-raw="(\d+)\")"));

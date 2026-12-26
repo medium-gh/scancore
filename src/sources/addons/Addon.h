@@ -27,7 +27,10 @@ namespace sc::addons {
 // matching: IMDb "tt…", "tt…:S:E" for episodes, "kitsu:ID[:EP]" for anime.
 
 // The add-on's address without "/manifest.json" (stremio:// read as https).
+// What follows a "?" stays: it belongs to every address of the add-on.
 QString baseUrl(const QString &address);
+// One of its addresses: `path` ("/manifest.json") goes before the "?".
+QString under(const QString &base, const QString &path);
 
 // Its manifest, kept for a few hours (the last one when it cannot be
 // reached). Blocking; throws Error when there is none at all.

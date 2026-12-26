@@ -12,6 +12,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 #include <QUrl>
+#include <QtCore/private/qzipwriter_p.h>
 
 using namespace sc;
 
@@ -105,6 +106,45 @@ private slots:
         local::naturalSort(names);
         QLocale::setDefault(before);
         QCOMPARE(names, (QStringList{QStringLiteral("1.jpg"), QStringLiteral("2.jpg"), QStringLiteral("10.jpg")}));
+    }
+
+    // A ZIP whose entry holds more than is allowed, saying so or not.
+    void stopsAtALimit() {
+        QTemporaryDir dir;
+        const auto path = dir.filePath(QStringLiteral("large.cbz"));
+        const QByteArray large(3 * 1024 * 1024, 'a'), small("hello");
+        {
+            QZipWriter zip(path);
+            zip.setCompressionPolicy(QZipWriter::AlwaysCompress);
+            zip.addFile(QStringLiteral("small.txt"), small);
+            zip.addFile(QStringLiteral("large.jpg"), large);
+            zip.setCompressionPolicy(QZipWriter::NeverCompress);
+            zip.addFile(QStringLiteral("stored.txt"), small);
+        }
+        const auto same = [&](qint64 most) {
+            QCOMPARE(local::zipEntry(path, QStringLiteral("small.txt"), most), small);
+            QCOMPARE(local::zipEntry(path, QStringLiteral("stored.txt"), most), small);
+            QVERIFY(local::zipEntry(path, QStringLiteral("none.txt"), most).isEmpty());
+            QCOMPARE(local::zipEntry(path, QStringLiteral("large.jpg"), large.size()), large);
+            QVERIFY(local::zipEntry(path, QStringLiteral("large.jpg"), large.size() - 1).isEmpty());
+        };
+        same(1000);
+        // Now it says it is ten bytes, in both places.
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::ReadWrite));
+        auto bytes = file.readAll();
+        const QByteArray size("\x00\x00\x30\x00", 4), ten("\x0a\x00\x00\x00", 4);
+        QCOMPARE(bytes.count(size), 2);
+        bytes.replace(size, ten);
+        file.seek(0);
+        file.write(bytes);
+        file.close();
+        same(1000);
+        QFile again(path);
+        QVERIFY(again.open(QIODevice::ReadOnly));
+        const auto files = local::unzip(again.readAll(), 1000);
+        QCOMPARE(files.size(), 2);
+        QCOMPARE(files.value(QStringLiteral("small.txt")), small);
     }
 
     void saysWhatIsWrong() {

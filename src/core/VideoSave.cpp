@@ -6,6 +6,7 @@
 
 #include <QObject>
 #include <QCoreApplication>
+#include <QtEndian>
 #include <QDir>
 #include <QJsonArray>
 #include <QJsonObject>
@@ -43,6 +44,33 @@ QHash<QString, QString> attributes(const QString &line) {
         out.insert(m.captured(1), value);
     }
     return out;
+}
+
+// "length@offset" as a Range header says it; without an offset it goes on from
+// where the last one ended.
+QByteArray byteRange(const QString &said, qint64 &end) {
+    const auto parts = said.split(QLatin1Char('@'));
+    const qint64 length = parts.value(0).toLongLong(), offset = parts.size() > 1 ? parts.value(1).toLongLong() : end;
+    end = offset + length;
+    return QByteArray::number(offset) + '-' + QByteArray::number(end - 1);
+}
+
+// A master playlist's separate audio track of this group (the default one);
+// none when the sound comes with the picture.
+QString audioOf(const QString &master, const QString &group) {
+    QString uri;
+    if (!group.isEmpty())
+        for (const auto &line : master.split(QLatin1Char('\n'))) {
+            if (!line.startsWith(QLatin1String("#EXT-X-MEDIA:")))
+                continue;
+            const auto a = attributes(line.trimmed());
+            if (a.value(QStringLiteral("TYPE")) != QLatin1String("AUDIO") || a.value(QStringLiteral("GROUP-ID")) != group ||
+                a.value(QStringLiteral("URI")).isEmpty())
+                continue;
+            if (uri.isEmpty() || a.value(QStringLiteral("DEFAULT")) == QLatin1String("YES"))
+                uri = a.value(QStringLiteral("URI"));
+        }
+    return uri;
 }
 
 QString withUri(QString line, const QString &uri) {
@@ -143,9 +171,8 @@ void saveMedia(const QUrl &url, const Headers &headers, const QString &folder, c
                 continue;
             QByteArray range;
             if (map && a.contains(QStringLiteral("BYTERANGE"))) {
-                const auto parts = a.value(QStringLiteral("BYTERANGE")).split(QLatin1Char('@'));
-                const qint64 length = parts.value(0).toLongLong(), offset = parts.value(1).toLongLong();
-                range = QByteArray::number(offset) + '-' + QByteArray::number(offset + length - 1);
+                qint64 from = 0;
+                range = byteRange(a.value(QStringLiteral("BYTERANGE")), from);
                 line.remove(QRegularExpression(QStringLiteral(R"(,?BYTERANGE="[^"]*")")));
             }
             const auto cacheKey = uri + QLatin1Char('|') + QString::fromLatin1(range);
@@ -160,11 +187,7 @@ void saveMedia(const QUrl &url, const Headers &headers, const QString &folder, c
             }
             lines[i] = withUri(line, local);
         } else if (line.startsWith(QLatin1String("#EXT-X-BYTERANGE:"))) {
-            const auto parts = line.mid(17).split(QLatin1Char('@'));
-            const qint64 length = parts.value(0).toLongLong();
-            const qint64 offset = parts.size() > 1 ? parts.value(1).toLongLong() : rangeEnd;
-            pendingRange = QByteArray::number(offset) + '-' + QByteArray::number(offset + length - 1);
-            rangeEnd = offset + length;
+            pendingRange = byteRange(line.mid(17), rangeEnd);
             // Each range becomes a file of its own.
             lines[i].clear();
         } else if (!line.startsWith(QLatin1Char('#'))) {
@@ -214,7 +237,204 @@ void saveMedia(const QUrl &url, const Headers &headers, const QString &folder, c
     writeFile(folder + QLatin1Char('/') + name, lines.join(QLatin1Char('\n')).toUtf8() + '\n');
 }
 
+// A box of an MP4 file: where it starts, its length and its name.
+struct Box {
+    qsizetype at = 0, size = 0;
+    QByteArray name;
+};
+
+QList<Box> boxesIn(const QByteArray &data, qsizetype from, qsizetype to) {
+    QList<Box> out;
+    while (to - from >= 8) {
+        qint64 size = qFromBigEndian<quint32>(data.constData() + from);
+        if (size == 1 && to - from >= 16)
+            size = qFromBigEndian<qint64>(data.constData() + from + 8);
+        else if (size == 0)
+            size = to - from;
+        if (size < 8 || size > to - from)
+            break;
+        out.append({from, qsizetype(size), data.mid(from + 4, 4)});
+        from += size;
+    }
+    return out;
+}
+
+// The number at `offset` of the box `path` leads to ("moov/trak/mdia/mdhd"):
+// a full box, whose fields sit 8 bytes later in its version 1.
+quint32 numberIn(const QByteArray &data, const QString &path, int offset) {
+    qsizetype from = 0, to = data.size();
+    for (const auto &name : path.split(QLatin1Char('/'))) {
+        const auto boxes = boxesIn(data, from, to);
+        const auto found = std::find_if(boxes.begin(), boxes.end(), [&](const Box &b) { return b.name == name.toLatin1(); });
+        if (found == boxes.end())
+            return 0;
+        from = found->at + 8;
+        to = found->at + found->size;
+    }
+    if (to - from < 24)
+        return 0;
+    return qFromBigEndian<quint32>(data.constData() + from + offset + (data.at(from) == 1 ? 8 : 0));
+}
+
+// What says where each part of an MP4 in parts starts and how long it is:
+// with it a player knows the song's length and can go to any moment of it.
+QByteArray partsIndex(const QByteArray &init, const QList<qint64> &sizes, const QList<double> &seconds) {
+    const auto scale = numberIn(init, QStringLiteral("moov/trak/mdia/mdhd"), 12), track = numberIn(init, QStringLiteral("moov/trak/tkhd"), 12);
+    if (scale == 0 || track == 0 || sizes.size() > 0xffff)
+        return {};
+    QByteArray body;
+    const auto put = [&body](quint32 value) {
+        char bytes[4];
+        qToBigEndian(value, bytes);
+        body.append(bytes, 4);
+    };
+    put(0);
+    put(track);
+    put(scale);
+    put(0);
+    put(0);
+    put(quint32(sizes.size()));
+    double at = 0;
+    for (int i = 0; i < sizes.size(); ++i) {
+        put(quint32(sizes[i]));
+        put(quint32(qRound64((at + seconds[i]) * scale) - qRound64(at * scale)));
+        put(0x90000000);
+        at += seconds[i];
+    }
+    QByteArray out(8, '\0');
+    qToBigEndian(quint32(body.size() + 8), out.data());
+    out.replace(4, 4, "sidx");
+    return out + body;
+}
+
+// A part of a song without what is only about the part: its time in front,
+// or, of an MP4, all but the sound itself.
+QByteArray plainPart(QByteArray part, bool mp4) {
+    if (!mp4) {
+        part.remove(0, mediaStart(part, true));
+        if (part.startsWith("ID3") && part.size() > 10)
+            part.remove(0, 10 + (qsizetype(part.at(6) & 0x7f) << 21 | (part.at(7) & 0x7f) << 14 | (part.at(8) & 0x7f) << 7 | (part.at(9) & 0x7f)));
+        return part;
+    }
+    QByteArray out;
+    for (const auto &box : boxesIn(part, 0, part.size()))
+        if (box.name == "moof" || box.name == "mdat")
+            out += part.mid(box.at, box.size);
+    return out;
+}
+
 } // namespace
+
+SavedSong saveSong(const QUrl &url, const Headers &headers, const QString &path, qint64 most) {
+    const auto onlyStreamed = [] { return Error(QObject::tr("This song can only be streamed.")); };
+    auto list = fetch(url, headers, {}, 16 * 1024 * 1024);
+    QUrl base = list.finalUrl.isValid() ? list.finalUrl : url;
+    if (const auto master = QString::fromUtf8(list.body); master.contains(QLatin1String("#EXT-X-STREAM-INF"))) {
+        const auto variant = pickVariant(master);
+        const auto audio = audioOf(master, variant.audioGroup);
+        const auto song = base.resolved(QUrl(audio.isEmpty() ? variant.uri : audio));
+        list = fetch(song, headers, {}, 16 * 1024 * 1024);
+        base = list.finalUrl.isValid() ? list.finalUrl : song;
+    }
+    if (!list.body.startsWith("#EXTM3U"))
+        throw onlyStreamed();
+    struct Part {
+        QUrl url;
+        QByteArray range;
+    };
+    QList<Part> parts;
+    QList<double> seconds;
+    std::optional<Part> start;
+    QByteArray range;
+    qint64 rangeEnd = 0;
+    double length = 0;
+    bool ends = false;
+    for (const auto &raw : QString::fromUtf8(list.body).split(QLatin1Char('\n'))) {
+        const auto line = raw.trimmed();
+        if (line.startsWith(QLatin1String("#EXT-X-KEY:"))) {
+            // Locked: it stays with who sends it.
+            if (attributes(line).value(QStringLiteral("METHOD"), QStringLiteral("NONE")) != QLatin1String("NONE"))
+                throw onlyStreamed();
+        } else if (line.startsWith(QLatin1String("#EXT-X-MAP:"))) {
+            const auto a = attributes(line);
+            qint64 from = 0;
+            const Part map{base.resolved(QUrl(a.value(QStringLiteral("URI")))),
+                           a.contains(QStringLiteral("BYTERANGE")) ? byteRange(a.value(QStringLiteral("BYTERANGE")), from) : QByteArray()};
+            // Two songs in one, each made another way: not one file.
+            if (start && (start->url != map.url || start->range != map.range))
+                throw onlyStreamed();
+            start = map;
+        } else if (line.startsWith(QLatin1String("#EXT-X-BYTERANGE:"))) {
+            range = byteRange(line.mid(17), rangeEnd);
+        } else if (line.startsWith(QLatin1String("#EXTINF:"))) {
+            length = line.mid(8).section(QLatin1Char(','), 0, 0).toDouble();
+        } else if (line == QLatin1String("#EXT-X-ENDLIST")) {
+            ends = true;
+        } else if (!line.isEmpty() && !line.startsWith(QLatin1Char('#'))) {
+            parts.append({base.resolved(QUrl(line)), std::exchange(range, {})});
+            seconds.append(std::exchange(length, 0));
+        }
+    }
+    // (One without an end is a station, not a song.)
+    if (parts.isEmpty() || !ends)
+        throw onlyStreamed();
+
+    QFile file(path);
+    const auto write = [&file](const QByteArray &data) {
+        if (file.write(data) != data.size())
+            throw Error(QObject::tr("There is no room left for the song."));
+    };
+    if (!file.open(QIODevice::WriteOnly))
+        throw Error(QObject::tr("The song couldn't be saved."));
+    const auto init = start ? fetch(start->url, headers, start->range).body : QByteArray();
+    write(init);
+    // Kept free for the index, which needs every part's size.
+    const auto indexAt = file.pos();
+    if (start) {
+        QByteArray room(32 + 12 * parts.size(), '\0');
+        qToBigEndian(quint32(room.size()), room.data());
+        room.replace(4, 4, "free");
+        write(room);
+    }
+    QList<qint64> sizes;
+    QByteArray head;
+    for (int from = 0; from < parts.size(); from += kBatch) {
+        if (CancelScope::cancelled())
+            throw Error(QStringLiteral("Cancelled"), 499);
+        QList<std::function<QByteArray()>> jobs;
+        for (int i = from; i < std::min<int>(from + kBatch, parts.size()); ++i)
+            jobs.append([&, i] { return plainPart(fetch(parts[i].url, headers, parts[i].range).body, start.has_value()); });
+        for (const auto &part : parallel<QByteArray>(jobs)) {
+            if (!part.ok())
+                throw Error(part.error, part.status);
+            if (part.value->isEmpty())
+                throw onlyStreamed();
+            if (head.isEmpty()) {
+                head = part.value->left(16);
+                // Whole files one after the other: no player reads on.
+                if (const auto box = head.mid(4, 4); !start && (box == "ftyp" || box == "styp" || box == "moof"))
+                    throw onlyStreamed();
+            }
+            write(*part.value);
+            sizes.append(part.value->size());
+            if (file.pos() > most)
+                throw onlyStreamed();
+        }
+    }
+    if (start)
+        if (const auto index = partsIndex(init, sizes, seconds); !index.isEmpty()) {
+            file.seek(indexAt);
+            write(index);
+        }
+    if (!file.flush())
+        throw Error(QObject::tr("There is no room left for the song."));
+    const uchar first = uchar(head.at(0)), second = head.size() > 1 ? uchar(head.at(1)) : 0;
+    return {file.size(), start                                    ? QStringLiteral("m4a")
+                         : first == 0x47                          ? QStringLiteral("ts")
+                         : head.startsWith("OggS")                ? QStringLiteral("ogg")
+                         : first == 0xFF && (second & 0xF6) == 0xF0 ? QStringLiteral("aac")
+                                                                  : QStringLiteral("mp3")};
+}
 
 Variant pickVariant(const QString &master, int maxHeight) {
     const auto lines = master.split(QLatin1Char('\n'));
@@ -256,6 +476,12 @@ void streamToFile(const QUrl &url, const Headers &headers, const QString &path,
     if (!part.open(QIODevice::ReadWrite | QIODevice::Append))
         throw Error(QObject::tr("Could not write to the downloads folder."));
     qint64 have = part.size();
+    // The size the whole file had when this was begun: another one at the
+    // same address cannot be put after the first half of this.
+    QFile sizeNote(partPath + QStringLiteral(".size"));
+    const qint64 begun = have > 0 && sizeNote.open(QIODevice::ReadOnly) ? sizeNote.readAll().toLongLong() : 0;
+    sizeNote.close();
+    bool another = false;
     QNetworkAccessManager network;
     network.setRedirectPolicy(QNetworkRequest::NoLessSafeRedirectPolicy);
     QNetworkRequest request(url);
@@ -285,6 +511,13 @@ void streamToFile(const QUrl &url, const Headers &headers, const QString &path,
     };
     QObject::connect(reply, &QNetworkReply::metaDataChanged, &loop, [&] {
         const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        // "bytes 100-199/200", or "bytes */200" with a 416.
+        const auto whole = reply->rawHeader("Content-Range").split('/').value(1).trimmed().toLongLong();
+        if (whole > 0 && have > 0 && (status == 206 || status == 416) && (status == 416 ? whole != have : begun > 0 && whole != begun)) {
+            another = true;
+            reply->abort();
+            return;
+        }
         if (status == 416) {
             // Asked past the end: it is all here.
             complete = true;
@@ -298,6 +531,10 @@ void streamToFile(const QUrl &url, const Headers &headers, const QString &path,
         }
         const auto length = reply->header(QNetworkRequest::ContentLengthHeader).toLongLong();
         if (length > 0 && length < (Q_INT64_C(1) << 60)) total = have + length;
+        if (total > 0 && total != begun && (status == 200 || status == 206) && sizeNote.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+            sizeNote.write(QByteArray::number(total));
+            sizeNote.close();
+        }
         if (status == 200 || status == 206) checkSpace();
     });
     QObject::connect(reply, &QNetworkReply::readyRead, &loop, [&] {
@@ -335,6 +572,12 @@ void streamToFile(const QUrl &url, const Headers &headers, const QString &path,
         throw Error(QStringLiteral("Cancelled"), 499);
     if (!failure.isEmpty())
         throw Error(failure);
+    if (another) {
+        sizeNote.remove();
+        if (!QFile::remove(partPath))
+            throw Error(QObject::tr("Could not write to the downloads folder."));
+        return streamToFile(url, headers, path, progress, check);
+    }
     if (!complete) {
         if (error != QNetworkReply::NoError)
             throw Error(status >= 400 ? QObject::tr("The video server answered %1.").arg(status)
@@ -346,6 +589,7 @@ void streamToFile(const QUrl &url, const Headers &headers, const QString &path,
     QFile::remove(path);
     if (!QFile::rename(partPath, path))
         throw Error(QObject::tr("Could not write to the downloads folder."));
+    sizeNote.remove();
     if (check) check(QFileInfo(path).size(), QFileInfo(path).size());
     progress(QFileInfo(path).size(), QFileInfo(path).size());
 }
@@ -394,19 +638,7 @@ Saved save(const QUrl &url, const Headers &headers, const QString &folder,
         return {QStringLiteral("video.m3u8"), true};
     }
     const auto variant = pickVariant(master);
-    // A separate audio track of the variant's group (the default one).
-    QString audioUri;
-    if (!variant.audioGroup.isEmpty())
-        for (const auto &line : master.split(QLatin1Char('\n'))) {
-            if (!line.startsWith(QLatin1String("#EXT-X-MEDIA:")))
-                continue;
-            const auto a = attributes(line.trimmed());
-            if (a.value(QStringLiteral("TYPE")) != QLatin1String("AUDIO") || a.value(QStringLiteral("GROUP-ID")) != variant.audioGroup ||
-                a.value(QStringLiteral("URI")).isEmpty())
-                continue;
-            if (audioUri.isEmpty() || a.value(QStringLiteral("DEFAULT")) == QLatin1String("YES"))
-                audioUri = a.value(QStringLiteral("URI"));
-        }
+    const auto audioUri = audioOf(master, variant.audioGroup);
     saveMedia(base.resolved(QUrl(variant.uri)), headers, folder, QStringLiteral("v"), QStringLiteral("v.m3u8"), done, total, progress, check, bytes);
     QString out = QStringLiteral("#EXTM3U\n");
     if (!audioUri.isEmpty()) {

@@ -7,6 +7,8 @@
 #include "KeepAwake.h"
 #include "MediaControls.h"
 #include "Platform.h"
+#include "TvRemote.h"
+#include "core/AtvRemote.h"
 #include "core/Http.h"
 #include "core/StreamRelay.h"
 
@@ -20,9 +22,11 @@
 #include <QNetworkAccessManager>
 #include <QNetworkDatagram>
 #include <QNetworkInterface>
+#include <QNetworkProxy>
 #include <QNetworkReply>
 #include <QSslSocket>
 #include <QStringList>
+#include <QTcpSocket>
 #include <QTime>
 #include <QUdpSocket>
 #include <QUrlQuery>
@@ -94,10 +98,10 @@ QString dnsName(const QByteArray &packet, int &offset) {
     return labels.join(QLatin1Char('.'));
 }
 
-QByteArray mdnsQuery() {
+QByteArray mdnsQuery(const char *service) {
     QByteArray packet(12, '\0');
     packet[5] = 1; // one question
-    for (const auto *label : {"_googlecast", "_tcp", "local"}) {
+    for (const auto *label : {service, "_tcp", "local"}) {
         packet.append(char(qstrlen(label)));
         packet.append(label);
     }
@@ -979,6 +983,8 @@ Cast::Cast(QObject *parent) : QObject(parent), m_network(appManager(this)), m_pr
     m_letGo.setInterval(5000);
     connect(&m_letGo, &QTimer::timeout, this, [] { keepAwake::holdDevice(false); });
     connect(this, &Cast::stateChanged, this, &Cast::tellSystem);
+    connect(this, &Cast::stateChanged, this, &Cast::deviceChanged);
+    connect(this, &Cast::devicesChanged, this, &Cast::deviceChanged);
     // The lock screen, media keys and the phone's volume buttons.
     auto *controls = MediaControls::instance();
     const auto ours = [this] { return active() && !m_music; };
@@ -1004,14 +1010,47 @@ QVariantList Cast::devices() const {
     QVariantList out;
     for (const auto &device : m_devices)
         if (device.screen)
-            out.append(QVariantMap{{"id", device.id}, {"name", device.name}, {"kind", device.kind}});
+            out.append(describeDevice(device));
+    if (!TvRemote::offered())
+        return out;
+    for (const auto &remote : m_remotes)
+        if (std::none_of(m_devices.begin(), m_devices.end(), [&](const Device &d) { return d.screen && d.host.isEqual(remote.host); }))
+            out.append(QVariantMap{{"id", QStringLiteral("remote:") + remote.host.toString()}, {"name", remote.name}, {"kind", "remote"},
+                                   {"address", remote.host.toString()}, {"remote", remote.port}, {"service", remote.service}});
     return out;
+}
+
+QVariantMap Cast::describeDevice(const Device &device) const {
+    QVariantMap out{{"id", device.id}, {"name", device.name}, {"kind", device.kind}, {"screen", device.screen},
+                    {"address", device.host.toString()}, {"remote", 0}};
+    // (A TV that is a Chromecast is often a DLNA one too: the button is on
+    // the first.)
+    if (!device.screen || device.kind == QLatin1String("roku") || !TvRemote::offered() ||
+        (device.kind == QLatin1String("dlna") && std::any_of(m_devices.begin(), m_devices.end(), [&](const Device &d) {
+             return d.kind == QLatin1String("chromecast") && d.screen && d.host.isEqual(device.host);
+         })))
+        return out;
+    for (const auto &remote : m_remotes)
+        if (remote.host.isEqual(device.host)) {
+            out.insert(QStringLiteral("remote"), remote.port);
+            out.insert(QStringLiteral("service"), remote.service);
+        }
+    return out;
+}
+
+QVariantMap Cast::device() const { return m_session ? describeDevice(m_session->device()) : QVariantMap(); }
+
+QString Cast::remoteAddress(const QString &service) const {
+    for (const auto &remote : m_remotes)
+        if (!service.isEmpty() && remote.service == service)
+            return remote.host.toString();
+    return {};
 }
 
 QVariantList Cast::speakers() const {
     QVariantList out;
     for (const auto &device : m_devices)
-        out.append(QVariantMap{{"id", device.id}, {"name", device.name}, {"kind", device.kind}, {"screen", device.screen}});
+        out.append(describeDevice(device));
     return out;
 }
 
@@ -1026,6 +1065,10 @@ QString Cast::deviceName() const { return m_session ? m_session->device().name :
 
 void Cast::search() {
     if (m_searchEnds.isActive())
+        return;
+    m_asked.clear();
+    // Pictures of the app and tests leave the network alone.
+    if (qgetenv("SCANCORE_CAST_SEARCH") == "0")
         return;
     platform::holdMulticast(true);
     // DLNA renderers answer an SSDP search to the address it came from.
@@ -1044,7 +1087,7 @@ void Cast::search() {
         sendSsdpSearches();
         m_searchPulse.start();
     }
-    // Chromecasts over mDNS: on the mDNS port where it is free to share (so
+    // Chromecasts and remote services over mDNS: on the mDNS port where it is free to share (so
     // multicast answers arrive too), asking for unicast answers as well.
     m_mdns = new QUdpSocket(this);
     bool shared = m_mdns->bind(QHostAddress::AnyIPv4, 5353, QUdpSocket::ShareAddress | QUdpSocket::ReuseAddressHint);
@@ -1058,7 +1101,8 @@ void Cast::search() {
     }
     connect(m_mdns, &QUdpSocket::readyRead, this, &Cast::readMdns);
     for (int i = 0; i < 2; ++i)
-        m_mdns->writeDatagram(mdnsQuery(), kMdnsGroup, 5353);
+        for (const auto *service : {"_googlecast", "_androidtvremote2"})
+            m_mdns->writeDatagram(mdnsQuery(service), kMdnsGroup, 5353);
     m_searchEnds.start();
     emit devicesChanged();
 }
@@ -1159,6 +1203,8 @@ void Cast::describeChromecast(const QString &host) {
         const auto info = QJsonDocument::fromJson(reply->readAll()).object();
         const auto name = info.value(QLatin1String("name")).toString();
         if (reply->error() != QNetworkReply::NoError || name.isEmpty()) {
+            if (std::any_of(m_remotes.begin(), m_remotes.end(), [&](const Remote &r) { return r.host.isEqual(QHostAddress(host)); }))
+                return;
             m_probeError = QObject::tr("No speaker or TV answered at %1.").arg(host);
             emit devicesChanged();
             return;
@@ -1300,6 +1346,12 @@ void Cast::readMdns() {
             }
         }
         for (auto it = srv.begin(); it != srv.end(); ++it) {
+            if (it.key().contains(QLatin1String("_androidtvremote2"))) {
+                const auto name = it.key().section(QStringLiteral("._androidtvremote2"), 0, 0);
+                const auto known = txt.value(it.key()).value(QStringLiteral("bt"));
+                foundRemote({known.isEmpty() ? name : known, name, addresses.value(it.value().first, datagram.senderAddress()), it.value().second});
+                continue;
+            }
             if (!it.key().contains(QLatin1String("_googlecast")))
                 continue;
             const auto values = txt.value(it.key());
@@ -1318,7 +1370,40 @@ void Cast::readMdns() {
     }
 }
 
+void Cast::foundRemote(const Remote &remote) {
+    const auto same = std::find_if(m_remotes.begin(), m_remotes.end(), [&](const Remote &r) {
+        return r.host.isEqual(remote.host) || (!remote.service.isEmpty() && r.service == remote.service);
+    });
+    if (same == m_remotes.end())
+        m_remotes.append(remote);
+    else if (!remote.service.isEmpty() || !same->host.isEqual(remote.host))
+        *same = remote;
+    if (!m_probeError.isEmpty())
+        m_probeError.clear();
+    emit devicesChanged();
+}
+
+void Cast::probeRemote(const QHostAddress &host, const QString &name) {
+    if (!TvRemote::offered() || m_asked.contains(host) ||
+        std::any_of(m_remotes.begin(), m_remotes.end(), [&](const Remote &r) { return r.host.isEqual(host); }))
+        return;
+    m_asked.insert(host);
+    auto *socket = new QTcpSocket(this);
+    socket->setProxy(QNetworkProxy::NoProxy);
+    connect(socket, &QTcpSocket::connected, this, [this, socket, host, name] {
+        socket->abort();
+        socket->deleteLater();
+        foundRemote({{}, name, host, atv::kRemotePort});
+    });
+    connect(socket, &QTcpSocket::errorOccurred, socket, &QObject::deleteLater);
+    QTimer::singleShot(3000, socket, &QObject::deleteLater);
+    socket->connectToHost(host, atv::kRemotePort);
+}
+
 void Cast::found(const Device &device) {
+    // (Its own announcement comes first, where there is one.)
+    if (device.screen && device.kind == QLatin1String("chromecast"))
+        QTimer::singleShot(1500, this, [this, device] { probeRemote(device.host, device.name); });
     for (auto &known : m_devices)
         if (known.id == device.id) {
             known = device;
@@ -1342,6 +1427,8 @@ void Cast::addDevice(const QString &kind, const QString &name, const QString &ad
         device.description = roku::ecpUrl(device.host, device.port, QStringLiteral("/"));
         return found(device);
     }
+    if (kind == QLatin1String("remote"))
+        return foundRemote({address, name.isEmpty() ? address : name, QHostAddress(address), port});
     Device device;
     device.id = QStringLiteral("cast:") + address;
     device.name = name;
@@ -1364,6 +1451,8 @@ void Cast::probeAddress(const QString &address) {
     const int port = roku::kEcpPort;
     m_probeError.clear();
     emit devicesChanged();
+    m_asked.remove(ip);
+    probeRemote(ip, host);
     describeRoku(QUrl(QStringLiteral("http://%1:%2/").arg(host).arg(port)), true);
 }
 

@@ -4,9 +4,11 @@
 
 #include "core/Database.h"
 #include "core/ImageCache.h"
+#include "sources/local/ZipParts.h"
 
 #include <QDateTime>
 #include <QFile>
+#include <QHostAddress>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -328,6 +330,18 @@ QHash<QString, QString> g_kavitaKeys;                     // server id -> the ac
 
 } // namespace
 
+QString withScheme(const QString &typed) {
+    if (typed.contains(QLatin1String("://")))
+        return typed;
+    const auto host = QUrl(QStringLiteral("http://") + typed).host();
+    static const QStringList kHome{QStringLiteral(".local"), QStringLiteral(".lan"), QStringLiteral(".home"), QStringLiteral(".internal"),
+                                   QStringLiteral(".home.arpa"), QStringLiteral(".localdomain"), QStringLiteral(".fritz.box")};
+    const QHostAddress address(host);
+    const bool home = !address.isNull() ? Http::isLocalAddress(address)
+        : !host.contains(QLatin1Char('.')) || std::any_of(kHome.begin(), kHome.end(), [&](const QString &end) { return host.endsWith(end); });
+    return (home ? QStringLiteral("http://") : QStringLiteral("https://")) + typed;
+}
+
 QList<Server> load() {
     QList<Server> out;
     QString saved;
@@ -373,7 +387,7 @@ std::optional<Server> byId(const QString &id) {
 }
 
 Headers authHeaders(const Server &server, bool fresh) {
-    if (server.kind == QLatin1String("jellyfin"))
+    if (isVideoServer(server.kind))
         return jellyfinHeaders(server, fresh);
     if (server.kind != QLatin1String("kavita")) {
         if (server.username.isEmpty())
@@ -547,6 +561,22 @@ void trackerPush(const Server &server, const QVariant &id, int progress) {
         throw Error(QStringLiteral("%1 answered %2.").arg(server.label).arg(response.status), response.status == 401 ? 401 : response.status);
 }
 
+QByteArray bytesOf(const QUrl &url, const Headers &headers, qint64 from, qint64 length, qint64 *size) {
+    Request request;
+    request.url = url;
+    request.headers = headers;
+    request.headers.append(QPair<QByteArray, QByteArray>(
+        "Range", from < 0 ? "bytes=-" + QByteArray::number(length) : "bytes=" + QByteArray::number(from) + '-' + QByteArray::number(from + length - 1)));
+    request.timeoutMs = 60000;
+    request.maxBytes = length + 1024;
+    const auto response = Http::send(request);
+    if (response.status != 206)
+        throw Error(QObject::tr("The server did not give the image (%1).").arg(response.status), response.status);
+    if (size)
+        *size = response.header("Content-Range").split('/').value(1).trimmed().toLongLong();
+    return response.body;
+}
+
 void registerImages() {
     static const bool once = [] {
         ImageCache::setRefererWriter(QStringLiteral("server"), [](const QString &url, const QString &referer, const QString &path) {
@@ -565,13 +595,21 @@ void registerImages() {
                 query.addQueryItem(QStringLiteral("apiKey"), key);
                 target.setQuery(query);
             }
-            auto response = Http::get(target, headers, 60000);
-            if (response.status == 401 && server->kind == QLatin1String("kavita"))
-                response = Http::get(target, authHeaders(*server, true), 60000);
-            if (!response.ok() || response.body.isEmpty())
-                throw Error(QObject::tr("The server did not give the image (%1).").arg(response.status), response.status);
+            QByteArray body;
+            if (const auto part = zip::marked(target.fragment())) {
+                // One page of a CBZ there.
+                target.setFragment({});
+                body = zip::unpack(*part, [&](qint64 from, qint64 length) { return bytesOf(target, headers, from, length); }, 64LL * 1024 * 1024);
+            } else {
+                auto response = Http::get(target, headers, 60000);
+                if (response.status == 401 && server->kind == QLatin1String("kavita"))
+                    response = Http::get(target, authHeaders(*server, true), 60000);
+                if (!response.ok() || response.body.isEmpty())
+                    throw Error(QObject::tr("The server did not give the image (%1).").arg(response.status), response.status);
+                body = response.body;
+            }
             QSaveFile file(path);
-            if (!file.open(QIODevice::WriteOnly) || file.write(response.body) != response.body.size() || !file.commit())
+            if (!file.open(QIODevice::WriteOnly) || file.write(body) != body.size() || !file.commit())
                 throw Error(QObject::tr("The image could not be saved."));
         });
         return true;

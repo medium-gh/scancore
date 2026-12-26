@@ -206,6 +206,20 @@ private slots:
         QCOMPARE(asked("/subtitles/").size(), 0);
     }
 
+    // An address as people paste it, with what belongs to it after a "?".
+    void addresses() {
+        const auto base = [](const char *address) { return addons::baseUrl(QString::fromLatin1(address)); };
+        QCOMPARE(base("https://a.test/manifest.json"), QStringLiteral("https://a.test"));
+        QCOMPARE(base(" stremio://a.test/x/manifest.json "), QStringLiteral("https://a.test/x"));
+        QCOMPARE(base("STREMIO://a.test/manifest.json/"), QStringLiteral("https://a.test"));
+        QCOMPARE(base("https://a.test/manifest.json#top"), QStringLiteral("https://a.test"));
+        const auto keyed = base("Stremio://a.test/x/manifest.json?key=a/b&n=1");
+        QCOMPARE(keyed, QStringLiteral("https://a.test/x?key=a/b&n=1"));
+        QCOMPARE(addons::baseUrl(keyed), keyed);
+        QCOMPARE(addons::under(keyed, QStringLiteral("/manifest.json")), QStringLiteral("https://a.test/x/manifest.json?key=a/b&n=1"));
+        QCOMPARE(addons::under(base("https://a.test/"), QStringLiteral("/configure")), QStringLiteral("https://a.test/configure"));
+    }
+
     // Each is asked about the file that was picked, not the first one.
     void askedAboutThePickedFile() {
         use({addon("s", "streams.test"), addon("1", "one.test")});

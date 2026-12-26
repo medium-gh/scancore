@@ -10,6 +10,8 @@
 #include "core/Parallel.h"
 #include "core/Text.h"
 
+#include <atomic>
+
 #include <QObject>
 #include <QCryptographicHash>
 #include <QDateTime>
@@ -531,36 +533,93 @@ void readCloudStreamLists(RepoState &state, const QStringList &links) {
                        QStringLiteral("Extensions with conflicting package identifiers were hidden.");
 }
 
-// Echo's lists name no file or version: each extension's latest GitHub
-// release does, as Echo's app reads it (its tag is the version, its first
-// .eapk asset the file). Looked up at most once an hour per extension; one
-// that cannot be looked up keeps what was known before.
+// GitHub answers 60 questions an hour from one address, which a whole phone
+// network may share. Refused, its own pages say the same about a release: its
+// tag (where "latest" leads), its files and when it came out.
+QByteArray releaseFromPages(const QString &repository) {
+    const auto ask = [](const QString &url, const char *method = "GET") {
+        Request request;
+        request.url = QUrl(url);
+        request.method = method;
+        request.timeoutMs = 20000;
+        return Http::send(request);
+    };
+    const auto latest = ask(QStringLiteral("https://github.com/%1/releases/latest").arg(repository), "HEAD");
+    const auto place = latest.finalUrl.toString(QUrl::FullyEncoded);
+    const auto cut = place.indexOf(QLatin1String("/releases/tag/"));
+    if (!latest.ok() || cut < 0)
+        return {};
+    // (It may have been renamed: where it is now.)
+    const auto home = place.left(cut), tag = place.mid(cut + 14);
+    const auto files = ask(home + QStringLiteral("/releases/expanded_assets/") + tag);
+    if (!files.ok())
+        return {};
+    const auto text = files.text();
+    static const QRegularExpression link(QStringLiteral(R"re(href="(/[^"]+/releases/download/[^"]+)")re"));
+    QJsonArray assets;
+    for (auto it = link.globalMatch(text); it.hasNext();) {
+        const auto path = it.next().captured(1);
+        assets.append(QJsonObject{{"name", QUrl::fromPercentEncoding(path.section(QLatin1Char('/'), -1).toLatin1())},
+                                  {"browser_download_url", QStringLiteral("https://github.com") + path}});
+    }
+    // As the API dates it: in its feed. An old one is no longer in there:
+    // its first file's date then.
+    static const QRegularExpression date(QStringLiteral(R"re(datetime="([^"]+)")re"));
+    auto published = date.match(text).captured(1);
+    for (const auto &entry : ask(home + QStringLiteral("/releases.atom")).text().split(QStringLiteral("<entry>")).mid(1))
+        if (entry.contains(QStringLiteral("/releases/tag/") + tag + QLatin1Char('"')))
+            published = entry.section(QStringLiteral("<updated>"), 1).section(QLatin1Char('<'), 0, 0);
+    return QJsonDocument(QJsonObject{{"tag_name", QUrl::fromPercentEncoding(tag.toLatin1())}, {"published_at", published}, {"assets", assets}})
+        .toJson(QJsonDocument::Compact);
+}
+
+// Echo's lists name no file or version: each extension's latest GitHub (or
+// GitLab) release does, as Echo's app reads it (its tag is the version, its first
+// .eapk the file; the version code is when it was published, so newer is
+// larger). Kept an hour.
 bool resolveEcho(Package &p) {
     if (p.kind != Kind::Echo || p.versionCode > 0)
         return true;
     QUrl url(p.fileUrl);
-    static const QRegularExpression github(QStringLiteral(R"(^/repos/([^/]+)/([^/]+))"));
+    QString repository;
+    static const QRegularExpression github(QStringLiteral(R"(^/repos/([^/]+/[^/]+))"));
+    static const QRegularExpression gitlab(QStringLiteral(R"(^(https://gitlab\.com/api/v4/projects/[^/?]+/releases))"));
     if (url.host() == QLatin1String("api.github.com")) {
         const auto m = github.match(url.path());
         if (!m.hasMatch())
             return false;
-        url = QUrl(QStringLiteral("https://api.github.com/repos/%1/%2/releases/latest").arg(m.captured(1), m.captured(2)));
+        repository = m.captured(1);
+        url = QUrl(QStringLiteral("https://api.github.com/repos/%1/releases/latest").arg(repository));
+    } else if (const auto m = gitlab.match(url.toString(QUrl::FullyEncoded)); m.hasMatch()) {
+        url = QUrl(m.captured(1) + QStringLiteral("/permalink/latest"));
     } else if (!allowedHost(url) || !(url.host().endsWith(QLatin1String(".test")) || url.host() == QLatin1String("localhost") ||
                                       url.host() == QLatin1String("127.0.0.1"))) {
-        // Echo's app follows GitHub only (a test server stands in for it).
+        // Nowhere else (a test server stands in for them).
         return false;
     }
     const auto key = QStringLiteral("echo-release|") + url.toString();
     auto body = Database::cacheGet(key);
     if (!body) {
-        Request request;
-        request.url = url;
-        request.timeoutMs = 20000;
-        request.headers = {{"Accept", "application/vnd.github+json"}};
-        const auto response = Http::send(request);
-        if (!response.ok())
+        // When GitHub answers again.
+        static std::atomic<qint64> rests{0};
+        const auto now = QDateTime::currentSecsSinceEpoch();
+        if (repository.isEmpty() || now >= rests) {
+            Request request;
+            request.url = url;
+            request.timeoutMs = 20000;
+            request.headers = {{"Accept", "application/vnd.github+json"}};
+            const auto response = Http::send(request);
+            if (response.ok())
+                body = response.body;
+            else if (repository.isEmpty() || (response.status != 403 && response.status != 429))
+                return false;
+            else
+                rests = std::clamp(response.header("X-RateLimit-Reset").toLongLong(), now + 60, now + 3600);
+        }
+        if (!body)
+            body = releaseFromPages(repository);
+        if (body->isEmpty())
             return false;
-        body = response.body;
         Database::cachePut(key, *body, 3600);
     }
     const auto doc = QJsonDocument::fromJson(*body);
@@ -571,15 +630,20 @@ bool resolveEcho(Package &p) {
             release = value.toObject();
             break;
         }
+    // (GitLab names what a release holds and when it came out otherwise.)
+    const auto assets = release.value("assets");
+    const auto files = assets.isObject() ? assets.toObject().value("links").toArray() : assets.toArray();
     QString file;
-    for (const auto &value : release.value("assets").toArray()) {
-        const auto name = value.toObject().value("name").toString();
+    for (const auto &value : files) {
+        const auto o = value.toObject();
+        const auto name = o.value("name").toString();
         if (name.endsWith(QLatin1String(".eapk")) || (file.isEmpty() && name.endsWith(QLatin1String(".apk"))))
-            file = value.toObject().value("browser_download_url").toString();
+            file = o.value(o.contains("browser_download_url") ? "browser_download_url" : "url").toString();
         if (name.endsWith(QLatin1String(".eapk")))
             break;
     }
-    const auto published = QDateTime::fromString(release.value("published_at").toString(), Qt::ISODate);
+    const auto published = QDateTime::fromString(
+        release.value(release.contains("published_at") ? "published_at" : "released_at").toString(), Qt::ISODate);
     if (file.isEmpty() || !published.isValid())
         return false;
     p.fileUrl = url.resolved(QUrl(file)).toString();
@@ -588,23 +652,32 @@ bool resolveEcho(Package &p) {
     return true;
 }
 
+// The releases of those that are installed, for their updates. The others'
+// are asked for as they are installed: a list of thirty would take half of
+// what GitHub answers in an hour each time it is read.
 void resolveEcho(QList<Package> &packages, const QList<Package> &before = {}) {
+    const auto installed = reading([](const State &s) { return s.installed.keys(); }, false);
+    QList<int> places;
     QList<std::function<Package()>> jobs;
-    for (const auto &p : std::as_const(packages))
-        jobs.append([p] {
-            auto resolved = p;
-            resolveEcho(resolved);
-            return resolved;
-        });
+    for (int i = 0; i < packages.size(); ++i)
+        if (const auto &p = packages[i]; installed.contains(id(p.kind, p.pkg))) {
+            places.append(i);
+            jobs.append([p] {
+                auto resolved = p;
+                resolveEcho(resolved);
+                return resolved;
+            });
+        }
     const auto results = parallel<Package>(jobs);
-    for (int i = 0; i < packages.size(); ++i) {
-        if (results[i].ok())
-            packages[i] = *results[i].value;
-        if (packages[i].versionCode > 0)
+    for (int r = 0; r < results.size(); ++r) {
+        auto &package = packages[places[r]];
+        if (results[r].ok())
+            package = *results[r].value;
+        if (package.versionCode > 0)
             continue;
         for (const auto &old : before)
-            if (old.pkg == packages[i].pkg && old.versionCode > 0)
-                packages[i] = old;
+            if (old.pkg == package.pkg && old.versionCode > 0)
+                package = old;
     }
 }
 
@@ -1131,25 +1204,29 @@ Installed Manager::install(Kind kind, const QString &pkg) {
     BusyPackage busy(id(kind, pkg));
     // An installed extension updates from its own repository (see
     // updateSource); a new one from whichever offers the newest version.
-    QString repoUrl;
-    std::optional<Package> listed;
+    QList<QPair<Package, QString>> offers;
     reading([&](const State &s) {
         const auto current = s.installed.value(id(kind, pkg));
         for (const auto &r : s.repos) {
             if (r.repo.kind != kind || !updateSource(s, current, r.repo.url))
                 continue;
             for (const auto &p : r.packages)
-                if (p.pkg == pkg && updatePackage(current, p) && (!listed || p.versionCode > listed->versionCode)) {
-                    listed = p;
-                    repoUrl = r.repo.url;
-                }
+                if (p.pkg == pkg && updatePackage(current, p))
+                    offers.append({p, r.repo.url});
         }
         return 0;
     });
-    if (!listed)
+    if (offers.isEmpty())
         throw Error(QObject::tr("No repository lists that extension."));
-    if (!resolveEcho(*listed))
-        throw Error(QStringLiteral("The latest release of %1 could not be found. Try again later.").arg(listed->name));
+    QString repoUrl;
+    std::optional<Package> listed;
+    for (auto &[offer, from] : offers)
+        if (resolveEcho(offer) && (!listed || offer.versionCode > listed->versionCode)) {
+            listed = offer;
+            repoUrl = from;
+        }
+    if (!listed)
+        throw Error(QStringLiteral("The latest release of %1 could not be found. Try again later.").arg(offers.first().first.name));
     const auto &package = *listed;
     if (const auto problem = libProblem(package); !problem.isEmpty())
         throw Error(problem);

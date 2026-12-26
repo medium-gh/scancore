@@ -3,7 +3,7 @@ import QtQuick.Controls.Basic
 import Scancore
 
 // Adding or changing one of the reader's own servers (Komga, Kavita,
-// Suwayomi, any OPDS catalogue, Jellyfin, or an add-on for video): its
+// Suwayomi, any OPDS catalogue, Jellyfin, Emby, or an add-on for video): its
 // kind, address and login, saved and tried at once.
 Dialog {
     id: dialog
@@ -89,19 +89,22 @@ Dialog {
                   ? qsTr("Paste an add-on address (manifest.json).")
                   : dialog.kind === "jellyfin"
                   ? qsTr("Your Jellyfin shows and films.")
+                  : dialog.kind === "emby"
+                  ? qsTr("Your Emby shows and films.")
                   : qsTr("Your Komga, Kavita or Suwayomi comics.")
             color: Theme.textMuted
             font.family: Theme.fontSans
             font.pixelSize: Theme.textSm
             wrapMode: Text.Wrap
         }
-        // Chips, not a segmented row: six kinds do not fit one at 360 px.
+        // Chips, not a segmented row: seven kinds do not fit one at 360 px.
         Flow {
             width: parent.width
             spacing: 8
             Repeater {
                 model: [{ value: "komga", label: "Komga" }, { value: "kavita", label: "Kavita" }, { value: "suwayomi", label: "Suwayomi" },
-                        { value: "opds", label: "OPDS" }, { value: "jellyfin", label: "Jellyfin" }, { value: "addon", label: qsTr("Add-on") }]
+                        { value: "opds", label: "OPDS" }, { value: "jellyfin", label: "Jellyfin" }, { value: "emby", label: "Emby" },
+                        { value: "addon", label: qsTr("Add-on") }]
                 Chip {
                     required property var modelData
                     text: modelData.label
@@ -115,7 +118,7 @@ Dialog {
             id: urlField
             width: parent.width
             placeholderText: dialog.kind === "suwayomi" ? "http://192.168.1.20:4567" : dialog.kind === "kavita" ? "http://192.168.1.20:5000"
-                           : dialog.kind === "opds" ? "http://192.168.1.20:8083/opds" : dialog.kind === "jellyfin" ? "http://192.168.1.20:8096"
+                           : dialog.kind === "opds" ? "http://192.168.1.20:8083/opds" : dialog.kind === "jellyfin" || dialog.kind === "emby" ? "http://192.168.1.20:8096"
                            : dialog.isAddon ? "https://…/manifest.json"
                            : "http://192.168.1.20:25600"
             inputMethodHints: Qt.ImhUrlCharactersOnly | Qt.ImhNoAutoUppercase
@@ -156,7 +159,7 @@ Dialog {
             visible: dialog.isAddon && !!dialog.addon && dialog.addon.configurable === true
             text: qsTr("Set it up")
             variant: "ghost"
-            onClicked: App.openUrl(urlField.text.trim().replace(/^stremio:\/\//, "https://").replace(/\/manifest\.json$/, "") + "/configure")
+            onClicked: App.openUrl(dialog.addon.setup)
         }
         Row {
             visible: dialog.isAddon && !!dialog.addon && dialog.addon.hooks === true

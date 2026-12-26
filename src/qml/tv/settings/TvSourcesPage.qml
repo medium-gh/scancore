@@ -10,13 +10,29 @@ TvPage {
     property var servers: Comics.servers()
     onOpened: servers = Comics.servers()
     readonly property var kinds: [{ value: "komga", label: "Komga" }, { value: "kavita", label: "Kavita" }, { value: "suwayomi", label: "Suwayomi" }, { value: "opds", label: "OPDS" },
-                                  { value: "jellyfin", label: "Jellyfin" }, { value: "addon", label: qsTr("Add-on") }]
+                                  { value: "jellyfin", label: "Jellyfin" }, { value: "emby", label: "Emby" }, { value: "addon", label: qsTr("Add-on") }]
     function kindName(k) { return (kinds.find(o => o.value === k) || {}).label || k }
+    // The source asked first, alone (as in SourcesSettings).
+    function usual(kind, label, icon, list) {
+        const all = App.settings.defaultSources || ({}), on = list.filter(s => s.enabled && s.key !== "local")
+        return { kind: "choice", label: label, icon: icon, shown: on.length > 1, at: all[kind] || "",
+                 options: [{ value: "", label: qsTranslate("AnimeSettings", "Ask") }].concat(on.map(s => ({ value: s.key, label: s.label }))),
+                 set: (v) => App.setSetting("defaultSources", Object.assign({}, all, { [kind]: v })) }
+    }
+    readonly property var books: { App.dependOn(Extensions.revision); return Comics.sources() }
+    readonly property var novels: { App.dependOn(Extensions.revision); return Novels.sources() }
+    readonly property var videos: { App.dependOn(Extensions.revision); return Anime.sources() }
     groups: [
         { rows: [
             page.toggle(qsTr("English only"), "languages", "englishOnlySources", false),
             page.choice(qsTr("Languages"), "languages", "sourceLanguages", page.languages, App.settings.sourceLanguages || "", { shown: App.settings.englishOnlySources !== true }),
             page.toggle(qsTr("Show adult sources"), "eye", "showNsfwSources", false, "", { shown: !Profiles.restricted })] },
+        { label: qsTranslate("SourcesSettings", "Default source"), rows: [
+            page.usual("comic", qsTranslate("SourcesSettings", "Comics"), "book-open", page.books),
+            page.usual("novel", qsTranslate("SourcesSettings", "Novels"), "book-text", page.novels),
+            page.usual("anime", qsTranslate("ShowsPage", "Anime"), "tv", page.videos),
+            page.usual("series", qsTranslate("ShowsPage", "Shows"), "tv", page.videos),
+            page.usual("movie", qsTranslate("ShowsPage", "Movies"), "circle-play", page.videos)] },
         { label: qsTr("Extensions"), rows: [
             { kind: "page", label: qsTr("Extensions"), icon: "puzzle", value: [page.installed + qsTr(" installed"), Extensions.updateCount > 0 ? Extensions.updateCount + qsTr(" updates") : ""].filter(s => s).join(" · "),
               run: () => page.openInner("extensions") },
@@ -64,7 +80,7 @@ TvPage {
             property string saved: server ? server.id : ""
             readonly property bool addon: kind === "addon"
             readonly property var samples: ({ komga: "http://192.168.1.20:25600", kavita: "http://192.168.1.20:5000", suwayomi: "http://192.168.1.20:4567", opds: "http://192.168.1.20:8083/opds",
-                                              jellyfin: "http://192.168.1.20:8096", addon: "https://…/manifest.json" })
+                                              jellyfin: "http://192.168.1.20:8096", emby: "http://192.168.1.20:8096", addon: "https://…/manifest.json" })
             function save() {
                 saved = Comics.saveServer({ id: saved, kind: kind, label: name, url: address, username: addon ? "" : user, password: addon ? "" : password, apiKey: key })
                 failed = false

@@ -2,10 +2,14 @@
 
 #include "core/Database.h"
 #include "core/Html.h"
+#include "core/UpdateRules.h"
 #include "extensions/Host.h"
 
 #include <QObject>
+#include <QDateTime>
 #include <QJsonDocument>
+#include <QLocale>
+#include <QTimeZone>
 
 namespace sc::plugins {
 
@@ -13,11 +17,31 @@ namespace {
 
 QString text(const QJsonValue &value) { return value.isString() ? value.toString().trimmed() : QString(); }
 
+// A chapter's day as plugins write it: a date, a moment in milliseconds, or an
+// English date. ("2 days ago" is not one that can be kept.)
+QString dayOf(const QJsonValue &value) {
+    if (value.isDouble())
+        return value.toDouble() > 0 ? QDateTime::fromMSecsSinceEpoch(qint64(value.toDouble()), QTimeZone::UTC).toString(Qt::ISODate) : QString();
+    const auto day = text(value);
+    if (updates::releaseDate(day))
+        return day;
+    for (const auto *format : {"MMMM d, yyyy", "MMM d, yyyy", "d MMMM yyyy", "d MMM yyyy"})
+        if (const auto date = QLocale::c().toDate(day, QLatin1String(format)); date.isValid())
+            return date.toString(Qt::ISODate);
+    return {};
+}
+
 // LNReader's statuses as SCANCORE shows them.
 QString statusName(const QString &status) {
     if (status == QLatin1String("Publishing Finished"))
         return QStringLiteral("Completed");
     return status == QLatin1String("Unknown") ? QString() : status;
+}
+
+// "www.site.com" and "read.site.com".
+bool sameSite(const QString &host, const QString &base) {
+    const auto name = base.startsWith(QLatin1String("www.")) ? base.mid(4) : base;
+    return !name.isEmpty() && (host == name || host.endsWith(QLatin1Char('.') + name));
 }
 
 } // namespace
@@ -39,6 +63,7 @@ PluginSource::PluginSource(const ext::SourceEntry &entry)
 QJsonValue PluginSource::call(const QString &method, const QJsonArray &args) {
     if (!m_entry.blocked.isEmpty())
         throw Error(m_entry.blocked);
+    Runtime::takeRefused(key());
     try {
         const auto result = Runtime::call(m_plugin, method, args);
         ext::Manager::recordSourceResult(key(), {});
@@ -47,12 +72,18 @@ QJsonValue PluginSource::call(const QString &method, const QJsonArray &args) {
         const auto message = e.message();
         if (e.status() != 499)
             ext::Manager::recordSourceResult(key(), message);
+        const QUrl site(m_entry.baseUrl);
+        // The page the site asked for a check on, when it is the source's
+        // own: its front page often opens without one, and a pass for it
+        // would change nothing.
+        if (const auto refused = Runtime::takeRefused(key()); e.verifyUrl().isEmpty() && e.status() != 499 && refused.scheme() == "https" &&
+            refused.userInfo().isEmpty() && sameSite(refused.host(), site.host()))
+            throw Error(message, e.status(), refused.toString(QUrl::FullyEncoded));
         // Some plugins report a browser check only in the error text.
         // Offer the installed source's origin, never a link from an error.
         const auto lower = message.toLower();
         if (e.verifyUrl().isEmpty() && lower.contains("webview") &&
             (lower.contains("captcha") || lower.contains("(403)"))) {
-            const QUrl site(m_entry.baseUrl);
             if (site.isValid() && site.scheme() == "https" && !site.host().isEmpty() && site.userInfo().isEmpty())
                 throw Error(message, e.status(), site.resolved(QUrl(QStringLiteral("/"))).toString());
         }
@@ -132,6 +163,7 @@ novels::Book PluginSource::book(const QString &url, QList<novels::ChapterRef> &c
             ref.title = text(c.value("name"));
             if (c.value("chapterNumber").isDouble())
                 ref.number = QString::number(c.value("chapterNumber").toDouble());
+            ref.released = dayOf(c.value("releaseTime"));
             chapters.append(ref);
         }
     };

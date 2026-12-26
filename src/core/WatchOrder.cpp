@@ -1,5 +1,7 @@
 #include "WatchOrder.h"
 
+#include "Database.h"
+
 #include <QDate>
 #include <QSet>
 
@@ -20,26 +22,38 @@ bool isSide(const QString &type) {
 }
 bool isLoose(const QString &type) { return type == QLatin1String("SPIN_OFF") || type == QLatin1String("ALTERNATIVE"); }
 
+QString text(const QJsonObject &title, const char *key) { return title.value(QLatin1String(key)).toString(); }
+int number(const QJsonObject &title, const char *key) { return title.value(QLatin1String(key)).toInt(); }
+
+// A comic or a novel; and which of the two.
+bool isBook(const QJsonObject &title) { return text(title, "type") == QLatin1String("MANGA"); }
+bool isNovel(const QJsonObject &title) { return text(title, "format") == QLatin1String("NOVEL"); }
+
 struct Edge {
     QString type;
     int id;
+    QString format; // of a comic or a novel
 };
 
+// Those to titles of its own kind.
 QList<Edge> edgesOf(const QJsonObject &title) {
     QList<Edge> out;
-    const int own = title.value(QLatin1String("id")).toInt();
+    const int own = number(title, "id");
+    const bool book = isBook(title), novel = isNovel(title);
     for (const auto &value : title.value(QLatin1String("relations")).toObject().value(QLatin1String("edges")).toArray()) {
         const auto edge = value.toObject(), node = edge.value(QLatin1String("node")).toObject();
-        const auto type = edge.value(QLatin1String("relationType")).toString();
-        if (const int id = node.value(QLatin1String("id")).toInt();
-            id > 0 && id != own && node.value(QLatin1String("type")).toString() == QLatin1String("ANIME") && (follows(type) || type == QLatin1String("PARENT")))
-            out.append({type, id});
+        const auto type = text(edge, "relationType");
+        const int id = number(node, "id");
+        if (id <= 0 || id == own || !(follows(type) || type == QLatin1String("PARENT")))
+            continue;
+        if (!book && text(node, "type") == QLatin1String("ANIME"))
+            out.append({type, id, {}});
+        // (A book that has others in it is a collection, no recap.)
+        else if (book && isBook(node) && isNovel(node) == novel && type != QLatin1String("COMPILATION") && type != QLatin1String("CONTAINS"))
+            out.append({type, id, text(node, "format")});
     }
     return out;
 }
-
-QString text(const QJsonObject &title, const char *key) { return title.value(QLatin1String(key)).toString(); }
-int number(const QJsonObject &title, const char *key) { return title.value(QLatin1String(key)).toInt(); }
 
 // Its day as a number that sorts; what is not known of it counts as late.
 int dayOf(const QJsonObject &title) {
@@ -66,6 +80,11 @@ bool tiny(const QJsonObject &title) {
     return episodes > 0 && minutes > 0 && episodes * minutes <= 3;
 }
 
+bool isOneShot(const QJsonObject &title) { return text(title, "format") == QLatin1String("ONE_SHOT"); }
+// Beside a comic or a novel stands what at least one in so many of its
+// readers has read too.
+constexpr int kFewReaders = 50;
+
 class Family {
 public:
     Family(int seed, const Titles &titles, const std::function<bool(const QJsonObject &)> &shown)
@@ -91,6 +110,10 @@ public:
             if (!it.value().isEmpty())
                 others.append(it.key());
         others = byDay(visible(others));
+        // The same story told again is no order to read it in.
+        const auto again = [this](int id) { return isBook(at(id)) && m_kinds.value(id) == QLatin1String("ALTERNATIVE"); };
+        if (main.size() + others.size() - std::count_if(others.cbegin(), others.cend(), again) < 2)
+            others.removeIf(again);
         const auto released = inOrder(main, true), told = inOrder(main, false);
         out.release = places(woven(released, others));
         if (apart(released, told))
@@ -130,7 +153,8 @@ private:
         return line;
     }
 
-    bool isSeries(int id) const { return text(at(id), "format") == QLatin1String("TV"); }
+    bool isSeries(int id) const { return isBook(at(id)) ? !isOneShot(at(id)) : text(at(id), "format") == QLatin1String("TV"); }
+    int readers(int id) const { return number(at(id), "popularity"); }
 
     // Where a side story, a recap or a short belongs: its parent's line, and
     // that one's parent's. A series that goes on by itself stays its own.
@@ -159,13 +183,18 @@ private:
         return from;
     }
     bool climbs(int id, const Edge &edge, qsizetype parts, int series) const {
+        const bool book = isBook(at(id));
+        // (Of two tellings of a book, the one more have read.)
         if (edge.type == QLatin1String("ALTERNATIVE"))
-            return series == 0 && isSeries(edge.id);
+            return (series == 0 || (book && parts == 1 && readers(edge.id) > readers(id))) && isSeries(edge.id);
+        // (Nor is what hardly anyone knows of a well-read book its parent.)
+        if (book && readers(edge.id) * 4 < readers(id))
+            return false;
         QString as;
         for (const auto &back : edgesOf(at(edge.id)))
             if (back.id == id && !isChain(back.type) && back.type != QLatin1String("PARENT"))
                 as = isSide(back.type) || as.isEmpty() ? back.type : as;
-        return isLoose(as) ? parts == 1 : parts == 1 || series == 0;
+        return isLoose(as) ? parts == 1 : parts == 1 || series == 0 || book;
     }
 
     void findSides() {
@@ -174,7 +203,7 @@ private:
         for (int i = 0; i < due.size() && m_kinds.size() < kMostTitles; ++i) {
             const int from = due[i];
             const auto own = m_kinds.value(from);
-            if (!known(from) || depth.value(from) > 4)
+            if (!known(from) || depth.value(from) > 4 || (!own.isEmpty() && minor(from)))
                 continue;
             for (const auto &edge : edgesOf(at(from))) {
                 const auto kind = isSide(edge.type) ? edge.type : !own.isEmpty() && isChain(edge.type) ? own : QString();
@@ -213,6 +242,25 @@ private:
                 }
     }
 
+    // Beside a comic or a novel, by itself: what many drew for it together, and
+    // what few of its readers know (strips, adverts, a film's booklet).
+    bool minor(int id) const {
+        const auto &title = at(id);
+        if (!isBook(title))
+            return false;
+        int most = 0;
+        for (const int part : m_main)
+            most = std::max(most, readers(part));
+        return title.value(QLatin1String("anthology")).toBool() || readers(id) * kFewReaders < most;
+    }
+    // Beside two stories at once.
+    bool shared(int id) const {
+        const auto edges = edgesOf(at(id));
+        return isBook(at(id)) && std::any_of(edges.cbegin(), edges.cend(), [this](const Edge &edge) {
+                   return edge.type == QLatin1String("PARENT") && !m_kinds.contains(edge.id);
+               });
+    }
+
     QList<int> visible(const QList<int> &ids) const {
         QList<int> out;
         for (const int id : ids) {
@@ -220,8 +268,15 @@ private:
             const bool open = id == m_seed;
             if (title.isEmpty() || text(title, "format") == QLatin1String("MUSIC"))
                 continue;
-            if (!open && (tiny(title) || (text(title, "status") == QLatin1String("CANCELLED") && number(title, "episodes") == 0)))
+            if (!open && isBook(title)) {
+                if (isOneShot(title) || (!m_kinds.value(id).isEmpty() && (minor(id) || shared(id))))
+                    continue;
+                // (One that ended early was read all the same.)
+                if (text(title, "status") == QLatin1String("CANCELLED") && !number(title.value(QLatin1String("startDate")).toObject(), "year"))
+                    continue;
+            } else if (!open && (tiny(title) || (text(title, "status") == QLatin1String("CANCELLED") && number(title, "episodes") == 0))) {
                 continue;
+            }
             if (!open && m_shown && !m_shown(title))
                 continue;
             out.append(id);
@@ -363,26 +418,94 @@ bool likely(const QJsonArray &edges, const std::function<bool(const QJsonObject 
     return false;
 }
 
+QJsonArray keptEdges(const QJsonObject &title, const std::function<QJsonObject(int)> &kept) {
+    QJsonArray out;
+    for (const auto &edge : edgesOf(title)) {
+        auto node = kept(edge.id);
+        if (number(node, "id") != edge.id)
+            continue;
+        node.remove(QLatin1String("relations"));
+        node.insert(QLatin1String("type"), QStringLiteral("ANIME"));
+        out.append(QJsonObject{{"relationType", edge.type}, {"node", node}});
+    }
+    return out;
+}
+
 void add(Titles &titles, const QJsonArray &media) {
     const auto keep = [&](QJsonObject title) {
         const int id = number(title, "id");
         if (id <= 0 || !title.contains(QLatin1String("relations")))
             return;
+        const bool book = isBook(title);
         QJsonArray edges;
-        for (const auto &edge : edgesOf(title))
-            edges.append(QJsonObject{{"relationType", edge.type}, {"node", QJsonObject{{"id", edge.id}, {"type", "ANIME"}}}});
+        for (const auto &edge : edgesOf(title)) {
+            QJsonObject node{{"id", edge.id}, {"type", book ? "MANGA" : "ANIME"}};
+            if (book)
+                node.insert("format", edge.format);
+            edges.append(QJsonObject{{"relationType", edge.type}, {"node", node}});
+        }
         title.insert("relations", QJsonObject{{"edges", edges}});
+        // Of its tags only this one says something here.
+        if (title.contains(QLatin1String("tags"))) {
+            const auto tags = title.take(QLatin1String("tags")).toArray();
+            if (std::any_of(tags.cbegin(), tags.cend(), [](const QJsonValue &tag) {
+                    return text(tag.toObject(), "name") == QLatin1String("Anthology") && number(tag.toObject(), "rank") >= 50;
+                }))
+                title.insert("anthology", true);
+        }
         titles.insert(id, title);
     };
     for (const auto &value : media) {
         const auto title = value.toObject();
         keep(title);
+        const bool book = isBook(title);
         for (const auto &edge : title.value(QLatin1String("relations")).toObject().value(QLatin1String("edges")).toArray()) {
             const auto node = edge.toObject().value(QLatin1String("node")).toObject();
-            if (text(node, "type") == QLatin1String("ANIME"))
+            if (book ? isBook(node) && isNovel(node) == isNovel(title) : text(node, "type") == QLatin1String("ANIME"))
                 keep(node);
         }
     }
+}
+
+QString bookFields(bool deep) {
+    const auto fields = QStringLiteral("id idMal type format status(version: 2) chapters countryOfOrigin startDate { year month day } popularity averageScore isAdult "
+                                       "genres siteUrl title { romaji english native } synonyms coverImage { extraLarge large medium } tags { name rank } ");
+    const auto ends = QStringLiteral("relations { edges { relationType(version: 2) node { id type format } } } ");
+    return fields + (deep ? QStringLiteral("relations { edges { relationType(version: 2) node { ") + fields + ends + QStringLiteral("} } } ") : ends);
+}
+
+namespace {
+QString notedKey(int id) { return QStringLiteral("anilist:order:likely:%1").arg(id); }
+} // namespace
+
+bool likely(const QJsonObject &book, const std::function<bool(const QJsonObject &)> &shown) {
+    const int readers = number(book, "popularity");
+    for (const auto &value : book.value(QLatin1String("relations")).toObject().value(QLatin1String("edges")).toArray()) {
+        const auto edge = value.toObject(), node = edge.value(QLatin1String("node")).toObject();
+        const auto type = text(edge, "relationType");
+        if (!isBook(node) || isNovel(node) != isNovel(book) || isOneShot(node) || (shown && !shown(node)))
+            continue;
+        if (isChain(type) || type == QLatin1String("PARENT") ||
+            ((type == QLatin1String("SIDE_STORY") || type == QLatin1String("SPIN_OFF")) && number(node, "popularity") * kFewReaders >= readers))
+            return true;
+    }
+    return false;
+}
+
+void note(const QJsonObject &book) {
+    const int id = number(book, "id");
+    if (id <= 0 || !isBook(book) || !book.contains(QLatin1String("relations")))
+        return;
+    const bool yes = likely(book);
+    Database::cachePut(notedKey(id), yes ? "1" : "0", yes ? 365 * 86400 : kStandsAlone);
+}
+
+std::optional<bool> noted(int id) {
+    if (Database::cacheGet(notedKey(id), true) == QByteArray("1"))
+        return true;
+    if (Database::cacheGet(notedKey(id)))
+        return false;
+    return std::nullopt;
 }
 
 Order arrange(int seed, const Titles &titles, const std::function<bool(const QJsonObject &)> &shown) {

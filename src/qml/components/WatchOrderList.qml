@@ -3,7 +3,8 @@ import QtQuick.Controls.Basic
 import Scancore
 
 // A show's family in the order to watch it (WatchOrder), a row for each:
-// where it stands, its cover, what it is and how far it is watched.
+// where it stands, its cover, what it is and how far it is watched. A comic's
+// or a novel's in the order to read it.
 Column {
     id: list
     required property WatchOrder order
@@ -26,7 +27,7 @@ Column {
             implicitHeight: Math.round(Math.max(88, 66 * Theme.textScale + 16))
             hoverEnabled: true
             focusPolicy: Qt.TabFocus
-            Accessible.name: it.place + ", " + (it.title || "") + ", " + about.text + (it.done ? ", " + qsTranslate("EpisodeTile", "Watched") : "")
+            Accessible.name: it.place + ", " + (it.title || "") + ", " + about.text + (it.done ? ", " + (list.order.reading ? qsTranslate("UnitRow", "Read") : qsTranslate("EpisodeTile", "Watched")) : "")
             onClicked: it.open ? list.here() : list.order.open(it, cover)
             background: Rectangle {
                 x: list.sides - 8

@@ -47,10 +47,10 @@ QString extraPart(const QList<QPair<QString, QString>> &extra) {
 
 QJsonObject fetch(const QString &base, const QString &resource, const QString &type, const QString &id,
                   const QList<QPair<QString, QString>> &extra = {}, int timeoutMs = 15000) {
-    auto path = QStringLiteral("%1/%2/%3/%4").arg(base, resource, enc(type), enc(id));
+    auto path = QStringLiteral("/%1/%2/%3").arg(resource, enc(type), enc(id));
     if (const auto e = extraPart(extra); !e.isEmpty())
         path += QLatin1Char('/') + e;
-    const auto response = Http::get(QUrl(path + QStringLiteral(".json")), {{"Accept", "application/json"}}, timeoutMs);
+    const auto response = Http::get(QUrl(under(base, path + QStringLiteral(".json"))), {{"Accept", "application/json"}}, timeoutMs);
     if (!response.ok())
         throw Error(response.status == 0 ? QObject::tr("The add-on could not be reached.")
                                          : QObject::tr("The add-on answered with an error (%1).").arg(response.status),
@@ -163,7 +163,7 @@ public:
     QString imageReferer() const override { return {}; }
     QString webUrl(const QString &url) const override {
         Q_UNUSED(url)
-        return m_base + QStringLiteral("/manifest.json");
+        return sc::addons::under(m_base, QStringLiteral("/manifest.json"));
     }
 
     QString byIds(const QJsonObject &ids, const QString &kind, int season) override {
@@ -528,7 +528,7 @@ private:
         if (peerToPeerOnly(m))
             throw Error(QObject::tr("%1 only offers peer-to-peer streams, which SCANCORE does not play.").arg(m_server.label), 404);
         const auto streams = fetch(m_base, QStringLiteral("stream"), l.type, l.id, {}, 25000).value(QStringLiteral("streams")).toArray();
-        static const QRegularExpression archive(QStringLiteral(R"(\.(zip|rar|7z|tar|tgz|gz)(\?|$))"), QRegularExpression::CaseInsensitiveOption);
+        static const QRegularExpression archive(QStringLiteral(R"(\.(zip|rar|7z|tar|tgz|gz|exe|msi|scr|apk)(\?|$))"), QRegularExpression::CaseInsensitiveOption);
         QJsonArray videos;
         for (const auto &v : streams) {
             const auto s = v.toObject();
@@ -589,13 +589,23 @@ void send(const servers::Server &server, const QString &resource, const QString 
 
 QString baseUrl(const QString &address) {
     auto url = address.trimmed();
-    if (url.startsWith(QLatin1String("stremio://")))
+    if (url.startsWith(QLatin1String("stremio://"), Qt::CaseInsensitive))
         url = QStringLiteral("https://") + url.mid(10);
+    url = url.section(QLatin1Char('#'), 0, 0);
+    const auto asked = url.indexOf(QLatin1Char('?'));
+    const auto query = asked < 0 ? QString() : url.mid(asked);
+    if (asked >= 0)
+        url.truncate(asked);
     while (url.endsWith(QLatin1Char('/')))
         url.chop(1);
-    if (url.endsWith(QLatin1String("/manifest.json")))
+    if (url.endsWith(QLatin1String("/manifest.json"), Qt::CaseInsensitive))
         url.chop(int(qstrlen("/manifest.json")));
-    return url;
+    return query.size() > 1 ? url + query : url;
+}
+
+QString under(const QString &base, const QString &path) {
+    const auto asked = base.indexOf(QLatin1Char('?'));
+    return asked < 0 ? base + path : base.left(asked) + path + base.mid(asked);
 }
 
 QJsonObject manifest(const servers::Server &server, bool fresh) {
@@ -604,7 +614,7 @@ QJsonObject manifest(const servers::Server &server, bool fresh) {
     if (!fresh)
         if (const auto cached = Database::cacheGet(cacheKey))
             return QJsonDocument::fromJson(*cached).object();
-    const auto response = Http::get(QUrl(base + QStringLiteral("/manifest.json")), {{"Accept", "application/json"}}, 15000);
+    const auto response = Http::get(QUrl(under(base, QStringLiteral("/manifest.json"))), {{"Accept", "application/json"}}, 15000);
     const auto json = QJsonDocument::fromJson(response.body).object();
     if (response.ok() && json.contains(QStringLiteral("resources"))) {
         Database::cachePut(cacheKey, QJsonDocument(json).toJson(QJsonDocument::Compact), kManifestTtl);
@@ -647,6 +657,7 @@ QVariantMap test(const servers::Server &server) {
             {"name", m.value(QStringLiteral("name")).toString()},
             {"hooks", resourceOf(m, QStringLiteral("player")).offered || resourceOf(m, QStringLiteral("library")).offered},
             {"configurable", hints.value(QStringLiteral("configurable")).toBool()},
+            {"setup", under(baseUrl(server.url), QStringLiteral("/configure"))},
             {"streams", resourceOf(m, QStringLiteral("stream")).offered},
             {"catalogs", int(m.value(QStringLiteral("catalogs")).toArray().size())}};
 }

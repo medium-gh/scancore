@@ -121,6 +121,7 @@ Rectangle {
                 }
                 IconButton { iconName: "rotate-cw"; iconColor: "white"; diameter: 44; tip: qsTr("Forward 10 seconds"); onClicked: Cast.seek(Cast.position + 10) }
                 IconButton { iconName: "skip-forward"; iconColor: "white"; diameter: 44; visible: root.hasNext; tip: qsTr("Next episode"); onClicked: root.nextRequested() }
+                IconButton { iconName: "remote"; iconColor: "white"; diameter: 44; visible: Cast.device.remote > 0; tip: qsTranslate("TvRemoteSheet", "TV remote"); onClicked: Router.openTvRemote(Cast.device) }
             }
             Item { width: 1; height: root.compact ? 8 : 12 }
             ScButton {

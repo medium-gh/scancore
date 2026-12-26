@@ -32,6 +32,16 @@ public:
     // series: its other forms, with your progress in each. A comic or novel
     // without a known AniList entry is matched by its titles.
     Q_INVOKABLE sc::Task *forms(const QString &seriesId, const QString &media, const QString &title, int anilistId = 0);
+    // {anilistId, likely, unsure}: a comic's or a novel's number on AniList (0:
+    // not known) and whether it seems to be part of an order to read in
+    // (Anime.watchOrder), by what is kept here. `unsure`: nothing here says so
+    // either way; with `ask` AniList is asked then (found by its titles when
+    // its number is not known), once: the answer is kept.
+    Q_INVOKABLE sc::Task *orderOf(const QString &seriesId, const QVariantMap &series, bool ask = false);
+    // {anilistId: {id, source, sourceUrl, title, cover, media, category,
+    // saved, done, latest}}: which of these you have or have begun, how far
+    // you are and how many chapters its source has.
+    Q_INVOKABLE sc::Task *readOf(const QVariantList &anilistIds);
     // {animeId: [{id, media, sourceId, chapter, volume, score, seeded,
     // mine}]}: where each anime leaves off, best first.
     Q_INVOKABLE sc::Task *points(const QVariantList &animeIds);

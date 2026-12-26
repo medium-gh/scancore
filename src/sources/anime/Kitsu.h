@@ -1,5 +1,7 @@
 #pragma once
 
+#include "core/WatchOrder.h"
+
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QString>
@@ -23,9 +25,19 @@ QJsonArray list(const QString &listing);
 QJsonObject search(const QVariantMap &filters);
 
 // One anime by its AniList id, with description, titles, trailer and
-// studios (no relations: Kitsu's carry no AniList ids). Throws 404 when
-// Kitsu does not know it.
+// studios. Its "relations" are empty (Kitsu's carry no AniList ids); "kin"
+// has them as edges of the same shape without ids AniList would know, enough
+// to tell that there is a family. Throws 404 when Kitsu does not know it.
 QJsonObject media(int anilistId);
+
+// The order to watch a show's family in, by how Kitsu links it: places and
+// titles by AniList id. (What Kitsu cannot tie to an AniList entry is left
+// out, but still joins what is around it.) Throws like media().
+struct Family {
+    watchorder::Titles titles;
+    watchorder::Order order;
+};
+Family family(int anilistId, const std::function<bool(const QJsonObject &)> &shown = {});
 
 // Episodes airing between two Unix times, as AniList's airingSchedules
 // rows ({airingAt, episode, media}): the most followed airing shows on

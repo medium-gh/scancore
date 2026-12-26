@@ -791,54 +791,19 @@ Item {
                 color: PlayerLook.accent
                 Behavior on width { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
             }
-            // Ask only when seeking. Older hosts and sources without tiles
-            // keep the timestamp, as does any failed or invalid image.
+            // Where it would go: the time, the chapter, and a picture where
+            // the source has them.
             Rectangle {
                 id: preview
                 visible: (seekBar.pressed || (seekBar.hovered && !root.phone)) && player.duration > 0
                 readonly property real at: seekBar.pressed ? seekBar.position :
                     Math.max(0, Math.min(1, hoverPoint.point.position.x / Math.max(1, seekBar.width)))
-                readonly property string handle: root.sourceKey.startsWith("aniyomi:") && root.video?.id
-                    ? root.sourceKey + "/" + root.video.id : ""
-                property var manifest: null
-                property var request: null
-                readonly property var tile: {
-                    const list = manifest?.result || []
-                    const ms = at * player.duration * 1000
-                    let lo = 0, hi = list.length
-                    while (lo < hi) {
-                        const mid = (lo + hi) >> 1
-                        if (list[mid].ms <= ms) lo = mid + 1
-                        else hi = mid
-                    }
-                    return lo ? list[lo - 1] : null
-                }
-                function resetImage() {
-                    if (request?.loading) request.cancel()
-                    request = null
-                    loadPreview.restart()
-                }
-                onHandleChanged: {
-                    if (manifest?.loading) manifest.cancel()
-                    manifest = null
-                    resetImage()
-                }
-                onVisibleChanged: resetImage()
-                onTileChanged: resetImage()
-                Timer {
-                    id: loadPreview
-                    interval: 120
-                    onTriggered: {
-                        if (!preview.visible || !preview.handle) return
-                        if (!preview.manifest)
-                            preview.manifest = Anime.videoThumbnails(root.sourceKey, root.video.id)
-                        else if (preview.tile)
-                            preview.request = Anime.previewTile(root.sourceKey, preview.tile)
-                    }
-                }
-                Component.onDestruction: {
-                    if (manifest?.loading) manifest.cancel()
-                    if (request?.loading) request.cancel()
+                SeekPicture {
+                    id: pictures
+                    sourceKey: root.sourceKey
+                    videoId: root.video?.id || ""
+                    on: preview.visible
+                    at: preview.at * player.duration
                 }
                 x: Math.max(4, Math.min(seekBar.width - width - 4, at * seekBar.width - width / 2))
                 y: seekBar.height / 2 - (root.phone ? 24 : 16) - height
@@ -853,7 +818,7 @@ Item {
                     width: 160
                     height: 90
                     cache: false
-                    source: preview.request?.result || ""
+                    source: pictures.picture
                     visible: status === Image.Ready
                     fillMode: Image.PreserveAspectFit
                 }

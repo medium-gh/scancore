@@ -7,6 +7,7 @@
 #include <QObject>
 #include <QSet>
 #include "core/Parallel.h"
+#include "core/WatchOrder.h"
 
 #include <algorithm>
 
@@ -967,25 +968,6 @@ std::shared_ptr<Catalogue> forMedia(const QString &chosen, const QString &media)
     return byKey(QStringLiteral("anilist"));
 }
 
-QStringList readingLinks(int anilistId) {
-    if (anilistId <= 0)
-        return {};
-    const auto cacheKey = QStringLiteral("anilist-links:%1").arg(anilistId);
-    if (auto cached = Database::cacheGet(cacheKey))
-        return QString::fromUtf8(*cached).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
-    QStringList out;
-    try {
-        const auto data = anilist(QStringLiteral("query ($id: Int) { Media(id: $id) { externalLinks { url } } }"), {{"id", anilistId}});
-        for (const auto &link : data.value("Media").toObject().value("externalLinks").toArray())
-            if (const auto url = link.toObject().value("url").toString(); url.startsWith(QLatin1String("http")))
-                out.append(url);
-    } catch (const Error &) {
-        return {};
-    }
-    Database::cachePut(cacheKey, out.join(QLatin1Char('\n')).toUtf8(), 7 * 86400);
-    return out;
-}
-
 QVariantMap about(const Entry &asked) {
     const auto cacheKey = QStringLiteral("catalog-about:%1:%2").arg(asked.catalog, asked.id);
     if (!asked.id.isEmpty())
@@ -1067,10 +1049,13 @@ QList<Entry> related(const QString &media, int anilistId, const QString &title, 
                                               .arg(novel ? QStringLiteral("format: NOVEL") : QStringLiteral("format_not_in: [NOVEL]"));
         const QJsonObject variables = anilistId > 0 ? QJsonObject{{"id", anilistId}} : QJsonObject{{"search", name}};
         try {
-            const auto data = anilist(pick + QStringLiteral(" { recommendations(sort: [RATING_DESC, ID_DESC], page: 1, perPage: 20) "
+            // (Its relations: whether there is an order to read it in.)
+            const auto data = anilist(pick + QStringLiteral(" { id type format popularity relations { edges { relationType(version: 2) node { id type format popularity } } } "
+                                                            "recommendations(sort: [RATING_DESC, ID_DESC], page: 1, perPage: 20) "
                                                             "{ nodes { mediaRecommendation { %1 } } } } }")
                                                  .arg(QString::fromLatin1(kAniListCardFields)),
                                       variables);
+            watchorder::note(data.value("Media").toObject());
             for (const auto &n : data.value("Media").toObject().value("recommendations").toObject().value("nodes").toArray())
                 if (const auto m = n.toObject().value("mediaRecommendation"); m.isObject())
                     nodes.append(m);
@@ -1093,6 +1078,41 @@ QList<Entry> related(const QString &media, int anilistId, const QString &title, 
         auto e = anilistEntry(m);
         e.media = media;
         out.append(e);
+    }
+    return out;
+}
+
+QHash<int, QJsonObject> sourceNovels(const QList<int> &comics) {
+    QHash<int, QJsonObject> out;
+    QList<int> missing;
+    const auto key = [](int id) { return QStringLiteral("anilist-source-novel:%1").arg(id); };
+    for (const int id : comics) {
+        if (auto cached = Database::cacheGet(key(id)))
+            out.insert(id, QJsonDocument::fromJson(*cached).object());
+        else
+            missing.append(id);
+    }
+    for (int at = 0; at < missing.size(); at += 20) {
+        const auto some = missing.mid(at, 20);
+        QStringList parts;
+        // (AniList names a source only in version 2: the first one says
+        // ADAPTATION both ways.)
+        for (const int id : some)
+            parts.append(QStringLiteral("c%1: Media(id: %1) { relations { edges { relationType(version: 2) node { %2 } } } }")
+                             .arg(id).arg(QString::fromLatin1(kAniListFields)));
+        const auto data = anilist(QStringLiteral("query { %1 }").arg(parts.join(QLatin1Char(' '))), {});
+        for (const int id : some) {
+            QJsonObject novel;
+            for (const auto &value : data.value(QStringLiteral("c%1").arg(id)).toObject().value("relations").toObject().value("edges").toArray()) {
+                const auto edge = value.toObject(), node = edge.value("node").toObject();
+                if (edge.value("relationType").toString() == QLatin1String("SOURCE") && node.value("format").toString() == QLatin1String("NOVEL")) {
+                    novel = node;
+                    break;
+                }
+            }
+            out.insert(id, novel);
+            Database::cachePut(key(id), QJsonDocument(novel).toJson(QJsonDocument::Compact), 7 * 86400);
+        }
     }
     return out;
 }

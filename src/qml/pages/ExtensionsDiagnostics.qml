@@ -3,9 +3,9 @@ import QtQuick.Controls.Basic
 import Scancore
 
 // Extensions → Diagnostics: for when an extension misbehaves. Whether the
-// runtime is there and answers, a quick test of one source (its popular
-// page, timed), the sites each extension contacted this session, and the
-// end of the host's log, with Copy report for an issue.
+// runtime is there and answers, a test of one source step by step, the
+// sites each extension contacted this session, and the end of the host's
+// log, with Copy report for an issue.
 Item {
     id: page
 
@@ -39,35 +39,18 @@ Item {
     // The source test.
     property string testKey: sourceOptions.length ? sourceOptions[0].value : ""
     property var testTask: null
-    onTestKeyChanged: {
-        if (testTask?.loading) testTask.cancel()
+    readonly property bool testing: !!testTask && testTask.loading
+    readonly property var testSteps: testTask ? Array.from((testTask.ok ? testTask.result : testTask.partial) || []) : []
+    onTestKeyChanged: stopTest()
+    Component.onDestruction: stopTest()
+    function stopTest() {
+        if (testing) testTask.cancel()
         testTask = null
-        testResult = ""
     }
-    Component.onDestruction: if (testTask?.loading) testTask.cancel()
-    property double testStarted: 0
-    property string testResult: ""
-    function runTest() {
-        const option = sourceOptions.find(o => o.value === testKey)
-        if (!option) return
-        const service = option.kind === "aniyomi" || option.kind === "cloudstream" ? Anime : option.kind === "lnreader" ? Novels : Comics
-        testResult = ""
-        testStarted = Date.now()
-        // A cache hit is not evidence that the source is reachable.
-        testTask = service.browse(testKey, "popular", 1, "", [], true)
-    }
+    function runTest() { if (testKey) testTask = Extensions.testSource(testKey) }
     Connections {
         target: page.testTask
-        function onFinished(result) {
-            const n = (result.items || []).length
-            page.testResult = qsTr("Answered in %1 s with %2 titles.").arg(((Date.now() - page.testStarted) / 1000).toFixed(1)).arg(n)
-            page.task = Extensions.diagnostics()
-        }
-        function onFailed(error) {
-            if (page.testTask.status === 499) return
-            page.testResult = qsTr("Failed after %1 s: %2").arg(((Date.now() - page.testStarted) / 1000).toFixed(1)).arg(error)
-            page.task = Extensions.diagnostics()
-        }
+        function onFinished() { page.task = Extensions.diagnostics() }
     }
 
     function reportText() {
@@ -78,7 +61,8 @@ Item {
         if (r.hostError) lines.push("Host error: " + r.hostError)
         if (r.host) lines.push("Extension libraries: " + Array.from(r.host.libs || []).join(", ") + " · anime: " + Array.from(r.host.animeLibs || []).join(", "))
         lines.push("Installed: " + installedList.map(e => e.name + " " + (e.version || "")).join(", "))
-        if (testResult) lines.push("Test of " + testKey + ": " + testResult)
+        if (testSteps.length) lines.push("Test of " + testKey + ": " + testSteps.map(s => s.step + " " + s.state + (s.count !== undefined ? " (" + s.count + ")" : "")
+                                          + (s.ms !== undefined ? " " + s.ms + " ms" : "") + (s.error ? ": " + s.error : "")).join("; "))
         lines.push("Database " + (r.database || "?") + " · schema " + (r.schema || "?"))
         lines.push("Cache writable " + !!r.cacheWritable + " · free MiB " + (r.cacheFreeMiB ?? "?"))
         for (const row of networkRows) lines.push(row.name + ": " + row.hosts.map(h => h.host + " ×" + h.requests).join(", "))
@@ -165,11 +149,10 @@ Item {
                 width: parent.width - 2 * Theme.gutter
                 visible: page.sourceOptions.length > 0
                 title: qsTr("Test a source")
-                note: qsTr("Loads the source's popular titles once and times it.")
                 SettingRow {
                     iconName: "gauge"
                     title: qsTr("Source")
-                    description: page.testResult
+                    description: page.testTask && page.testTask.error || ""
                     Row {
                         spacing: 8
                         Select {
@@ -178,9 +161,40 @@ Item {
                             onPicked: (v) => page.testKey = v
                         }
                         ScButton {
-                            text: page.testTask && page.testTask.loading ? qsTr("Testing…") : qsTr("Test")
-                            enabled: !(page.testTask && page.testTask.loading)
-                            onClicked: page.runTest()
+                            text: page.testing ? qsTranslate("ExtensionsPage", "Stop") : qsTr("Test")
+                            onClicked: page.testing ? page.stopTest() : page.runTest()
+                        }
+                    }
+                }
+                Repeater {
+                    model: page.testSteps.length
+                    SettingRow {
+                        id: step
+                        required property int index
+                        readonly property var info: page.testSteps[index] || ({})
+                        readonly property bool bad: info.state === "failed" || info.state === "none"
+                        iconName: info.state === "ok" ? "circle-check" : bad ? "circle-alert" : "circle"
+                        iconTint: bad ? Theme.danger : info.state === "ok" ? Theme.text : Theme.textFaint
+                        title: Router.testStep(info.step)
+                        description: info.error || ""
+                        Row {
+                            spacing: 10
+                            ScButton {
+                                visible: !!step.info.verifyUrl
+                                variant: "ghost"
+                                iconName: "shield-check"
+                                text: qsTranslate("SourcesSettings", "Open")
+                                onClicked: Router.openSiteCheck(step.info.verifyUrl)
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: Router.testOutcome(step.info)
+                                color: Theme.textMuted
+                                font.family: Theme.fontSans
+                                font.pixelSize: Theme.textSm
+                                font.features: { "tnum": 1 }
+                            }
+                            Spinner { visible: step.info.state === "busy" }
                         }
                     }
                 }

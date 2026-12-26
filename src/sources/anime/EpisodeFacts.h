@@ -50,6 +50,15 @@ QSet<int> seasonsOf(const QVariantList &units);
 // addresses and numbers stay the source's; what is not known, too.
 QVariantList dressed(const QVariantList &units, const QHash<QString, QVariantMap> &known);
 
+// How far each of AniList's titles among a source's episodes (dressed) was
+// watched: {id: highest of its own episodes among `done` (their keys)}, 0 for
+// one not begun.
+QHash<int, int> titlesWatched(const QVariantList &units, const QSet<QString> &done);
+// An episode's number for a title of `total` episodes (0: not known): a
+// source that counts on from the season before has a 13 where the title ends
+// at 12, and then only how many were watched says how far it is.
+int withinTotal(int number, int total, int watched);
+
 // Which of a MyAnimeList title's episodes are fillers ("filler") or recaps
 // ("recap"), from its page of them, or from Jikan's answer (a mirror of it).
 struct EpisodeMarks {

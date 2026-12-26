@@ -32,8 +32,19 @@ struct Saved {
 Saved save(const QUrl &url, const Headers &headers, const QString &folder,
            const std::function<void(qint64 done, qint64 total)> &progress, const SizeCheck &check = {});
 
+// A song sent in parts (HLS), as one file at `path` that any player opens:
+// the parts one after another, an MP4 with an index in front of them. Not
+// one that is locked, or that has no end (a station). `ending` is the file
+// name's.
+struct SavedSong {
+    qint64 bytes = 0;
+    QString ending;
+};
+SavedSong saveSong(const QUrl &url, const Headers &headers, const QString &path, qint64 most);
+
 // One file from `url` into `path`, written as it arrives (`path`.part until
-// complete), resuming a partial one with a Range request.
+// complete), resuming a partial one with a Range request, as long as the file
+// there is still as large as it was (`path`.part.size).
 void streamToFile(const QUrl &url, const Headers &headers, const QString &path,
                   const std::function<void(qint64 done, qint64 total)> &progress, const SizeCheck &check = {});
 

@@ -520,47 +520,12 @@ FocusScope {
                 Behavior on scale { NumberAnimation { duration: Tv.ms(260); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.arrive } }
                 Behavior on x { NumberAnimation { duration: Tv.ms(140); easing.type: Easing.OutCubic } }
 
-                readonly property string handle: chrome.np && chrome.np.sourceKey.startsWith("aniyomi:") && chrome.np.video?.id
-                    ? chrome.np.sourceKey + "/" + chrome.np.video.id : ""
-                property var manifest: null
-                property var request: null
-                readonly property var tile: {
-                    const list = manifest?.result || []
-                    const ms = chrome.scrubTo * 1000
-                    let lo = 0, hi = list.length
-                    while (lo < hi) {
-                        const mid = (lo + hi) >> 1
-                        if (list[mid].ms <= ms) lo = mid + 1
-                        else hi = mid
-                    }
-                    return lo ? list[lo - 1] : null
-                }
-                onHandleChanged: {
-                    if (manifest?.loading) manifest.cancel()
-                    manifest = null
-                }
-                onOnChanged: if (on) tileTimer.restart()
-                onTileChanged: tileTimer.restart()
-                Timer {
-                    id: tileTimer
-                    interval: 120
-                    onTriggered: {
-                        if (!preview.on || !preview.handle) return
-                        if (!preview.manifest) preview.manifest = Anime.videoThumbnails(chrome.np.sourceKey, chrome.np.video.id)
-                        else if (preview.tile) {
-                            if (preview.request?.loading) preview.request.cancel()
-                            preview.request = Anime.previewTile(chrome.np.sourceKey, preview.tile)
-                        }
-                    }
-                }
-                Connections {
-                    target: preview.manifest
-                    ignoreUnknownSignals: true
-                    function onFinished() { tileTimer.restart() }
-                }
-                Component.onDestruction: {
-                    if (manifest?.loading) manifest.cancel()
-                    if (request?.loading) request.cancel()
+                SeekPicture {
+                    id: pictures
+                    sourceKey: chrome.np?.sourceKey || ""
+                    videoId: chrome.np?.video?.id || ""
+                    on: preview.on
+                    at: chrome.scrubTo
                 }
 
                 Rectangle {
@@ -577,7 +542,7 @@ FocusScope {
                         anchors.fill: parent
                         anchors.margins: 3
                         cache: false
-                        source: preview.request?.result || ""
+                        source: pictures.picture
                         fillMode: Image.PreserveAspectCrop
                     }
                 }

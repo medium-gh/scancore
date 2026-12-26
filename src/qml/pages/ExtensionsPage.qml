@@ -149,7 +149,10 @@ Item {
         property bool ready: true
         // How far along (below 0: not said).
         property real part: -1
+        // An x that puts it away.
+        property bool closes: false
         signal acted()
+        signal closed()
         x: Theme.gutter
         width: list.width - 2 * Theme.gutter
         height: visible ? Math.max(60, says.implicitHeight + 24) : 0
@@ -191,8 +194,8 @@ Item {
         }
         ScButton {
             id: button
-            anchors.right: parent.right
-            anchors.rightMargin: 12
+            anchors.right: strip.closes ? close.left : parent.right
+            anchors.rightMargin: strip.closes ? 4 : 12
             anchors.verticalCenter: parent.verticalCenter
             compact: true
             variant: strip.part >= 0 ? "secondary" : "primary"
@@ -200,6 +203,16 @@ Item {
             loading: strip.busy
             enabled: strip.ready
             onClicked: strip.acted()
+        }
+        IconButton {
+            id: close
+            visible: strip.closes
+            anchors.right: parent.right
+            anchors.rightMargin: 8
+            anchors.verticalCenter: parent.verticalCenter
+            iconName: "x"
+            tip: qsTranslate("ExtensionSetupDialog", "Not now")
+            onClicked: strip.closed()
         }
         Rectangle {
             visible: strip.part >= 0
@@ -285,6 +298,8 @@ Item {
                              (page.setupOffer.series || 0) > 0 ? qsTr("for %n series in your library", "", page.setupOffer.series) : ""].filter(t => t).join(" · ")
                     action: qsTr("Review")
                     onActed: Router.openExtensionSetup(page.setupOffer, "account")
+                    closes: true
+                    onClosed: Extensions.dismissSetupOffer(page.setupOffer)
                 }
                 // Computers: extensions run in a separate download.
                 Strip {

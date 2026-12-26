@@ -98,12 +98,14 @@ std::shared_ptr<Catalogue> byKey(const QString &key);
 // Where AniList says a title can be read (its "external links": official
 // sites such as WEBTOON editions and Naver Webtoon). Cached for a week;
 // empty when AniList is unreachable.
-QStringList readingLinks(int anilistId);
 // What AniList's readers recommend after a title: by its AniList id, else
 // by searching its name. Comics or novels as `media`, adult ones only when
 // `mature`. Cached for a day; empty when AniList is unreachable or does
 // not know the title.
 QList<Entry> related(const QString &media, int anilistId, const QString &title, bool mature);
+// The novels these comics were made from, as AniList answers them, by the
+// comic's number there: empty for one made from none. A week in the cache.
+QHash<int, QJsonObject> sourceNovels(const QList<int> &comics);
 // All that is known of a title, for its page while no source has it: its own
 // catalogue's words, AniList's where that has none, and only what the entry
 // says already when neither answers. The entry's map with its genres; kept

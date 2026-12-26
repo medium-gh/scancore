@@ -121,6 +121,11 @@ QtObject {
 
     function words(text) { return String(text || "").toLowerCase().split(/[\s\-_.,·:;()\[\]{}\/|+]+/).filter(w => w.length > 0) }
 
+    // Not the film or episode itself, or filmed off a cinema's screen: last,
+    // though never left out (a film can be called "Trailer").
+    readonly property var poorWords: ["cam", "camrip", "hdcam", "hdts", "telesync", "hdtc", "telecine", "predvd", "predvdrip", "trailer", "teaser", "sample"]
+    function poor(text, size) { return size > 0 && size < 20e6 || words(text).some(w => poorWords.indexOf(w) >= 0) }
+
     // The picture height a video's name gives ("1080p", "720P", "4K",
     // "1920x1080"), or 0.
     function heightOf(text) {
@@ -168,6 +173,7 @@ QtObject {
             for (const v of (h.videos || [])) {
                 if (v.localServer || v.id === undefined || v.id === null || v.id === "" || failedIds[v.id]) continue
                 const s = score((h.name || "") + " " + (v.title || "") + " " + (v.filename || ""), v.preferred) + (wanted && h.name === wanted ? 300 : 0)
+                    - (poor((v.title || "") + " " + (v.filename || ""), v.size || 0) ? 4000 : 0)
                     + (carryScore ? carryScore(h, v) : 0)
                 if (!top || s > topScore) {
                     top = { id: String(v.id), url: v.url, type: "video", video: v, hoster: h.name || "" }

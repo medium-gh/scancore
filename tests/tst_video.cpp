@@ -28,6 +28,7 @@
 #include <QThreadPool>
 #include <QTimer>
 #include <QtConcurrent>
+#include <QtEndian>
 
 #include <memory>
 #include <tuple>
@@ -103,6 +104,10 @@ private:
             const auto span = range.mid(6).split('-');
             const qint64 from = span.value(0).toLongLong();
             const qint64 to = span.value(1).isEmpty() ? body.size() - 1 : span.value(1).toLongLong();
+            if (from >= body.size()) {
+                socket->write("HTTP/1.1 416 Range Not Satisfiable\r\nContent-Range: bytes */" + QByteArray::number(body.size()) + "\r\nContent-Length: 0\r\n\r\n");
+                return;
+            }
             extra += "Content-Range: bytes " + QByteArray::number(from) + '-' + QByteArray::number(to) + '/' + QByteArray::number(body.size()) + "\r\n";
             body = body.mid(from, to - from + 1);
             status = "206 Partial Content";
@@ -119,6 +124,23 @@ class Video : public QObject {
     QMutex m_counting; // parts are asked for on several threads
 
     // A 1x1 PNG with padding after it, as anime CDNs wrap parts in.
+    static QByteArray box(const char *name, const QByteArray &body) {
+        QByteArray out(4, '\0');
+        qToBigEndian(quint32(body.size() + 8), out.data());
+        return out + name + body;
+    }
+    // The start of an MP4 in parts: its track is 7, its time counted in
+    // 44100ths (the fields of tkhd's and mdhd's version 0).
+    static QByteArray songStart() {
+        const QByteArray times(12, '\0'), rest(8, '\0');
+        const auto number = [](quint32 n) {
+            QByteArray out(4, '\0');
+            qToBigEndian(n, out.data());
+            return out;
+        };
+        return box("ftyp", "iso6") + box("moov", box("mvhd", times + rest) + box("trak", box("tkhd", times + number(7) + rest)
+                                                                                       + box("mdia", box("mdhd", times + number(44100) + rest))));
+    }
     static QByteArray png() {
         return QByteArray("\x89PNG\r\n\x1a\n\0\0\0\rIHDR", 16) + QByteArray(54, 'p') + QByteArray(182, '\0');
     }
@@ -161,6 +183,43 @@ private slots:
         QVERIFY(part.exists());
         video::streamToFile(url, {}, path, [](qint64, qint64) {});
         QCOMPARE(QFileInfo(path).size(), 300000);
+    }
+
+    // The file at the address became another one: begun again, not joined.
+    void anotherFile() {
+        Fixture server;
+        const QUrl url(QStringLiteral("http://127.0.0.1:%1/movie").arg(server.port()));
+        const auto path = m_dir.filePath("another.mp4");
+        const auto whole = [&](const QByteArray &body) {
+            server.files.insert("/movie", {"video/mp4", body});
+            video::streamToFile(url, {}, path, [](qint64, qint64) {});
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::ReadOnly));
+            QVERIFY(file.readAll() == body);
+            QVERIFY(!QFile::exists(path + ".part") && !QFile::exists(path + ".part.size"));
+        };
+        const auto half = [&](const QByteArray &data, const QByteArray &size) {
+            QFile part(path + ".part"), note(path + ".part.size");
+            QVERIFY(part.open(QIODevice::WriteOnly) && part.write(data) == data.size());
+            if (!size.isEmpty())
+                QVERIFY(note.open(QIODevice::WriteOnly) && note.write(size) == size.size());
+        };
+        const QByteArray first(300000, 'm'), second(250000, 'n'), third(1000, 'o');
+        // Its size is kept while only half is there.
+        server.files.insert("/movie", {"video/mp4", first});
+        half(first.left(1000), {});
+        QVERIFY_THROWS_EXCEPTION(Error, video::streamToFile(url, {}, path, [](qint64, qint64) {}, [](qint64, qint64) { throw Error(QStringLiteral("No room"), 507); }));
+        QCOMPARE(read(path + ".part.size"), QStringLiteral("300000"));
+        whole(first);
+        half(first.left(1000), "300000");
+        whole(second);
+        QVERIFY(!server.lastHeaders.contains("range"));
+        // Shorter than what is here already.
+        half(first.left(5000), "300000");
+        whole(third);
+        // Everything was here but its name.
+        half(second, "250000");
+        whole(second);
     }
 
     void peakStorage() {
@@ -239,6 +298,23 @@ private slots:
                 r.body = "#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXTINF:4,\nhttps://video.test/p/1.image?sig=1\n#EXT-X-ENDLIST\n";
             } else if (path == QLatin1String("/p/1.image")) {
                 r.body = png() + ts(3);
+            } else if (path == QLatin1String("/song/master.m3u8")) {
+                r.body = "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=64000\nlow.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=160000\nsong.m3u8\n";
+            } else if (path == QLatin1String("/song/song.m3u8")) {
+                r.body = "#EXTM3U\n#EXT-X-MAP:URI=\"init.mp4\"\n#EXTINF:9.984,\n1.m4s\n#EXTINF:4.5,\n2.m4s\n#EXT-X-ENDLIST\n";
+            } else if (path == QLatin1String("/song/init.mp4")) {
+                r.body = songStart();
+            } else if (path == QLatin1String("/song/1.m4s") || path == QLatin1String("/song/2.m4s")) {
+                // What is only about the part comes first.
+                r.body = box("styp", "iso6") + box("sidx", "of this part") + box("moof", path.toUtf8()) + box("mdat", "sound");
+            } else if (path == QLatin1String("/song/mp3.m3u8")) {
+                r.body = "#EXTM3U\n#EXTINF:5,\na.mp3\n#EXTINF:5,\nb.mp3\n#EXT-X-ENDLIST\n";
+            } else if (path == QLatin1String("/song/a.mp3") || path == QLatin1String("/song/b.mp3")) {
+                r.body = QByteArray("ID3\4\0\0\0\0\0\4time", 14) + "\xFF\xFB" + path.right(5).left(1).toUtf8();
+            } else if (path == QLatin1String("/song/locked.m3u8")) {
+                r.body = "#EXTM3U\n#EXT-X-KEY:METHOD=SAMPLE-AES,URI=\"skd://key\"\n#EXTINF:5,\na.mp3\n#EXT-X-ENDLIST\n";
+            } else if (path == QLatin1String("/song/station.m3u8")) {
+                r.body = "#EXTM3U\n#EXTINF:5,\na.mp3\n";
             } else if (path == QLatin1String("/cdn/audio/ja.m3u8")) {
                 r.body = "#EXTM3U\n#EXT-X-MAP:URI=\"init.mp4\"\n#EXTINF:4,\n#EXT-X-BYTERANGE:100@0\nall.m4s\n"
                          "#EXTINF:4,\n#EXT-X-BYTERANGE:50\nall.m4s\n#EXT-X-ENDLIST\n";
@@ -303,6 +379,40 @@ private slots:
         QCOMPARE(m_hits.value(QStringLiteral("/cdn/high/seg1.jpg")), 0);
         QCOMPARE(m_hits.value(QStringLiteral("/keys/k1")), 0);
         QCOMPARE(m_hits.value(QStringLiteral("/cdn/high/index.m3u8")), 1);
+    }
+
+    // A song in parts is one file: an MP4 with an index of its parts, which
+    // gives it its length and lets it be sought in; MP3 parts without the
+    // time in front of each. Not a locked one, nor a station.
+    void savesSongsInPartsAsOneFile() {
+        const auto path = m_dir.filePath(QStringLiteral("song"));
+        const auto save = [&](const char *name) {
+            return video::saveSong(QUrl(QStringLiteral("https://video.test/song/") + QLatin1String(name)), {}, path, 1024 * 1024);
+        };
+        const auto bytes = [&] {
+            QFile file(path);
+            return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+        };
+        const auto saved = save("master.m3u8");
+        QCOMPARE(saved.ending, QStringLiteral("m4a"));
+        const auto part = [](const char *name) { return box("moof", name) + box("mdat", "sound"); };
+        const auto one = part("/song/1.m4s"), two = part("/song/2.m4s");
+        const auto number = [](quint32 n) {
+            QByteArray out(4, '\0');
+            qToBigEndian(n, out.data());
+            return out;
+        };
+        // Track 7, 44100 a second: 9.984 s and 4.5 s.
+        const auto index = box("sidx", number(0) + number(7) + number(44100) + number(0) + number(0) + number(2) + number(quint32(one.size()))
+                                           + number(440294) + number(0x90000000) + number(quint32(two.size())) + number(198450) + number(0x90000000));
+        QCOMPARE(bytes(), songStart() + index + one + two);
+        QCOMPARE(saved.bytes, bytes().size());
+        QCOMPARE(m_hits.value(QStringLiteral("/song/low.m3u8")), 0);
+
+        QCOMPARE(save("mp3.m3u8").ending, QStringLiteral("mp3"));
+        QCOMPARE(bytes(), QByteArray("\xFF\xFB" "a\xFF\xFB" "b"));
+        QVERIFY_THROWS_EXCEPTION(Error, save("locked.m3u8"));
+        QVERIFY_THROWS_EXCEPTION(Error, save("station.m3u8"));
     }
 
     void savesWrappedPartsUnwrapped() {

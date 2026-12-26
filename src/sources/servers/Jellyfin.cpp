@@ -1,4 +1,5 @@
-// Jellyfin as one of the reader's own servers: its shows and films as an
+// Jellyfin (and Emby, which it comes from: the same calls, its login in other
+// headers) as one of the reader's own servers: its shows and films as an
 // anime source (browse, search, seasons, episodes), played from the server
 // as they are or transcoded to HLS, with its intro and credits segments to
 // skip, and resume points kept both ways (the server's own when an episode
@@ -73,6 +74,17 @@ QByteArray clientHeader(const QByteArray &token = {}) {
     return header;
 }
 
+bool isEmby(const Server &server) { return server.kind == QLatin1String("emby"); }
+
+Headers loginHeaders(const Server &server, const QByteArray &token = {}) {
+    if (!isEmby(server))
+        return {{"Authorization", clientHeader(token)}};
+    Headers out{{"X-Emby-Authorization", clientHeader(token)}};
+    if (!token.isEmpty())
+        out.append(QPair<QByteArray, QByteArray>("X-Emby-Token", token));
+    return out;
+}
+
 Session session(const Server &server, bool fresh) {
     {
         QMutexLocker lock(&g_sessionsLock);
@@ -82,7 +94,7 @@ Session session(const Server &server, bool fresh) {
     const auto response = Http::postJson(QUrl(server.url + QStringLiteral("/Users/AuthenticateByName")),
                                          QJsonDocument(QJsonObject{{"Username", server.username}, {"Pw", server.password}})
                                              .toJson(QJsonDocument::Compact),
-                                         {{"Authorization", clientHeader()}, {"Accept", "application/json"}});
+                                         loginHeaders(server) + Headers{{"Accept", "application/json"}});
     const auto refused = [&] {
         return Error(QObject::tr("%1 refused the login. Check it in Settings → Sources → Your servers.").arg(server.label), 401);
     };
@@ -123,7 +135,7 @@ Response send(const Server &server, const QByteArray &method, const QUrl &url, c
         request.method = method;
         request.body = body;
         request.timeoutMs = 30000;
-        request.headers = {{"Authorization", clientHeader(s.token)}, {"Accept", "application/json"}};
+        request.headers = loginHeaders(server, s.token) + Headers{{"Accept", "application/json"}};
         if (!body.isEmpty())
             request.headers.append(QPair<QByteArray, QByteArray>("Content-Type", "application/json"));
         auto response = Http::send(request);
@@ -227,7 +239,7 @@ public:
     QString webUrl(const QString &url) const override {
         const auto link = unwrap(url);
         const auto parts = link.split(QLatin1Char('/'));
-        return m_server.url + QStringLiteral("/web/#/details?id=") + parts.value(parts.size() - 1);
+        return m_server.url + (isEmby(m_server) ? QStringLiteral("/web/index.html#!/item?id=") : QStringLiteral("/web/#/details?id=")) + parts.value(parts.size() - 1);
     }
 
 protected:
@@ -258,6 +270,8 @@ private:
             return seasons(url);
         if (method == QLatin1String("hosters"))
             return hosters(url);
+        if (method == QLatin1String("videoThumbnails"))
+            return seekPictures(params.value(QStringLiteral("video")).toString().section(QLatin1Char(':'), 1, 1));
         if (method == QLatin1String("filters") || method == QLatin1String("preferences"))
             return QJsonArray();
         if (method == QLatin1String("setPreference"))
@@ -406,7 +420,9 @@ private:
         const auto source = sources.first().toObject();
         const auto sourceId = source.value(QStringLiteral("Id")).toString();
         const auto token = session(m_server, false).token;
-        const QJsonObject headers{{"Authorization", QString::fromUtf8(clientHeader(token))}};
+        QJsonObject headers;
+        for (const auto &[name, value] : loginHeaders(m_server, token))
+            headers.insert(QString::fromUtf8(name), QString::fromUtf8(value));
         const double resume = o.value(QStringLiteral("UserData")).toObject().value(QStringLiteral("PlaybackPositionTicks")).toDouble() / kTicks;
 
         // Subtitles: files beside the video for both; the ones inside it
@@ -426,7 +442,7 @@ private:
         for (const auto &t : inside)
             transcodedSubs.append(t);
 
-        const auto skips = segments(id);
+        const auto skips = isEmby(m_server) ? marks(o) : segments(id);
         const auto original = address(m_server, QStringLiteral("/Videos/%1/stream").arg(id),
                                       {{"static", "true"}, {"mediaSourceId", sourceId}, {"deviceId", deviceId()}});
         const auto transcoded = address(m_server, QStringLiteral("/Videos/%1/master.m3u8").arg(id),
@@ -462,6 +478,62 @@ private:
         return {QJsonObject{{"id", QStringLiteral("jellyfin")}, {"name", m_server.label}, {"lazy", false}, {"videos", videos}}};
     }
 
+    // The small pictures the server made of a video, many on one sheet: [{ms,
+    // url, x, y, w, h}]; none where it made none.
+    QJsonArray seekPictures(const QString &id) {
+        QJsonArray out;
+        if (id.isEmpty())
+            return out;
+        const auto o = fetchItem(id);
+        const auto made = o.value(QStringLiteral("Trickplay")).toObject();
+        auto sourceId = o.value(QStringLiteral("MediaSources")).toArray().first().toObject().value(QStringLiteral("Id")).toString();
+        if (!made.contains(sourceId))
+            sourceId = made.isEmpty() ? QString() : made.begin().key();
+        // The smallest one that still fills the preview.
+        QJsonObject best;
+        for (const auto &v : made.value(sourceId).toObject()) {
+            const auto o = v.toObject();
+            const int w = o.value(QStringLiteral("Width")).toInt(), had = best.value(QStringLiteral("Width")).toInt();
+            if (w > 0 && (!had || (had < 240 ? w > had : w >= 240 && w < had)))
+                best = o;
+        }
+        const int width = best.value(QStringLiteral("Width")).toInt(), height = best.value(QStringLiteral("Height")).toInt();
+        const int across = best.value(QStringLiteral("TileWidth")).toInt(), down = best.value(QStringLiteral("TileHeight")).toInt();
+        const int each = best.value(QStringLiteral("Interval")).toInt(), count = std::min(best.value(QStringLiteral("ThumbnailCount")).toInt(), 20000);
+        if (width <= 0 || height <= 0 || across <= 0 || down <= 0 || each <= 0)
+            return out;
+        for (int i = 0; i < count; ++i) {
+            const int sheet = i / (across * down), at = i % (across * down);
+            out.append(QJsonObject{{"ms", double(i) * each},
+                                   {"url", address(m_server, QStringLiteral("/Videos/%1/Trickplay/%2/%3.jpg").arg(id).arg(width).arg(sheet),
+                                                   {{"MediaSourceId", sourceId}}).toString(QUrl::FullyEncoded)},
+                                   {"x", at % across * width},
+                                   {"y", at / across * height},
+                                   {"w", width},
+                                   {"h", height}});
+        }
+        return out;
+    }
+
+    // Emby marks where the opening and the credits are among the chapters.
+    static QJsonArray marks(const QJsonObject &item) {
+        QJsonArray out;
+        double opening = -1;
+        const double length = item.value(QStringLiteral("RunTimeTicks")).toDouble() / kTicks;
+        for (const auto &v : item.value(QStringLiteral("Chapters")).toArray()) {
+            const auto chapter = v.toObject();
+            const auto type = chapter.value(QStringLiteral("MarkerType")).toString();
+            const double at = chapter.value(QStringLiteral("StartPositionTicks")).toDouble() / kTicks;
+            if (type == QLatin1String("IntroStart"))
+                opening = at;
+            else if (type == QLatin1String("IntroEnd") && opening >= 0 && at > opening)
+                out.append(QJsonObject{{"start", opening}, {"end", at}, {"name", "Intro"}, {"type", "Opening"}});
+            else if (type == QLatin1String("CreditsStart") && length > at)
+                out.append(QJsonObject{{"start", at}, {"end", length}, {"name", "Outro"}, {"type", "Ending"}});
+        }
+        return out;
+    }
+
     // Intros, credits and recaps the server found (Jellyfin 10.10's media
     // segments), as the timestamps extensions give: none on older servers.
     QJsonArray segments(const QString &id) {
@@ -487,7 +559,9 @@ private:
 
 } // namespace
 
-Headers jellyfinHeaders(const Server &server, bool fresh) { return {{"Authorization", clientHeader(session(server, fresh).token)}}; }
+bool isVideoServer(const QString &kind) { return kind == QLatin1String("jellyfin") || kind == QLatin1String("emby"); }
+
+Headers jellyfinHeaders(const Server &server, bool fresh) { return loginHeaders(server, session(server, fresh).token); }
 
 void forgetJellyfinLogins() {
     QMutexLocker lock(&g_sessionsLock);
@@ -497,7 +571,7 @@ void forgetJellyfinLogins() {
 std::unique_ptr<ext::AnimeSource> createAnimeSource(const Server &server) {
     if (server.kind == QLatin1String("addon"))
         return addons::createSource(server);
-    if (server.kind != QLatin1String("jellyfin"))
+    if (!isVideoServer(server.kind))
         return nullptr;
     ext::SourceEntry entry;
     entry.kind = ext::Kind::Aniyomi;
@@ -507,7 +581,7 @@ std::unique_ptr<ext::AnimeSource> createAnimeSource(const Server &server) {
     // The reader's own library: whatever language it is in.
     entry.lang = QStringLiteral("*");
     entry.baseUrl = server.url;
-    entry.pkg = QStringLiteral("jellyfin");
+    entry.pkg = server.kind;
     return std::make_unique<JellyfinSource>(entry, server);
 }
 
@@ -518,7 +592,7 @@ void videoWatched(const QString &sourceKey, const QString &episodeUrl, double se
     if (!sourceKey.startsWith(QLatin1String("aniyomi:server-")) || !wrapped || !wrapped->url.startsWith(QLatin1String("episode/")))
         return;
     const auto server = byId(sourceKey.mid(int(qstrlen("aniyomi:server-"))));
-    if (!server || server->kind != QLatin1String("jellyfin"))
+    if (!server || !isVideoServer(server->kind))
         return;
     const auto id = wrapped->url.section(QLatin1Char('/'), 1, 1);
     // The player saves every few seconds; the server hears every 15.
@@ -531,7 +605,8 @@ void videoWatched(const QString &sourceKey, const QString &episodeUrl, double se
     }
     try {
         const auto ticks = completed ? 0.0 : std::round(seconds * kTicks);
-        auto response = send(*server, "POST", address(*server, QStringLiteral("/UserItems/%1/UserData").arg(id)),
+        const auto place = isEmby(*server) ? QStringLiteral("/Users/%1/Items/%2/UserData").arg(userId(*server), id) : QStringLiteral("/UserItems/%1/UserData").arg(id);
+        auto response = send(*server, "POST", address(*server, place),
                              QJsonDocument(QJsonObject{{"PlaybackPositionTicks", ticks}, {"Played", completed}}).toJson(QJsonDocument::Compact));
         // Before 10.9: played, or the position kept as a stopped playback.
         if (response.status == 404 || response.status == 405) {
@@ -542,9 +617,9 @@ void videoWatched(const QString &sourceKey, const QString &episodeUrl, double se
                                 QJsonDocument(QJsonObject{{"ItemId", id}, {"PositionTicks", ticks}}).toJson(QJsonDocument::Compact));
         }
         if (!response.ok())
-            qWarning("Jellyfin did not take the position (%d)", response.status);
+            qWarning("The server did not take the position (%d)", response.status);
     } catch (const Error &e) {
-        qWarning().noquote() << "Jellyfin position not sent:" << e.message();
+        qWarning().noquote() << "Position not sent to the server:" << e.message();
     }
 }
 

@@ -11,6 +11,7 @@
 #include "sources/anime/Kitsu.h"
 #include "sources/catalogue/Catalogue.h"
 #include "sources/catalogue/Tmdb.h"
+#include "sources/SourceTest.h"
 #include "sources/comics/ComicSource.h"
 
 #include <QElapsedTimer>
@@ -67,6 +68,39 @@ private:
     int m_delay;
 };
 
+// One that lists titles, the first of them without chapters, and whose newest
+// chapter is locked.
+class ListedSource : public FakeSource {
+public:
+    using FakeSource::FakeSource;
+    QStringList asked;
+    bool pictures = true;
+    comics::Listing browse(const QString &, int, const QString &, const QJsonArray &) override { return {FakeSource::search({}), false}; }
+    QList<comics::Summary> search(const QString &query) override {
+        asked.append(query);
+        return FakeSource::search(query).mid(0, 1);
+    }
+    std::optional<comics::Details> details(const QString &) override {
+        comics::Details d;
+        d.title = QStringLiteral("One");
+        return d;
+    }
+    QList<comics::Chapter> chapters(const QString &url) override {
+        asked.append(url.section(QLatin1Char('/'), -1));
+        if (!url.endsWith(QLatin1String("two")))
+            return {};
+        comics::Chapter first, last;
+        first.url = QStringLiteral("locked");
+        last.url = QStringLiteral("open");
+        return {first, last};
+    }
+    QList<comics::Panel> panels(const QString &url) override {
+        if (url == QLatin1String("locked"))
+            throw Error(QStringLiteral("Locked"), 403);
+        return {comics::Panel{QStringLiteral("https://a.test/1.jpg"), 0, 0}, comics::Panel{QStringLiteral("https://a.test/2.jpg"), 0, 0}};
+    }
+};
+
 using SourcePtr = std::shared_ptr<comics::Source>;
 
 QVariantList resolve(const QList<SourcePtr> &sources, const QStringList &names) {
@@ -84,6 +118,37 @@ private slots:
     void initTestCase() {
         QVERIFY(m_dir.isValid());
         Database::open(m_dir.filePath(QStringLiteral("test.db")));
+    }
+
+    // A source tested step by step: what each step gave, where it ends, and
+    // that one title without chapters says nothing about the source.
+    void sourceTestedInSteps() {
+        Http::setTestHandler([](const Request &request) -> std::optional<Response> {
+            Response r;
+            r.finalUrl = request.url;
+            r.status = 404;
+            return r;
+        });
+        const auto tidy = qScopeGuard([] { Http::setTestHandler({}); });
+        const auto stateOf = [](const QVariantList &steps) {
+            QStringList out;
+            for (const auto &s : steps)
+                out.append(s.toMap().value("step").toString() + QLatin1Char(':') + s.toMap().value("state").toString());
+            return out.join(QLatin1Char(' '));
+        };
+        ListedSource source(QStringLiteral("a"), QStringLiteral("en"), {QStringLiteral("«One» piece, of cake"), QStringLiteral("Two")});
+        int told = 0;
+        const auto steps = sourcetest::run(source, [&](const QVariantList &) { ++told; });
+        QCOMPARE(stateOf(steps), QStringLiteral("popular:ok search:ok details:ok chapters:ok pages:ok picture:failed"));
+        QCOMPARE(told, 12);
+        QCOMPARE(source.asked.first(), QStringLiteral("One piece"));
+        QCOMPARE(steps[0].toMap().value("count").toInt(), 2);
+        QCOMPARE(steps[4].toMap().value("count").toInt(), 2);
+        QVERIFY(!steps[5].toMap().value("error").toString().isEmpty());
+
+        // Nothing listed: the rest is not asked.
+        FakeSource silent(QStringLiteral("b"), QStringLiteral("en"), {});
+        QCOMPARE(stateOf(sourcetest::run(silent)), QStringLiteral("popular:none search:none details:left chapters:left pages:left picture:left"));
     }
 
     // Comick's page of a title: its writers without their names in Korean,
@@ -323,6 +388,136 @@ private slots:
 
         QCOMPARE(anime::kitsu::anilistIdForMal(52991), 154587);
         Http::setTestHandler({});
+    }
+
+    // The order to watch in while AniList does not answer, from how Kitsu
+    // links the titles.
+    void kitsuFamily() {
+        const auto anime = [](int id, int anilist, const char *subtype, const char *day, const QList<QPair<const char *, int>> &kin) {
+            QJsonArray relations, mappings;
+            for (qsizetype i = 0; i < kin.size(); ++i)
+                relations.append(QJsonObject{{"type", "mediaRelationships"}, {"id", QString::number(id * 100 + i)}});
+            if (anilist > 0)
+                mappings.append(QJsonObject{{"type", "mappings"}, {"id", QString::number(id)}});
+            return QJsonObject{{"id", QString::number(id)},
+                               {"type", "anime"},
+                               {"attributes", QJsonObject{{"canonicalTitle", QStringLiteral("Title %1").arg(id)}, {"subtype", subtype}, {"startDate", day},
+                                                          {"status", "finished"}, {"episodeCount", 12}, {"episodeLength", 24}}},
+                               {"relationships", QJsonObject{{"mappings", QJsonObject{{"data", mappings}}},
+                                                             {"mediaRelationships", QJsonObject{{"data", relations}}}}}};
+        };
+        struct One {
+            int anilist;
+            const char *subtype, *day;
+            QList<QPair<const char *, int>> kin;
+        };
+        // A first season, its film (which AniList's ids are not known of),
+        // the second season after it, a side story; a show that only shares
+        // a character.
+        const QMap<int, One> all{{1, {101, "TV", "2010-01-05", {{"sequel", 2}, {"side_story", 4}, {"character", 5}, {"adaptation", 9}}}},
+                                 {2, {0, "movie", "2011-03-01", {{"prequel", 1}, {"sequel", 3}}}},
+                                 {3, {103, "TV", "2012-01-05", {{"prequel", 2}}}},
+                                 {4, {104, "OVA", "2010-09-01", {{"parent_story", 1}}}},
+                                 {5, {105, "TV", "2015-01-05", {}}}};
+        QMutex mutex;
+        QStringList asked;
+        Http::setTestHandler([&](const Request &request) -> std::optional<Response> {
+            if (request.url.host() != QLatin1String("kitsu.io"))
+                return std::nullopt;
+            Response r;
+            r.status = 200;
+            r.finalUrl = request.url;
+            const QUrlQuery query(request.url);
+            if (request.url.path() == QLatin1String("/api/edge/mappings")) {
+                r.body = QStringLiteral(R"({"data":[{"id":"1","type":"mappings","relationships":{"item":{"data":{"type":"anime","id":"%1"}}}}]})")
+                             .arg(query.queryItemValue("filter[externalId]").toInt() - 100).toUtf8();
+                return r;
+            }
+            const auto path = request.url.path().section(QLatin1Char('/'), 4);
+            const auto ids = path.isEmpty() ? query.queryItemValue("filter[id]", QUrl::FullyDecoded).split(QLatin1Char(',')) : QStringList{path};
+            {
+                QMutexLocker lock(&mutex);
+                asked.append(ids.join(QLatin1Char(',')));
+            }
+            QJsonArray data, included;
+            for (const auto &name : ids) {
+                const int id = name.toInt();
+                const auto &one = all[id];
+                data.append(anime(id, one.anilist, one.subtype, one.day, one.kin));
+                included.append(QJsonObject{{"type", "mappings"}, {"id", name},
+                                            {"attributes", QJsonObject{{"externalSite", "anilist/anime"}, {"externalId", QString::number(one.anilist)}}}});
+                for (qsizetype i = 0; i < one.kin.size(); ++i) {
+                    const auto &[role, other] = one.kin[i];
+                    const auto type = other == 9 ? "manga" : "anime";
+                    included.append(QJsonObject{{"type", "mediaRelationships"}, {"id", QString::number(id * 100 + i)}, {"attributes", QJsonObject{{"role", role}}},
+                                                {"relationships", QJsonObject{{"destination", QJsonObject{{"data", QJsonObject{{"type", type}, {"id", QString::number(other)}}}}}}}});
+                    if (!ids.contains(QString::number(other)))
+                        included.append(QJsonObject{{"type", type}, {"id", QString::number(other)},
+                                                    {"attributes", QJsonObject{{"subtype", other == 9 ? "manga" : all[other].subtype}, {"episodeCount", 12}, {"episodeLength", 24}}}});
+                }
+            }
+            r.body = QJsonDocument(QJsonObject{{"data", path.isEmpty() ? QJsonValue(data) : QJsonValue(data.first())}, {"included", included}}).toJson();
+            return r;
+        });
+        const auto back = qScopeGuard([] { Http::setTestHandler({}); });
+
+        // A page can tell at once that there is a family.
+        const auto first = anime::kitsu::media(101);
+        QVERIFY(first.value("relations").toObject().value("edges").toArray().isEmpty());
+        QCOMPARE(first.value("kin").toArray().size(), 2);
+        QVERIFY(watchorder::likely(first.value("kin").toArray()));
+        QVERIFY(!watchorder::likely(anime::kitsu::media(105).value("kin").toArray()));
+
+        // From any of them the same: the film joins the seasons, though it
+        // cannot be shown.
+        for (const int from : {101, 103, 104}) {
+            const auto family = anime::kitsu::family(from);
+            QList<int> ids;
+            for (const auto &place : family.order.release)
+                ids.append(place.id);
+            QCOMPARE(ids, (QList<int>{101, 104, 103}));
+            QCOMPARE(family.order.release[1].kind, QStringLiteral("SIDE_STORY"));
+            QCOMPARE(family.titles.value(103).value("id").toInt(), 103);
+            QCOMPARE(family.titles.value(103).value("title").toObject().value("romaji").toString(), QStringLiteral("Title 3"));
+        }
+        // Kept: asked again, nobody is.
+        const auto count = asked.size();
+        anime::kitsu::family(101);
+        QCOMPARE(asked.size(), count);
+        QCOMPARE(anime::kitsu::family(105).order.release.size(), 1);
+    }
+
+    // The novel a comic was made from ("the novel goes further" on Home).
+    // AniList names a source only when version 2 of a relation is asked for;
+    // else it says ADAPTATION, and the comic seemed to be made from nothing.
+    void comicsSourceNovels() {
+        int asked = 0;
+        Http::setTestHandler([&](const Request &request) -> std::optional<Response> {
+            if (request.url.host() != QLatin1String("graphql.anilist.co"))
+                return std::nullopt;
+            ++asked;
+            const bool second = request.body.contains("relationType(version: 2)");
+            Response r;
+            r.status = 200;
+            r.finalUrl = request.url;
+            r.body = QByteArray(R"({"data":{"c85934":{"relations":{"edges":[)"
+                                R"({"relationType":"ALTERNATIVE","node":{"id":20832,"format":"TV"}},)"
+                                R"({"relationType":"%1","node":{"id":85976,"format":"NOVEL","title":{"romaji":"Overlord"},"status":"RELEASING"}}]}},)"
+                                R"("c105398":{"relations":{"edges":[{"relationType":"SEQUEL","node":{"id":179445,"format":"MANGA"}},)"
+                                R"({"relationType":"ADAPTATION","node":{"id":151807,"format":"TV"}}]}}}})")
+                         .replace("%1", second ? "SOURCE" : "ADAPTATION");
+            return r;
+        });
+        const auto clear = qScopeGuard([] { Http::setTestHandler({}); });
+        const auto novels = catalogue::sourceNovels({85934, 105398});
+        QCOMPARE(novels.value(85934).value("id").toInt(), 85976);
+        QCOMPARE(catalogue::anilistEntry(novels.value(85934)).media, QStringLiteral("novel"));
+        QVERIFY(novels.contains(105398));
+        QVERIFY(novels.value(105398).isEmpty());
+        QCOMPARE(asked, 1);
+        // Kept, the one without a novel as well.
+        QCOMPARE(catalogue::sourceNovels({105398, 85934}).value(85934).value("id").toInt(), 85976);
+        QCOMPARE(asked, 1);
     }
 
     void contentLanguageOrder() {
@@ -755,6 +950,26 @@ private slots:
         QCOMPARE(rows[2].toMap().value("number").toInt(), 3);
         QCOMPARE(rows[0].toMap(), units[0].toMap());
         QCOMPARE(rows[3].toMap(), units[3].toMap());
+    }
+
+    // A source with several seasons in one list, or one that counts on from
+    // the season before: a tracker counts each title from 1.
+    void episodesOfEachTitle() {
+        QVariantList units;
+        for (int n = 1; n <= 6; ++n)
+            units.append(QVariantMap{{"key", QStringLiteral("e%1").arg(n)}, {"number", n}, {"anilistId", n <= 4 ? 10 : 20}, {"entryNumber", n <= 4 ? n : n - 4}});
+        units.append(QVariantMap{{"key", QStringLiteral("extra")}, {"number", 7}});
+        const auto titles = anime::titlesWatched(units, {QStringLiteral("e1"), QStringLiteral("e4"), QStringLiteral("e5"), QStringLiteral("extra")});
+        QCOMPARE(titles.size(), 2);
+        QCOMPARE(titles.value(10), 4);
+        QCOMPARE(titles.value(20), 1);
+        QCOMPARE(anime::titlesWatched(units, {QStringLiteral("e6")}).value(10, -1), 0);
+        // Nothing known of them: the number, unless the title ends before it.
+        QCOMPARE(anime::withinTotal(13, 12, 1), 1);
+        QCOMPARE(anime::withinTotal(24, 12, 12), 12);
+        QCOMPARE(anime::withinTotal(30, 12, 20), 12);
+        QCOMPARE(anime::withinTotal(5, 12, 3), 5);
+        QCOMPARE(anime::withinTotal(13, 0, 1), 13);
     }
 
     void fillersAreRead() {

@@ -96,6 +96,17 @@ Item {
         return "with:" + rows.slice(0, 8).map(r => r.key).join(",")
     }
 
+    // The user's default source (Settings → Sources), asked alone first.
+    property string alone: ""
+    function usual() {
+        const key = (App.settings.defaultSources || {})[novel ? "novel" : "comic"] || ""
+        return key && (novel ? Novels : Comics).sources().some(s => s.key === key && s.enabled) ? key : ""
+    }
+    function look(scope) {
+        sourcesTask = novel ? Novels.resolve(item, scope) : Comics.resolve(item, "", scope)
+        task = sourcesTask
+    }
+
     function start(entry, onlyExtensions, onItsPage) {
         item = entry
         fromPage = onItsPage === true
@@ -104,14 +115,14 @@ Item {
         query = ""
         picked = ({})
         extensionsOnly = onlyExtensions === true
+        alone = extensionsOnly ? "" : usual()
         if (extensionsOnly) {
             sourcesTask = null
             task = null
             mode = "pick"
         } else {
             mode = "sources"
-            sourcesTask = entry.media === "novel" ? Novels.resolve(entry, helperScope()) : Comics.resolve(entry, "", helperScope())
-            task = sourcesTask
+            look(alone || helperScope())
         }
         // Without extensions the answer is there at once: no sheet for it.
         if (hasExtensions || extensionsOnly || fromPage) open()
@@ -127,6 +138,7 @@ Item {
     }
 
     function pickExtension() {
+        alone = ""
         query = ""
         choosing = false
         mode = "pick"
@@ -185,6 +197,10 @@ Item {
         function onFinished(result) {
             // (Closed while it looked: not wanted any more.)
             if (!logic.shown && !soon.running) return
+            if (logic.alone) {
+                logic.alone = ""
+                return result.matches.length ? logic.show(result.matches[0]) : logic.look(logic.helperScope())
+            }
             const preferred = result.matches.filter(m => m.preferred)
             if (logic.mode === "extension" && result.matches.length === 1) logic.show(result.matches[0])
             else if (logic.mode !== "sources") return
@@ -193,7 +209,10 @@ Item {
             else if (!result.matches.length && !logic.fromPage && !logic.language) logic.details(qsTr("None of your sources has it yet."))
         }
         function onFailed(error) {
-            if (logic.mode === "sources" && !logic.fromPage && !logic.language && (logic.shown || soon.running)) logic.details(error)
+            if (logic.alone) {
+                logic.alone = ""
+                if (logic.shown || soon.running) logic.look(logic.helperScope())
+            } else if (logic.mode === "sources" && !logic.fromPage && !logic.language && (logic.shown || soon.running)) logic.details(error)
         }
     }
 
