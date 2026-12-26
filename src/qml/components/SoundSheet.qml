@@ -184,6 +184,26 @@ SheetDialog {
             }
         }
     }
+    Item {
+        width: parent ? parent.width : 0
+        height: 36
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: qsTranslate("WatchPage", "Sleep timer")
+            color: Theme.text
+            font.family: Theme.fontSans
+            font.pixelSize: Theme.textMd
+            font.weight: Font.Medium
+        }
+        Select {
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            Accessible.name: qsTranslate("WatchPage", "Sleep timer")
+            model: [0, 15, 30, 45, 60, 90].map(n => ({ value: n, label: n ? qsTranslate("WatchPage", "%1 minutes").arg(n) : qsTranslate("WatchPage", "Off") }))
+            value: MusicQueue.sleepMinutes
+            onPicked: (v) => MusicQueue.sleepAfter(v)
+        }
+    }
     Switch { label: qsTr("Less voice"); on: MusicQueue.sound.lessVoice; onToggled: (v) => App.setSetting("musicLessVoice", v) }
     Switch { label: qsTr("Skip silence"); on: MusicQueue.sound.skipSilence; onToggled: (v) => App.setSetting("musicSkipSilence", v) }
     actions: ScButton {

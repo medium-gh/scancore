@@ -64,15 +64,14 @@ Popup {
             onActiveChanged: if (active) { sx = view.dx; sy = view.dy }
             onActiveTranslationChanged: if (active) view.move(sx + activeTranslation.x, sy + activeTranslation.y)
         }
-        PinchHandler {
-            target: null
+        FingerZoom {
             onScaleChanged: (delta) => view.zoomAt(centroid.position.x, centroid.position.y, view.zoom * delta)
         }
         WheelHandler { target: null; onWheel: (e) => view.zoomAt(e.x, e.y, view.zoom * Math.pow(1.12, e.angleDelta.y / 120)) }
         TapHandler {
             exclusiveSignals: TapHandler.SingleTap | TapHandler.DoubleTap
-            onSingleTapped: view.close()
-            onDoubleTapped: (point) => view.zoomAt(point.position.x, point.position.y, view.zoom > 1.05 ? 1 : 2.5)
+            onSingleTapped: if (!App.severalFingers) view.close()
+            onDoubleTapped: (point) => { if (!App.severalFingers) view.zoomAt(point.position.x, point.position.y, view.zoom > 1.05 ? 1 : 2.5) }
         }
     }
 }

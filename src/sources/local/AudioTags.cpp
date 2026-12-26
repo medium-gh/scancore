@@ -1,14 +1,24 @@
 #include "AudioTags.h"
 
+#include <QCryptographicHash>
+#include <QDir>
 #include <QFile>
+#include <QFileInfo>
+#include <QRegularExpression>
+#include <QStandardPaths>
 #include <QStringDecoder>
+#include <QUrl>
 #include <QtEndian>
+
+#include <algorithm>
+#include <cctype>
 
 namespace sc::local {
 
 namespace {
 
 constexpr qint64 kMaxBlock = 32 * 1024 * 1024;
+constexpr qint64 kMaxText = 1024 * 1024;
 
 quint32 be32(const char *p) { return qFromBigEndian<quint32>(p); }
 quint32 le32(const char *p) { return qFromLittleEndian<quint32>(p); }
@@ -34,6 +44,35 @@ void addArtists(AudioTags &tags, const QString &value) {
 
 // ID3v2 ----------------------------------------------------------------
 
+// Marked as Latin-1, which many programs write their own letters under:
+// UTF-8, or the Cyrillic of Russian Windows (words made of nothing else).
+QString markedLatin(const QByteArray &data) {
+    const auto high = std::count_if(data.begin(), data.end(), [](char c) { return uchar(c) >= 0x80; });
+    if (!high)
+        return QString::fromLatin1(data);
+    QStringDecoder utf8(QStringDecoder::Utf8, QStringDecoder::Flag::Stateless);
+    if (const QString text = utf8(data); !utf8.hasError())
+        return text;
+    const auto cyrillic = [](uchar c) { return c >= 0xc0 || c == 0xa8 || c == 0xb8; };
+    int run = 0, longest = 0;
+    qsizetype letters = 0, theirs = 0;
+    for (const char c : data) {
+        const auto u = uchar(c);
+        run = cyrillic(u) ? run + 1 : 0;
+        longest = std::max(longest, run);
+        theirs += cyrillic(u);
+        letters += u >= 0x80 || std::isalpha(u);
+    }
+    if (longest < 3 || theirs * 2 < letters)
+        return QString::fromLatin1(data);
+    QString out;
+    for (const char c : data) {
+        const auto u = uchar(c);
+        out.append(u >= 0xc0 ? QChar(0x0410 + u - 0xc0) : u == 0xa8 ? QChar(0x0401) : u == 0xb8 ? QChar(0x0451) : u == 0xb9 ? QChar(0x2116) : QChar(u));
+    }
+    return out;
+}
+
 QString id3Text(const QByteArray &data, int encoding) {
     switch (encoding) {
     case 1: // UTF-16, its byte order from the BOM (which is dropped)
@@ -43,7 +82,7 @@ QString id3Text(const QByteArray &data, int encoding) {
     case 3:
         return QString::fromUtf8(data);
     default:
-        return QString::fromLatin1(data);
+        return markedLatin(data);
     }
 }
 
@@ -327,44 +366,13 @@ void readOgg(QIODevice &file, AudioTags &tags, bool wantArt) {
 
 // MP4 / M4A --------------------------------------------------------------
 
-struct Atom {
-    QByteArray type;
-    qsizetype body = 0;
-    qsizetype end = 0;
-};
-
-QList<Atom> atoms(const QByteArray &data, qsizetype from, qsizetype to) {
-    QList<Atom> out;
-    while (from + 8 <= to) {
-        qint64 size = be32(data.constData() + from);
-        qsizetype header = 8;
-        if (size == 1 && from + 16 <= to) {
-            size = qFromBigEndian<qint64>(data.constData() + from + 8);
-            header = 16;
-        } else if (size == 0) {
-            size = to - from;
-        }
-        if (size < header || from + size > to)
-            break;
-        out.append({data.mid(from + 4, 4), from + header, qsizetype(from + size)});
-        from += size;
-    }
-    return out;
-}
-
-const Atom *child(const QList<Atom> &list, const char *type) {
-    for (const auto &a : list)
-        if (a.type == type)
-            return &a;
-    return nullptr;
-}
-
-void readMp4(QIODevice &file, AudioTags &tags, bool wantArt) {
-    // The top level, read header by header: moov may sit after the audio.
-    qint64 at = 0;
-    QByteArray moov;
-    while (at + 8 <= file.size()) {
-        const auto header = readAt(file, at, 16);
+// The atoms between `from` and `to`, header by header: what they hold is
+// read only where it is wanted. (The moov of a long book is tens of MB, near
+// all of it tables of where its samples lie.) `with` returns false to stop.
+template <typename With>
+void eachAtom(QIODevice &file, qint64 from, qint64 to, With with) {
+    for (int count = 0; count < 4096 && from + 8 <= to; ++count) {
+        const auto header = readAt(file, from, qMin<qint64>(16, to - from));
         if (header.size() < 8)
             return;
         qint64 size = be32(header.constData());
@@ -373,60 +381,82 @@ void readMp4(QIODevice &file, AudioTags &tags, bool wantArt) {
             size = qFromBigEndian<qint64>(header.constData() + 8);
             headerLength = 16;
         } else if (size == 0) {
-            size = file.size() - at;
+            size = to - from;
         }
         if (size < headerLength)
             return;
-        if (header.mid(4, 4) == "moov") {
-            moov = readAt(file, at + headerLength, size - headerLength);
-            break;
-        }
-        at += size;
+        // One cut short ends where the file does.
+        const qint64 end = size > to - from ? to : from + size;
+        if (!with(header.mid(4, 4), from + headerLength, end))
+            return;
+        from = end;
     }
-    if (moov.isEmpty())
+}
+
+void readMp4Item(QIODevice &file, const QByteArray &type, qint64 from, qint64 to, AudioTags &tags, bool wantArt) {
+    static const QList<QByteArray> texts{"\xa9nam", "\xa9" "ART", "\xa9" "alb", "aART", "\xa9lyr", "trkn", "disk"};
+    const bool art = type == "covr";
+    if (art ? !wantArt || !tags.art.isEmpty() : !texts.contains(type))
         return;
-    const auto top = atoms(moov, 0, moov.size());
-    if (const auto *mvhd = child(top, "mvhd")) {
-        const auto *p = moov.constData() + mvhd->body;
-        const bool v1 = mvhd->end - mvhd->body >= 32 && p[0] == 1;
-        const quint32 scale = be32(p + (v1 ? 20 : 12));
-        const double length = v1 ? double(qFromBigEndian<quint64>(p + 24)) : double(be32(p + 16));
-        if (scale > 0)
-            tags.duration = length / scale;
-    }
-    const auto *udta = child(top, "udta");
-    if (!udta)
-        return;
-    // Each list is kept while a pointer into it is in use.
-    const auto inUdta = atoms(moov, udta->body, udta->end);
-    const auto *meta = child(inUdta, "meta");
-    if (!meta)
-        return;
-    // A full box (version and flags first), except in some QuickTime files.
-    qsizetype metaBody = meta->body;
-    if (metaBody + 8 <= meta->end && moov.mid(metaBody + 4, 4) != "hdlr")
-        metaBody += 4;
-    const auto inMeta = atoms(moov, metaBody, meta->end);
-    const auto *ilst = child(inMeta, "ilst");
-    if (!ilst)
-        return;
-    for (const auto &item : atoms(moov, ilst->body, ilst->end)) {
-        const auto inItem = atoms(moov, item.body, item.end);
-        const auto *data = child(inItem, "data");
-        if (!data || data->end - data->body < 8)
-            continue;
-        const auto value = moov.mid(data->body + 8, data->end - data->body - 8);
+    eachAtom(file, from, to, [&](const QByteArray &name, qint64 body, qint64 end) {
+        if (name != "data")
+            return true;
+        // Its kind and language come first.
+        const qint64 length = end - body - 8;
+        const auto value = art || length <= kMaxText ? readAt(file, body + 8, length) : QByteArray();
         const auto text = [&] { return QString::fromUtf8(value).trimmed(); };
-        const auto &t = item.type;
-        if (t == "\xa9nam") tags.title = text();
-        else if (t == "\xa9" "ART") addArtists(tags, text());
-        else if (t == "\xa9" "alb") tags.album = text();
-        else if (t == "aART") tags.albumArtist = text();
-        else if (t == "\xa9lyr") tags.lyrics = text();
-        else if (t == "trkn" && value.size() >= 4) tags.track = qFromBigEndian<quint16>(value.constData() + 2);
-        else if (t == "disk" && value.size() >= 4) tags.disc = qFromBigEndian<quint16>(value.constData() + 2);
-        else if (t == "covr" && wantArt && tags.art.isEmpty()) tags.art = value;
-    }
+        if (art) tags.art = value;
+        else if (type == "\xa9nam") tags.title = text();
+        else if (type == "\xa9" "ART") addArtists(tags, text());
+        else if (type == "\xa9" "alb") tags.album = text();
+        else if (type == "aART") tags.albumArtist = text();
+        else if (type == "\xa9lyr") tags.lyrics = text();
+        else if (type == "trkn" && value.size() >= 4) tags.track = qFromBigEndian<quint16>(value.constData() + 2);
+        else if (type == "disk" && value.size() >= 4) tags.disc = qFromBigEndian<quint16>(value.constData() + 2);
+        return false;
+    });
+}
+
+void readMp4(QIODevice &file, AudioTags &tags, bool wantArt) {
+    // moov may sit after the audio.
+    eachAtom(file, 0, file.size(), [&](const QByteArray &top, qint64 moov, qint64 moovEnd) {
+        if (top != "moov")
+            return true;
+        eachAtom(file, moov, moovEnd, [&](const QByteArray &type, qint64 body, qint64 end) {
+            if (type == "mvhd") {
+                const auto head = readAt(file, body, qMin<qint64>(32, end - body));
+                const bool v1 = head.size() >= 32 && head[0] == 1;
+                if (head.size() < 20)
+                    return true;
+                const auto *p = head.constData();
+                const quint32 scale = be32(p + (v1 ? 20 : 12));
+                const double length = v1 ? double(qFromBigEndian<quint64>(p + 24)) : double(be32(p + 16));
+                if (scale > 0)
+                    tags.duration = length / scale;
+            } else if (type == "udta") {
+                eachAtom(file, body, end, [&](const QByteArray &inUdta, qint64 meta, qint64 metaEnd) {
+                    if (inUdta != "meta")
+                        return true;
+                    // A full box (version and flags first), except in some
+                    // QuickTime files.
+                    if (readAt(file, meta + 4, 4) != "hdlr")
+                        meta += 4;
+                    eachAtom(file, meta, metaEnd, [&](const QByteArray &inMeta, qint64 list, qint64 listEnd) {
+                        if (inMeta != "ilst")
+                            return true;
+                        eachAtom(file, list, listEnd, [&](const QByteArray &item, qint64 from, qint64 to) {
+                            readMp4Item(file, item, from, to, tags, wantArt);
+                            return true;
+                        });
+                        return false;
+                    });
+                    return false;
+                });
+            }
+            return true;
+        });
+        return false;
+    });
 }
 
 } // namespace
@@ -441,6 +471,8 @@ bool isAudio(const QString &name) {
     return false;
 }
 
+bool isBookFile(const QString &name) { return name.endsWith(QLatin1String(".m4b"), Qt::CaseInsensitive); }
+
 AudioTags readAudioTags(QIODevice &file, const QString &name, bool wantArt) {
     AudioTags tags;
     const auto lower = name.toLower();
@@ -453,7 +485,7 @@ AudioTags readAudioTags(QIODevice &file, const QString &name, bool wantArt) {
         readFlac(file, readId3(file, tags, wantArt), tags, wantArt);
     } else if (lower.endsWith(QLatin1String(".ogg")) || lower.endsWith(QLatin1String(".oga")) || lower.endsWith(QLatin1String(".opus"))) {
         readOgg(file, tags, wantArt);
-    } else if (lower.endsWith(QLatin1String(".m4a")) || lower.endsWith(QLatin1String(".mp4"))) {
+    } else if (lower.endsWith(QLatin1String(".m4a")) || lower.endsWith(QLatin1String(".mp4")) || lower.endsWith(QLatin1String(".m4b"))) {
         readMp4(file, tags, wantArt);
     } else if (lower.endsWith(QLatin1String(".aac"))) {
         readId3(file, tags, wantArt);
@@ -466,6 +498,28 @@ AudioTags readAudioTags(const QString &path, const QString &name, bool wantArt) 
     if (!file.open(QIODevice::ReadOnly))
         return {};
     return readAudioTags(file, name, wantArt);
+}
+
+QString saveArt(const QString &path, const QString &stamp, const QByteArray &art) {
+    if (art.size() < 64)
+        return {};
+    const auto dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/music-art");
+    QDir().mkpath(dir);
+    const auto name = QString::fromLatin1(QCryptographicHash::hash((path + stamp).toUtf8(), QCryptographicHash::Sha1).toHex().left(20));
+    const auto file = dir + QLatin1Char('/') + name + (art.startsWith("\x89PNG") ? QStringLiteral(".png") : QStringLiteral(".jpg"));
+    if (!QFileInfo::exists(file)) {
+        QFile out(file);
+        if (!out.open(QIODevice::WriteOnly))
+            return {};
+        out.write(art);
+    }
+    return QUrl::fromLocalFile(file).toString();
+}
+
+bool isFolderArt(const QString &name) {
+    static const QRegularExpression re(QStringLiteral("^(cover|folder|front|album|albumart[^.]*)\\.(jpe?g|png|webp)$"),
+                                       QRegularExpression::CaseInsensitiveOption);
+    return re.match(name).hasMatch();
 }
 
 } // namespace sc::local

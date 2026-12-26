@@ -62,7 +62,7 @@ Column {
             onActiveChanged: if (active) { sx = crop.dx; sy = crop.dy }
             onActiveTranslationChanged: crop.move(sx + activeTranslation.x, sy + activeTranslation.y)
         }
-        PinchHandler { target: null; onScaleChanged: delta => crop.scaleBy(delta) }
+        FingerZoom { onScaleChanged: delta => crop.scaleBy(delta) }
         WheelHandler { target: null; onWheel: e => crop.scaleBy(Math.pow(1.12, e.angleDelta.y / 120)) }
     }
     Slider {

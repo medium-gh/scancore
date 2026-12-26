@@ -141,6 +141,7 @@ void showSystemControls(void *&state, const NowPlaying &now, bool trackChanged, 
             timeline.EndTime(span(now.duration));
             timeline.MaxSeekTime(span(now.seekable ? now.duration : 0));
             timeline.Position(span(now.position));
+            controls.PlaybackRate(now.speed);
             controls.UpdateTimelineProperties(timeline);
         }
     } catch (const winrt::hresult_error &) {

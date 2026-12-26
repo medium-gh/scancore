@@ -16,16 +16,18 @@ import android.media.VolumeProvider;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.view.KeyEvent;
 
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
-// Music, and reading a novel aloud, with the screen off (src/app/AudioPlayer
-// and ReadAloud through src/app/MediaControls.cpp): a media-playback
+// Music, an audiobook, and reading a novel aloud, with the screen off
+// (src/app/AudioPlayer, Audiobooks and ReadAloud through src/app/MediaControls.cpp): a media-playback
 // foreground service keeps SCANCORE's process running, and its media session
 // puts the song (title, artists, cover, time and a seek bar) or the chapter
 // on the lock screen, in the media controls (Samsung's Now Bar, Android 13's
@@ -33,15 +35,20 @@ import java.net.URL;
 // to the app as words ("play", "pause", "toggle", "next", "previous",
 // "stop", "seek:<seconds>"). While a speaker or TV plays it (Cast), the
 // phone's volume buttons are that device's: "volume:up", "volume:down",
-// "volume:<0-100>".
+// "volume:<0-100>". For an audiobook "next" and "previous" are 20 seconds on
+// and back, and its buttons show that.
 public final class ReadAloudService extends Service {
     private static final String CHANNEL = "read-aloud";
     private static final String MUSIC_CHANNEL = "music";
+    private static final String BOOK_CHANNEL = "audiobook";
     private static final int ID = 4712;
     private static final String COMMAND = "com.mediumdev.scancore.READ_ALOUD";
 
     // What the notification shows; kept for a service that (re)starts.
-    private static boolean playing, music, seekable;
+    private static boolean playing, seekable;
+    private static float speed = 1;
+    // "music", "audiobook", "readAloud" or "video".
+    private static String kind = "readAloud";
     private static String title = "", artist = "", album = "", cover = "", channelName = "Reading aloud";
     private static long duration, position;
     // The cover, loaded off the main thread, for the URL it came from.
@@ -90,7 +97,7 @@ public final class ReadAloudService extends Service {
     // From the app: show (start or update) or hide the controls.
     public static synchronized void show(Context context, boolean active, boolean isPlaying, String trackTitle, String trackArtist,
                                          String trackAlbum, String coverUrl, String channelLabel, long durationMs,
-                                         long positionMs, boolean canSeek, boolean isMusic) {
+                                         long positionMs, boolean canSeek, float rate, String what) {
         playing = isPlaying;
         title = trackTitle == null ? "" : trackTitle;
         artist = trackArtist == null ? "" : trackArtist;
@@ -98,7 +105,8 @@ public final class ReadAloudService extends Service {
         duration = Math.max(0, durationMs);
         position = Math.max(0, positionMs);
         seekable = canSeek;
-        music = isMusic;
+        speed = rate > 0 ? rate : 1;
+        kind = what == null ? "" : what;
         if (channelLabel != null && !channelLabel.isEmpty()) channelName = channelLabel;
         String wanted = coverUrl == null ? "" : coverUrl;
         if (!wanted.equals(cover)) {
@@ -141,6 +149,21 @@ public final class ReadAloudService extends Service {
             @Override public void onSkipToPrevious() { nativeCommand("previous"); }
             @Override public void onStop() { nativeCommand("stop"); }
             @Override public void onSeekTo(long ms) { nativeCommand("seek:" + (ms / 1000.0)); }
+            // An audiobook's two buttons, and a car's or a watch's for the same.
+            @Override public void onCustomAction(String action, Bundle extras) { nativeCommand(action); }
+            @Override public void onFastForward() { nativeCommand("next"); }
+            @Override public void onRewind() { nativeCommand("previous"); }
+            // Headphones' next and previous: the system drops them where the
+            // session has no next track, as an audiobook's.
+            @Override public boolean onMediaButtonEvent(Intent intent) {
+                KeyEvent key = book() ? (KeyEvent) intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT) : null;
+                if (key != null && (key.getKeyCode() == KeyEvent.KEYCODE_MEDIA_NEXT || key.getKeyCode() == KeyEvent.KEYCODE_MEDIA_PREVIOUS)) {
+                    if (key.getAction() == KeyEvent.ACTION_DOWN && key.getRepeatCount() == 0)
+                        nativeCommand(key.getKeyCode() == KeyEvent.KEYCODE_MEDIA_NEXT ? "next" : "previous");
+                    return true;
+                }
+                return super.onMediaButtonEvent(intent);
+            }
         });
         session.setActive(true);
         synchronized (ReadAloudService.class) {
@@ -250,6 +273,8 @@ public final class ReadAloudService extends Service {
         }
     }
 
+    private static synchronized boolean book() { return kind.equals("audiobook"); }
+
     private void updateSession() {
         MediaMetadata.Builder metadata = new MediaMetadata.Builder()
             .putString(MediaMetadata.METADATA_KEY_TITLE, title)
@@ -259,14 +284,19 @@ public final class ReadAloudService extends Service {
         if (art != null && artUrl.equals(cover)) metadata.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, art);
         session.setMetadata(metadata.build());
         long actions = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
-            | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS | PlaybackState.ACTION_STOP;
+            | PlaybackState.ACTION_STOP
+            | (book() ? PlaybackState.ACTION_FAST_FORWARD | PlaybackState.ACTION_REWIND
+                      : PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS);
         if (seekable) actions |= PlaybackState.ACTION_SEEK_TO;
         // With the position and speed the system moves the time on itself.
-        session.setPlaybackState(new PlaybackState.Builder()
+        PlaybackState.Builder state = new PlaybackState.Builder()
             .setActions(actions)
             .setState(playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED,
-                      duration > 0 ? position : PlaybackState.PLAYBACK_POSITION_UNKNOWN, playing ? 1f : 0f)
-            .build());
+                      duration > 0 ? position : PlaybackState.PLAYBACK_POSITION_UNKNOWN, playing ? speed : 0f);
+        // (Android 13 and later draw the player's buttons from these.)
+        if (book()) state.addCustomAction("previous", "Back 20 seconds", R.drawable.ic_back_20)
+            .addCustomAction("next", "Forward 20 seconds", R.drawable.ic_forward_20);
+        session.setPlaybackState(state.build());
     }
 
     private PendingIntent command(String word, int code) {
@@ -276,8 +306,8 @@ public final class ReadAloudService extends Service {
 
     private Notification build() {
         NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-        // Music and reading aloud each have their channel, named for it.
-        String channelId = music ? MUSIC_CHANNEL : CHANNEL;
+        // Music, audiobooks and reading aloud each have their channel, named for it.
+        String channelId = kind.equals("music") ? MUSIC_CHANNEL : book() ? BOOK_CHANNEL : CHANNEL;
         if (Build.VERSION.SDK_INT >= 26 && manager != null && manager.getNotificationChannel(channelId) == null) {
             NotificationChannel channel = new NotificationChannel(channelId, channelName, NotificationManager.IMPORTANCE_LOW);
             channel.setShowBadge(false);
@@ -293,11 +323,11 @@ public final class ReadAloudService extends Service {
             .setOngoing(playing)
             .setShowWhen(false)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_previous, "Back", command("previous", 1)).build())
+            .addAction(new Notification.Action.Builder(book() ? R.drawable.ic_back_20 : android.R.drawable.ic_media_previous, "Back", command("previous", 1)).build())
             .addAction(playing
                 ? new Notification.Action.Builder(android.R.drawable.ic_media_pause, "Pause", command("pause", 2)).build()
                 : new Notification.Action.Builder(android.R.drawable.ic_media_play, "Play", command("play", 3)).build())
-            .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_next, "Next", command("next", 4)).build())
+            .addAction(new Notification.Action.Builder(book() ? R.drawable.ic_forward_20 : android.R.drawable.ic_media_next, book() ? "Forward" : "Next", command("next", 4)).build())
             .addAction(new Notification.Action.Builder(android.R.drawable.ic_menu_close_clear_cancel, "Stop", command("stop", 5)).build())
             .setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0, 1, 2));
         if (tap != null) b.setContentIntent(tap);

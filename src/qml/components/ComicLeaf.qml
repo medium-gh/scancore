@@ -20,6 +20,9 @@ Item {
     readonly property bool front: pager.front === leaf
     readonly property var shown: page < 0 ? [] : pager.views[pager.viewOf(page)] || [page]
     readonly property bool split: comic.splitWide && !pager.twoUp && shown.length === 1 && pager.isWide(shown[0])
+    // Its panels are looked for: to be led through them, or for a double tap
+    // to zoom to one.
+    readonly property string panelOrder: comic.guided || (comic.mode === "paged" && comic.doubleTapZoom) ? comic.direction : ""
     readonly property string half: split ? ((part === 0) !== pager.rtl ? "left" : "right") : ""
     // Its pictures are here, or will not come.
     readonly property bool ready: page >= 0 && done(pageImage) && (!pages.two || done(secondImage))
@@ -63,7 +66,7 @@ Item {
                 // Decoded for the width it is fitted to, again sharper for a
                 // zoom.
                 fitIn: Qt.size(pages.slot, pages.height)
-                zoom: zoomLayer.scale
+                zoom: Math.max(zoomLayer.scale, leaf.front ? leaf.comic.bubbleZoom : 1)
                 readonly property real ratio: sourceWidth > 0 ? sourceHeight / sourceWidth : 1.45
                 width: Math.min(pages.slot, pages.height / ratio)
                 height: width * ratio
@@ -75,7 +78,7 @@ Item {
                 filter: leaf.comic.imageFilter
                 sharpen: leaf.comic.sharpen
                 half: leaf.half
-                panelOrder: leaf.comic.guided ? leaf.comic.direction : ""
+                panelOrder: leaf.panelOrder
                 maxDecodeWidth: 2400
                 // A half is half the page's width.
                 onLoaded: leaf.pager.noteShape(leaf.shown[0], half ? sourceWidth * 2 : sourceWidth, sourceHeight)
@@ -87,7 +90,7 @@ Item {
             PanelImage {
                 id: secondImage
                 fitIn: Qt.size(pages.slot, pages.height)
-                zoom: zoomLayer.scale
+                zoom: Math.max(zoomLayer.scale, leaf.front ? leaf.comic.bubbleZoom : 1)
                 readonly property real ratio: sourceWidth > 0 ? sourceHeight / sourceWidth : 1.45
                 visible: pages.two
                 width: Math.min(pages.slot, pages.height / ratio)
@@ -95,6 +98,7 @@ Item {
                 x: leaf.pager.rtl ? pages.width / 2 - width : pages.width / 2
                 y: (pages.height - height) / 2
                 source: pages.two ? leaf.url(1) : ""
+                panelOrder: leaf.panelOrder
                 referer: leaf.comic.referer
                 cropBorders: leaf.comic.crop
                 filter: leaf.comic.imageFilter

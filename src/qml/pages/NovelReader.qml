@@ -133,6 +133,16 @@ Rectangle {
     // Text offsets belong to a particular chapter and paragraph. Check the
     // original words as well, so edits and translations cannot move a mark.
     property var marks: series.id ? Library.seriesSettings(series.id).highlights || [] : []
+    // The words last found (BookFind), marked for a while.
+    property var found: null
+    Timer { id: foundRest; interval: 12000; onTriggered: reader.found = null }
+    function showFound(place) {
+        found = { key: (chapters[place.chapter] || {}).key || "", block: place.block, start: place.start, end: place.end, quote: place.quote, found: true }
+        foundRest.restart()
+        if (speaking) stopSpeaking()
+        if (place.chapter === index) goToBlock(place.block)
+        else { startAt = { block: place.block }; load(place.chapter) }
+    }
     property var selection: null
     function clearSelection() {
         const old = selection
@@ -152,7 +162,11 @@ Rectangle {
         Library.setSeriesSetting(series.id, "highlights", kept.length ? kept : null)
         marks = kept
     }
-    onIndexChanged: clearSelection()
+    onIndexChanged: {
+        clearSelection()
+        pager.forget()
+    }
+    onFontSizeChanged: pager.forget()
 
     component Passage: TextEdit {
         id: passage
@@ -192,9 +206,10 @@ Rectangle {
         }
         readonly property var highlights: {
             App.dependOn(text)
-            return reader.marks.filter(m => matches(m))
+            const own = reader.marks.filter(m => matches(m))
+            return reader.found && matches(reader.found) ? own.concat([reader.found]) : own
         }
-        readonly property bool overlaps: highlights.some(m => m.start + indentSize < selectionEnd && m.end + indentSize > selectionStart)
+        readonly property bool overlaps: highlights.some(m => !m.found && m.start + indentSize < selectionEnd && m.end + indentSize > selectionStart)
         onSelectedTextChanged: {
             if (selectedText) {
                 if (reader.selection !== passage) reader.clearSelection()
@@ -226,7 +241,7 @@ Rectangle {
                         const b = passage.positionToRectangle(i + 1)
                         const x = a.y === b.y ? b.x : a.x
                         if (!line || line.y !== a.y) {
-                            line = { left:a.x, right:a.x, y:a.y, height:a.height }
+                            line = { left:a.x, right:a.x, y:a.y, height:a.height, found:m.found === true }
                             lines.push(line)
                         }
                         line.left = Math.min(line.left, a.x, x)
@@ -242,8 +257,8 @@ Rectangle {
                 y: modelData.y
                 height: modelData.height
                 width: modelData.right - modelData.left
-                color: Theme.isDark(reader.look.bg) ? "#806944" : "#ffe291"
-                opacity: 0.75
+                color: modelData.found ? reader.sentenceColor : Theme.isDark(reader.look.bg) ? "#806944" : "#ffe291"
+                opacity: modelData.found ? 0.45 : 0.75
                 radius: 2
             }
         }
@@ -390,9 +405,27 @@ Rectangle {
     function newPreset(name) {
         const prefs = {}
         for (const key of ["novelTheme", "novelFont", "novelWeight", "novelSize", "novelLineHeight", "novelParagraphSpacing", "novelWidth", "novelMargin",
-                           "novelLandscape", "novelJustify", "novelIndent", "novelContinuous", "novelDim", "novelAutoScrollSpeed"])
+                           "novelLandscape", "novelJustify", "novelIndent", "novelContinuous", "novelTapPages", "novelDim", "novelAutoScrollSpeed"])
             if (opt(key) !== undefined) prefs[key] = opt(key)
         preset.add(name, prefs)
+    }
+    // A page at a time: by the sides of the screen (always on e-ink, which
+    // should not scroll), by swiping sideways and by the volume keys.
+    readonly property bool tapPages: opt("novelTapPages") === true
+    readonly property bool volumeKeys: App.platform === "android" && !App.tv && opt("novelVolumeKeys") === true && !ReadAloud.playing
+    onVolumeKeysChanged: App.setVolumeKeys(volumeKeys)
+    Connections {
+        target: App
+        enabled: reader.volumeKeys
+        function onVolumeKey(down) { reader.turnPage(down ? 1 : -1) }
+    }
+    function turnPage(step) {
+        barsShown = false
+        if (pager.turn(step, !Theme.eink)) return
+        if (step > 0 && hasNext) load(index + 1)
+        else if (step < 0 && runsBack) flick.scrollTo(flick.originY - 96, !Theme.eink)
+        else if (step < 0 && hasPrev) load(index - 1)
+        else barsShown = true
     }
     readonly property var look: Theme.readingLook(opt("novelTheme"))
     readonly property int fontSize: opt("novelSize") || 19
@@ -447,7 +480,7 @@ Rectangle {
         width: Math.min(460, reader.width - 32)
         height: Math.min(reader.height * 0.7, noteText.implicitHeight + 86)
         padding: 16
-        background: Rectangle { color: Theme.surface; radius: Theme.radiusLg; border.color: Theme.border }
+        background: SurfacePanel { radius: Theme.radiusLg; border.width: 1; border.color: Theme.border }
         contentItem: Column {
             spacing: 8
             Flickable {
@@ -526,6 +559,7 @@ Rectangle {
         App.tidySoon()
         if (turned) App.setOrientation("")
         App.setSystemBars(true)
+        App.setVolumeKeys(false)
         App.keepAwake("reader", false)
         // Reading aloud goes on without the reader (the mini player has it).
         Activity.setMedia("")
@@ -739,8 +773,8 @@ Rectangle {
         else if (event.key === Qt.Key_Escape) exit()
         else if (Keymap.matches("reader.down", event, keyProfile)) flick.scrollTo(flick.target + 90)
         else if (Keymap.matches("reader.up", event, keyProfile)) flick.scrollTo(flick.target - 90)
-        else if (Keymap.matches("reader.pageDown", event, keyProfile)) flick.scrollTo(flick.contentY + flick.height * 0.85)
-        else if (Keymap.matches("reader.pageUp", event, keyProfile)) flick.scrollTo(flick.contentY - flick.height * 0.85)
+        else if (Keymap.matches("reader.pageDown", event, keyProfile)) tapPages ? turnPage(1) : pager.turn(1)
+        else if (Keymap.matches("reader.pageUp", event, keyProfile)) tapPages ? turnPage(-1) : pager.turn(-1)
         else if (event.key === Qt.Key_Right) { if (hasNext) load(index + 1) }
         else if (event.key === Qt.Key_Left) { if (hasPrev) load(index - 1) }
         else return
@@ -751,6 +785,7 @@ Rectangle {
     Shortcut { sequences: Keymap.sequences("reader.first", reader.keyProfile); enabled: reader.keysHere; onActivated: flick.contentY = flick.originY }
     Shortcut { sequences: Keymap.sequences("reader.last", reader.keyProfile); enabled: reader.keysHere; onActivated: flick.positionViewAtEnd() }
     Shortcut { sequences: Keymap.sequences("reader.fullscreen", reader.keyProfile); enabled: reader.keysHere; onActivated: reader.toggleFullScreen() }
+    Shortcut { sequences: [StandardKey.Find]; enabled: reader.keysHere; onActivated: { reader.barsShown = true; bookFind.open() } }
     Shortcut { sequences: Keymap.sequences("reader.wider", reader.keyProfile); enabled: reader.keysHere; onActivated: reader.setOpt("novelSize", Math.min(34, reader.fontSize + 1)) }
     Shortcut { sequences: Keymap.sequences("reader.narrower", reader.keyProfile); enabled: reader.keysHere; onActivated: reader.setOpt("novelSize", Math.max(13, reader.fontSize - 1)) }
 
@@ -844,12 +879,24 @@ Rectangle {
                 const on = words ? flick.mapToItem(words, at) : null
                 const link = words ? words.linkAt(on.x, on.y) : ""
                 if (link) return reader.openNote(link)
-                const x = at.x
-                const picture = !Theme.eink || (x > flick.width / 3 && x < flick.width * 2 / 3) ? flick.pictureAt(at) : null
+                const side = !Theme.eink && !reader.tapPages ? 0 : at.x < flick.width / 3 ? -1 : at.x > flick.width * 2 / 3 ? 1 : 0
+                const picture = side ? null : flick.pictureAt(at)
                 if (picture) return pictureView.get().show(picture.source)
-                if (Theme.eink && x < flick.width / 3) flick.scrollTo(flick.contentY - flick.height * 0.92, false)
-                else if (Theme.eink && x > flick.width * 2 / 3) flick.scrollTo(flick.contentY + flick.height * 0.92, false)
+                if (side) reader.turnPage(side)
                 else reader.barsShown = !reader.barsShown
+            }
+        }
+        DragHandler {
+            enabled: reader.tapPages && !reader.selection
+            acceptedDevices: PointerDevice.TouchScreen
+            target: null
+            yAxis.enabled: false
+            // (Its distance reads 0 once the finger is up.)
+            property real went: 0
+            onActiveTranslationChanged: if (active) went = activeTranslation.x
+            onActiveChanged: {
+                if (active) went = 0
+                else if (Math.abs(went) > 48) reader.turnPage(went < 0 ? 1 : -1)
             }
         }
 
@@ -857,7 +904,8 @@ Rectangle {
             if (reader.runningOn) return
             if (contentY < originY && reader.runsBack) Qt.callLater(reader.runBack)
             const delta = contentY - reader.lastY
-            if (Math.abs(delta) > 6) {
+            if (pager.turning) reader.lastY = contentY
+            else if (Math.abs(delta) > 6) {
                 reader.barsShown = seekArea.pressed || delta < 0 || contentY - originY < 60
                 reader.lastY = contentY
             }
@@ -1079,6 +1127,19 @@ Rectangle {
         }
     }
 
+    LinePages {
+        id: pager
+        anchors.fill: flick
+        list: flick
+        wheel: wheel
+        above: reader.insetTop + 14
+        below: reader.insetBottom + 10
+        covers: (Theme.eink || reader.tapPages) && !reader.barsShown
+        paper: reader.look.bg
+        laidFor: [reader.columnWidth, reader.fontSize, reader.lineHeight, reader.paragraphSpacing,
+                  reader.fontFamily, reader.fontWeight, reader.indent, reader.justified].join(" ")
+    }
+
     Column {
         anchors.horizontalCenter: parent.horizontalCenter
         y: 260
@@ -1248,7 +1309,7 @@ Rectangle {
     Loader {
         id: glassPage
         anchors.fill: parent
-        active: Theme.glass && reader.barsShown
+        active: Theme.glass && (reader.barsShown || GlassScene.frostUsers > 0)
         visible: false
         sourceComponent: Item {
             layer.enabled: true
@@ -1360,6 +1421,7 @@ Rectangle {
             IconButton { visible: !reader.touchBars; diameter: novelActions.button; iconName: "chevron-left"; iconColor: reader.look.text; enabled: reader.hasPrev; tip: qsTr("Previous chapter") + reader.keyHint("reader.prev"); onClicked: reader.load(reader.index - 1) }
             IconButton { visible: !reader.touchBars; diameter: novelActions.button; iconName: "chevron-right"; iconColor: reader.look.text; enabled: reader.hasNext; tip: qsTr("Next chapter") + reader.keyHint("reader.next"); onClicked: reader.load(reader.index + 1) }
             IconButton { visible: !reader.touchBars; diameter: novelActions.button; iconName: "list"; iconColor: reader.look.text; tip: qsTr("Chapters"); onClicked: chapterPopup.open() }
+            IconButton { visible: !reader.touchBars; diameter: novelActions.button; iconName: "search"; iconColor: reader.look.text; tip: qsTranslate("BookFind", "Find in this book"); togglesPopup: bookFind; onClicked: if (!popupWasUp) bookFind.open() }
             // Computers: on in a window of its own (where it left off).
             IconButton {
                 diameter: novelActions.button
@@ -1478,7 +1540,7 @@ Rectangle {
                 togglesPopup: moreMenu
                 onClicked: {
                     if (popupWasUp) return
-                    const list = []
+                    const list = [{ text: qsTranslate("BookFind", "Find in this book"), icon: "search", run: () => bookFind.open() }]
                     if (Translator.textReady && translateButton.enabled)
                         list.push({ text: translateButton.tip, icon: "languages", run: () => translateButton.clicked() })
                     if (talkButton.offered) list.push({ text: qsTr("Comments"), icon: "message-circle", run: () => comments.open() })
@@ -1515,7 +1577,7 @@ Rectangle {
         height: Math.min(parent.height - 120, 600)
         padding: 6
         onOpened: chapterList.positionViewAtIndex(reader.index, ListView.Center)
-        background: Rectangle { radius: Theme.radiusLg; color: Theme.surface; border.width: 1; border.color: Theme.borderStrong }
+        background: SurfacePanel { radius: Theme.radiusLg; origin: Qt.point(width, 0); border.width: 1; border.color: Theme.borderStrong }
         contentItem: ListView {
             id: chapterList
             header: Column {
@@ -1562,6 +1624,18 @@ Rectangle {
                 }
             }
         }
+    }
+
+    BookFind {
+        id: bookFind
+        seriesId: reader.series.id || ""
+        chapters: reader.chapters
+        at: reader.index
+        x: parent.width - width - 16
+        y: 70 + (topBar.twoRows ? 46 : 0) + reader.insetTop
+        width: Math.min(360, parent.width - 32)
+        most: Math.min(600, (App.keyboardVisible && App.keyboardRect.height > 0 ? App.keyboardRect.y / Screen.devicePixelRatio : parent.height - reader.insetBottom) - y - 12)
+        onPicked: (place) => reader.showFound(place)
     }
 
     Popup {
@@ -1706,6 +1780,8 @@ Rectangle {
         OptionSwitch { text: qsTr("Justify text"); checked: opts.reader.opt("novelJustify") === true; onToggled: (c) => opts.reader.setOpt("novelJustify", c) }
         OptionSwitch { text: qsTr("Indent paragraphs"); checked: opts.reader.indent; onToggled: (c) => opts.reader.setOpt("novelIndent", c) }
         OptionSwitch { text: qsTr("Run on into the next chapter"); checked: opts.reader.opt("novelContinuous") !== false; onToggled: (c) => opts.reader.setOpt("novelContinuous", c) }
+        OptionSwitch { visible: App.mobile && !Theme.eink; text: qsTr("Tap the sides to turn pages"); checked: opts.reader.tapPages; onToggled: (c) => opts.reader.setOpt("novelTapPages", c) }
+        OptionSwitch { visible: App.platform === "android"; text: qsTranslate("ComicReader", "Volume keys turn pages"); checked: opts.reader.opt("novelVolumeKeys") === true; onToggled: (c) => opts.reader.setOpt("novelVolumeKeys", c) }
         OptionLabel { text: qsTr("Dim the page · %1%").arg(Math.round((Number(opts.reader.opt("novelDim")) || 0) * 100)) }
         ScSlider { width: parent.width; from: 0; to: 0.8; stepSize: 0.05; value: Number(opts.reader.opt("novelDim")) || 0; onMoved: opts.reader.setOpt("novelDim", Math.round(value * 100) / 100) }
         OptionLabel { text: qsTr("Auto-scroll speed · %1").arg(Number(opts.reader.opt("novelAutoScrollSpeed")) || 40) }

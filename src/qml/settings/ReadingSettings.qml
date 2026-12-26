@@ -201,6 +201,11 @@ SettingsPane {
             Toggle { checked: App.settings.readerDoubleTapZoom !== false; onToggled: App.setSetting("readerDoubleTapZoom", checked) }
         }
         SettingRow {
+            iconName: "message-circle"
+            title: qsTr("Lift speech bubbles")
+            Toggle { checked: App.settings.readerBubbles !== false; onToggled: App.setSetting("readerBubbles", checked) }
+        }
+        SettingRow {
             iconName: "zoom-out"
             title: qsTr("Zoom out in the vertical strip")
             Toggle { checked: App.settings.readerZoomOut !== false; onToggled: App.setSetting("readerZoomOut", checked) }
@@ -552,6 +557,16 @@ SettingsPane {
         SettingRow {
             title: qsTr("Run on into the next chapter")
             Toggle { checked: App.settings.novelContinuous !== false; onToggled: App.setSetting("novelContinuous", checked) }
+        }
+        SettingRow {
+            visible: App.mobile && !Theme.eink
+            title: qsTranslate("NovelReader", "Tap the sides to turn pages")
+            Toggle { checked: App.settings.novelTapPages === true; onToggled: App.setSetting("novelTapPages", checked) }
+        }
+        SettingRow {
+            visible: App.platform === "android"
+            title: qsTr("Volume keys turn pages")
+            Toggle { checked: App.settings.novelVolumeKeys === true; onToggled: App.setSetting("novelVolumeKeys", checked) }
         }
         SettingRow {
             title: qsTr("Font weight")

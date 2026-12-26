@@ -41,6 +41,38 @@ ListView {
 }
 )";
 
+// The comic reader's strip in small: a tap shows its controls, two fingers
+// zoom it.
+constexpr auto kStrip = R"(
+import QtQuick
+import QtQuick.Templates as T
+ListView {
+    id: strip
+    width: 400; height: 800
+    z: 5
+    model: 60
+    boundsBehavior: Flickable.StopAtBounds
+    property int taps: 0
+    property int pinches: 0
+    property bool idle: false
+    property int buttons: 0
+    delegate: Rectangle { width: 400; height: 300; color: index % 2 ? "#222" : "#444" }
+    TapHandler { onSingleTapped: strip.taps++; onDoubleTapped: strip.taps++; onLongPressed: strip.taps++ }
+    PinchHandler {
+        target: null
+        grabPermissions: PointerHandler.CanTakeOverFromAnything
+        dragThreshold: strip.idle ? 30000 : Application.styleHints.startDragDistance
+        onActiveChanged: if (active) strip.pinches++
+    }
+    // A bar over it, with a button.
+    Item {
+        parent: strip.parent
+        y: 740; width: 400; height: 60; z: 9
+        T.AbstractButton { width: 400; height: 60; onClicked: strip.buttons++ }
+    }
+}
+)";
+
 // Android's own numbers (OverScroller.java): its table of the curve.
 double androidAt(double velocity, double seconds, double *length = nullptr) {
     constexpr double inflexion = 0.35, start = 0.5, p1 = start * inflexion, p2 = 1 - 1.0 * (1 - inflexion);
@@ -83,6 +115,44 @@ class TouchTests : public QObject {
         point.area = QRectF(m_view->mapToGlobal(at) - QPoint(4, 4), QSizeF(8, 8));
         QWindowSystemInterface::handleTouchEvent(m_view.get(), ulong(ms), m_finger, {point});
         QCoreApplication::processEvents();
+    }
+    // Two of them: where each is, and what it does.
+    struct Tip {
+        int id;
+        QEventPoint::State state;
+        QPoint at;
+    };
+    void fingers(const QList<Tip> &tips, qint64 ms) {
+        while (m_clock.elapsed() < ms)
+            QTest::qWait(1);
+        QList<QWindowSystemInterface::TouchPoint> points;
+        for (const auto &tip : tips) {
+            QWindowSystemInterface::TouchPoint point;
+            point.id = tip.id;
+            point.state = tip.state;
+            point.area = QRectF(m_view->mapToGlobal(tip.at) - QPoint(4, 4), QSizeF(8, 8));
+            points.append(point);
+        }
+        QWindowSystemInterface::handleTouchEvent(m_view.get(), ulong(ms), m_finger, points);
+        QCoreApplication::processEvents();
+    }
+    // A strip on the page, scrolled by a finger that then rests at (200, 400).
+    QQuickItem *restingOnStrip() {
+        QQmlComponent component(m_view->engine());
+        component.setData(kStrip, QUrl());
+        auto *strip = qobject_cast<QQuickItem *>(component.create());
+        if (!strip)
+            return nullptr;
+        strip->setParentItem(m_page);
+        strip->setParent(m_page);
+        strip->setProperty("contentY", 3000);
+        touch::whenFingersChange(strip, [strip] { strip->setProperty("idle", touch::fingers().idle); });
+        const auto start = m_clock.elapsed() + 1;
+        finger(QEventPoint::Pressed, {200, 600}, start);
+        for (int i = 1; i <= 10; ++i)
+            finger(QEventPoint::Updated, {200, 600 - i * 20}, start + i * 10);
+        QTest::qWait(60);
+        return strip;
     }
     // A swipe of `steps` moves, 10 ms apart, lifted `held` ms later.
     void swipe(QPoint from, QPoint step, int steps = 10, int held = 5) {
@@ -252,6 +322,130 @@ private slots:
         const double thrice = distance();
         QVERIFY2(once > 200, qPrintable(QString::number(once)));
         QVERIFY2(allowed ? thrice > once * 1.7 : thrice < once * 1.7, qPrintable(QStringLiteral("%1 then %2").arg(once).arg(thrice)));
+    }
+    // #73: the hand around the phone touches the glass too. Beside a finger
+    // that scrolled and rests, that is neither a tap nor a pinch.
+    void theHandAroundIt_data() {
+        QTest::addColumn<QPoint>("at");
+        QTest::newRow("the thumb's own side") << QPoint(380, 500);
+        QTest::newRow("low") << QPoint(385, 700);
+        QTest::newRow("high") << QPoint(385, 120);
+        QTest::newRow("the fingertips' side") << QPoint(12, 300);
+        QTest::newRow("beside it") << QPoint(250, 430);
+    }
+    void theHandAroundIt() {
+        QFETCH(QPoint, at);
+        const QPoint hand = at;
+        auto *strip = restingOnStrip();
+        QVERIFY(strip);
+        const auto count = [strip] { return QStringLiteral("%1 taps, %2 pinches").arg(strip->property("taps").toInt()).arg(strip->property("pinches").toInt()); };
+        const double from = strip->property("contentY").toDouble();
+        QVERIFY(from > 3100);
+        using P = QEventPoint;
+        for (int i = 0; i < 3; ++i) {
+            const auto now = m_clock.elapsed() + 1;
+            fingers({{1, P::Stationary, {200, 400}}, {2, P::Pressed, hand}}, now);
+            // (Still at first, then pressed on a little.)
+            const QPoint by(-4 * i, 5 * i);
+            if (i > 0) {
+                fingers({{1, P::Stationary, {200, 400}}, {2, P::Updated, hand + by / 2}}, now + 30);
+                fingers({{1, P::Updated, {200, 401}}, {2, P::Updated, hand + by}}, now + 60);
+            }
+            fingers({{1, P::Stationary, {200, 401}}, {2, P::Released, hand + by}}, now + 80);
+            fingers({{1, P::Updated, {200, 400}}}, now + 100);
+        }
+        QTest::qWait(500);
+        QCOMPARE(count(), QStringLiteral("0 taps, 0 pinches"));
+        // The finger still scrolls it.
+        const auto now = m_clock.elapsed() + 1;
+        for (int i = 1; i <= 5; ++i)
+            fingers({{1, P::Updated, {200, 400 - i * 20}}}, now + i * 10);
+        QTRY_VERIFY2(std::abs(strip->property("contentY").toDouble() - from - 100) < 3, qPrintable(QString::number(strip->property("contentY").toDouble() - from)));
+        finger(P::Released, {200, 300}, now + 200);
+        QTest::qWait(500);
+        QCOMPARE(strip->property("taps").toInt(), 0);
+        // And a tap is one again.
+        finger(P::Pressed, {200, 300}, m_clock.elapsed() + 1);
+        finger(P::Released, {200, 300}, m_clock.elapsed() + 40);
+        QTRY_COMPARE(strip->property("taps").toInt(), 1);
+    }
+    // A thumb that rests is lost by the screen for a moment and found again,
+    // or taken for two: no taps either.
+    void theThumbLostAndFound() {
+        auto *strip = restingOnStrip();
+        QVERIFY(strip);
+        using P = QEventPoint;
+        auto now = m_clock.elapsed() + 1;
+        for (int i = 0; i < 4; ++i) {
+            finger(P::Released, {200, 400 + i}, now);
+            finger(P::Pressed, {201, 401 + i}, now + 40);
+            now += 200;
+        }
+        QTest::qWait(100);
+        QCOMPARE(strip->property("taps").toInt(), 0);
+        // (Taken for two, one after the other.)
+        now = m_clock.elapsed() + 1;
+        fingers({{1, P::Stationary, {201, 404}}, {2, P::Pressed, {206, 412}}}, now);
+        fingers({{1, P::Released, {201, 404}}, {2, P::Stationary, {206, 412}}}, now + 30);
+        fingers({{1, P::Pressed, {200, 402}}, {2, P::Stationary, {206, 412}}}, now + 200);
+        fingers({{1, P::Released, {200, 402}}, {2, P::Stationary, {206, 412}}}, now + 260);
+        fingers({{2, P::Released, {206, 412}}}, now + 300);
+        QTest::qWait(500);
+        QCOMPARE(strip->property("taps").toInt(), 0);
+        QCOMPARE(strip->property("pinches").toInt(), 0);
+        // Up for good, then a tap at the same place.
+        now = m_clock.elapsed() + 1;
+        finger(P::Pressed, {206, 412}, now);
+        finger(P::Released, {206, 412}, now + 50);
+        QTRY_COMPARE(strip->property("taps").toInt(), 1);
+    }
+    // Two fingers that do move apart zoom, though one scrolled before.
+    void aPinchAfterAScroll() {
+        auto *strip = restingOnStrip();
+        QVERIFY(strip);
+        using P = QEventPoint;
+        const auto now = m_clock.elapsed() + 1;
+        fingers({{1, P::Stationary, {200, 400}}, {2, P::Pressed, {260, 500}}}, now);
+        for (int i = 1; i <= 8; ++i)
+            fingers({{1, P::Updated, {200, 400 - i * 8}}, {2, P::Updated, {260, 500 + i * 10}}}, now + i * 10);
+        QCOMPARE(strip->property("pinches").toInt(), 1);
+        fingers({{1, P::Released, {200, 336}}, {2, P::Released, {260, 580}}}, now + 120);
+        QTest::qWait(400);
+        QCOMPARE(strip->property("taps").toInt(), 0);
+    }
+    // Two that come down together do at once.
+    void aPinch() {
+        auto *strip = restingOnStrip();
+        QVERIFY(strip);
+        using P = QEventPoint;
+        finger(P::Released, {200, 400}, m_clock.elapsed() + 1);
+        QTest::qWait(200);
+        const auto now = m_clock.elapsed() + 1;
+        finger(P::Pressed, {200, 400}, now);
+        fingers({{1, P::Stationary, {200, 400}}, {2, P::Pressed, {220, 480}}}, now + 10);
+        QVERIFY(!touch::fingers().idle);
+        for (int i = 1; i <= 4; ++i)
+            fingers({{1, P::Updated, {200, 400 - i * 8}}, {2, P::Updated, {220, 480 + i * 8}}}, now + 10 + i * 10);
+        QCOMPARE(strip->property("pinches").toInt(), 1);
+        fingers({{1, P::Released, {200, 368}}, {2, P::Released, {220, 512}}}, now + 120);
+        QTest::qWait(400);
+        QCOMPARE(strip->property("taps").toInt(), 0);
+    }
+    // A button elsewhere can be pressed meanwhile.
+    void aButtonMeanwhile() {
+        auto *strip = restingOnStrip();
+        QVERIFY(strip);
+        using P = QEventPoint;
+        const auto now = m_clock.elapsed() + 1;
+        fingers({{1, P::Stationary, {200, 400}}, {2, P::Pressed, {300, 770}}}, now);
+        fingers({{1, P::Stationary, {200, 400}}, {2, P::Released, {300, 770}}}, now + 60);
+        QCOMPARE(strip->property("buttons").toInt(), 1);
+        QCOMPARE(strip->property("taps").toInt(), 0);
+        QVERIFY(touch::fingers().several);
+        finger(P::Released, {200, 400}, now + 100);
+        finger(P::Pressed, {200, 200}, now + 200);
+        QVERIFY(!touch::fingers().several);
+        finger(P::Released, {200, 200}, now + 240);
     }
     void rowsOfTheirOwn() {
         m_row->setProperty("maximumFlickVelocity", 1);

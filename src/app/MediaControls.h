@@ -10,8 +10,9 @@ namespace sc {
 struct NowPlaying {
     bool active = false;
     bool playing = false;
-    // "music", "readAloud" or "video", an episode on a TV (Android names the
-    // notification after it).
+    // "music", "audiobook", "readAloud" or "video", an episode on a TV
+    // (Android names the notification after it). With an audiobook next and
+    // previous are 20 seconds on and back.
     QString kind = QStringLiteral("readAloud");
     QString title;  // the song, or the chapter read
     QString artist; // the song's artists, or the book
@@ -20,10 +21,11 @@ struct NowPlaying {
     double duration = 0; // seconds; 0 when not known
     double position = 0;
     bool seekable = false;
+    double speed = 1; // how fast the position moves on while it plays
 
     bool sameTrack(const NowPlaying &o) const {
         return active == o.active && kind == o.kind && title == o.title && artist == o.artist && album == o.album &&
-               cover == o.cover && duration == o.duration && seekable == o.seekable;
+               cover == o.cover && duration == o.duration && seekable == o.seekable && speed == o.speed;
     }
 };
 

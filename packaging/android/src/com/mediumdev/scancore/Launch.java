@@ -8,6 +8,8 @@ import android.graphics.PixelFormat;
 import android.graphics.PorterDuff;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.SurfaceHolder;
 import org.qtproject.qt.android.bindings.QtActivity;
 import org.qtproject.qt.android.bindings.QtApplication;
@@ -82,14 +84,24 @@ public class Launch extends QtApplication {
     }
 
     private static final class Clear implements SurfaceHolder.Callback2 {
+        private boolean made;
+
         @Override
         public void surfaceCreated(SurfaceHolder holder) {
+            made = true;
             holder.setFormat(PixelFormat.TRANSLUCENT);
         }
 
+        // Another size (the phone was turned, a video went full screen or
+        // left its small window): up to Android 13, Qt's surface is cut to it
+        // only with the window's next picture, and this one comes too early.
+        // Without another, everything is cut to the size before.
         @Override
         public void surfaceChanged(SurfaceHolder holder, int format, int width, int height) {
             clear(holder);
+            if (!made && Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+                new Handler(Looper.getMainLooper()).post(() -> clear(holder));
+            made = false;
         }
 
         @Override

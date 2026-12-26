@@ -54,18 +54,20 @@ void SoundFocus::set(QObject *who, Kind kind, bool on, std::function<void()> pau
     if (on) {
         player.waitsFor = nullptr;
         player.waitsForSystem = false;
-        if (kind == Video) {
-            QList<std::function<void()>> quiet;
-            for (auto it = m_players.begin(); it != m_players.end(); ++it) {
-                if (it.key() == who || it->kind == Video || !it->on)
-                    continue;
+        QList<std::function<void()>> quiet;
+        for (auto it = m_players.begin(); it != m_players.end(); ++it) {
+            if (it.key() == who || it->kind == Video || !it->on)
+                continue;
+            if (kind == Video) {
                 it->waitsFor = who;
                 it->since.start();
-                quiet.append(it->pause);
+            } else if (kind != Book && it->kind != Book) {
+                continue;
             }
-            for (const auto &hush : quiet)
-                hush();
+            quiet.append(it->pause);
         }
+        for (const auto &hush : quiet)
+            hush();
     }
     ask();
 }

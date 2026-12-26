@@ -50,7 +50,7 @@ Dialog {
     topPadding: 4
     title: ""
     Overlay.modal: Rectangle { color: Theme.overlay }
-    background: Rectangle { radius: Theme.radiusXl; color: Theme.surface; border.width: 1; border.color: Theme.borderStrong }
+    background: SurfacePanel { radius: Theme.radiusXl; border.width: 1; border.color: Theme.borderStrong }
 
     header: Item {
         implicitHeight: 60

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "SleepTimer.h"
+
 #include <QElapsedTimer>
 #include <QObject>
 #include <QPointer>
@@ -65,8 +67,8 @@ public:
     int sentenceStart() const;
     int sentenceLength() const;
     double progress() const;
-    QString sleepMode() const { return m_sleepMode; }
-    qint64 sleepEndsAt() const { return m_sleepEndsAt; }
+    QString sleepMode() const { return m_sleep.mode(); }
+    qint64 sleepEndsAt() const { return m_sleep.endsAt(); }
 
     // Starts reading `chapters[index]` of `series`. With the chapter's
     // blocks (the reader has them) from paragraph `fromBlock` (-1: its
@@ -141,9 +143,7 @@ private:
     int m_generation = 0;
     QPointer<Task> m_task;
     QTimer m_pause;
-    QTimer m_sleep;
-    QString m_sleepMode = QStringLiteral("off");
-    qint64 m_sleepEndsAt = 0;
+    SleepTimer m_sleep;
     QElapsedTimer m_lastSave;
 };
 

@@ -23,7 +23,7 @@
 
 namespace sc {
 
-#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS) || defined(Q_OS_IOS)
 // MediaControls_win.cpp, MediaControls_mac.mm.
 void showSystemControls(void *&state, const NowPlaying &now, bool trackChanged, bool jumped);
 #endif
@@ -84,9 +84,9 @@ class MprisPlayer : public QDBusAbstractAdaptor {
     Q_CLASSINFO("D-Bus Interface", "org.mpris.MediaPlayer2.Player")
     Q_PROPERTY(QString PlaybackStatus READ status)
     Q_PROPERTY(QVariantMap Metadata READ metadata)
-    Q_PROPERTY(double Rate READ one CONSTANT)
-    Q_PROPERTY(double MinimumRate READ one CONSTANT)
-    Q_PROPERTY(double MaximumRate READ one CONSTANT)
+    Q_PROPERTY(double Rate READ rate)
+    Q_PROPERTY(double MinimumRate READ rate)
+    Q_PROPERTY(double MaximumRate READ rate)
     Q_PROPERTY(double Volume READ one CONSTANT)
     Q_PROPERTY(qlonglong Position READ position)
     Q_PROPERTY(bool CanGoNext READ yes CONSTANT)
@@ -114,6 +114,7 @@ public:
         return m;
     }
     double one() const { return 1.0; }
+    double rate() const { return now().speed; }
     // Microseconds.
     qlonglong position() const { return qlonglong(MediaControls::instance()->positionNow() * 1e6); }
     bool canSeek() const { return now().seekable; }
@@ -126,6 +127,7 @@ public:
                                                  QStringLiteral("PropertiesChanged"));
         signal << QStringLiteral("org.mpris.MediaPlayer2.Player")
                << QVariantMap{{QStringLiteral("PlaybackStatus"), status()}, {QStringLiteral("Metadata"), metadata()},
+                              {QStringLiteral("Rate"), rate()}, {QStringLiteral("MinimumRate"), rate()}, {QStringLiteral("MaximumRate"), rate()},
                               {QStringLiteral("CanSeek"), canSeek()}}
                << QStringList{};
         QDBusConnection::sessionBus().send(signal);
@@ -218,7 +220,7 @@ void MediaControls::setAway(double volume) {
 }
 
 double MediaControls::positionNow() const {
-    double at = m_now.position + (m_now.playing ? m_since.elapsed() / 1000.0 : 0);
+    double at = m_now.position + (m_now.playing ? m_since.elapsed() / 1000.0 * m_now.speed : 0);
     if (m_now.duration > 0)
         at = std::min(at, m_now.duration);
     return at;
@@ -252,16 +254,19 @@ void MediaControls::platformShow(const NowPlaying &now, bool trackChanged, bool 
     Q_UNUSED(trackChanged)
     Q_UNUSED(jumped)
 #ifdef Q_OS_ANDROID
-    const bool music = now.kind == QLatin1String("music");
+    const auto label = now.kind == QLatin1String("music") ? tr("Music")
+                       : now.kind == QLatin1String("audiobook") ? QCoreApplication::translate("AudiobooksPage", "Audiobooks")
+                       : now.kind == QLatin1String("video") ? tr("Playing on a TV") : tr("Reading aloud");
     QJniObject::callStaticMethod<void>(
         kServiceClass, "show",
         "(Landroid/content/Context;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;"
-        "Ljava/lang/String;JJZZ)V",
+        "Ljava/lang/String;JJZFLjava/lang/String;)V",
         QNativeInterface::QAndroidApplication::context().object(), jboolean(now.active), jboolean(now.playing),
         QJniObject::fromString(now.title).object<jstring>(), QJniObject::fromString(now.artist).object<jstring>(),
         QJniObject::fromString(now.album).object<jstring>(), QJniObject::fromString(now.cover).object<jstring>(),
-        QJniObject::fromString(music ? tr("Music") : now.kind == QLatin1String("video") ? tr("Playing on a TV") : tr("Reading aloud")).object<jstring>(),
-        jlong(now.duration * 1000), jlong(now.position * 1000), jboolean(now.seekable), jboolean(music));
+        QJniObject::fromString(label).object<jstring>(),
+        jlong(now.duration * 1000), jlong(now.position * 1000), jboolean(now.seekable), jfloat(now.speed),
+        QJniObject::fromString(now.kind).object<jstring>());
 #elif defined(SCANCORE_HAVE_DBUS)
     auto bus = QDBusConnection::sessionBus();
     const auto service = QStringLiteral("org.mpris.MediaPlayer2.scancore");
@@ -288,6 +293,10 @@ void MediaControls::platformShow(const NowPlaying &now, bool trackChanged, bool 
     }
 #elif defined(Q_OS_WIN) || defined(Q_OS_MACOS)
     showSystemControls(m_platform, now, trackChanged, jumped);
+#elif defined(Q_OS_IOS)
+    // Only audiobooks play by themselves there.
+    if (!now.active || now.kind == QLatin1String("audiobook"))
+        showSystemControls(m_platform, now, trackChanged, jumped);
 #endif
 }
 

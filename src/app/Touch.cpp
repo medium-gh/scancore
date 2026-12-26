@@ -21,6 +21,7 @@
 #include <private/qquickflickable_p_p.h>
 #endif
 
+#include <algorithm>
 #include <cmath>
 
 namespace sc::touch {
@@ -28,6 +29,9 @@ namespace sc::touch {
 namespace {
 
 double g_friction = fling::kFriction;
+
+Fingers g_fingers;
+QList<std::pair<QPointer<QObject>, std::function<void()>>> g_told;
 
 bool isList(const QQuickItem *item) { return item && item->inherits("QQuickFlickable"); }
 
@@ -47,6 +51,32 @@ QQuickItem *scrollerFor(const QQuickItem *item, bool vertical) {
         if (isList(p) && scrolls(p, vertical))
             return p;
     return nullptr;
+}
+
+// A button there, that can be pressed.
+bool buttonAt(const QQuickItem *item, QPointF scene) {
+    if (!item->isVisible() || !item->isEnabled() || item->opacity() < 0.01)
+        return false;
+    const bool on = item->contains(item->mapFromScene(scene));
+    if (on && item->inherits("QQuickAbstractButton"))
+        return true;
+    if (!on && item->clip())
+        return false;
+    const auto children = item->childItems();
+    return std::any_of(children.begin(), children.end(), [scene](const QQuickItem *child) { return buttonAt(child, scene); });
+}
+// One that lies over a list (a bar, not the list's own rows).
+bool buttonAbove(const QQuickItem *list, QPointF scene) {
+    for (const auto *below = list; const auto *parent = below->parentItem(); below = parent) {
+        bool after = false;
+        for (const auto *item : parent->childItems()) {
+            if (item == below)
+                after = true;
+            else if ((item->z() > below->z() || (item->z() == below->z() && after)) && buttonAt(item, scene))
+                return true;
+        }
+    }
+    return false;
 }
 
 #ifdef SCANCORE_QUICK_PRIVATE
@@ -202,10 +232,15 @@ public:
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override {
         const auto type = event->type();
+        // A mouse, after fingers.
+        if (type == QEvent::MouseButtonPress && m_tips.isEmpty() && static_cast<QMouseEvent *>(event)->source() == Qt::MouseEventNotSynthesized)
+            tell({});
         if ((type != QEvent::TouchBegin && type != QEvent::TouchUpdate && type != QEvent::TouchEnd && type != QEvent::TouchCancel) ||
             !qobject_cast<QQuickWindow *>(watched))
             return false;
         auto *touch = static_cast<QTouchEvent *>(event);
+        const int slop = QGuiApplication::styleHints()->startDragDistance();
+        count(touch, slop);
         if (type == QEvent::TouchCancel || touch->pointCount() != 1) {
             m_path.clear();
             return false;
@@ -214,7 +249,6 @@ protected:
         if (type == QEvent::TouchBegin || point.id() != m_point)
             begin(point, double(touch->timestamp()));
         const auto moved = point.globalPosition() - point.globalPressPosition();
-        const int slop = QGuiApplication::styleHints()->startDragDistance();
         if (type != QEvent::TouchBegin)
             follow(touch, slop);
         if (type == QEvent::TouchEnd)
@@ -229,10 +263,15 @@ protected:
         // from a list that only scrolls the other way.
         auto *holder = qobject_cast<QQuickItem *>(touch->exclusiveGrabber(point));
         const bool vertical = std::abs(moved.y()) >= std::abs(moved.x());
+        m_scrolled = true;
+        if (isList(holder))
+            m_list = holder;
         if (!holder || holder->keepTouchGrab() || holder->keepMouseGrab() || (isList(holder) && scrolls(holder, vertical)))
             return false;
-        if (auto *list = scrollerFor(holder, vertical))
+        if (auto *list = scrollerFor(holder, vertical)) {
             touch->setExclusiveGrabber(point, list);
+            m_list = list;
+        }
         return false;
     }
 
@@ -241,6 +280,91 @@ private:
         double ms;
         QPointF at;
     };
+
+    struct Tip {
+        int id;
+        QPointF at;
+    };
+
+    // How many fingers there are, and whether the others mean anything. A
+    // thumb resting on a page it has scrolled is not alone on the glass: the
+    // hand around the phone touches it too, and the screen loses the thumb
+    // for a moment or takes it for two. Qt took each of these for a tap or,
+    // as the thumb is far from where it came down, for a pinch (#73).
+    void count(QTouchEvent *touch, int slop) {
+        const auto type = touch->type();
+        const double now = double(touch->timestamp());
+        if (type == QEvent::TouchCancel) {
+            m_tips.clear();
+            m_scrolled = false;
+            m_list = nullptr;
+            tell({});
+            return;
+        }
+        Fingers next = g_fingers;
+        bool changed = false;
+        if (type == QEvent::TouchBegin) {
+            // The same finger again, sooner than one can tap.
+            const auto from = touch->point(0).globalPosition() - m_upAt;
+            const bool again = m_scrolled && now - m_up < 130 && std::hypot(from.x(), from.y()) < 4 * slop;
+            if (!again) {
+                m_scrolled = false;
+                m_list = nullptr;
+            }
+            m_tips.clear();
+            next = {again, false};
+        }
+        for (const auto &point : touch->points()) {
+            if (point.state() == QEventPoint::Pressed) {
+                m_tips.append(Tip{point.id(), {}});
+                changed = true;
+                // The list's own: no row or page under it takes it for a tap.
+                // (A button over the list can be pressed all the same.)
+                if (const auto at = point.scenePosition(); m_scrolled && m_list && m_list->isVisible()
+                    && m_list->contains(m_list->mapFromScene(at)) && !buttonAbove(m_list, at))
+                    touch->setExclusiveGrabber(point, m_list);
+            } else if (point.state() == QEventPoint::Released) {
+                m_tips.removeIf([&](const Tip &tip) { return tip.id == point.id(); });
+                changed = true;
+                m_up = now;
+                m_upAt = point.globalPosition();
+            }
+        }
+        const auto place = [touch](const Tip &tip) {
+            const auto *point = touch->pointById(tip.id);
+            return point ? point->globalPosition() : tip.at;
+        };
+        if (changed) {
+            for (auto &tip : m_tips)
+                tip.at = place(tip);
+            if (m_tips.size() > 1)
+                next = {true, m_scrolled};
+            else if (type != QEvent::TouchEnd)
+                next.idle = false;
+        } else if (next.idle && m_tips.size() > 1) {
+            // One that came later moves by itself, and away from the first
+            // or towards it, not right beside it (Android asks for 27 mm
+            // between the two; this is 16).
+            const auto apart = [](QPointF a, QPointF b) { return std::hypot(a.x() - b.x(), a.y() - b.y()); };
+            const auto first = place(m_tips.first());
+            for (int i = 1; i < m_tips.size(); ++i) {
+                const auto to = place(m_tips[i]);
+                const double span = apart(first, to);
+                if (apart(to, m_tips[i].at) > 3 * slop && std::abs(span - apart(m_tips.first().at, m_tips[i].at)) > 3 * slop && span > 100)
+                    next.idle = false;
+            }
+        }
+        tell(next);
+    }
+    static void tell(Fingers next) {
+        if (next.several == g_fingers.several && next.idle == g_fingers.idle)
+            return;
+        g_fingers = next;
+        const auto told = g_told;
+        for (const auto &[owner, then] : told)
+            if (owner)
+                then();
+    }
 
     void begin(const QEventPoint &point, double now) {
         m_point = point.id();
@@ -356,6 +480,16 @@ private:
 #endif
     }
 
+    // The fingers down, the first to come first, and where each was when
+    // their number last changed.
+    QList<Tip> m_tips;
+    // The first of them went past the slop, and the list it scrolled.
+    bool m_scrolled = false;
+    QPointer<QQuickItem> m_list;
+    // Where and when the last one left.
+    double m_up = 0;
+    QPointF m_upAt;
+
     QList<Place> m_path;
     int m_point = -1;
     double m_pressed = 0;
@@ -371,5 +505,9 @@ private:
 void install(QGuiApplication *app) { app->installEventFilter(new Touches(app)); }
 
 void setFriction(double friction) { g_friction = friction; }
+
+Fingers fingers() { return g_fingers; }
+
+void whenFingersChange(QObject *owner, std::function<void()> then) { g_told.append({owner, std::move(then)}); }
 
 } // namespace sc::touch

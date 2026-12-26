@@ -39,6 +39,9 @@ Rectangle {
         pour.snap(0); pour.target = 1
     }
     onVisibleChanged: startPour()
+    // (Also one that is up as the look becomes Glass.)
+    readonly property bool glass: Theme.glass
+    onGlassChanged: startPour()
     // The frosted backdrop is made while a panel shows.
     readonly property bool frosting: Theme.glass && visible && !inPage
     onFrostingChanged: GlassScene.frostUsers += frosting ? 1 : -1
@@ -60,8 +63,11 @@ Rectangle {
                 x: -m; y: -m
                 width: panel.width + 2 * m
                 height: panel.height + 2 * m + extra
-                backdrop: panel.inPage ? GlassScene.backdropFor(panel) : GlassScene.frosted || GlassScene.backdrop
-                tint: 0.5
+                // (None while it is hidden: the picture is made anew for the
+                // next one up, and only another item is asked for it again.)
+                backdrop: panel.inPage ? GlassScene.backdropFor(panel) : !panel.frosting ? null : GlassScene.frosted || GlassScene.backdrop
+                // (A reader's page may be black under a light panel.)
+                tint: GlassScene.over && !panel.inPage ? 0.78 : 0.5
                 tintColor: Theme.alpha(panel.fill, 1)
                 blurPx: 3
                 wave: 3

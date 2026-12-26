@@ -86,15 +86,16 @@ Rectangle {
         else if (on)
             storeSeriesPrefs({ readerMode: mode, readerDirection: direction, readerWidth: opt("readerWidth", 820),
                                readerWidthPercent: widthPercent,
-                               readerGap: gap, readerSpread: opt("readerSpread", "single"), readerCrop: crop,
-                               readerLandscape: sideways })
+                               readerGap: gap, readerSpread: opt("readerSpread", "single"), readerFirstAlone: opt("readerFirstAlone", true) !== false,
+                               readerCrop: crop, readerLandscape: sideways })
         else
             storeSeriesPrefs(null)
     }
     // What a new preset is made of: everything about how it is read now.
     function snapshot() {
         return { readerMode: mode, readerDirection: direction, readerWidth: opt("readerWidth", 820), readerWidthPercent: widthPercent,
-                 readerGap: gap, readerSpread: opt("readerSpread", "single"), readerCrop: crop, readerLandscape: opt("readerLandscape", false) === true,
+                 readerGap: gap, readerSpread: opt("readerSpread", "single"), readerFirstAlone: opt("readerFirstAlone", true) !== false,
+                 readerCrop: crop, readerLandscape: opt("readerLandscape", false) === true,
                  readerSplitWide: splitWide, readerGuided: opt("readerGuided", false) === true, readerContinuous: opt("readerContinuous", true) !== false,
                  readerBrightness: brightness, readerWarmth: warmth, readerGrey: opt("readerGrey", false) === true, readerInvert: opt("readerInvert", false) === true,
                  readerSharpen: sharpen, readerTapZones: tapZones, readerTapInvert: tapInvert, readerStripTaps: stripTaps,
@@ -268,6 +269,30 @@ Rectangle {
         const item = resumeRow >= 0 && mode === "strip" ? strip.itemAtIndex(resumeRow) : null
         if (item) strip.contentY = Math.max(strip.originY, item.y + item.height * resumeOffset - strip.height * 0.35)
     }
+    // The screen turned, or a window grew: the strip's pages are higher or
+    // lower, and what was read is gone back to.
+    property var stripHeld: null
+    Timer {
+        id: stripSettled
+        interval: 200
+        onTriggered: {
+            if (reader.restoring) return restart()
+            reader.stripHeld = { chapter: reader.index, panel: reader.currentPanel, part: reader.stripPartial,
+                                 start: strip.contentY <= strip.originY + 1 }
+        }
+    }
+    onWidthChanged: if (stripHeld) Qt.callLater(keepStrip)
+    function keepStrip() {
+        const at = stripHeld, c = at ? stripChapters[at.chapter] : null
+        if (!c || mode !== "strip" || widthTween.running) return
+        strip.cancelFlick()
+        strip.forceLayout()
+        resumeRow = at.start ? -1 : c.start + at.panel
+        resumeOffset = at.part
+        if (at.start) strip.contentY = strip.originY
+        else if (!strip.itemAtIndex(resumeRow)) strip.positionViewAtIndex(resumeRow, ListView.Beginning)
+        returnToPlace()
+    }
     function stripRow(p) {
         const c = stripChapters[index]
         return c ? c.start + p : p
@@ -372,6 +397,32 @@ Rectangle {
     function cancelTap() {
         tapWait.stop()
         tapWait.run = null
+    }
+    // Holding a speech bubble, or a double tap on it, lifts it off the page.
+    readonly property bool liftsBubbles: opt("readerBubbles", true) !== false && !App.tv
+    readonly property real bubbleZoom: bubble.open ? bubble.factor : 1
+    // The page it is on, drawn sharper meanwhile.
+    property Item liftedFrom: null
+    function bubbleAt(item, x, y, miss) {
+        if (!liftsBubbles || pageText.opened) return miss()
+        let page = Qt.rect(0, 0, 0, 0)
+        liftedFrom = null
+        if (item === strip) {
+            const i = strip.indexAt(x + strip.contentX, y + strip.contentY), row = i >= 0 ? strip.itemAtIndex(i) : null
+            if (!row || !row.pageImage) return miss()
+            liftedFrom = row.pageImage
+            // (Its pages go on past the screen.)
+            page = Qt.rect(row.pageImage.mapToItem(strip, 0, 0).x, -100000, row.pageImage.width, 200000)
+        } else {
+            const a = pageView.pageImage, b = pageView.secondImage
+            page = a.mapToItem(pageView, Qt.rect(0, 0, a.width, a.height))
+            if (b.visible) {
+                const q = b.mapToItem(pageView, Qt.rect(0, 0, b.width, b.height))
+                const left = Math.min(page.x, q.x), top = Math.min(page.y, q.y)
+                page = Qt.rect(left, top, Math.max(page.x + page.width, q.x + q.width) - left, Math.max(page.y + page.height, q.y + q.height) - top)
+            }
+        }
+        bubble.at(item, x, y, page, miss)
     }
     property bool magnifying: false
     property point magnifyAt: Qt.point(0, 0)
@@ -572,6 +623,7 @@ Rectangle {
     // Back: what is open over the page first.
     function handleBack() {
         if (pageText.opened) pageText.close()
+        else if (bubble.open) bubble.close()
         else if (eraser.page) eraser.close()
         else return false
         return true
@@ -773,7 +825,7 @@ Rectangle {
     readonly property int autoSpeed: Math.max(1, Math.min(20, Number(opt("readerAutoSpeed", 5)) || 5))
     function setAutoSpeed(v) { setOpt("readerAutoSpeed", Math.max(1, Math.min(20, v))) }
     FrameAnimation {
-        running: reader.autoScrolling && reader.mode === "strip" && Qt.application.state === Qt.ApplicationActive
+        running: reader.autoScrolling && !bubble.open && reader.mode === "strip" && Qt.application.state === Qt.ApplicationActive
                  && !strip.dragging && !strip.flicking && !settingsPopup.opened && !reader.magnifying && !widthTween.running
         onTriggered: {
             const end = strip.originY + strip.contentHeight - strip.height
@@ -786,7 +838,7 @@ Rectangle {
         }
     }
     Timer {
-        running: reader.autoScrolling && reader.mode === "paged" && Qt.application.state === Qt.ApplicationActive
+        running: reader.autoScrolling && !bubble.open && reader.mode === "paged" && Qt.application.state === Qt.ApplicationActive
                  && !settingsPopup.opened && !pageView.zoomed
         interval: (22 - reader.autoSpeed) * 1000
         repeat: true
@@ -1058,6 +1110,7 @@ Rectangle {
         return (tapLayouts[tapZones] || tapLayouts.sides)[r * 3 + c]
     }
     function act(action) {
+        if (bubble.open) return bubble.close()
         if (action === "menu") {
             toggleControls()
             return
@@ -1274,6 +1327,7 @@ Rectangle {
         }
         onContentYChanged: {
             pageText.moved()
+            if (!stripSettled.running) stripSettled.start()
             const i = indexAt(width / 2, contentY + height * 0.35)
             const row = i >= 0 ? stripModel.get(i) : null
             if (row && row.panel >= 0) {
@@ -1305,7 +1359,7 @@ Rectangle {
         // touches before anything behind it.
         TapHandler {
             onSingleTapped: (point) => {
-                if (reader.barHeld) return
+                if (reader.barHeld || App.severalFingers) return
                 if (pageText.opened) { pageText.tap(point.scenePosition.x, point.scenePosition.y); return }
                 let run = null
                 if (reader.stripTaps) {
@@ -1321,18 +1375,20 @@ Rectangle {
             }
             onDoubleTapped: (point) => {
                 reader.cancelTap()
+                if (App.severalFingers) return
                 if (App.mobile && reader.doubleTapZoom) {
                     const p = strip.mapFromItem(null, point.scenePosition.x, point.scenePosition.y)
-                    reader.toggleStripZoom(p.x, p.y)
+                    if (reader.stripZoomed) reader.toggleStripZoom(p.x, p.y)
+                    else reader.bubbleAt(strip, p.x, p.y, () => reader.toggleStripZoom(p.x, p.y))
                 } else if (!App.mobile) {
                     reader.toggleControls()
                 }
             }
             onLongPressed: {
-                if (reader.barHeld) return
+                if (reader.barHeld || App.severalFingers) return
                 if (pageText.opened) { pageText.tap(point.scenePosition.x, point.scenePosition.y); return }
                 const p = reader.plainPoint(strip, point.scenePosition.x, point.scenePosition.y)
-                if (reader.longPressZoom && !reader.stripZoomed) reader.startMagnifier(strip, p.x, p.y)
+                if (reader.longPressZoom && !reader.stripZoomed) reader.bubbleAt(strip, p.x, p.y, () => { if (stripFinger.active) reader.startMagnifier(strip, p.x, p.y) })
                 else reader.pageMenu(strip, p.x, p.y, reader.pageUnder(strip, p.x, p.y))
             }
         }
@@ -1348,6 +1404,7 @@ Rectangle {
         }
         // Follows the finger while magnifying, and lets go with it.
         PointHandler {
+            id: stripFinger
             onPointChanged: {
                 if (!reader.magnifying) return
                 const p = reader.plainPoint(strip, point.scenePosition.x, point.scenePosition.y)
@@ -1357,9 +1414,8 @@ Rectangle {
         }
 
         // Two fingers (or a touchpad's pinch): zoom about them.
-        PinchHandler {
+        FingerZoom {
             id: stripPinch
-            target: null
             grabPermissions: PointerHandler.CanTakeOverFromAnything
             property real startZoom: 1
             property point at
@@ -1469,7 +1525,7 @@ Rectangle {
                 filter: reader.imageFilter
                 sharpen: reader.sharpen
                 // Decoded sharper for a zoom.
-                zoom: reader.stripZoom
+                zoom: bubble.open && reader.liftedFrom === image ? Math.max(reader.stripZoom, bubble.factor) : reader.stripZoom
                 maxDecodeWidth: 2400
                 // Ready off screen: there at once. Loading in view: a short
                 // fade from the spinner.
@@ -1646,10 +1702,13 @@ Rectangle {
         property int direction: 1
         readonly property bool rtl: reader.direction === "rtl"
 
-        // Two pages side by side in a wide window, when chosen: the cover
-        // alone, then pairs, and a landscape page (already a spread) alone.
+        // Two pages side by side in a wide window, when chosen: the first
+        // alone (as a cover is; not where the pairs then come out wrong),
+        // then pairs, and a landscape page (already a spread) alone.
         // (An unfolded phone is nearly square, some a little higher than wide.)
         readonly property bool twoUp: reader.opt("readerSpread", "single") === "double" && width > height * (App.mobile && Theme.pairs ? 0.8 : 1.15) && !reader.guided
+        readonly property bool firstAlone: reader.opt("readerFirstAlone", true) !== false
+        onFirstAloneChanged: if (twoUp) { page = views[viewOf(page)][0]; startOver() }
         // Pages found to be landscape once loaded (many sources give no
         // sizes up front); the pages ahead load early, so this is usually
         // known before they are shown.
@@ -1681,7 +1740,7 @@ Rectangle {
             const wide = (i) => isWide(i)
             let i = 0
             while (i < n) {
-                if (twoUp && i > 0 && i + 1 < n && !wide(i) && !wide(i + 1)) {
+                if (twoUp && (i > 0 || !firstAlone) && i + 1 < n && !wide(i) && !wide(i + 1)) {
                     out.push([i, i + 1])
                     i += 2
                 } else {
@@ -2034,13 +2093,29 @@ Rectangle {
             zoomAnim.stop()
             front.fit()
         }
+        // The panel at a point of the whole page, or null.
+        function panelUnder(px, py) {
+            for (const image of [pageImage, secondImage]) {
+                if (!image.visible || image.status !== PanelImage.Ready || image.width <= 0) continue
+                const fx = (px - image.x) / image.width, fy = (py - image.y) / image.height
+                const r = image.panels.find(p => fx >= p.x && fx <= p.x + p.width && fy >= p.y && fy <= p.y + p.height)
+                if (r) return Qt.rect(image.x + r.x * image.width, image.y + r.y * image.height, r.width * image.width, r.height * image.height)
+            }
+            return null
+        }
         function toggleZoom(px, py) {
             guiding = false
-            const z = zoomed ? 1 : 2
+            // In: onto the panel there, as large as it fits. Twice, where none
+            // stands out or it fills the page as it is.
+            const panel = zoomed ? null : panelUnder(px, py)
+            const fits = panel ? Math.min(4, Math.min(width / panel.width, height / panel.height) * 0.96) : 0
+            const z = zoomed ? 1 : fits >= 1.25 ? fits : 2
             const k = z / zoomLayer.scale
+            const toX = fits >= 1.25 ? width / 2 - (panel.x + panel.width / 2) * z : px - (px - zoomLayer.x) * k
+            const toY = fits >= 1.25 ? height / 2 - (panel.y + panel.height / 2) * z : py - (py - zoomLayer.y) * k
             zoomAnim.toScale = z
-            zoomAnim.toX = z === 1 ? 0 : Math.min(0, Math.max(width * (1 - z), px - (px - zoomLayer.x) * k))
-            zoomAnim.toY = z === 1 ? 0 : Math.min(0, Math.max(height * (1 - z), py - (py - zoomLayer.y) * k))
+            zoomAnim.toX = z === 1 ? 0 : Math.min(0, Math.max(width * (1 - z), toX))
+            zoomAnim.toY = z === 1 ? 0 : Math.min(0, Math.max(height * (1 - z), toY))
             zoomAnim.restart()
         }
         ParallelAnimation {
@@ -2091,7 +2166,7 @@ Rectangle {
                 return reader.doubleTapZoom && ((pageView.zoomed && !pageView.guiding) || reader.tapZone(x, y, width, height) === "menu")
             }
             onClicked: (mouse) => {
-                if (mouse.wasHeld) return
+                if (mouse.wasHeld || App.severalFingers) return
                 if (pageText.opened) {
                     const p = mapToItem(null, mouse.x, mouse.y)
                     pageText.tap(p.x, p.y)
@@ -2103,16 +2178,22 @@ Rectangle {
             }
             onDoubleClicked: (mouse) => {
                 reader.cancelTap()
-                if (zoomsAt(mouse.x, mouse.y)) pageView.toggleZoom(mouse.x, mouse.y)
-                else twice = !pageText.opened
+                if (App.severalFingers) return
+                const x = mouse.x, y = mouse.y
+                if (!zoomsAt(x, y)) twice = !pageText.opened
+                else if (pageView.zoomed) pageView.toggleZoom(x, y)
+                else reader.bubbleAt(pageView, x, y, () => pageView.toggleZoom(x, y))
             }
             // Two taps in a row at the side turn two pages (this comes as the
             // second goes down, which may yet be a swipe).
             property bool twice: false
             onPressAndHold: (mouse) => {
-                if (swipe.active || pinch.active || pageText.opened) return
+                if (swipe.active || pinch.active || pageText.opened || App.severalFingers) return
                 if (!reader.longPressZoom) reader.pageMenu(pageView, mouse.x, mouse.y, reader.pageUnder(pageView, mouse.x, mouse.y))
-                else if (!pageView.zoomed) reader.startMagnifier(pageView, mouse.x, mouse.y)
+                else if (!pageView.zoomed) {
+                    const x = mouse.x, y = mouse.y
+                    reader.bubbleAt(pageView, x, y, () => { if (pressed) reader.startMagnifier(pageView, x, y) })
+                }
             }
             // Right click: this page's menu (mice only).
             TapHandler {
@@ -2148,9 +2229,8 @@ Rectangle {
                 }
             }
 
-            PinchHandler {
+            FingerZoom {
                 id: pinch
-                target: null
                 property real startScale: 1
                 onActiveChanged: {
                     if (active) {
@@ -2209,6 +2289,7 @@ Rectangle {
                         speed = 0
                         lifted = false
                         startedAt = Date.now()
+                        bubble.drop()
                         pageView.hold()
                     } else {
                         Qt.callLater(done)
@@ -2219,6 +2300,18 @@ Rectangle {
                 // (A finger that rested has no speed.)
                 function done() { pageView.letGo(went, Date.now() - movedAt > 90 ? 0 : speed, lifted) }
             }
+        }
+    }
+
+    // (Under the shades: a white bubble would dazzle at night.)
+    BubbleLift {
+        id: bubble
+        anchors.fill: parent
+        onOpenChanged: if (open) reader.controlsShown = false
+        Connections {
+            target: reader
+            function onIndexChanged() { bubble.close() }
+            function onModeChanged() { bubble.close() }
         }
     }
 
@@ -2374,7 +2467,7 @@ Rectangle {
     Loader {
         id: glassPages
         anchors.fill: parent
-        active: Theme.glass && reader.controlsShown
+        active: Theme.glass && (reader.controlsShown || GlassScene.frostUsers > 0)
         visible: false
         sourceComponent: Item {
             layer.enabled: true
@@ -3008,6 +3101,15 @@ Rectangle {
                     options: [{ value: "single", label: qsTr("One page") }, { value: "double", label: qsTr("Two pages") }]
                     value: reader.opt("readerSpread", "single")
                     onPicked: (v) => reader.setOpt("readerSpread", v)
+                }
+                Row {
+                    visible: reader.mode === "paged" && Theme.pairs && reader.opt("readerSpread", "single") === "double"
+                    spacing: 10
+                    Toggle {
+                        checked: reader.opt("readerFirstAlone", true) !== false
+                        onToggled: reader.setOpt("readerFirstAlone", checked)
+                    }
+                    Label { text: qsTr("First page alone") }
                 }
                 Row {
                     visible: reader.turns

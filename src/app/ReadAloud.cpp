@@ -9,7 +9,6 @@
 #include "core/Task.h"
 #include "core/Text.h"
 
-#include <QDateTime>
 #include <QJsonDocument>
 #include <QJsonObject>
 
@@ -59,14 +58,12 @@ ReadAloud *ReadAloud::instance() {
 ReadAloud::ReadAloud(QObject *parent) : QObject(parent) {
     m_pause.setSingleShot(true);
     connect(&m_pause, &QTimer::timeout, this, &ReadAloud::feed);
-    m_sleep.setSingleShot(true);
-    connect(&m_sleep, &QTimer::timeout, this, [this] {
+    connect(&m_sleep, &SleepTimer::changed, this, &ReadAloud::sleepChanged);
+    connect(&m_sleep, &SleepTimer::over, this, [this] {
         pause();
-        m_sleepMode = QStringLiteral("off");
-        m_sleepEndsAt = 0;
-        emit sleepChanged();
         emit slept();
     });
+    connect(this, &ReadAloud::stateChanged, this, [this] { m_sleep.setRunning(m_playing); });
 
     // Its engine starts when something is read, not with the app.
     auto *speech = Speech::object();
@@ -306,7 +303,7 @@ void ReadAloud::chapterDone() {
     m_current = int(m_sentences.size());
     saveProgress(true);
     emit positionChanged();
-    if (m_sleepMode == QLatin1String("chapter")) {
+    if (m_sleep.atChapterEnd()) {
         setSleep(0);
         setPlaying(false);
         emit slept();
@@ -438,21 +435,7 @@ void ReadAloud::skipChapter(int by) {
     loadChapter(target, -1);
 }
 
-void ReadAloud::setSleep(int minutes) {
-    m_sleep.stop();
-    if (minutes > 0) {
-        m_sleepMode = QStringLiteral("minutes");
-        m_sleepEndsAt = QDateTime::currentMSecsSinceEpoch() + qint64(minutes) * 60000;
-        m_sleep.start(minutes * 60000);
-    } else if (minutes < 0) {
-        m_sleepMode = QStringLiteral("chapter");
-        m_sleepEndsAt = 0;
-    } else {
-        m_sleepMode = QStringLiteral("off");
-        m_sleepEndsAt = 0;
-    }
-    emit sleepChanged();
-}
+void ReadAloud::setSleep(int minutes) { m_sleep.set(minutes); }
 
 void ReadAloud::updatePlatform() {
     const auto unit = m_chapters.value(m_index).toMap();

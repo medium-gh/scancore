@@ -185,6 +185,11 @@
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
+	<!-- An audiobook goes on with the screen off. -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 	<!-- Anime plays in the system web view: its pages may be plain http,
 	     and streams come through the relay on 127.0.0.1. -->
 	<key>NSAppTransportSecurity</key>

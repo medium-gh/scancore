@@ -11,6 +11,8 @@ Item {
     // A wide picture (16:9), or else a poster.
     property string wide
     property string poster
+    // Its cover is square (an audiobook's).
+    property bool square: false
     property string referer
     // ms the remote has to rest on a title before its picture comes.
     property int settleDelay: 260
@@ -31,6 +33,7 @@ Item {
 
     property string shownWide: ""
     property string shownPoster: ""
+    property bool shownSquare: false
     onWideChanged: settle.restart()
     onPosterChanged: settle.restart()
     Timer {
@@ -39,9 +42,10 @@ Item {
         onTriggered: {
             backdrop.shownWide = backdrop.wide
             backdrop.shownPoster = backdrop.wide ? "" : backdrop.poster
+            backdrop.shownSquare = backdrop.square
         }
     }
-    Component.onCompleted: { shownWide = wide; shownPoster = wide ? "" : poster }
+    Component.onCompleted: { shownWide = wide; shownPoster = wide ? "" : poster; shownSquare = square }
 
     // Two layers taking turns: the new one comes in over the last.
     property int front: 0
@@ -96,7 +100,7 @@ Item {
         z: 3
         visible: !!backdrop.shownPoster
         height: Math.round(Math.min(backdrop.height * 0.93, backdrop.posterBottom - backdrop.posterTop - 32))
-        width: Math.round(height / 1.5)
+        width: Math.round(height / (backdrop.shownSquare ? 1 : 1.5))
         anchors.right: parent.right
         anchors.rightMargin: 120
         y: Math.max(backdrop.posterTop, Math.round((Math.min(backdrop.height, backdrop.posterBottom) - height) / 2))

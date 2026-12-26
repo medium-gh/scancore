@@ -23,6 +23,9 @@ QtObject {
     // their glass is frosted so lines of text on it stay easy to read. Made
     // only while one is open (frostUsers counts them).
     property Item frosted: null
+    // A reader or player over the window: its own picture (glassBackdrop),
+    // for the panels opened on it.
+    property Item over: null
     property int frostUsers: 0
 
     // What glass inside a page shows: the page's own backdrop when it has

@@ -10,8 +10,9 @@
 namespace sc {
 
 // Who makes sound on this device, so that they do not all at once. An
-// episode or a trailer with sound quiets the song and the reading voice; a
-// short one gives them back when it closes. On a phone they also wait for a
+// episode or a trailer with sound quiets the song, the audiobook and the
+// reading voice; a short one gives them back when it closes. An audiobook
+// takes turns with the song and the voice: the one started last is heard. On a phone they also wait for a
 // call or for another app's sound, and pause when headphones are pulled out
 // (Sound.java). Interface thread only.
 class SoundFocus : public QObject {
@@ -20,7 +21,7 @@ class SoundFocus : public QObject {
 public:
     static SoundFocus *instance();
 
-    enum Kind { Song, Voice, Video };
+    enum Kind { Song, Voice, Book, Video };
     // `who` plays here now, or no longer; `pause` and `resume` are how to
     // ask it to.
     void set(QObject *who, Kind kind, bool on, std::function<void()> pause, std::function<void()> resume);

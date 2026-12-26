@@ -186,9 +186,8 @@ Item {
         }
     }
 
-    PinchHandler {
+    FingerZoom {
         id: pinch
-        target: null
         enabled: hands.enabled && np.phone && np.fullScreen && player.loaded
         property real from: 1
         property point panFrom
