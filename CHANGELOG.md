@@ -23,7 +23,7 @@ Novels can be read page by page, audiobooks play from your own files, comics lif
 - **Testing a source.** Diagnostics goes through a source step by step and says where it stops.
 - **Music.** The queue is there again after a restart, the next song no longer starts paused, radio plays on, and suggestions follow what you listen to. New are a sleep timer, incognito and favourite artists. Song titles in old encodings are readable.
 - **Song files.** WMA, APE and WavPack play too.
-- **Novel Updates** is a tracker now, for novels: sign in on its own page, and it follows the chapter you read. On Windows, Mac and Android.
+- **Novel Updates** is a tracker now, for novels: sign in on its own page, and it follows the chapter you read. On Windows, Mac and Android. It is new and has not been tried with a real account yet, so tell us if something goes wrong.
 - **Trackers.** Episodes count for the right season, and a match you put right counts there too.
 - **Videos** start again 5 seconds before the place you left.
 - **Your place** in a novel or a strip stays when the screen turns.
