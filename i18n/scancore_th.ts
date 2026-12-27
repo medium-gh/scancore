@@ -11697,6 +11697,14 @@
             <source>Remove</source>
             <translation>นำออก</translation>
         </message>
+        <message>
+            <source>Favourite characters</source>
+            <translation>ตัวละครโปรด</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>ดูทั้งหมด</translation>
+        </message>
     </context>
     <context>
         <name>QObject</name>
@@ -12713,8 +12721,8 @@
             <translation>โปรเซสส่วนขยายหยุดทำงาน</translation>
         </message>
         <message>
-            <source>Extensions need a Java runtime, which this device cannot run. Your own files and servers still work.</source>
-            <translation>ส่วนขยายต้องใช้รันไทม์ Java ที่อุปกรณ์นี้รันไม่ได้ ไฟล์และเซิร์ฟเวอร์ของคุณยังใช้ได้</translation>
+            <source>Extensions that need Java cannot run on this device. Add-ons, JavaScript plugins, your own files and servers still work.</source>
+            <translation>ส่วนขยายที่ต้องใช้ Java ทำงานบนอุปกรณ์นี้ไม่ได้ ส่วนเสริม ปลั๊กอิน JavaScript ไฟล์และเซิร์ฟเวอร์ของคุณยังใช้ได้</translation>
         </message>
         <message>
             <source>There is no Extensions runtime for this computer.</source>
@@ -16743,6 +16751,10 @@
         <message>
             <source>%1 days</source>
             <translation>%1 วัน</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>ไม่เกิน %1</translation>
         </message>
     </context>
     <context>
@@ -25188,6 +25200,71 @@
         <message>
             <source>Open on the TV</source>
             <translation>เปิดบนทีวี</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterShelf</name>
+        <message>
+            <source>Characters</source>
+            <translation>ตัวละคร</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>ตัวเอก</translation>
+        </message>
+        <message>
+            <source>Supporting</source>
+            <translation>ตัวรอง</translation>
+        </message>
+        <message>
+            <source>Add to profile</source>
+            <translation>เพิ่มในโปรไฟล์</translation>
+        </message>
+        <message>
+            <source>Remove from profile</source>
+            <translation>นำออกจากโปรไฟล์</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterCard</name>
+        <message>
+            <source>Birthday: %1</source>
+            <translation>วันเกิด: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharactersSheet</name>
+        <message>
+            <source>Favourite characters</source>
+            <translation>ตัวละครโปรด</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>ไม่เกิน %1</translation>
+        </message>
+        <message>
+            <source>A line about %1</source>
+            <translation>ข้อความสั้น ๆ เกี่ยวกับ %1</translation>
+        </message>
+        <message>
+            <source>Show first</source>
+            <translation>แสดงเป็นอันดับแรก</translation>
+        </message>
+        <message>
+            <source>Search characters</source>
+            <translation>ค้นหาตัวละคร</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>นำออก</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>ไม่มีชื่อนี้</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>บันทึก</translation>
         </message>
     </context>
 </TS>

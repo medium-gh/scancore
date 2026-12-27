@@ -540,8 +540,10 @@ Task *Comics::about(const QVariantMap &entry) {
     });
 }
 
-Task *Comics::related(const QVariantMap &series, const QString &media) {
-    const bool mature = App::instance()->settings().value(QStringLiteral("showNsfwSources")).toBool();
+namespace {
+
+// A series' number on AniList (0: not known) and the name to ask for it by.
+std::pair<int, QString> onAniList(const QVariantMap &series) {
     const auto extra = series.value(QStringLiteral("extra")).toMap();
     int anilistId = extra.value(QStringLiteral("anilist")).toInt();
     if (!anilistId && extra.value(QStringLiteral("catalog")).toString() == QLatin1String("anilist"))
@@ -552,6 +554,38 @@ Task *Comics::related(const QVariantMap &series, const QString &media) {
     auto title = extra.value(QStringLiteral("catalogTitle")).toString();
     if (title.isEmpty())
         title = series.value(QStringLiteral("title")).toString();
+    return {anilistId, title};
+}
+
+} // namespace
+
+Task *Comics::characters(const QVariantMap &series, const QString &media) {
+    const auto extra = series.value(QStringLiteral("extra")).toMap();
+    const auto there = onAniList(series);
+    const int anilistId = there.first;
+    const auto title = there.second;
+    const bool comic = media == QLatin1String("comic");
+    // Its Comick entry: noted with the series, or the catalogue's own.
+    auto hid = comic ? extra.value(QStringLiteral("hid")).toString() : QString();
+    if (hid.isEmpty() && comic)
+        hid = series.value(QStringLiteral("ids")).toMap().value(QStringLiteral("comick")).toString();
+    const auto slug = series.value(QStringLiteral("catalog")).toString() == QLatin1String("comick") ? series.value(QStringLiteral("slug")).toString() : QString();
+    // Not for a file of one's own: its name is rarely the series'.
+    if (series.value(QStringLiteral("source")).toString() == QLatin1String("local") && !anilistId && hid.isEmpty())
+        return Task::run([]() -> QVariant { return QVariantList(); });
+    return Task::run([media, anilistId, title, hid, slug]() -> QVariant { return catalogue::characters(media, anilistId, title, hid, slug); });
+}
+
+Task *Comics::findCharacters(const QString &query) {
+    const bool mature = App::instance()->settings().value(QStringLiteral("showNsfwSources")).toBool();
+    return Task::run([query, mature]() -> QVariant { return catalogue::findCharacters(query, mature); });
+}
+
+Task *Comics::related(const QVariantMap &series, const QString &media) {
+    const bool mature = App::instance()->settings().value(QStringLiteral("showNsfwSources")).toBool();
+    const auto there = onAniList(series);
+    const int anilistId = there.first;
+    const auto title = there.second;
     // Not for a file of one's own: its name is rarely the series'.
     if (series.value(QStringLiteral("source")).toString() == QLatin1String("local") && !anilistId)
         return Task::run([]() -> QVariant { return QVariantList(); });

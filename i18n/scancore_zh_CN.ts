@@ -11697,6 +11697,14 @@
             <source>Remove</source>
             <translation>移除</translation>
         </message>
+        <message>
+            <source>Favourite characters</source>
+            <translation>喜欢的角色</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>查看全部</translation>
+        </message>
     </context>
     <context>
         <name>QObject</name>
@@ -12713,8 +12721,8 @@
             <translation>扩展进程已停止。</translation>
         </message>
         <message>
-            <source>Extensions need a Java runtime, which this device cannot run. Your own files and servers still work.</source>
-            <translation>扩展需要此设备无法运行的 Java 运行时。你自己的文件和服务器仍可使用。</translation>
+            <source>Extensions that need Java cannot run on this device. Add-ons, JavaScript plugins, your own files and servers still work.</source>
+            <translation>需要 Java 的扩展无法在此设备上运行。附加组件、JavaScript 插件、你自己的文件和服务器仍可使用。</translation>
         </message>
         <message>
             <source>There is no Extensions runtime for this computer.</source>
@@ -16743,6 +16751,10 @@
         <message>
             <source>%1 days</source>
             <translation>%1 天</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>最多 %1 个</translation>
         </message>
     </context>
     <context>
@@ -25188,6 +25200,71 @@
         <message>
             <source>Open on the TV</source>
             <translation>在电视上打开</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterShelf</name>
+        <message>
+            <source>Characters</source>
+            <translation>角色</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>主角</translation>
+        </message>
+        <message>
+            <source>Supporting</source>
+            <translation>配角</translation>
+        </message>
+        <message>
+            <source>Add to profile</source>
+            <translation>添加到个人资料</translation>
+        </message>
+        <message>
+            <source>Remove from profile</source>
+            <translation>从个人资料移除</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterCard</name>
+        <message>
+            <source>Birthday: %1</source>
+            <translation>生日：%1</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharactersSheet</name>
+        <message>
+            <source>Favourite characters</source>
+            <translation>喜欢的角色</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>最多 %1 个</translation>
+        </message>
+        <message>
+            <source>A line about %1</source>
+            <translation>用一句话说说 %1</translation>
+        </message>
+        <message>
+            <source>Show first</source>
+            <translation>排在最前</translation>
+        </message>
+        <message>
+            <source>Search characters</source>
+            <translation>搜索角色</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>移除</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>没有这个名称</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>保存</translation>
         </message>
     </context>
 </TS>

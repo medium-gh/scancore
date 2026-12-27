@@ -1116,7 +1116,7 @@ private slots:
                 {"home", QJsonObject{{"order", QJsonArray{"continue", "trending", "../x", "continue"}},
                                      {"hidden", QJsonObject{{"popular", true}, {"x", false}}},
                                      {"look", QJsonObject{{"continue", QJsonObject{{"style", "grid"}, {"count", 999},
-                                                                                  {"subtitles", false}, {"evil", 1}}}}}}},
+                                                                                  {"subtitles", false}, {"apart", true}, {"evil", 1}}}}}}},
                 {"settings", QJsonObject{{"order", QJsonArray{"a"}}}}}}};
         const auto out = theme::sanitizeLook(in);
         QCOMPARE(out.value("mode").toString(), QStringLiteral("dark"));
@@ -1136,6 +1136,7 @@ private slots:
         QCOMPARE(home.value("hidden").toObject().keys(), QStringList{QStringLiteral("popular")});
         const auto look = home.value("look").toObject().value("continue").toObject();
         QCOMPARE(look.value("count").toInt(), 200);
+        QVERIFY(look.value("apart").toBool());
         QVERIFY(!look.contains("evil"));
         QVERIFY(theme::sanitizeLook(QJsonObject{{"mode", "neon"}}).isEmpty());
     }

@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="4.4.0" date="2026-12-27">
+      <description>
+        <p>SCANCORE runs on Windows computers with an ARM processor, comics, novels and anime show who is in them, profiles have favourite characters, speech bubbles without an outline or joined to each other can be lifted too, and the keyboard shows again on Android 12.</p>
+      </description>
+    </release>
     <release version="4.3.0" date="2026-12-27">
       <description>
         <p>Novels can be read page by page, audiobooks play from your own files, comics lift their speech bubbles, comics and novels get a reading order, SCANCORE is a remote for Android TV, your own videos get covers and episode names, Novel Updates joins the trackers, Emby joins your servers, backups from other apps come over whole, and the music queue is there again after a restart.</p>

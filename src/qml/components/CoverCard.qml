@@ -65,6 +65,9 @@ AbstractButton {
         onTapped: card.openTab(card.item, false)
     }
     property bool hasMenu: true
+    // Its own options in place of a title's: (item, card, x, y).
+    property var menuFor: null
+    function options(x, y) { menuFor ? menuFor(item, card, x, y) : Router.seriesMenu(item, card, x, y) }
     property point startPoint
     property bool menuCandidate: false
     function scrolling() {
@@ -81,14 +84,14 @@ AbstractButton {
     onPressAndHold: {
         if (menuCandidate && !scrolling()
                 && Math.hypot(pressX - startPoint.x, pressY - startPoint.y) <= Qt.styleHints.startDragDistance)
-            Router.seriesMenu(item, card, card.width / 2, card.width * card.coverRatio / 2)
+            options(card.width / 2, card.width * card.coverRatio / 2)
     }
     TapHandler {
         enabled: card.hasMenu
         acceptedButtons: Qt.RightButton
         // Mice only: touch taps ignore acceptedButtons (a tap would open it).
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-        onTapped: (point) => Router.seriesMenu(card.item, card, point.position.x, point.position.y)
+        onTapped: (point) => card.options(point.position.x, point.position.y)
     }
 
     // Entrance: rise and fade in, staggered by order.

@@ -412,6 +412,9 @@ public:
                                   {MPV_RENDER_PARAM_FLIP_Y, &flip},
                                   {MPV_RENDER_PARAM_BLOCK_FOR_TARGET_TIME, &block},
                                   {MPV_RENDER_PARAM_INVALID, nullptr}};
+        // The scene's cut-out for its last clipped item was still on, on a
+        // Mac: mpv left the top of the picture as it found it.
+        QQuickOpenGLUtils::resetOpenGLState();
         {
             const bool sharpening = m_core->sharpening.load(std::memory_order_relaxed);
             crashlog::Busy busy(!m_drew      ? m_core->firstLabel

@@ -33,6 +33,9 @@ QtObject {
     function sourceLabel(key) { return key === "alpha" ? "Alpha" : key }
     function catalog(query, filters, catalogKey) { const t = task(); calls = calls.concat([{query, source:"catalog", catalogKey:catalogKey || "", task:t}]); return t }
     signal forYouChanged()
+    function related(series, media) { const t = task(); t.succeed([]); return t }
+    function characters(series, media) { const t = task(); t.succeed([]); return t }
+    function findCharacters(query) { const t = task(); calls = calls.concat([{query, source:"characters", task:t}]); return t }
     function forYou() { const t = task(); t.succeed([]); return t }
     function latest(limit, refresh, scope, listing) {
         const t = task()

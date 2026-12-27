@@ -11697,6 +11697,14 @@
             <source>Remove</source>
             <translation>削除</translation>
         </message>
+        <message>
+            <source>Favourite characters</source>
+            <translation>好きなキャラクター</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>すべて表示</translation>
+        </message>
     </context>
     <context>
         <name>QObject</name>
@@ -12713,8 +12721,8 @@
             <translation>拡張機能のホストが停止しました。</translation>
         </message>
         <message>
-            <source>Extensions need a Java runtime, which this device cannot run. Your own files and servers still work.</source>
-            <translation>拡張機能には、このデバイスで動かせない Java ランタイムが必要です。自分のファイルやサーバーは引き続き使えます。</translation>
+            <source>Extensions that need Java cannot run on this device. Add-ons, JavaScript plugins, your own files and servers still work.</source>
+            <translation>Java が必要な拡張機能はこのデバイスでは動きません。アドオン、JavaScript プラグイン、自分のファイルとサーバーは使えます。</translation>
         </message>
         <message>
             <source>There is no Extensions runtime for this computer.</source>
@@ -16743,6 +16751,10 @@
         <message>
             <source>%1 days</source>
             <translation>%1日</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>%1人まで</translation>
         </message>
     </context>
     <context>
@@ -25188,6 +25200,71 @@
         <message>
             <source>Open on the TV</source>
             <translation>テレビで開く</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterShelf</name>
+        <message>
+            <source>Characters</source>
+            <translation>キャラクター</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>メイン</translation>
+        </message>
+        <message>
+            <source>Supporting</source>
+            <translation>サブ</translation>
+        </message>
+        <message>
+            <source>Add to profile</source>
+            <translation>プロフィールに追加</translation>
+        </message>
+        <message>
+            <source>Remove from profile</source>
+            <translation>プロフィールから削除</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterCard</name>
+        <message>
+            <source>Birthday: %1</source>
+            <translation>誕生日：%1</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharactersSheet</name>
+        <message>
+            <source>Favourite characters</source>
+            <translation>好きなキャラクター</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>%1人まで</translation>
+        </message>
+        <message>
+            <source>A line about %1</source>
+            <translation>%1について一言</translation>
+        </message>
+        <message>
+            <source>Show first</source>
+            <translation>最初に表示</translation>
+        </message>
+        <message>
+            <source>Search characters</source>
+            <translation>キャラクターを検索</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>削除</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>その名前のものはありません</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>保存</translation>
         </message>
     </context>
 </TS>

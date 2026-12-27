@@ -135,6 +135,8 @@ jobs:
         run: ctest --test-dir build --output-on-failure --parallel 4
         env:
           QT_QPA_PLATFORM: offscreen
+          # On Windows Qt's tests tell only a debugger what failed.
+          QT_FORCE_STDERR_LOGGING: 1
 
       - name: Restore historical libraries using the app
         if: runner.os == 'Linux'

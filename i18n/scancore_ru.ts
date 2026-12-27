@@ -11699,6 +11699,14 @@
             <source>Remove</source>
             <translation>Удалить</translation>
         </message>
+        <message>
+            <source>Favourite characters</source>
+            <translation>Любимые персонажи</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>Смотреть все</translation>
+        </message>
     </context>
     <context>
         <name>QObject</name>
@@ -12715,8 +12723,8 @@
             <translation>Процесс расширений остановился.</translation>
         </message>
         <message>
-            <source>Extensions need a Java runtime, which this device cannot run. Your own files and servers still work.</source>
-            <translation>Расширениям нужна среда Java, которую это устройство не может запустить. Ваши файлы и серверы по-прежнему работают.</translation>
+            <source>Extensions that need Java cannot run on this device. Add-ons, JavaScript plugins, your own files and servers still work.</source>
+            <translation>Расширения, которым нужна Java, на этом устройстве не работают. Дополнения, плагины JavaScript, ваши файлы и серверы работают.</translation>
         </message>
         <message>
             <source>There is no Extensions runtime for this computer.</source>
@@ -16745,6 +16753,10 @@
         <message>
             <source>%1 days</source>
             <translation>%1 дн.</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>Не больше %1</translation>
         </message>
     </context>
     <context>
@@ -25190,6 +25202,71 @@
         <message>
             <source>Open on the TV</source>
             <translation>Открыть на телевизоре</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterShelf</name>
+        <message>
+            <source>Characters</source>
+            <translation>Персонажи</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>Главный</translation>
+        </message>
+        <message>
+            <source>Supporting</source>
+            <translation>Второстепенный</translation>
+        </message>
+        <message>
+            <source>Add to profile</source>
+            <translation>Добавить в профиль</translation>
+        </message>
+        <message>
+            <source>Remove from profile</source>
+            <translation>Убрать из профиля</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterCard</name>
+        <message>
+            <source>Birthday: %1</source>
+            <translation>День рождения: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharactersSheet</name>
+        <message>
+            <source>Favourite characters</source>
+            <translation>Любимые персонажи</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>Не больше %1</translation>
+        </message>
+        <message>
+            <source>A line about %1</source>
+            <translation>Пара слов о: %1</translation>
+        </message>
+        <message>
+            <source>Show first</source>
+            <translation>Показывать первым</translation>
+        </message>
+        <message>
+            <source>Search characters</source>
+            <translation>Поиск персонажей</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Удалить</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>Ничего с таким названием</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>Сохранить</translation>
         </message>
     </context>
 </TS>

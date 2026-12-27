@@ -267,7 +267,8 @@ Popup {
                     border.color: hexField.activeFocus ? Theme.accent : Theme.border
                 }
                 onEditingFinished: {
-                    const t = text.startsWith("#") ? text : "#" + text
+                    let t = text.startsWith("#") ? text : "#" + text
+                    if (/^#[0-9a-fA-F]{3}$/.test(t)) t = t.replace(/[0-9a-fA-F]/g, "$&$&")
                     if (/^#[0-9a-fA-F]{6}$/.test(t)) picker.setColor(t)
                     // Follow the picker again, typed colour or not.
                     text = Qt.binding(() => picker.hex)

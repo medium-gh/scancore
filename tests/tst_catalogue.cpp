@@ -166,6 +166,45 @@ private slots:
         QCOMPARE(genres, QStringList{QStringLiteral("Drama")});
     }
 
+    // Who is in a title: the main ones first, those without a name left out,
+    // no picture where AniList only has its stand-in.
+    void characterShapes() {
+        const auto anilist = catalogue::anilistCharacters(QJsonDocument::fromJson(fixture("characters-anilist.json")).object());
+        QCOMPARE(anilist.size(), 3);
+        QCOMPARE(anilist[0].toMap(), (QVariantMap{{"id", 1}, {"title", "Mina Seo"}, {"cover", "https://s4.anilist.co/large/b1.png"},
+                                                  {"role", "main"}, {"born", "07-07"}, {"link", "https://anilist.co/character/1"}}));
+        QCOMPARE(anilist[1].toMap().value("role").toString(), QStringLiteral("supporting"));
+        QVERIFY(anilist[1].toMap().value("cover").toString().isEmpty());
+        QVERIFY(anilist[2].toMap().value("role").toString().isEmpty() && anilist[2].toMap().value("born").toString().isEmpty());
+
+        // Looked for by name: with what they are from, and nobody of a title
+        // for adults unless those are shown.
+        const auto people = QJsonDocument::fromJson(fixture("characters-search.json")).object().value("characters").toArray();
+        const auto found = catalogue::anilistPeople(people, false);
+        QCOMPARE(found.size(), 3);
+        QCOMPARE(found[0].toMap().value("from").toString(), QStringLiteral("The Lighthouse"));
+        QCOMPARE(found[1].toMap().value("from").toString(), QStringLiteral("Umi no Uta"));
+        QVERIFY(found[2].toMap().value("from").toString().isEmpty());
+        QCOMPARE(catalogue::anilistPeople(people, true).size(), 4);
+
+        const auto comick = catalogue::comickCharacters(QJsonDocument::fromJson(fixture("characters-comick.json")).object());
+        QCOMPARE(comick.size(), 2);
+        QCOMPARE(comick[0].toMap(), (QVariantMap{{"id", 8}, {"title", "Mina Seo"}, {"cover", ""}, {"role", "main"},
+                                                 {"link", "https://comick.dev/character/mina-seo"}}));
+        QCOMPARE(comick[1].toMap().value("cover").toString(), QStringLiteral("https://meo.comick.pictures/characters/portraits/7.webp"));
+
+        // A long list ends somewhere, and the main ones are always in it.
+        QJsonArray many;
+        for (int i = 1; i <= 60; ++i)
+            many.append(QJsonObject{{"id", i}, {"name", QStringLiteral("Nr. %1").arg(i)}, {"role", i == 60 ? "Main" : "Supporting"}});
+        const auto some = catalogue::comickCharacters({{"characters", many}});
+        QCOMPARE(some.size(), 25);
+        QCOMPARE(some[0].toMap().value("id").toInt(), 60);
+        QVERIFY(catalogue::comickCharacters({}).isEmpty() && catalogue::anilistCharacters({}).isEmpty());
+        // Nothing to ask for.
+        QVERIFY(catalogue::characters(QStringLiteral("comic"), 0, QStringLiteral("  ")).isEmpty());
+    }
+
     // TMDB's answers in SCANCORE's shape: people and other kinds left out,
     // the IMDb id from external_ids, regular seasons before specials.
     void tmdbShapes() {

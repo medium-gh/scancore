@@ -40,6 +40,7 @@ Item {
     property var episodesTask: fromSource ? Anime.sourceAnime(sourceUrl, summary) : anilistId === 0 ? null : Anime.episodes(anilistId)
     // Asked for once their tab is opened.
     property var relatedTask: fromSource && aboutSeen ? Anime.sourceRelated(sourceUrl, summary) : null
+    property var charactersTask: knownId === 0 || !aboutSeen ? null : Comics.characters({ extra: { anilist: knownId } }, "anime")
     property var recsTask: fromSource || anilistId === 0 || !aboutSeen ? null : Anime.recommendations(anilistId)
 
     // Last time's answer, until this one is in (and when none comes); what is
@@ -864,6 +865,7 @@ Item {
                         title: page.media.title || ""
                         anilistId: page.knownId
                     }
+                    CharacterShelf { task: page.charactersTask; from: page.series.title || "" }
                     Shelf {
                         title: qsTr("Related")
                         items: page.besideOrder(page.fromSource ? (page.relatedTask?.ok ? page.relatedTask.result : []) : (page.media.relations || []).map(r => Object.assign({ media: "anime", id: Anime.seriesId(r.anilistId) }, r)))

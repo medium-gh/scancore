@@ -17,10 +17,15 @@ Item {
     property var task: null
     property var picture: null
     property var found: ({})
+    // The one that comes up when the last has gone back.
+    property var next: null
     property var missed: null
     property int asked: 0
     // From where it stands (0) to where it is read (1).
     property real shown: 0
+    // The page stays dark from one bubble to the next.
+    property real veil: open ? 1 : 0
+    Behavior on veil { NumberAnimation { duration: Motion.ms(lift.open ? 280 : 180); easing.type: Easing.OutCubic } }
     readonly property rect from: found.frame ? mapFromItem(view, found.frame) : Qt.rect(0, 0, 1, 1)
     readonly property rect body: found.box ? mapFromItem(view, found.box) : Qt.rect(0, 0, 1, 1)
     readonly property real factor: factorOf(body)
@@ -62,6 +67,13 @@ Item {
             return
         }
         missed = null
+        if (!open || shown === 0) return begin(result)
+        next = result
+        rise.stop()
+        sink.restart()
+    }
+    function begin(result) {
+        next = null
         found = result
         open = true
         shown = 0
@@ -76,6 +88,7 @@ Item {
         if (!open) return
         open = false
         missed = null
+        next = null
         rise.stop()
         sink.restart()
     }
@@ -90,14 +103,17 @@ Item {
     NumberAnimation {
         id: sink
         target: lift; property: "shown"; to: 0
-        duration: Motion.ms(180); easing.type: Easing.OutCubic
-        onFinished: if (!lift.open) { lift.picture = null; lift.found = ({}) }
+        duration: Motion.ms(lift.next ? 110 : 180); easing.type: Easing.OutCubic
+        onFinished: {
+            if (lift.next) lift.begin(lift.next)
+            else if (!lift.open) { lift.picture = null; lift.found = ({}) }
+        }
     }
 
     Rectangle {
         anchors.fill: parent
         color: "black"
-        opacity: 0.5 * lift.shown
+        opacity: 0.5 * lift.veil
         visible: opacity > 0
     }
     ShaderEffectSource {

@@ -53,6 +53,8 @@ Item {
         known = ({})
         loaded = false
         sends = false
+        stars = null
+        starsAsked = false
         problem = ""
         if (who) soon.restart()
     }
@@ -88,6 +90,35 @@ Item {
         ask(on ? "POST" : "DELETE", "/api/app/following/" + person.id, {}, () => { social.refresh(); if (done) done() })
     }
     function nameOf(person) { return person ? person.displayName || person.username || "" : "" }
+
+    // ------------------------------------------------ characters
+    // The favourite ones on the reader's own profile ([{title, from, cover,
+    // link, note, born}]); null until the site has told them (one of the
+    // user's own may be older and not know them).
+    property var stars: null
+    property bool starsAsked: false
+    readonly property int mostStars: 24
+    function needStars() {
+        if (!signedIn || starsAsked) return
+        starsAsked = true
+        ask("GET", "/api/app/characters", null, r => { social.stars = r.characters || [] }, (e, status) => { if (status !== 404) social.starsAsked = false })
+    }
+    function starKey(it) { return it ? it.link || String(it.title || "").toLowerCase() : "" }
+    function starred(it) { return (stars || []).some(s => starKey(s) === starKey(it)) }
+    function setStars(list, done, failed) {
+        ask("PUT", "/api/app/characters", { items: list }, r => { social.stars = r.characters || []; if (done) done(social.stars) }, failed)
+    }
+    // On the profile, or off it again: the list there is asked for first, as
+    // another device may have changed it since.
+    function star(it, from) {
+        const off = starred(it)
+        ask("GET", "/api/app/characters", null, r => {
+            const others = (r.characters || []).filter(s => starKey(s) !== starKey(it))
+            if (off) setStars(others)
+            else if (others.length >= mostStars) Router.toast(qsTr("%1 at most").arg(mostStars), "info")
+            else setStars(others.concat([{ title: it.title, from: from, cover: it.cover, link: it.link, born: it.born }]))
+        })
+    }
 
     // ------------------------------------------------ titles
     // A title as it is sent and shared.

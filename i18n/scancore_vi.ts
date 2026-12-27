@@ -11697,6 +11697,14 @@
             <source>Remove</source>
             <translation>Gỡ</translation>
         </message>
+        <message>
+            <source>Favourite characters</source>
+            <translation>Nhân vật yêu thích</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>Xem tất cả</translation>
+        </message>
     </context>
     <context>
         <name>QObject</name>
@@ -12713,8 +12721,8 @@
             <translation>Tiến trình tiện ích đã dừng.</translation>
         </message>
         <message>
-            <source>Extensions need a Java runtime, which this device cannot run. Your own files and servers still work.</source>
-            <translation>Tiện ích cần môi trường Java mà thiết bị này không chạy được. Tệp và máy chủ của bạn vẫn hoạt động.</translation>
+            <source>Extensions that need Java cannot run on this device. Add-ons, JavaScript plugins, your own files and servers still work.</source>
+            <translation>Tiện ích cần Java không chạy được trên thiết bị này. Tiện ích bổ sung, plugin JavaScript, tệp và máy chủ của bạn vẫn hoạt động.</translation>
         </message>
         <message>
             <source>There is no Extensions runtime for this computer.</source>
@@ -16743,6 +16751,10 @@
         <message>
             <source>%1 days</source>
             <translation>%1 ngày</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>Tối đa %1</translation>
         </message>
     </context>
     <context>
@@ -25188,6 +25200,71 @@
         <message>
             <source>Open on the TV</source>
             <translation>Mở trên TV</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterShelf</name>
+        <message>
+            <source>Characters</source>
+            <translation>Nhân vật</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>Chính</translation>
+        </message>
+        <message>
+            <source>Supporting</source>
+            <translation>Phụ</translation>
+        </message>
+        <message>
+            <source>Add to profile</source>
+            <translation>Thêm vào hồ sơ</translation>
+        </message>
+        <message>
+            <source>Remove from profile</source>
+            <translation>Xóa khỏi hồ sơ</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterCard</name>
+        <message>
+            <source>Birthday: %1</source>
+            <translation>Sinh nhật: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharactersSheet</name>
+        <message>
+            <source>Favourite characters</source>
+            <translation>Nhân vật yêu thích</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>Tối đa %1</translation>
+        </message>
+        <message>
+            <source>A line about %1</source>
+            <translation>Một câu về %1</translation>
+        </message>
+        <message>
+            <source>Show first</source>
+            <translation>Hiện đầu tiên</translation>
+        </message>
+        <message>
+            <source>Search characters</source>
+            <translation>Tìm nhân vật</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Gỡ</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>Không có gì tên như vậy</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>Lưu</translation>
         </message>
     </context>
 </TS>

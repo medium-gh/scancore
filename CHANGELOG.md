@@ -2,6 +2,22 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 4.4.0 — 2026-12-27
+
+SCANCORE runs on Windows computers with an ARM processor, comics, novels and anime show who is in them, profiles have favourite characters, and speech bubbles are found in many more comics.
+
+- **Windows on ARM.** An installer and a portable version of their own, for Windows 11. It is new and has only been started on GitHub’s test computers so far, so tell us how it runs on yours.
+- **Characters.** About shows who is in a comic, a novel or an anime, the main ones first.
+- **Favourite characters.** Up to 24 go on your profile, each with a line of your own if you like. Search for them there, or hold one in About.
+- **Speech bubbles.** Bubbles without an outline and bubbles joined to each other can be lifted too. The page stays dark while you go from one to the next.
+- **Videos** play on Windows computers without a graphics driver too, where the picture stayed black.
+- **Videos on a Mac** could show a strip of the page before at the top. Fixed.
+- **Keyboard on Android 12.** It was open but could not be seen (issue 74). Fixed.
+- **Scrolling a comic.** A second finger that brushed the screen for a moment could still zoom (issue 73). Fixed.
+- **Sharing a look.** Rows set to “Its own row” stay that way when you share a look or bring one in.
+- **Colours** can be typed in short, like #f60.
+- **On iPhone and iPad,** SCANCORE says which extensions cannot run there, and that the others do.
+
 ## 4.3.0 — 2026-12-27
 
 Novels can be read page by page, audiobooks play from your own files, comics lift their speech bubbles, SCANCORE is a remote for Android TV, and a backup from another app is in your library at once.

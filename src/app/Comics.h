@@ -53,6 +53,11 @@ public:
     // the AniList id it carries or its name), as catalogue entries for
     // ReadFromDialog. `media`: "comic" or "novel".
     Q_INVOKABLE sc::Task *related(const QVariantMap &series, const QString &media = QStringLiteral("comic"));
+    // Who is in `series`, the main ones first (catalogue::characters), from
+    // the catalogue it is linked to. `media`: "comic", "novel" or "anime".
+    Q_INVOKABLE sc::Task *characters(const QVariantMap &series, const QString &media = QStringLiteral("comic"));
+    // Characters by name, or the best known (catalogue::findCharacters).
+    Q_INVOKABLE sc::Task *findCharacters(const QString &query);
     // For you: what readers of the series read most lately went on to,
     // most recommended first, without what is already read or in the
     // library, or was set aside. Each entry has "because" (the series it

@@ -81,7 +81,9 @@
 #include <QIcon>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QOffscreenSurface>
 #include <QOpenGLContext>
+#include <QOpenGLFunctions>
 #include <QPointer>
 #include <QSurfaceFormat>
 #include <QFontMetrics>
@@ -424,6 +426,21 @@ void chooseGraphicsApi() {
         MpvPlayer::setSceneOpenGL(false);
         return;
     }
+#ifdef Q_OS_WIN
+    // Without a graphics driver Qt brings an OpenGL of its own that draws
+    // with the processor, and mpv's pictures come out torn or black there.
+    QOffscreenSurface nowhere;
+    nowhere.create();
+    if (backend.isEmpty() && probe.makeCurrent(&nowhere)) {
+        const QByteArray by(reinterpret_cast<const char *>(probe.functions()->glGetString(GL_RENDERER)));
+        probe.doneCurrent();
+        if (by.contains("llvmpipe") || by.contains("GDI Generic")) {
+            qInfo("OpenGL by %s: the player draws videos with the processor.", by.constData());
+            MpvPlayer::setSceneOpenGL(false);
+            return;
+        }
+    }
+#endif
     QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
 #endif
 }

@@ -148,7 +148,9 @@ Item {
         if (relatedTask || local || !(series.title || (series.extra && series.extra.anilist))) return
         relatedTask = Comics.related(series, media === "novel" ? "novel" : "comic")
         relatedTask.finished.connect(() => findOrder())
+        charactersTask = Comics.characters(series, media === "novel" ? "novel" : "comic")
     }
+    property var charactersTask: null
     readonly property var related: relatedTask && relatedTask.ok ? relatedTask.result : []
     onLibraryRevisionChanged: loadTime()
     function loadTime() {
@@ -996,6 +998,7 @@ Item {
                             else Router.toast(qsTr("Chapter %1 is not on this source yet").arg(number))
                         }
                     }
+                    CharacterShelf { task: page.charactersTask; from: page.series.title || "" }
                     Shelf {
                         visible: page.related.length > 0
                         title: qsTranslate("ShowDetails", "More like this")

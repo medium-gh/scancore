@@ -1082,6 +1082,172 @@ QList<Entry> related(const QString &media, int anilistId, const QString &title, 
     return out;
 }
 
+namespace {
+
+// A row of them, not everybody who ever walks by.
+constexpr int kCharacters = 25;
+
+// A comic's on Comick, which goes by the page's name there and not by its id.
+QVariantList fromComick(const QString &hid, QString slug) {
+    if (slug.isEmpty()) {
+        const auto page = Http::get(QUrl(QStringLiteral("https://api.comick.dev/v1.0/comic/%1/").arg(hid)), kComickHeaders);
+        if (!page.ok())
+            throw Error(QObject::tr("%1 is unavailable right now (%2).").arg(QStringLiteral("Comick")).arg(page.status), page.status);
+        slug = page.json().object().value("comic").toObject().value("slug").toString();
+        if (slug.isEmpty())
+            return {};
+    }
+    const auto response = Http::get(QUrl(QStringLiteral("https://api.comick.dev/characters/titles/comic/%1/preview").arg(slug)), kComickHeaders);
+    if (response.status == 404)
+        return {};
+    if (!response.ok())
+        throw Error(QObject::tr("%1 is unavailable right now (%2).").arg(QStringLiteral("Comick")).arg(response.status), response.status);
+    return comickCharacters(response.json().object());
+}
+
+QVariantList fromAniList(const QString &media, int anilistId, const QString &name) {
+    const auto fields = QStringLiteral("title { romaji english native } synonyms characters(sort: [ROLE, RELEVANCE, ID], page: 1, perPage: %1) "
+                                       "{ edges { role node { id name { full } image { large } dateOfBirth { month day } siteUrl } } }").arg(kCharacters);
+    const auto data = anilistId > 0
+        ? anilist(QStringLiteral("query ($id: Int) { Page(perPage: 1) { media(id: $id) { %1 } } }").arg(fields), {{"id", anilistId}})
+        : anilist(QStringLiteral("query ($search: String) { Page(perPage: 4) { media(search: $search, %1) { %2 } } }")
+                      .arg(media == QLatin1String("anime")   ? QStringLiteral("type: ANIME")
+                           : media == QLatin1String("novel") ? QStringLiteral("type: MANGA, format: NOVEL")
+                                                             : QStringLiteral("type: MANGA, format_not_in: [NOVEL]"),
+                           fields),
+                  {{"search", name}});
+    const auto wanted = normalizedTitle(name);
+    for (const auto &value : data.value("Page").toObject().value("media").toArray()) {
+        const auto m = value.toObject();
+        auto names = m.value("synonyms").toVariant().toStringList();
+        for (const auto &n : m.value("title").toObject())
+            names.append(n.toString());
+        // (Another title's people would be worse than none.)
+        if (anilistId > 0 || std::any_of(names.cbegin(), names.cend(), [&wanted](const QString &n) { return normalizedTitle(n) == wanted; }))
+            return anilistCharacters(m);
+    }
+    return {};
+}
+
+} // namespace
+
+static QVariantMap anilistPerson(const QJsonObject &who) {
+    const auto name = who.value("name").toObject().value("full").toString().simplified();
+    if (name.isEmpty())
+        return {};
+    auto picture = who.value("image").toObject().value("large").toString();
+    // (Its stand-in for somebody without a picture.)
+    if (picture.endsWith(QLatin1String("default.jpg")))
+        picture.clear();
+    const auto born = who.value("dateOfBirth").toObject();
+    const int month = born.value("month").toInt(), day = born.value("day").toInt();
+    return {{"id", who.value("id").toInt()},
+            {"title", name},
+            {"cover", picture},
+            {"born", month > 0 && day > 0 ? QStringLiteral("%1-%2").arg(month, 2, 10, QLatin1Char('0')).arg(day, 2, 10, QLatin1Char('0')) : QString()},
+            {"link", who.value("siteUrl").toString()}};
+}
+
+QVariantList anilistCharacters(const QJsonObject &media) {
+    QVariantList out;
+    for (const auto &value : media.value("characters").toObject().value("edges").toArray()) {
+        const auto edge = value.toObject();
+        auto person = anilistPerson(edge.value("node").toObject());
+        if (person.isEmpty())
+            continue;
+        const auto role = edge.value("role").toString().toLower();
+        person.insert(QStringLiteral("role"), role == QLatin1String("main") || role == QLatin1String("supporting") ? role : QString());
+        out.append(person);
+    }
+    return out;
+}
+
+QVariantList anilistPeople(const QJsonArray &characters, bool mature) {
+    QVariantList out;
+    for (const auto &value : characters) {
+        const auto who = value.toObject();
+        auto person = anilistPerson(who);
+        const auto best = who.value("media").toObject().value("nodes").toArray().at(0).toObject();
+        if (person.isEmpty() || (!mature && best.value("isAdult").toBool()))
+            continue;
+        const auto title = best.value("title").toObject();
+        const auto english = title.value("english").toString();
+        person.insert(QStringLiteral("from"), english.isEmpty() ? title.value("romaji").toString() : english);
+        out.append(person);
+    }
+    return out;
+}
+
+QVariantList findCharacters(const QString &query, bool mature) {
+    const auto name = query.simplified().left(100);
+    const auto cacheKey = QStringLiteral("people:%1:%2").arg(mature ? QStringLiteral("all") : QStringLiteral("sfw"), name.toLower());
+    if (const auto cached = Database::cacheGet(cacheKey))
+        return QJsonDocument::fromJson(*cached).toVariant().toList();
+    const auto fields = QStringLiteral("id name { full } image { large } dateOfBirth { month day } siteUrl media(sort: POPULARITY_DESC, perPage: 1) { nodes { isAdult title { romaji english } } }");
+    const auto data = name.isEmpty()
+        ? anilist(QStringLiteral("query { Page(perPage: 30) { characters(sort: [FAVOURITES_DESC]) { %1 } } }").arg(fields), {})
+        : anilist(QStringLiteral("query ($search: String) { Page(perPage: 30) { characters(search: $search, sort: [SEARCH_MATCH, FAVOURITES_DESC]) { %1 } } }").arg(fields),
+                  {{"search", name}});
+    const auto out = anilistPeople(data.value("Page").toObject().value("characters").toArray(), mature);
+    Database::cachePut(cacheKey, QJsonDocument::fromVariant(out).toJson(QJsonDocument::Compact), 86400);
+    return out;
+}
+
+QVariantList comickCharacters(const QJsonObject &answer) {
+    QVariantList main, rest;
+    for (const auto &value : answer.value("characters").toArray()) {
+        const auto who = value.toObject();
+        const auto name = who.value("name").toString().simplified();
+        if (name.isEmpty())
+            continue;
+        const auto role = who.value("role").toString().toLower();
+        const auto slug = who.value("slug").toString();
+        const QVariantMap map{{"id", who.value("id").toInt()},
+                              {"title", name},
+                              {"cover", who.value("image").toString()},
+                              {"role", role == QLatin1String("main") || role == QLatin1String("supporting") ? role : QString()},
+                              {"link", slug.isEmpty() ? QString() : QStringLiteral("https://comick.dev/character/") + slug}};
+        (role == QLatin1String("main") ? main : rest).append(map);
+    }
+    return (main + rest).mid(0, kCharacters);
+}
+
+QVariantList characters(const QString &media, int anilistId, const QString &title, const QString &hid, const QString &slug) {
+    const auto name = title.simplified().left(100);
+    if (hid.isEmpty() && anilistId <= 0 && name.isEmpty())
+        return {};
+    const auto cacheKey = QStringLiteral("characters:%1:%2").arg(media, !hid.isEmpty()   ? QStringLiteral("comick:") + hid
+                                                                        : anilistId > 0 ? QString::number(anilistId)
+                                                                                        : QLatin1Char('=') + name.toLower());
+    if (const auto cached = Database::cacheGet(cacheKey))
+        return QJsonDocument::fromJson(*cached).toVariant().toList();
+    QVariantList out;
+    // Nobody there is an answer too, and kept; no answer is not.
+    bool answered = false;
+    const auto ask = [&](const std::function<QVariantList()> &from) {
+        if (!out.isEmpty())
+            return;
+        try {
+            out = from();
+            answered = true;
+        } catch (const Error &e) {
+            if (e.status() == 499)
+                throw;
+            answered = answered || e.status() == 404;
+        }
+    };
+    if (!hid.isEmpty())
+        ask([&] { return fromComick(hid, slug); });
+    if (anilistId > 0 || !name.isEmpty())
+        ask([&] { return fromAniList(media, anilistId, name); });
+    if (!answered) {
+        const auto stale = Database::cacheGet(cacheKey, true);
+        return stale ? QJsonDocument::fromJson(*stale).toVariant().toList() : QVariantList();
+    }
+    Database::cachePut(cacheKey, QJsonDocument::fromVariant(out).toJson(QJsonDocument::Compact), 86400);
+    return out;
+}
+
 QHash<int, QJsonObject> sourceNovels(const QList<int> &comics) {
     QHash<int, QJsonObject> out;
     QList<int> missing;

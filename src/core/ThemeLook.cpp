@@ -105,7 +105,7 @@ QJsonObject sanitizePage(const QJsonObject &in) {
                 look.insert(field, l.value(field).toString());
         if (l.value("count").isDouble())
             look.insert("count", std::clamp(int(l.value("count").toDouble()), 0, 200));
-        for (const auto *field : {"subtitles", "progress"})
+        for (const auto *field : {"subtitles", "progress", "apart"})
             if (l.value(field).isBool())
                 look.insert(field, l.value(field).toBool());
         if (!look.isEmpty())

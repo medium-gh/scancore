@@ -11698,6 +11698,14 @@
             <source>Remove</source>
             <translation>हटाएं</translation>
         </message>
+        <message>
+            <source>Favourite characters</source>
+            <translation>पसंदीदा पात्र</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>सब देखें</translation>
+        </message>
     </context>
     <context>
         <name>QObject</name>
@@ -12714,8 +12722,8 @@
             <translation>एक्सटेंशन होस्ट रुक गया।</translation>
         </message>
         <message>
-            <source>Extensions need a Java runtime, which this device cannot run. Your own files and servers still work.</source>
-            <translation>एक्सटेंशन के लिए Java रनटाइम चाहिए, जो इस डिवाइस पर नहीं चलता। आपकी अपनी फ़ाइलें और सर्वर फिर भी चलते हैं।</translation>
+            <source>Extensions that need Java cannot run on this device. Add-ons, JavaScript plugins, your own files and servers still work.</source>
+            <translation>जिन एक्सटेंशन को Java चाहिए, वे इस डिवाइस पर नहीं चलते। ऐड-ऑन, JavaScript प्लगइन, आपकी अपनी फ़ाइलें और सर्वर काम करते हैं।</translation>
         </message>
         <message>
             <source>There is no Extensions runtime for this computer.</source>
@@ -16744,6 +16752,10 @@
         <message>
             <source>%1 days</source>
             <translation>%1 दिन</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>ज़्यादा से ज़्यादा %1</translation>
         </message>
     </context>
     <context>
@@ -25189,6 +25201,71 @@
         <message>
             <source>Open on the TV</source>
             <translation>टीवी पर खोलें</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterShelf</name>
+        <message>
+            <source>Characters</source>
+            <translation>पात्र</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>मुख्य</translation>
+        </message>
+        <message>
+            <source>Supporting</source>
+            <translation>सहायक</translation>
+        </message>
+        <message>
+            <source>Add to profile</source>
+            <translation>प्रोफ़ाइल में जोड़ें</translation>
+        </message>
+        <message>
+            <source>Remove from profile</source>
+            <translation>प्रोफ़ाइल से हटाएँ</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterCard</name>
+        <message>
+            <source>Birthday: %1</source>
+            <translation>जन्मदिन: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharactersSheet</name>
+        <message>
+            <source>Favourite characters</source>
+            <translation>पसंदीदा पात्र</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>ज़्यादा से ज़्यादा %1</translation>
+        </message>
+        <message>
+            <source>A line about %1</source>
+            <translation>%1 के बारे में एक पंक्ति</translation>
+        </message>
+        <message>
+            <source>Show first</source>
+            <translation>सबसे पहले दिखाएँ</translation>
+        </message>
+        <message>
+            <source>Search characters</source>
+            <translation>पात्र खोजें</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>हटाएं</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>इस नाम से कुछ नहीं</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>सहेजें</translation>
         </message>
     </context>
 </TS>

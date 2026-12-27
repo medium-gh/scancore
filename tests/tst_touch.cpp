@@ -125,6 +125,10 @@ class TouchTests : public QObject {
     void fingers(const QList<Tip> &tips, qint64 ms) {
         while (m_clock.elapsed() < ms)
             QTest::qWait(1);
+        send(tips, ms);
+        QCoreApplication::processEvents();
+    }
+    void send(const QList<Tip> &tips, qint64 ms) {
         QList<QWindowSystemInterface::TouchPoint> points;
         for (const auto &tip : tips) {
             QWindowSystemInterface::TouchPoint point;
@@ -134,7 +138,6 @@ class TouchTests : public QObject {
             points.append(point);
         }
         QWindowSystemInterface::handleTouchEvent(m_view.get(), ulong(ms), m_finger, points);
-        QCoreApplication::processEvents();
     }
     // A strip on the page, scrolled by a finger that then rests at (200, 400).
     QQuickItem *restingOnStrip() {
@@ -368,6 +371,24 @@ private slots:
         finger(P::Pressed, {200, 300}, m_clock.elapsed() + 1);
         finger(P::Released, {200, 300}, m_clock.elapsed() + 40);
         QTRY_COMPARE(strip->property("taps").toInt(), 1);
+    }
+    // The hand is gone again before the next picture is drawn: Qt keeps what
+    // moved until then, and hands it on with the lift.
+    void theHandGoneAtOnce() {
+        auto *strip = restingOnStrip();
+        QVERIFY(strip);
+        using P = QEventPoint;
+        for (int i = 0; i < 3; ++i) {
+            const auto now = m_clock.elapsed() + 1;
+            fingers({{1, P::Stationary, {200, 400}}, {2, P::Pressed, {385, 700}}}, now);
+            send({{1, P::Updated, {200, 401}}, {2, P::Updated, {381, 705}}}, now + 20);
+            send({{1, P::Stationary, {200, 401}}, {2, P::Released, {381, 705}}}, now + 20);
+            fingers({{1, P::Updated, {200, 400}}}, now + 40);
+        }
+        QTest::qWait(100);
+        QCOMPARE(strip->property("pinches").toInt(), 0);
+        QCOMPARE(strip->property("taps").toInt(), 0);
+        finger(P::Released, {200, 400}, m_clock.elapsed() + 1);
     }
     // A thumb that rests is lost by the screen for a moment and found again,
     // or taken for two: no taps either.

@@ -11697,6 +11697,14 @@
             <source>Remove</source>
             <translation>Kaldır</translation>
         </message>
+        <message>
+            <source>Favourite characters</source>
+            <translation>Favori karakterler</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>Tümünü gör</translation>
+        </message>
     </context>
     <context>
         <name>QObject</name>
@@ -12713,8 +12721,8 @@
             <translation>Eklenti işlemi durdu.</translation>
         </message>
         <message>
-            <source>Extensions need a Java runtime, which this device cannot run. Your own files and servers still work.</source>
-            <translation>Eklentiler için bu cihazın çalıştıramadığı bir Java ortamı gerekiyor. Dosyaların ve sunucuların çalışmaya devam eder.</translation>
+            <source>Extensions that need Java cannot run on this device. Add-ons, JavaScript plugins, your own files and servers still work.</source>
+            <translation>Java gerektiren eklentiler bu cihazda çalışmaz. Ek hizmetler, JavaScript eklentileri, kendi dosyaların ve sunucuların çalışır.</translation>
         </message>
         <message>
             <source>There is no Extensions runtime for this computer.</source>
@@ -16743,6 +16751,10 @@
         <message>
             <source>%1 days</source>
             <translation>%1 gün</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>En fazla %1</translation>
         </message>
     </context>
     <context>
@@ -25188,6 +25200,71 @@
         <message>
             <source>Open on the TV</source>
             <translation>TV&apos;de aç</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterShelf</name>
+        <message>
+            <source>Characters</source>
+            <translation>Karakterler</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>Ana karakter</translation>
+        </message>
+        <message>
+            <source>Supporting</source>
+            <translation>Yan karakter</translation>
+        </message>
+        <message>
+            <source>Add to profile</source>
+            <translation>Profile ekle</translation>
+        </message>
+        <message>
+            <source>Remove from profile</source>
+            <translation>Profilden kaldır</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterCard</name>
+        <message>
+            <source>Birthday: %1</source>
+            <translation>Doğum günü: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharactersSheet</name>
+        <message>
+            <source>Favourite characters</source>
+            <translation>Favori karakterler</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>En fazla %1</translation>
+        </message>
+        <message>
+            <source>A line about %1</source>
+            <translation>%1 hakkında bir cümle</translation>
+        </message>
+        <message>
+            <source>Show first</source>
+            <translation>İlk sırada göster</translation>
+        </message>
+        <message>
+            <source>Search characters</source>
+            <translation>Karakter ara</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Kaldır</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>Bu adla bir şey yok</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>Kaydet</translation>
         </message>
     </context>
 </TS>

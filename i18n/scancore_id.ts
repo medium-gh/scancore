@@ -11697,6 +11697,14 @@
             <source>Remove</source>
             <translation>Hapus</translation>
         </message>
+        <message>
+            <source>Favourite characters</source>
+            <translation>Karakter favorit</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>Lihat semua</translation>
+        </message>
     </context>
     <context>
         <name>QObject</name>
@@ -12713,8 +12721,8 @@
             <translation>Proses ekstensi berhenti.</translation>
         </message>
         <message>
-            <source>Extensions need a Java runtime, which this device cannot run. Your own files and servers still work.</source>
-            <translation>Ekstensi butuh runtime Java yang tidak dapat dijalankan perangkat ini. Berkas dan server Anda tetap berfungsi.</translation>
+            <source>Extensions that need Java cannot run on this device. Add-ons, JavaScript plugins, your own files and servers still work.</source>
+            <translation>Ekstensi yang butuh Java tidak dapat berjalan di perangkat ini. Add-on, plugin JavaScript, serta berkas dan server Anda tetap berfungsi.</translation>
         </message>
         <message>
             <source>There is no Extensions runtime for this computer.</source>
@@ -16743,6 +16751,10 @@
         <message>
             <source>%1 days</source>
             <translation>%1 hari</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>Maksimal %1</translation>
         </message>
     </context>
     <context>
@@ -25188,6 +25200,71 @@
         <message>
             <source>Open on the TV</source>
             <translation>Buka di TV</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterShelf</name>
+        <message>
+            <source>Characters</source>
+            <translation>Karakter</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>Utama</translation>
+        </message>
+        <message>
+            <source>Supporting</source>
+            <translation>Pendukung</translation>
+        </message>
+        <message>
+            <source>Add to profile</source>
+            <translation>Tambahkan ke profil</translation>
+        </message>
+        <message>
+            <source>Remove from profile</source>
+            <translation>Hapus dari profil</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterCard</name>
+        <message>
+            <source>Birthday: %1</source>
+            <translation>Ulang tahun: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharactersSheet</name>
+        <message>
+            <source>Favourite characters</source>
+            <translation>Karakter favorit</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>Maksimal %1</translation>
+        </message>
+        <message>
+            <source>A line about %1</source>
+            <translation>Satu kalimat tentang %1</translation>
+        </message>
+        <message>
+            <source>Show first</source>
+            <translation>Tampilkan pertama</translation>
+        </message>
+        <message>
+            <source>Search characters</source>
+            <translation>Cari karakter</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Hapus</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>Tidak ada dengan nama itu</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>Simpan</translation>
         </message>
     </context>
 </TS>

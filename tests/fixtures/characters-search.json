@@ -1,0 +1,6 @@
+{"characters": [
+  {"id": 1, "name": {"full": "Mina Seo"}, "image": {"large": "https://s4.anilist.co/large/b1.png"}, "siteUrl": "https://anilist.co/character/1", "media": {"nodes": [{"isAdult": false, "title": {"romaji": "Toudai", "english": "The Lighthouse"}}]}},
+  {"id": 2, "name": {"full": "Mina"}, "image": {"large": null}, "siteUrl": "https://anilist.co/character/2", "media": {"nodes": [{"isAdult": false, "title": {"romaji": "Umi no Uta", "english": null}}]}},
+  {"id": 3, "name": {"full": "Mina S."}, "siteUrl": "https://anilist.co/character/3", "media": {"nodes": [{"isAdult": true, "title": {"romaji": "Not for all"}}]}},
+  {"id": 4, "name": {"full": "Minato"}, "siteUrl": "https://anilist.co/character/4", "media": {"nodes": []}}
+]}

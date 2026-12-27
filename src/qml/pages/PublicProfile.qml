@@ -144,6 +144,7 @@ Item {
     }
 
     LazyPanel { id: favourites; FavouritesSheet { onSaved: list => { page.profile = Object.assign({}, page.profile, { favourites: list }) } } }
+    LazyPanel { id: characters; CharactersSheet { onSaved: list => { page.profile = Object.assign({}, page.profile, { characters: list }) } } }
 
     component Figure: Column {
         property string value
@@ -313,6 +314,29 @@ Item {
                             Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutQuad } }
                         }
                     }
+                }
+            }
+
+            // ------------------------------------------------ characters
+            Item { width: 1; height: cast.visible ? 20 : 0 }
+            Column {
+                id: cast
+                // (A site that does not know them says nothing of them.)
+                readonly property var list: page.profile?.characters || []
+                visible: list.length > 0 || (page.self && page.profile?.characters !== undefined)
+                width: parent.width
+                spacing: 6
+                ShelfHead {
+                    title: qsTr("Favourite characters")
+                    quiet: page.self ? (cast.list.length ? qsTr("Change") : qsTr("Choose")) : loved.more ? qsTr("See all") : ""
+                    onQuietAction: characters.get().show(cast.list, page.self)
+                }
+                CharacterCard {
+                    id: loved
+                    visible: cast.list.length > 0
+                    x: Theme.gutter
+                    width: Math.min(880, parent.width - 2 * x)
+                    people: cast.list
                 }
             }
 

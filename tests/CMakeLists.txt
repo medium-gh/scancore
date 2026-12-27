@@ -225,7 +225,9 @@ if(TARGET Qt6::QuickPrivate)
     target_compile_definitions(scancore_touch_tests PRIVATE SCANCORE_QUICK_PRIVATE)
     target_link_libraries(scancore_touch_tests PRIVATE Qt6::Quick Qt6::Test Qt6::CorePrivate Qt6::GuiPrivate Qt6::QuickPrivate)
     add_test(NAME touch COMMAND scancore_touch_tests)
-    set_tests_properties(touch PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    # (It measures how fast things move: not beside others that keep the
+    # processor busy.)
+    set_tests_properties(touch PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" RUN_SERIAL TRUE)
 endif()
 
 # Anime episodes saved for offline playback (HLS, files).

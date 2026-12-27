@@ -11698,6 +11698,14 @@
             <source>Remove</source>
             <translation>Alisin</translation>
         </message>
+        <message>
+            <source>Favourite characters</source>
+            <translation>Mga paboritong tauhan</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>Tingnan lahat</translation>
+        </message>
     </context>
     <context>
         <name>QObject</name>
@@ -12714,8 +12722,8 @@
             <translation>Huminto ang extension host.</translation>
         </message>
         <message>
-            <source>Extensions need a Java runtime, which this device cannot run. Your own files and servers still work.</source>
-            <translation>Kailangan ng mga extension ng Java runtime na hindi kayang patakbuhin ng device na ito. Gumagana pa rin ang sarili mong mga file at server.</translation>
+            <source>Extensions that need Java cannot run on this device. Add-ons, JavaScript plugins, your own files and servers still work.</source>
+            <translation>Hindi tumatakbo sa device na ito ang mga extension na kailangan ng Java. Gumagana ang mga add-on, JavaScript plugin, at sarili mong mga file at server.</translation>
         </message>
         <message>
             <source>There is no Extensions runtime for this computer.</source>
@@ -16744,6 +16752,10 @@
         <message>
             <source>%1 days</source>
             <translation>%1 araw</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>Hanggang %1 lang</translation>
         </message>
     </context>
     <context>
@@ -25189,6 +25201,71 @@
         <message>
             <source>Open on the TV</source>
             <translation>Buksan sa TV</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterShelf</name>
+        <message>
+            <source>Characters</source>
+            <translation>Mga tauhan</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>Pangunahin</translation>
+        </message>
+        <message>
+            <source>Supporting</source>
+            <translation>Pansuporta</translation>
+        </message>
+        <message>
+            <source>Add to profile</source>
+            <translation>Idagdag sa profile</translation>
+        </message>
+        <message>
+            <source>Remove from profile</source>
+            <translation>Alisin sa profile</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterCard</name>
+        <message>
+            <source>Birthday: %1</source>
+            <translation>Kaarawan: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharactersSheet</name>
+        <message>
+            <source>Favourite characters</source>
+            <translation>Mga paboritong tauhan</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>Hanggang %1 lang</translation>
+        </message>
+        <message>
+            <source>A line about %1</source>
+            <translation>Isang linya tungkol kay %1</translation>
+        </message>
+        <message>
+            <source>Show first</source>
+            <translation>Ipakita sa una</translation>
+        </message>
+        <message>
+            <source>Search characters</source>
+            <translation>Maghanap ng tauhan</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Alisin</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>Walang ganoong pangalan</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>I-save</translation>
         </message>
     </context>
 </TS>

@@ -76,6 +76,9 @@ Column {
     readonly property real captionRoom: 9 + Math.ceil(Theme.textMd * 2.75) + (captioned ? 2 + Math.ceil(Theme.textSm * 1.4) : 0) + 6
     property var badgeFor: (item) => ""
     property var progressFor: (item) => -1
+    // Its cards' own options (CoverCard.menuFor), or none at all.
+    property bool hasMenu: true
+    property var menuFor: null
     signal action()
     signal retry()
     property var openTab: null
@@ -242,6 +245,8 @@ Column {
                 badge: shelf.badgeFor(modelData)
                 showStatus: !shelf.look || !!shelf.look.progress
                 progress: showStatus ? shelf.progressFor(modelData) : -1
+                hasMenu: shelf.hasMenu
+                menuFor: shelf.menuFor
                 openTab: shelf.openTab
                 onOpened: (it, cover) => shelf.opened(it, cover)
             }
@@ -435,6 +440,8 @@ Column {
                 badge: shelf.badgeFor(modelData)
                 showStatus: !shelf.look || !!shelf.look.progress
                 progress: showStatus ? shelf.progressFor(modelData) : -1
+                hasMenu: shelf.hasMenu
+                menuFor: shelf.menuFor
                 openTab: shelf.openTab
                 onOpened: (it, cover) => shelf.opened(it, cover)
             }

@@ -11697,6 +11697,14 @@
             <source>Remove</source>
             <translation>제거</translation>
         </message>
+        <message>
+            <source>Favourite characters</source>
+            <translation>좋아하는 등장인물</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>모두 보기</translation>
+        </message>
     </context>
     <context>
         <name>QObject</name>
@@ -12713,8 +12721,8 @@
             <translation>확장 프로그램 호스트가 중지되었습니다.</translation>
         </message>
         <message>
-            <source>Extensions need a Java runtime, which this device cannot run. Your own files and servers still work.</source>
-            <translation>확장 프로그램에는 이 기기에서 실행할 수 없는 Java 런타임이 필요합니다. 내 파일과 서버는 계속 사용할 수 있습니다.</translation>
+            <source>Extensions that need Java cannot run on this device. Add-ons, JavaScript plugins, your own files and servers still work.</source>
+            <translation>Java가 필요한 확장 프로그램은 이 기기에서 실행할 수 없습니다. 애드온, JavaScript 플러그인, 내 파일과 서버는 사용할 수 있습니다.</translation>
         </message>
         <message>
             <source>There is no Extensions runtime for this computer.</source>
@@ -16743,6 +16751,10 @@
         <message>
             <source>%1 days</source>
             <translation>%1일</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>최대 %1명</translation>
         </message>
     </context>
     <context>
@@ -25188,6 +25200,71 @@
         <message>
             <source>Open on the TV</source>
             <translation>TV에서 열기</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterShelf</name>
+        <message>
+            <source>Characters</source>
+            <translation>등장인물</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>주연</translation>
+        </message>
+        <message>
+            <source>Supporting</source>
+            <translation>조연</translation>
+        </message>
+        <message>
+            <source>Add to profile</source>
+            <translation>프로필에 추가</translation>
+        </message>
+        <message>
+            <source>Remove from profile</source>
+            <translation>프로필에서 삭제</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterCard</name>
+        <message>
+            <source>Birthday: %1</source>
+            <translation>생일: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharactersSheet</name>
+        <message>
+            <source>Favourite characters</source>
+            <translation>좋아하는 등장인물</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>최대 %1명</translation>
+        </message>
+        <message>
+            <source>A line about %1</source>
+            <translation>%1에 대한 한마디</translation>
+        </message>
+        <message>
+            <source>Show first</source>
+            <translation>맨 앞에 표시</translation>
+        </message>
+        <message>
+            <source>Search characters</source>
+            <translation>등장인물 검색</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>제거</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>그 이름의 항목이 없어요</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>저장</translation>
         </message>
     </context>
 </TS>

@@ -5,6 +5,8 @@
 #include <QPainterPath>
 #include <QTest>
 
+#include <utility>
+
 using namespace sc;
 
 namespace {
@@ -101,6 +103,62 @@ private slots:
         bubble(image, QRect(200, 200, 190, 120), Qt::white, Qt::black, 4, 9);
         QVERIFY(bubbles::find(image, {295, 210}, image.rect()));
     }
+    // White without a line, half over the gutter: the gutter is not part of it.
+    void openToGutter() {
+        auto image = page();
+        const QRect box(16, 420, 200, 130);
+        bubble(image, box, Qt::white, {}, 3, 8);
+        for (const auto &at : {QPoint(116, 440), box.center(), QPoint(60, 498)}) {
+            const auto shape = bubbles::find(image, at, image.rect());
+            QVERIFY2(shape, qPrintable(QStringLiteral("%1,%2").arg(at.x()).arg(at.y())));
+            QVERIFY(shape->box.right() > box.right() - 14 && shape->box.right() < box.right() + 14);
+            QVERIFY(shape->box.top() > box.top() - 30 && shape->box.bottom() < box.bottom() + 30);
+            // Every letter is in it.
+            for (const QPoint letter : {QPoint(50, 452), QPoint(180, 452), QPoint(50, 512), QPoint(180, 512)})
+                QCOMPARE(qRed(shape->mask.pixel(letter - shape->frame.topLeft())), 255);
+        }
+    }
+    // Two joined by a neck: only the one under the finger.
+    void chain() {
+        auto image = page();
+        const QRect upper(180, 300, 260, 160), lower(330, 520, 260, 160);
+        {
+            QPainter p(&image);
+            p.setRenderHint(QPainter::Antialiasing);
+            p.setPen(QPen(Qt::black, 3));
+            p.setBrush(Qt::white);
+            QPainterPath one, two, neck;
+            one.addEllipse(upper);
+            two.addEllipse(lower);
+            neck.addPolygon(QPolygonF({{345, 440}, {372, 430}, {420, 540}, {395, 550}, {345, 440}}));
+            p.drawPath(one.united(two).united(neck));
+            letters(p, upper.center(), 3, 7, Qt::black);
+            letters(p, lower.center(), 3, 7, Qt::black);
+        }
+        for (const auto &[mine, other] : {std::pair(upper, lower), std::pair(lower, upper)}) {
+            const auto shape = bubbles::find(image, mine.center(), image.rect());
+            QVERIFY(shape);
+            QVERIFY(shape->box.contains(mine.center()));
+            QVERIFY(!shape->box.contains(other.center()));
+            QVERIFY(std::abs(shape->box.width() - mine.width()) < 40 && std::abs(shape->box.height() - mine.height()) < 60);
+        }
+    }
+    // The finger inside an "o": the paper is around it.
+    void insideLetter() {
+        auto image = page();
+        const QRect box(300, 420, 260, 170);
+        bubble(image, box, Qt::white, Qt::black, 3, 7);
+        {
+            QPainter p(&image);
+            p.setRenderHint(QPainter::Antialiasing);
+            p.fillRect(QRect(box.center() - QPoint(14, 14), QSize(29, 29)), Qt::white);
+            p.setPen(QPen(Qt::black, 3));
+            p.drawEllipse(box.center(), 8, 8);
+        }
+        const auto shape = bubbles::find(image, box.center(), image.rect());
+        QVERIFY(shape);
+        QVERIFY(std::abs(shape->box.width() - box.width()) < 20 && std::abs(shape->box.height() - box.height()) < 20);
+    }
     void notBubbles() {
         auto image = page();
         QPainter p(&image);
@@ -142,6 +200,13 @@ private slots:
         for (int i = 0; i < 10; ++i)
             QVERIFY(bubbles::find(image, {510, 440}, image.rect()));
         qInfo("one takes %lld ms", timer.elapsed() / 10);
+        QVERIFY(timer.elapsed() < 5000);
+        // Open to the gutter there is more to look at.
+        bubble(image, QRect(10, 1200, 300, 200), Qt::white, {}, 5, 12);
+        timer.restart();
+        for (int i = 0; i < 10; ++i)
+            QVERIFY(bubbles::find(image, {160, 1300}, image.rect()));
+        qInfo("one at the gutter takes %lld ms", timer.elapsed() / 10);
         QVERIFY(timer.elapsed() < 5000);
     }
 };

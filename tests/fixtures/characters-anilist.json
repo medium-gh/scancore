@@ -1,0 +1,6 @@
+{"characters": {"edges": [
+  {"role": "MAIN", "node": {"id": 1, "name": {"full": "Mina  Seo"}, "image": {"large": "https://s4.anilist.co/large/b1.png"}, "dateOfBirth": {"month": 7, "day": 7}, "siteUrl": "https://anilist.co/character/1"}},
+  {"role": "SUPPORTING", "node": {"id": 2, "name": {"full": "Jun"}, "image": {"large": "https://s4.anilist.co/large/default.jpg"}, "siteUrl": "https://anilist.co/character/2"}},
+  {"role": "BACKGROUND", "node": {"id": 3, "name": {"full": "A sailor"}, "image": {"large": null}, "dateOfBirth": {"month": 7, "day": null}}},
+  {"role": "SUPPORTING", "node": {"id": 4, "name": {"full": null}}}
+]}}

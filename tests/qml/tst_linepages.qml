@@ -142,11 +142,17 @@ Item {
             }
             return out
         }
+        // Come to rest, and the line at the top noted. (By a timer that runs
+        // with the pictures: on a slow Mac 260 ms were not enough for its 200.)
+        function held() {
+            wait(20)
+            tryVerify(() => pages.held !== null && pages.held.y === list.contentY)
+        }
         // The screen turned, and other letters: the line read stays at the top.
         function test_turned(data) {
             start(data)
             for (let i = 0; i < 6; ++i) { pages.turn(1, false); waitForRendering(list) }
-            wait(260)
+            held()
             const was = firstLetters(), at = list.contentY
             for (let round = 0; round < 3; ++round) {
                 scene.width = 720
@@ -171,7 +177,7 @@ Item {
             compare(firstLetters()[1], was[1])
             // And at the beginning it stays the beginning.
             list.positionViewAtBeginning()
-            wait(260)
+            tryVerify(() => pages.held !== null && pages.held.start === true)
             scene.width = 720
             waitForRendering(list)
             wait(60)

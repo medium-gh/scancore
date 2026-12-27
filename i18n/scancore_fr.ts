@@ -11698,6 +11698,14 @@
             <source>Remove</source>
             <translation>Supprimer</translation>
         </message>
+        <message>
+            <source>Favourite characters</source>
+            <translation>Personnages favoris</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>Tout voir</translation>
+        </message>
     </context>
     <context>
         <name>QObject</name>
@@ -12714,8 +12722,8 @@
             <translation>Le processus des extensions s’est arrêté.</translation>
         </message>
         <message>
-            <source>Extensions need a Java runtime, which this device cannot run. Your own files and servers still work.</source>
-            <translation>Les extensions ont besoin d’un environnement Java que cet appareil ne peut pas exécuter. Vos fichiers et serveurs fonctionnent toujours.</translation>
+            <source>Extensions that need Java cannot run on this device. Add-ons, JavaScript plugins, your own files and servers still work.</source>
+            <translation>Les extensions qui ont besoin de Java ne fonctionnent pas sur cet appareil. Les modules, les plugins JavaScript, vos fichiers et vos serveurs fonctionnent.</translation>
         </message>
         <message>
             <source>There is no Extensions runtime for this computer.</source>
@@ -16744,6 +16752,10 @@
         <message>
             <source>%1 days</source>
             <translation>%1 jours</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>%1 au maximum</translation>
         </message>
     </context>
     <context>
@@ -25189,6 +25201,71 @@
         <message>
             <source>Open on the TV</source>
             <translation>Ouvrir sur la TV</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterShelf</name>
+        <message>
+            <source>Characters</source>
+            <translation>Personnages</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>Principal</translation>
+        </message>
+        <message>
+            <source>Supporting</source>
+            <translation>Secondaire</translation>
+        </message>
+        <message>
+            <source>Add to profile</source>
+            <translation>Ajouter au profil</translation>
+        </message>
+        <message>
+            <source>Remove from profile</source>
+            <translation>Retirer du profil</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterCard</name>
+        <message>
+            <source>Birthday: %1</source>
+            <translation>Anniversaire : %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharactersSheet</name>
+        <message>
+            <source>Favourite characters</source>
+            <translation>Personnages favoris</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>%1 au maximum</translation>
+        </message>
+        <message>
+            <source>A line about %1</source>
+            <translation>Une phrase sur %1</translation>
+        </message>
+        <message>
+            <source>Show first</source>
+            <translation>Afficher en premier</translation>
+        </message>
+        <message>
+            <source>Search characters</source>
+            <translation>Chercher un personnage</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Supprimer</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>Rien à ce nom</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>Enregistrer</translation>
         </message>
     </context>
 </TS>

@@ -103,6 +103,12 @@ std::shared_ptr<Catalogue> byKey(const QString &key);
 // `mature`. Cached for a day; empty when AniList is unreachable or does
 // not know the title.
 QList<Entry> related(const QString &media, int anilistId, const QString &title, bool mature);
+// Who is in a title, the main ones first: [{id, title (the name), cover,
+// role ("main", "supporting" or empty), link}]. A comic with a Comick entry
+// (`hid`, and its `slug` when known) is asked for there; else, and for novels
+// and anime, AniList is, by its id or by the very name. Cached for a day;
+// empty when nobody knows or answers.
+QVariantList characters(const QString &media, int anilistId, const QString &title, const QString &hid = {}, const QString &slug = {});
 // The novels these comics were made from, as AniList answers them, by the
 // comic's number there: empty for one made from none. A week in the cache.
 QHash<int, QJsonObject> sourceNovels(const QList<int> &comics);
@@ -135,6 +141,14 @@ QList<Entry> comickEntries(const QJsonArray &array, bool mature);
 // A title's own page on Comick ({comic, authors, …}), its genres apart.
 Entry comickPage(const QJsonObject &page, QStringList &genres);
 Entry anilistEntry(const QJsonObject &media);
+// Characters by their name, or the best known of all for an empty `query`:
+// as in characters(), with `from` (what they are from) instead of a role.
+// Those of a title for adults only when `mature`.
+QVariantList findCharacters(const QString &query, bool mature);
+QVariantList anilistPeople(const QJsonArray &characters, bool mature);
+// The people of a title, as characters() gives them.
+QVariantList anilistCharacters(const QJsonObject &media);
+QVariantList comickCharacters(const QJsonObject &answer);
 Entry malEntry(const QJsonObject &node);
 // The lists in Comick's /top answer by shelf key, the lists by period as
 // "key|7", "key|30" and "key|90" (the key alone is the week's); without

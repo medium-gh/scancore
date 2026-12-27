@@ -337,10 +337,10 @@ private:
         if (changed) {
             for (auto &tip : m_tips)
                 tip.at = place(tip);
+            // With one left it stays as it was: Qt hands on what the two
+            // moved only with the next picture, after the lift.
             if (m_tips.size() > 1)
                 next = {true, m_scrolled};
-            else if (type != QEvent::TouchEnd)
-                next.idle = false;
         } else if (next.idle && m_tips.size() > 1) {
             // One that came later moves by itself, and away from the first
             // or towards it, not right beside it (Android asks for 27 mm

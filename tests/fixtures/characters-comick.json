@@ -1,0 +1,5 @@
+{"total": 3, "characters": [
+  {"id": 7, "name": "Jun", "slug": "jun", "image": "https://meo.comick.pictures/characters/portraits/7.webp", "role": "Supporting"},
+  {"id": 8, "name": "Mina Seo", "slug": "mina-seo", "image": null, "role": "Main"},
+  {"id": 9, "name": "", "slug": "nobody", "role": "Main"}
+]}
