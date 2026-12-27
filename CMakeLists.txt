@@ -81,9 +81,10 @@ if(ANDROID)
 elseif(IOS)
     # iPhone and iPad: the system's web view (WKWebView) plays anime, and
     # there is no tray or Widgets, as on Android. An app there cannot start
-    # other programs, so nothing that is one comes: the extension host
-    # (Java), the Python novel pack; libmpv has no iOS build yet. The app is
-    # built unsigned (packaging/ios), for the reader to sign and sideload.
+    # other programs, so the Python novel pack does not come; the extension
+    # host (Java) comes with a helper that is built apart and put into a
+    # second IPA (tools/ios/extensions). libmpv has no iOS build yet. The app
+    # is built unsigned (packaging/ios), for the reader to sign and sideload.
     set(SCANCORE_WITH_WEBENGINE OFF)
     set(SCANCORE_BUILD_TESTS OFF)
     set(SCANCORE_WITH_EXTENSION_HOST OFF)

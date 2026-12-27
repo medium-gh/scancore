@@ -40,7 +40,7 @@ dependencyResolutionManagement {
     }
 }
 
-include(":api", ":compat", ":core", ":cloudstream", ":echo", ":desktop", ":testext")
+include(":api", ":compat", ":core", ":cloudstream", ":echo", ":desktop", ":ios", ":testext")
 
 // The Android host (an AAR for the app's APK) needs an Android SDK.
 val androidSdk =

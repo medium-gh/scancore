@@ -9,6 +9,7 @@
 #include "core/Profiles.h"
 #include "core/Text.h"
 #include "extensions/Apk.h"
+#include "extensions/AppleHost.h"
 #include "extensions/ExtensionSource.h"
 #include "extensions/Host.h"
 #include "extensions/LineHost.h"
@@ -26,6 +27,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QMutex>
+#include <QQueue>
 #include <QRegularExpression>
 #include <QSqlDatabase>
 #include <QSqlQuery>
@@ -34,6 +36,10 @@
 #include <QBuffer>
 #include <QCryptographicHash>
 #include <QtCore/private/qzipwriter_p.h>
+
+#include <condition_variable>
+#include <future>
+#include <thread>
 
 using namespace sc;
 using namespace sc::ext;
@@ -166,6 +172,95 @@ public:
     void sendLine(const QByteArray &) override {}
 };
 
+// The iPhone's helper process, played by a thread: answers its own lines and
+// a few of the host's, and shares no files with the app.
+class FakeHelper {
+public:
+    inline static std::atomic<int> opened{0}, closed{0}, files{0};
+    inline static std::atomic<bool> diesOnce{false};
+    static AppleHost::Link link() {
+        opened = closed = files = 0;
+        diesOnce = false;
+        return {[](AppleHost::Link::Said line, AppleHost::Link::Said gone, void *context) -> void * {
+                    ++opened;
+                    return new FakeHelper(line, gone, context);
+                },
+                [](void *link, const char *line) { static_cast<FakeHelper *>(link)->send(line); },
+                [](void *link) {
+                    ++closed;
+                    delete static_cast<FakeHelper *>(link);
+                }};
+    }
+
+private:
+    FakeHelper(AppleHost::Link::Said line, AppleHost::Link::Said gone, void *context)
+        : m_line(line), m_gone(gone), m_context(context), m_thread([this] { run(); }) {}
+    ~FakeHelper() {
+        {
+            std::lock_guard lock(m_mutex);
+            m_over = true;
+        }
+        m_wake.notify_all();
+        m_thread.join();
+    }
+    void send(const char *line) {
+        {
+            std::lock_guard lock(m_mutex);
+            m_lines.enqueue(line);
+        }
+        m_wake.notify_all();
+    }
+    void run() {
+        for (;;) {
+            QByteArray line;
+            {
+                std::unique_lock lock(m_mutex);
+                m_wake.wait(lock, [this] { return m_over || !m_lines.isEmpty(); });
+                if (m_over)
+                    return;
+                line = m_lines.dequeue();
+            }
+            const auto request = QJsonDocument::fromJson(line).object();
+            const auto method = request.value("method").toString();
+            const auto params = request.value("params").toObject();
+            if (method == QLatin1String("shutdown") || (method == QLatin1String("popular") && diesOnce.exchange(false)))
+                return m_gone("ended by the system", m_context);
+            QJsonObject result;
+            if (method == QLatin1String("helper.start")) {
+                result.insert("pictures", "/helper/pictures");
+            } else if (method == QLatin1String("helper.keep")) {
+                const auto name = params.value("name").toString();
+                if (params.contains("base64")) {
+                    ++files;
+                    m_files.insert("/helper/" + name, QByteArray::fromBase64(params.value("base64").toString().toLatin1()));
+                }
+                if (m_files.contains("/helper/" + name))
+                    result.insert("path", "/helper/" + name);
+            } else if (method == QLatin1String("helper.take")) {
+                result.insert("base64", QString::fromLatin1(m_files.take("/helper/pictures/" + params.value("name").toString()).toBase64()));
+            } else if (method == QLatin1String("fetchImage")) {
+                m_files.insert(params.value("target").toString(), "a picture");
+                result.insert("size", 9);
+            } else if (method == QLatin1String("load")) {
+                result = {{"path", params.value("apk")}, {"bytes", QString::fromLatin1(m_files.value(params.value("apk").toString()))}};
+            } else {
+                result.insert("did", method);
+            }
+            if (request.value("id").toInteger())
+                m_line(QJsonDocument(QJsonObject{{"id", request.value("id")}, {"result", result}}).toJson(QJsonDocument::Compact).constData(), m_context);
+        }
+    }
+
+    const AppleHost::Link::Said m_line, m_gone;
+    void *const m_context;
+    std::mutex m_mutex;
+    std::condition_variable m_wake;
+    QQueue<QByteArray> m_lines;
+    QHash<QString, QByteArray> m_files;
+    bool m_over = false;
+    std::thread m_thread;
+};
+
 } // namespace
 
 class ExtensionTests : public QObject {
@@ -181,6 +276,50 @@ private slots:
         QCOMPARE(extensionErrorText(QStringLiteral("Class com.lagradost.cloudstream3.plugins.Plugin does not have member field 'int $stable'")),
                  QStringLiteral("This extension is incompatible with the installed video runtime."));
         QCOMPARE(extensionErrorText(QStringLiteral("Request timed out")), QStringLiteral("Request timed out"));
+    }
+    // iPhone: the host in a helper process that shares no files with the app.
+    void helperOnIphone() {
+        QTemporaryDir folder;
+        const auto apk = folder.filePath("one.apk"), picture = folder.filePath("page.png");
+        QFile file(apk);
+        QVERIFY(file.open(QIODevice::WriteOnly) && file.write("an extension") == 12);
+        file.close();
+        {
+            AppleHost host(FakeHelper::link(), {"SCANCORE/test", "4.4.0"});
+            QCOMPARE(FakeHelper::opened, 0);
+            // An extension's file goes there once, under its name.
+            const auto loaded = host.call("load", {{"pkg", "eu.one"}, {"apk", apk}}).toObject();
+            QCOMPARE(loaded.value("bytes").toString(), "an extension");
+            QVERIFY2(QRegularExpression("^/helper/eu\\.one@[0-9a-f]{16}\\.apk$").match(loaded.value("path").toString()).hasMatch(), qPrintable(loaded.value("path").toString()));
+            host.call("load", {{"pkg", "eu.one"}, {"apk", apk}});
+            QCOMPARE(FakeHelper::files, 1);
+            // A picture comes back.
+            host.call("fetchImage", {{"pkg", "eu.one"}, {"apk", apk}, {"target", picture}});
+            QFile written(picture);
+            QVERIFY(written.open(QIODevice::ReadOnly));
+            QCOMPARE(written.readAll(), "a picture");
+            QVERIFY(!QFile::exists(picture + ".part"));
+            // The system ends the helper in the middle of a call: another
+            // one starts and answers.
+            FakeHelper::diesOnce = true;
+            QCOMPARE(host.call("popular", {}).toObject().value("did").toString(), "popular");
+            QCOMPARE(FakeHelper::opened, 2);
+            // Many calls at once start it once.
+            host.stop();
+            std::vector<std::future<QString>> calls;
+            for (int i = 0; i < 8; ++i)
+                calls.push_back(std::async(std::launch::async, [&host, i] { return host.call(QString::number(i), {}).toObject().value("did").toString(); }));
+            for (int i = 0; i < 8; ++i)
+                QCOMPARE(calls[i].get(), QString::number(i));
+            QCOMPARE(FakeHelper::opened, 3);
+            // Unused for a while it goes, and comes back.
+            host.setIdleTimeout(50);
+            host.call("one", {});
+            QTRY_COMPARE_WITH_TIMEOUT(FakeHelper::closed, 3, 5000);
+            host.call("two", {});
+            QCOMPARE(FakeHelper::opened, 4);
+        }
+        QCOMPARE(FakeHelper::closed, 4);
     }
     void interactiveCheckKeepsExtensionAgent() {
         BrowserCheckTestHost host;

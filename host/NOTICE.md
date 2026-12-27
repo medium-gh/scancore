@@ -46,3 +46,11 @@ Android, inside the APK: Kotlin, kotlinx.coroutines, kotlinx.serialization,
 OkHttp, Okio, Brotli, Jsoup, RxJava, Injekt, NanoHTTPD (BSD-3-Clause), AndroidX Preference and
 QuickJS (zhanghai's quickjs-java). Their licences are listed in the app's
 licences screen.
+
+On iPhone and iPad, inside the helper of the second IPA
+(tools/ios/extensions): the same libraries as in the Extensions runtime, without
+JCEF, SQLite, TwelveMonkeys ImageIO and webp-imageio (the system's pictures take
+their place) and with aircompressor (Apache-2.0) for Zstandard, QuickJS and
+quickjs-kt's bridge (MIT, Apache-2.0), a Java virtual machine built from OpenJDK's
+project for phones (GPLv2; its class library with the Classpath Exception) and
+libffi (MIT).

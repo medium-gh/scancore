@@ -3,6 +3,7 @@
 #include "App.h"
 #include "CrashLog.h"
 #include "core/Http.h"
+#include "extensions/AppleHost.h"
 #include "extensions/ExtensionSource.h"
 #ifdef SCANCORE_HAVE_ANDROID_HOST
 #include "extensions/JniHost.h"
@@ -91,6 +92,17 @@ void Extensions::startHost() {
     const std::shared_ptr<ext::Host> host =
         ext::JniHost::create({QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/extensions/host"),
                               QString::fromUtf8(Http::userAgent()), QCoreApplication::applicationVersion()});
+    ext::setHost(ext::Kind::Mihon, host);
+    ext::setHost(ext::Kind::Aniyomi, host);
+    ext::setHost(ext::Kind::CloudStream, host);
+    ext::setHost(ext::Kind::Echo, host);
+    ext::ExtensionSource::installImageWriter();
+#elif defined(Q_OS_IOS)
+    // Its package with extensions has Java in a helper process. In the other
+    // one, and before iOS 26, those that need Java say that they cannot run.
+    std::shared_ptr<ext::Host> host = std::make_shared<ext::ProcessHost>(ext::ProcessHost::Launch{});
+    if (const auto link = ext::AppleHost::find())
+        host = std::make_shared<ext::AppleHost>(*link, ext::AppleHost::Launch{QString::fromUtf8(Http::userAgent()), QCoreApplication::applicationVersion()});
     ext::setHost(ext::Kind::Mihon, host);
     ext::setHost(ext::Kind::Aniyomi, host);
     ext::setHost(ext::Kind::CloudStream, host);
@@ -873,7 +885,7 @@ QVariantMap Extensions::offering(const QString &sourceKey) const {
     const auto &package = found->package;
     bool ready = libProblemText(package).isEmpty();
 #ifdef Q_OS_IOS
-    ready = ready && ext::isPluginKind(package.kind);
+    ready = ready && (ext::isPluginKind(package.kind) || runtimeInstalled());
 #endif
     return {{"kind", ext::kindName(package.kind)}, {"pkg", package.pkg}, {"name", package.name}, {"source", found->source.name},
             {"installed", ext::Manager::installedPackage(package.kind, package.pkg).has_value()}, {"ready", ready}};

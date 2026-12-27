@@ -36,6 +36,7 @@ add_library(scancore_core STATIC
     core/SyncExport.cpp
     extensions/AnimeSource.cpp
     extensions/Apk.cpp
+    extensions/AppleHost.cpp
     extensions/ExtensionSource.cpp
     extensions/Host.cpp
     extensions/Index.cpp

@@ -17,7 +17,6 @@ package android.os;
 
 import android.annotation.NonNull;
 
-import java.lang.management.ManagementFactory;
 import java.time.Clock;
 import java.time.DateTimeException;
 import java.time.ZoneOffset;
@@ -96,6 +95,10 @@ import java.time.ZoneOffset;
 public final class SystemClock {
     private static final String TAG = "SystemClock";
 
+    // Not from java.management: Java on an iPhone has no such module. Never 0,
+    // which for a message means "no time".
+    private static final long STARTED = System.nanoTime() - 1_000_000_000L;
+
     /**
      * This class is uninstantiable.
      */
@@ -149,7 +152,7 @@ public final class SystemClock {
      * @return milliseconds of non-sleep uptime since boot.
      */
     public static long uptimeMillis() {
-        return ManagementFactory.getRuntimeMXBean().getUptime();
+        return (System.nanoTime() - STARTED) / 1_000_000L;
     }
 
     /**
