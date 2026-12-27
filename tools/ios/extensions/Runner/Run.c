@@ -6,6 +6,7 @@
 #include <dlfcn.h>
 #include <errno.h>
 #include <jni.h>
+#include <limits.h>
 #include <mach/mach.h>
 #include <os/proc.h>
 #include <pthread.h>
@@ -108,6 +109,20 @@ static void thrown(JNIEnv *env, char *text, size_t size)
     (*env)->ReleaseStringUTFChars(env, words, chars);
 }
 
+// The JavaScript engine and the database lie beside Java. Java is one library
+// here with all of its own in it, and asked for another one it opens nothing
+// (os::dll_load): it only looks through what is there already. So they are
+// opened for it, to be seen by all. Just one of them may have a JNI_OnLoad,
+// as Java would find the same one for both: the database has it.
+static void openBeside(const char *name)
+{
+    const char *end = strstr(given.library, "/Java.framework/");
+    char path[PATH_MAX];
+    if (!end) return;
+    snprintf(path, sizeof path, "%.*s/%s.framework/%s", (int)(end - given.library), given.library, name, name);
+    if (!dlopen(path, RTLD_NOW | RTLD_GLOBAL)) fprintf(stderr, "%s\n", dlerror());
+}
+
 static void *run(void *nothing)
 {
     (void)nothing;
@@ -119,6 +134,8 @@ static void *run(void *nothing)
         become(Over, dlerror());
         return NULL;
     }
+    openBeside("SQLite");
+    openBeside("QuickJS");
     JavaVMOption *list = calloc((size_t)given.optionCount, sizeof *list);
     for (int i = 0; i < given.optionCount; i++) list[i].optionString = given.options[i];
     JavaVMInitArgs init = {.version = JNI_VERSION_1_8, .nOptions = given.optionCount, .options = list, .ignoreUnrecognized = JNI_FALSE};
