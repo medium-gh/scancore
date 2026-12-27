@@ -70,7 +70,7 @@ final class Link: NSObject, ScancoreLines, @unchecked Sendable {
         var failure: Error = CocoaError(.fileNoSuchFile)
         for app in Set([Bundle.main.bundleIdentifier ?? "", "com.mediumdev.scancore"]).sorted(by: { $0.count > $1.count }) {
             do {
-                let monitor = try await AppExtensionPoint.Monitor(appExtensionPoint: AppExtensionPoint(identifier: app + ".java-helper"))
+                let monitor = try await AppExtensionPoint.Monitor(appExtensionPoint: AppExtensionPoint(identifier: fixed(app + ".java-helper")))
                 for _ in 0..<20 {
                     if let found = await monitor.state.identities.first { return found }
                     try await Task.sleep(for: .milliseconds(250))
@@ -80,6 +80,15 @@ final class Link: NSObject, ScancoreLines, @unchecked Sendable {
             }
         }
         throw failure
+    }
+
+    // Apple takes only a name written in the code. This one is known when
+    // the app runs, so it is put into what Swift makes of such a name: where
+    // the text is, how long it is, and that it is ASCII. (Never freed.)
+    private static func fixed(_ name: String) -> StaticString {
+        assert(MemoryLayout<StaticString>.size == MemoryLayout<(UInt, UInt, UInt8)>.size)
+        let text = strdup(name)!
+        return unsafeBitCast((UInt(bitPattern: text), UInt(strlen(text)), UInt8(0x2)), to: StaticString.self)
     }
 
     func send(_ text: String) {
