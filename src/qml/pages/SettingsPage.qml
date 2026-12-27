@@ -79,7 +79,8 @@ Item {
         switch (key) {
         case "theme": {
             const theme = { system: qsTr("System"), light: qsTr("Light"), dark: qsTr("Dark"), black: qsTr("Black"), custom: qsTr("Custom") }[App.settings.theme] || qsTr("Dark")
-            return theme + " · " + Router.shade(App.settings.accent)
+            const style = Theme.visualStyle === "yugen" ? qsTr("Yugen") : Theme.visualStyle === "editorial" ? qsTr("Editorial") : ""
+            return [theme, Router.shade(App.settings.accent), style].filter(Boolean).join(" · ")
         }
         case "home":
             return PageLayout.isArranged("home") ? qsTr("Custom section layout") : qsTr("Sections, greeting and card styles")
@@ -101,8 +102,10 @@ Item {
         case "reading":
             return (App.settings.readerMode === "paged" ? qsTr("Pages") : qsTr("Vertical strip")) + " · "
                 + ({ "Literata": qsTr("Serif"), "DM Sans": qsTr("Sans"), "Space Grotesk": qsTr("Grotesk") }[App.settings.novelFont] || qsTr("Serif"))
-        case "anime":
-            return [App.settings.autoNext !== false ? qsTr("Auto-next") : "", App.settings.autoSkip === true || App.settings.autoSkipEndings === true ? qsTr("Auto-skip") : ""].filter(Boolean).join(" · ") || qsTr("Playback")
+        case "anime": {
+            const skin = PlayerLook.skin === "modern" ? qsTr("Modern") : PlayerLook.skin === "minimal" ? qsTr("Minimal") : ""
+            return [App.settings.autoNext !== false ? qsTr("Auto-next") : "", App.settings.autoSkip === true || App.settings.autoSkipEndings === true ? qsTr("Auto-skip") : "", skin].filter(Boolean).join(" · ") || qsTr("Playback")
+        }
         case "privacy":
             App.dependOn(Lock.enabled)
             return [App.settings.incognito === true ? qsTr("Incognito on") : qsTr("Incognito off"),
@@ -1433,6 +1436,59 @@ Item {
                                 name: "chevron-right"
                                 size: 18
                                 color: Theme.textFaint
+                            }
+                        }
+
+                        Heading { text: qsTr("More settings") }
+                        Grid {
+                            width: parent.width
+                            columns: 2
+                            columnSpacing: phone.gap
+                            rowSpacing: phone.gap
+                            Repeater {
+                                model: [
+                                    { key: "home", title: qsTr("Home"), icon: "house", hue: "indigo" },
+                                    { key: "accessibility", title: qsTr("Accessibility"), icon: "hand", hue: "emerald" },
+                                    { key: "notifications", title: qsTr("Notifications"), icon: "bell", hue: "amber" },
+                                    { key: "advanced", title: qsTr("Advanced"), icon: "settings", hue: "mono" }
+                                ]
+                                Tile {
+                                    id: moreTile
+                                    required property var modelData
+                                    width: phone.half
+                                    height: 82
+                                    actionName: modelData.title
+                                    onOpened: page.open(page.sectionFor(modelData.key), "", moreTile)
+                                    Rectangle {
+                                        x: 14
+                                        y: 12
+                                        width: 28
+                                        height: 28
+                                        radius: 9
+                                        color: Theme.alpha(page.tint(moreTile.modelData.hue), 0.14)
+                                        Icon {
+                                            anchors.centerIn: parent
+                                            name: moreTile.modelData.icon
+                                            size: 15
+                                            color: page.tint(moreTile.modelData.hue)
+                                        }
+                                    }
+                                    TileTitle {
+                                        x: 14
+                                        y: 44
+                                        width: parent.width - 28
+                                        elide: Text.ElideRight
+                                        text: moreTile.modelData.title
+                                    }
+                                    TileNote {
+                                        x: 14
+                                        y: 62
+                                        width: parent.width - 28
+                                        maximumLineCount: 1
+                                        elide: Text.ElideRight
+                                        text: page.summary(moreTile.modelData.key)
+                                    }
+                                }
                             }
                         }
 

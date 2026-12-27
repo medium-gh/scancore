@@ -123,12 +123,13 @@ SettingsPane {
                     }
                 }
 
-                Rectangle {
-                    visible: entry.expanded && entry.modelData.hasShelf
-                    width: parent.width
-                    height: visible ? editor.implicitHeight + 24 : 0
-                    color: Theme.surface2
-                    Column {
+                Reveal {
+                    open: entry.expanded && entry.modelData.hasShelf
+                    Rectangle {
+                        width: parent.width
+                        height: editor.implicitHeight + 24
+                        color: Theme.surface2
+                        Column {
                         id: editor
                         x: 16
                         y: 12
@@ -265,6 +266,7 @@ SettingsPane {
                         }
                     }
                 }
+                }
             }
         }
     }
@@ -278,11 +280,7 @@ SettingsPane {
             ScButton {
                 text: qsTr("Reset Home")
                 variant: "ghost"
-                onClicked: {
-                    pane.expandedKey = ""
-                    PageLayout.reset("home")
-                    Router.toast(qsTr("Home layout reset"), "success")
-                }
+                onClicked: resetHomeDialog.open()
             }
         }
         SettingRow {
@@ -292,12 +290,33 @@ SettingsPane {
             ScButton {
                 text: qsTr("Reset all")
                 variant: "ghost"
-                onClicked: {
-                    pane.expandedKey = ""
-                    Router.arrangedPages.forEach(p => PageLayout.reset(p))
-                    Router.toast(qsTr("All page layouts reset"), "success")
-                }
+                onClicked: resetAllLayoutsDialog.open()
             }
+        }
+    }
+
+    ConfirmDialog {
+        id: resetHomeDialog
+        heading: qsTr("Reset Home layout?")
+        message: qsTr("This restores default section order, visibility and appearance on Home.")
+        confirmText: qsTr("Reset Home")
+        destructive: true
+        onConfirmed: {
+            pane.expandedKey = ""
+            PageLayout.reset("home")
+            Router.toast(qsTr("Home layout reset"), "success")
+        }
+    }
+    ConfirmDialog {
+        id: resetAllLayoutsDialog
+        heading: qsTr("Reset all page layouts?")
+        message: qsTr("This resets section order, visibility and appearance for Home, Comics, Novels and Shows.")
+        confirmText: qsTr("Reset all")
+        destructive: true
+        onConfirmed: {
+            pane.expandedKey = ""
+            Router.arrangedPages.forEach(p => PageLayout.reset(p))
+            Router.toast(qsTr("All page layouts reset"), "success")
         }
     }
 }

@@ -106,6 +106,88 @@ SettingsPane {
                 onPicked: (v) => App.setSetting("playerSkin", v)
             }
         }
+        Item {
+            visible: Anime.nativePlayerAvailable
+            width: parent.width
+            height: skinPreviewBar.height + 16
+            Rectangle {
+                id: skinPreviewBar
+                x: 16
+                y: 4
+                width: parent.width - 32
+                height: 54
+                radius: PlayerLook.skin === "minimal" ? 2 : Theme.radiusMd
+                color: "#111114"
+                border.width: 1
+                border.color: Qt.rgba(1, 1, 1, 0.08)
+                clip: true
+
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 6
+                    radius: PlayerLook.skin === "modern" ? Theme.radiusSm : PlayerLook.skin === "minimal" ? 0 : 6
+                    color: PlayerLook.chromeBg
+                    border.width: PlayerLook.skin === "classic" ? 0 : 1
+                    border.color: PlayerLook.chromeBorder
+                    Behavior on color { ColorAnimation { duration: Motion.reduced ? 0 : Motion.normal } }
+                    Behavior on border.color { ColorAnimation { duration: Motion.reduced ? 0 : Motion.normal } }
+                    Behavior on radius { NumberAnimation { duration: Motion.reduced ? 0 : Motion.normal } }
+
+                    Item {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: 14
+                        anchors.rightMargin: 14
+                        anchors.verticalCenter: parent.verticalCenter
+                        height: Math.max(PlayerLook.handleSize, PlayerLook.seekHeight)
+
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            height: PlayerLook.seekHeight
+                            radius: PlayerLook.seekRadius
+                            color: Qt.rgba(1, 1, 1, 0.22)
+                            Behavior on height { NumberAnimation { duration: Motion.reduced ? 0 : Motion.normal } }
+                            Behavior on radius { NumberAnimation { duration: Motion.reduced ? 0 : Motion.normal } }
+
+                            Rectangle {
+                                width: Math.round(parent.width * 0.42)
+                                height: parent.height
+                                radius: parent.radius
+                                color: PlayerLook.accent
+                            }
+                        }
+
+                        Rectangle {
+                            x: Math.round((parent.width - width) * 0.42)
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: PlayerLook.handleSize
+                            height: PlayerLook.handleSize
+                            radius: PlayerLook.skin === "minimal" ? 2 : width / 2
+                            color: PlayerLook.accent
+                            border.width: PlayerLook.skin === "modern" ? 2 : 0
+                            border.color: "#111114"
+                            Behavior on width { NumberAnimation { duration: Motion.reduced ? 0 : Motion.normal } }
+                            Behavior on height { NumberAnimation { duration: Motion.reduced ? 0 : Motion.normal } }
+                            Behavior on radius { NumberAnimation { duration: Motion.reduced ? 0 : Motion.normal } }
+                        }
+                    }
+
+                    Text {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 2
+                        text: PlayerLook.skin === "modern" ? qsTr("Modern") : PlayerLook.skin === "minimal" ? qsTr("Minimal") : qsTr("Classic")
+                        color: Qt.rgba(1, 1, 1, 0.55)
+                        font.family: Theme.fontSans
+                        font.pixelSize: 10
+                        font.weight: Font.Medium
+                    }
+                }
+            }
+        }
         SettingRow {
             visible: Anime.nativePlayerAvailable
             iconName: "sliders-horizontal"
@@ -269,7 +351,11 @@ SettingsPane {
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.Wrap
                         style: App.settings.subtitleBox === true ? Text.Normal : Text.Outline
-                        styleColor: Qt.rgba(0, 0, 0, Math.min(0.95, 0.45 + (Number(App.settings.subtitleOutline) || 3) * 0.1))
+                        styleColor: Qt.rgba(0, 0, 0, Math.min(0.95, 0.45 + (function(v) {
+                            if (v === undefined || v === null || v === "") return 3
+                            const n = Number(v)
+                            return isFinite(n) ? Math.max(0, n) : 3
+                        })(App.settings.subtitleOutline) * 0.1))
                     }
                 }
             }

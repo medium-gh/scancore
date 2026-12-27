@@ -183,6 +183,29 @@ StackView {
             NumberAnimation { property: "x"; to: 48; duration: Motion.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.accelerate }
         }
     }
+    Transition {
+        id: fadeIn
+        SequentialAnimation {
+            PropertyAction { property: "x"; value: 0 }
+            PropertyAction { property: "opacity"; value: 0 }
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.arrive; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.smoothFadeIn }
+        }
+    }
+    Transition {
+        id: fadeOut
+        NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Motion.leave; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.smoothFadeOut }
+    }
+    Transition {
+        id: minimalIn
+        SequentialAnimation {
+            PropertyAction { property: "x"; value: 0 }
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.reduced ? 0 : Motion.fast; easing.type: Easing.OutQuad }
+        }
+    }
+    Transition {
+        id: minimalOut
+        NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Motion.reduced ? 0 : Math.round(Motion.fast * 0.6); easing.type: Easing.InQuad }
+    }
 
     // ------------------------------------------------------------ back swipe
     // The page follows the finger and shows the one it came from behind it.
@@ -428,10 +451,10 @@ StackView {
     }
 
     readonly property bool turnstile: Theme.retro && !Motion.reduced
-    pushEnter: turnstile ? turnForwardIn : growFrom ? growIn : slideIn
-    pushExit: turnstile ? turnForwardOut : growFrom ? growUnder : slideOut
-    popEnter: turnstile ? turnBackIn : growBack ? growReturn : slideBackIn
-    popExit: turnstile ? turnBackOut : growBack ? shrinkOut : slideBackOut
+    pushEnter: turnstile ? turnForwardIn : growFrom ? growIn : Motion.transitionStyle === "fade" ? fadeIn : Motion.transitionStyle === "minimal" ? minimalIn : slideIn
+    pushExit: turnstile ? turnForwardOut : growFrom ? growUnder : Motion.transitionStyle === "fade" ? fadeOut : Motion.transitionStyle === "minimal" ? minimalOut : slideOut
+    popEnter: turnstile ? turnBackIn : growBack ? growReturn : Motion.transitionStyle === "fade" ? fadeIn : Motion.transitionStyle === "minimal" ? minimalIn : slideBackIn
+    popExit: turnstile ? turnBackOut : growBack ? shrinkOut : Motion.transitionStyle === "fade" ? fadeOut : Motion.transitionStyle === "minimal" ? minimalOut : slideBackOut
     replaceEnter: pushEnter
     replaceExit: pushExit
 }

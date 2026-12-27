@@ -172,6 +172,68 @@ SettingsPane {
                 onPicked: (v) => App.setSetting("visualStyle", v)
             }
         }
+        Flow {
+            x: 16
+            width: parent.width - 32
+            topPadding: 4
+            bottomPadding: 12
+            spacing: 10
+            Repeater {
+                model: [
+                    { value: "default", label: qsTr("Default"), r: 8, bg: Theme.surface2, border: Theme.border },
+                    { value: "yugen", label: qsTr("Yugen"), r: Theme.radiusLg, bg: Theme.tonalCard, border: Theme.rimGlow },
+                    { value: "editorial", label: qsTr("Editorial"), r: 2, bg: Theme.surface, border: Theme.hairline }
+                ]
+                AbstractButton {
+                    id: stylePreview
+                    required property var modelData
+                    readonly property bool selected: (App.settings.visualStyle || "default") === modelData.value
+                    width: Math.max(96, Math.floor((parent.width - 20) / 3))
+                    height: 62
+                    hoverEnabled: true
+                    onClicked: App.setSetting("visualStyle", modelData.value)
+                    scale: Motion.pulseScale(pressed)
+                    Behavior on scale { NumberAnimation { duration: Motion.fast } }
+                    background: Rectangle {
+                        radius: stylePreview.modelData.r
+                        color: stylePreview.modelData.bg
+                        border.width: stylePreview.selected ? 2 : 1
+                        border.color: stylePreview.selected ? Theme.accent : stylePreview.modelData.border
+                        Behavior on border.color { ColorAnimation { duration: Motion.fast } }
+                    }
+                    contentItem: Column {
+                        anchors.fill: parent
+                        anchors.margins: 10
+                        spacing: 6
+                        Row {
+                            spacing: 6
+                            Rectangle {
+                                width: 18
+                                height: 18
+                                radius: stylePreview.modelData.value === "editorial" ? 2 : stylePreview.modelData.value === "yugen" ? 6 : 4
+                                color: Theme.accent
+                                opacity: stylePreview.selected ? 1 : 0.72
+                            }
+                            Rectangle {
+                                width: Math.max(24, stylePreview.width - 52)
+                                height: 6
+                                anchors.verticalCenter: parent.verticalCenter
+                                radius: stylePreview.modelData.value === "editorial" ? 1 : 3
+                                color: Theme.textMuted
+                                opacity: 0.45
+                            }
+                        }
+                        Text {
+                            text: stylePreview.modelData.label
+                            color: stylePreview.selected ? Theme.text : Theme.textMuted
+                            font.family: Theme.fontSans
+                            font.pixelSize: Theme.textXs
+                            font.weight: stylePreview.selected ? Font.DemiBold : Font.Normal
+                        }
+                    }
+                }
+            }
+        }
         SettingRow {
             iconName: "palette"
             title: qsTr("Material You")
@@ -203,7 +265,7 @@ SettingsPane {
                     value: Theme.glassBlur
                     onMoved: (v) => App.setSetting("glassBlur", Math.round(v * 2) / 2)
                 }
-                ScButton { text: qsTr("Reset"); compact: true; variant: "ghost"; onClicked: App.setSetting("glassBlur", 6.0) }
+                ScButton { text: qsTr("Reset"); compact: true; variant: "ghost"; visible: Math.abs(Theme.glassBlur - 6.0) > 0.01; onClicked: App.setSetting("glassBlur", 6.0) }
             }
         }
         SettingRow {
@@ -216,7 +278,7 @@ SettingsPane {
                     value: Theme.glassTint
                     onMoved: (v) => App.setSetting("glassTint", Math.round(v * 100) / 100)
                 }
-                ScButton { text: qsTr("Reset"); compact: true; variant: "ghost"; onClicked: App.setSetting("glassTint", 0.38) }
+                ScButton { text: qsTr("Reset"); compact: true; variant: "ghost"; visible: Math.abs(Theme.glassTint - 0.38) > 0.01; onClicked: App.setSetting("glassTint", 0.38) }
             }
         }
         SettingRow {
@@ -229,7 +291,7 @@ SettingsPane {
                     value: Theme.glassOpacity
                     onMoved: (v) => App.setSetting("glassOpacity", Math.round(v * 100) / 100)
                 }
-                ScButton { text: qsTr("Reset"); compact: true; variant: "ghost"; onClicked: App.setSetting("glassOpacity", 0.85) }
+                ScButton { text: qsTr("Reset"); compact: true; variant: "ghost"; visible: Math.abs(Theme.glassOpacity - 0.85) > 0.01; onClicked: App.setSetting("glassOpacity", 0.85) }
             }
         }
         SettingRow {
@@ -242,7 +304,7 @@ SettingsPane {
                     value: Theme.glassRim
                     onMoved: (v) => App.setSetting("glassRim", Math.round(v * 100) / 100)
                 }
-                ScButton { text: qsTr("Reset"); compact: true; variant: "ghost"; onClicked: App.setSetting("glassRim", 0.50) }
+                ScButton { text: qsTr("Reset"); compact: true; variant: "ghost"; visible: Math.abs(Theme.glassRim - 0.50) > 0.01; onClicked: App.setSetting("glassRim", 0.50) }
             }
         }
     }
@@ -311,6 +373,12 @@ SettingsPane {
                 Behavior on scale { NumberAnimation { duration: Motion.instant } }
             }
         }
+    }
+
+    function contrastRatio(fg, bg) {
+        const l1 = Theme.luminance(fg)
+        const l2 = Theme.luminance(bg)
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
     }
 
     SettingsGroup {
@@ -390,6 +458,44 @@ SettingsPane {
                         }
                     }
                     background: null
+                }
+            }
+        }
+        Item {
+            width: parent.width
+            height: contrastRow.height + 16
+            readonly property real ratio: contrastRatio(Theme.accentInk, Theme.accent)
+            readonly property string grade: ratio >= 7.0 ? "AAA" : ratio >= 4.5 ? "AA" : qsTr("Low")
+            readonly property color badgeColor: ratio >= 4.5 ? Theme.success : Theme.warning
+            Row {
+                id: contrastRow
+                x: 16
+                y: 2
+                spacing: 8
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: badgeLabel.implicitWidth + 12
+                    height: 20
+                    radius: Theme.pill(20)
+                    color: Theme.alpha(parent.parent.badgeColor, 0.16)
+                    border.width: 1
+                    border.color: Theme.alpha(parent.parent.badgeColor, 0.35)
+                    Text {
+                        id: badgeLabel
+                        anchors.centerIn: parent
+                        text: parent.parent.parent.grade + " · " + parent.parent.parent.ratio.toFixed(1) + ":1"
+                        color: parent.parent.parent.badgeColor
+                        font.family: Theme.fontMono
+                        font.pixelSize: 10
+                        font.weight: Font.DemiBold
+                    }
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("Accent text contrast")
+                    color: Theme.textMuted
+                    font.family: Theme.fontSans
+                    font.pixelSize: Theme.textXs
                 }
             }
         }

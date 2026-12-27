@@ -126,10 +126,7 @@ SettingsPane {
             ScButton {
                 text: qsTr("Reset layouts")
                 variant: "ghost"
-                onClicked: {
-                    Router.arrangedPages.forEach(p => PageLayout.reset(p))
-                    Router.toast(qsTr("Page layouts reset"), "success")
-                }
+                onClicked: resetLayoutsDialog.open()
             }
         }
         SettingRow {
@@ -139,17 +136,37 @@ SettingsPane {
             ScButton {
                 text: qsTr("Reset style")
                 variant: "ghost"
-                onClicked: {
-                    App.setSetting("visualStyle", "default")
-                    App.setSetting("transitionStyle", "slide")
-                    App.setSetting("materialYou", false)
-                    App.setSetting("glassBlur", 6.0)
-                    App.setSetting("glassTint", 0.38)
-                    App.setSetting("glassOpacity", 0.85)
-                    App.setSetting("glassRim", 0.50)
-                    Router.toast(qsTr("Visual style defaults restored"), "success")
-                }
+                onClicked: resetStyleDialog.open()
             }
+        }
+    }
+
+    ConfirmDialog {
+        id: resetLayoutsDialog
+        heading: qsTr("Reset page layouts?")
+        message: qsTr("This restores default section order, visibility and card styles for Home, Comics, Novels and Shows.")
+        confirmText: qsTr("Reset layouts")
+        destructive: true
+        onConfirmed: {
+            Router.arrangedPages.forEach(p => PageLayout.reset(p))
+            Router.toast(qsTr("Page layouts reset"), "success")
+        }
+    }
+    ConfirmDialog {
+        id: resetStyleDialog
+        heading: qsTr("Reset visual style?")
+        message: qsTr("This resets visual style, page transitions, Material You and glass sliders back to their defaults.")
+        confirmText: qsTr("Reset style")
+        destructive: true
+        onConfirmed: {
+            App.setSetting("visualStyle", "default")
+            App.setSetting("transitionStyle", "slide")
+            App.setSetting("materialYou", false)
+            App.setSetting("glassBlur", 6.0)
+            App.setSetting("glassTint", 0.38)
+            App.setSetting("glassOpacity", 0.85)
+            App.setSetting("glassRim", 0.50)
+            Router.toast(qsTr("Visual style defaults restored"), "success")
         }
     }
 }
