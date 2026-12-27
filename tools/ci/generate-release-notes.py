@@ -163,10 +163,17 @@ def main() -> int:
     artifacts: list[tuple[str, int, str]] = []
     has_sig = False
     if args.artifacts_dir is not None and args.artifacts_dir.is_dir():
+        resolved_sums = args.output_sums.resolve()
+        resolved_notes = args.output_notes.resolve()
         for entry in sorted(args.artifacts_dir.iterdir(), key=lambda p: p.name):
             if not entry.is_file():
                 continue
-            if entry.name == args.output_sums.name or entry.name == "SHA256SUMS.txt":
+            resolved_entry = entry.resolve()
+            if (
+                resolved_entry == resolved_sums
+                or resolved_entry == resolved_notes
+                or entry.name == "SHA256SUMS.txt"
+            ):
                 continue
             if not any(fnmatch.fnmatchcase(entry.name, pat) for pat in patterns):
                 continue

@@ -19,3 +19,7 @@ packaging/aur/*.pkg.tar.zst
 # Notes for the owner only: kept on this machine, never in the repository.
 docs/keys-setup.md
 docs/ytm-research.md
+
+# Python bytecode
+__pycache__/
+*.pyc
