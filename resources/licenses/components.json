@@ -209,8 +209,18 @@
   "licence": "GPL-2.0 with Classpath Exception",
   "file": "GPL-2.0-only.txt"
  },
- {"name": "OpenJDK for phones, libffi", "use": "Extensions on iPhone and iPad (part of the app)", "licence": "GPL-2.0 with Classpath Exception, MIT", "file": "GPL-2.0-only.txt"},
- {"name": "QuickJS (quickjs-kt), SQLite", "use": "Extensions on iPhone and iPad", "licence": "MIT / Apache-2.0, public domain", "file": "MIT.txt"},
+ {
+  "name": "OpenJDK for phones, libffi",
+  "use": "Extensions on iPhone and iPad (part of the app)",
+  "licence": "GPL-2.0 with Classpath Exception, MIT",
+  "file": "GPL-2.0-only.txt"
+ },
+ {
+  "name": "QuickJS (quickjs-kt), SQLite",
+  "use": "Extensions on iPhone and iPad",
+  "licence": "MIT / Apache-2.0, public domain",
+  "file": "MIT.txt"
+ },
  {
   "name": "OpenJDK Classpath Exception",
   "use": "With the OpenJDK runtime",
