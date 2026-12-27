@@ -78,6 +78,7 @@ SettingsPane {
         property real to: 1
         property string suffix: "%"
         property bool percent: true
+        property int decimals: 0
         signal moved(real value)
         spacing: 12
         ScSlider {
@@ -90,7 +91,9 @@ SettingsPane {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             width: 44
-            text: Math.round(level.percent ? level.value * 100 : level.value) + level.suffix
+            text: (level.percent ? Math.round(level.value * 100)
+                : level.decimals > 0 ? Number(level.value.toFixed(level.decimals))
+                : Math.round(level.value)) + level.suffix
             color: Theme.textMuted
             font.family: Theme.fontSans
             font.pixelSize: Theme.textSm
@@ -196,7 +199,7 @@ SettingsPane {
             Row {
                 spacing: 8
                 Level {
-                    from: 0; to: 16; suffix: " px"; percent: false
+                    from: 0; to: 16; suffix: " px"; percent: false; decimals: 1
                     value: Theme.glassBlur
                     onMoved: (v) => App.setSetting("glassBlur", Math.round(v * 2) / 2)
                 }

@@ -23,12 +23,7 @@ SettingsGroup {
         transitionStyle: "slide"
     })
 
-    property var presets: parsePresets(App.settings.localPresets)
-
-    Connections {
-        target: App
-        function onSettingKeysChanged() { panel.presets = panel.parsePresets(App.settings.localPresets) }
-    }
+    readonly property var presets: parsePresets(App.settings.localPresets)
 
     function parsePresets(raw) {
         if (typeof raw !== "string" || raw.length === 0) return []
@@ -45,7 +40,6 @@ SettingsGroup {
     function writePresets(list) {
         const trimmed = list.slice(0, maxPresets)
         App.setSetting("localPresets", JSON.stringify(trimmed))
-        presets = trimmed
     }
 
     function captureCurrent() {

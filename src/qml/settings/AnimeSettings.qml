@@ -95,6 +95,19 @@ SettingsPane {
         }
         SettingRow {
             visible: Anime.nativePlayerAvailable
+            iconName: "palette"
+            title: qsTr("Player skin")
+            description: qsTr("Controls chrome and seekbar appearance")
+            Segmented {
+                options: [{ value: "classic", label: qsTr("Classic") },
+                          { value: "modern", label: qsTr("Modern") },
+                          { value: "minimal", label: qsTr("Minimal") }]
+                value: PlayerLook.skin
+                onPicked: (v) => App.setSetting("playerSkin", v)
+            }
+        }
+        SettingRow {
+            visible: Anime.nativePlayerAvailable
             iconName: "sliders-horizontal"
             title: qsTranslate("PlayerButtonsSheet", "Player buttons")
             clickable: true
@@ -218,6 +231,49 @@ SettingsPane {
     SettingsGroup {
         visible: Anime.nativePlayerAvailable
         title: qsTr("Subtitles")
+        Item {
+            width: parent.width
+            height: subPreviewFrame.height + 24
+            Rectangle {
+                id: subPreviewFrame
+                x: 12
+                y: 12
+                width: parent.width - 24
+                height: Math.max(88, Math.min(136, Math.round((parent.width - 24) * 0.24)))
+                radius: Theme.radiusMd
+                clip: true
+                border.width: 1
+                border.color: Theme.border
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "#1d2230" }
+                    GradientStop { position: 0.65; color: "#11141c" }
+                    GradientStop { position: 1.0; color: "#090a0e" }
+                }
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 12
+                    width: Math.min(parent.width - 24, subPreviewText.implicitWidth + (App.settings.subtitleBox === true ? 20 : 8))
+                    height: subPreviewText.implicitHeight + (App.settings.subtitleBox === true ? 10 : 4)
+                    radius: 4
+                    color: App.settings.subtitleBox === true ? Qt.rgba(0, 0, 0, 0.72) : "transparent"
+                    Text {
+                        id: subPreviewText
+                        anchors.centerIn: parent
+                        width: Math.min(implicitWidth, subPreviewFrame.width - 40)
+                        text: qsTr("The train leaves at dawn — don’t be late.")
+                        color: App.settings.subtitleColor || "#ffffff"
+                        font.family: Theme.fontSans
+                        font.pixelSize: Math.round(16 * (Number(App.settings.subtitleScale) || 1))
+                        font.weight: Font.Medium
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.Wrap
+                        style: App.settings.subtitleBox === true ? Text.Normal : Text.Outline
+                        styleColor: Qt.rgba(0, 0, 0, Math.min(0.95, 0.45 + (Number(App.settings.subtitleOutline) || 3) * 0.1))
+                    }
+                }
+            }
+        }
         SettingRow {
             iconName: "zoom-in"
             title: qsTr("Size")

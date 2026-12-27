@@ -41,10 +41,10 @@ QtObject {
     readonly property bool materialYou: App.settings.materialYou === true && !eink && !retro
     readonly property SystemPalette _sysPalette: SystemPalette { colorGroup: SystemPalette.Active }
     // User-adjustable Glass parameters (safe defaults match existing GlassCard/SurfacePanel).
-    readonly property real glassBlur: clamp(Number(App.settings.glassBlur), 0.0, 16.0, 6.0)
-    readonly property real glassTint: clamp(Number(App.settings.glassTint), 0.10, 0.90, 0.38)
-    readonly property real glassOpacity: clamp(Number(App.settings.glassOpacity), 0.20, 1.0, 0.85)
-    readonly property real glassRim: clamp(Number(App.settings.glassRim), 0.0, 1.0, 0.50)
+    readonly property real glassBlur: clamp(App.settings.glassBlur, 0.0, 16.0, 6.0)
+    readonly property real glassTint: clamp(App.settings.glassTint, 0.10, 0.90, 0.38)
+    readonly property real glassOpacity: clamp(App.settings.glassOpacity, 0.20, 1.0, 0.85)
+    readonly property real glassRim: clamp(App.settings.glassRim, 0.0, 1.0, 0.50)
 
     // Base colours per theme. Settings draws its theme previews from these.
     readonly property var palettes: ({
@@ -235,7 +235,10 @@ QtObject {
     }
 
     function clamp(v, low, high, fallback) {
-        return isNaN(v) ? fallback : Math.min(high, Math.max(low, v))
+        if (v === null || v === undefined || v === "" || typeof v === "boolean")
+            return fallback
+        const n = Number(v)
+        return isNaN(n) ? fallback : Math.min(high, Math.max(low, n))
     }
 
     function hexOr(value, fallback) {

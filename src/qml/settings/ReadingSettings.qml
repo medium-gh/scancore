@@ -73,8 +73,84 @@ SettingsPane {
         }
     }
 
+    // Reusable reading presets and curated one-tap quick presets.
+    readonly property var comicQuickPresets: [
+        { label: qsTr("Webtoon"), prefs: { readerMode: "strip", readerDirection: "ltr", readerSpread: "single", readerGap: 0 } },
+        { label: qsTr("Manga RTL"), prefs: { readerMode: "paged", readerDirection: "rtl", readerSpread: "single", readerGap: 0 } },
+        { label: qsTr("Wide Spread"), prefs: { readerMode: "paged", readerDirection: "rtl", readerSpread: "double", readerGap: 4 } }
+    ]
+    readonly property var novelQuickPresets: [
+        { label: qsTr("Paperback"), prefs: { novelTheme: "paper", novelFont: "Literata", novelSize: 18, novelLineHeight: 1.55, novelWidth: 680, novelParagraphSpacing: 0.9 } },
+        { label: qsTr("Night OLED"), prefs: { novelTheme: "black", novelFont: "DM Sans", novelSize: 19, novelLineHeight: 1.6, novelWidth: 700, novelParagraphSpacing: 1.0 } },
+        { label: qsTr("Focused Serif"), prefs: { novelTheme: "sepia", novelFont: "Literata", novelSize: 20, novelLineHeight: 1.65, novelWidth: 620, novelParagraphSpacing: 1.1 } }
+    ]
+    function applyPrefs(prefs) {
+        if (!prefs) return
+        for (const k in prefs)
+            App.setSetting(k, prefs[k])
+    }
+    function matchesPrefs(prefs) {
+        if (!prefs) return false
+        for (const k in prefs) {
+            if (App.settings[k] !== prefs[k]) return false
+        }
+        return true
+    }
+    ReadingPreset {
+        id: comicPreset
+        media: "comic"
+        kind: App.settings.readerMode === "strip" ? "strip" : App.settings.readerMode === "paged" ? "paged" : ""
+    }
+    ReadingPreset {
+        id: novelPreset
+        media: "novel"
+    }
+
     SettingsGroup {
         title: qsTr("Comic reader")
+        note: qsTr("Manga, manhwa and webtoons")
+
+        SettingRow {
+            iconName: "sparkles"
+            title: qsTr("Quick presets")
+            wide: true
+            Flow {
+                width: parent.width
+                spacing: 8
+                Repeater {
+                    model: pane.comicQuickPresets
+                    ScButton {
+                        required property var modelData
+                        compact: true
+                        variant: pane.matchesPrefs(modelData.prefs) ? "primary" : "ghost"
+                        text: modelData.label
+                        onClicked: pane.applyPrefs(modelData.prefs)
+                    }
+                }
+            }
+        }
+        SettingRow {
+            iconName: "bookmark"
+            title: qsTr("Saved comic preset")
+            wide: true
+            PresetPicker {
+                width: Math.min(360, parent.width)
+                preset: comicPreset
+                onPicked: (id) => {
+                    comicPreset.pick(id)
+                    if (comicPreset.prefs) pane.applyPrefs(comicPreset.prefs)
+                }
+                onNamed: (name) => {
+                    if (!name) return
+                    comicPreset.add(name, {
+                        readerMode: App.settings.readerMode || "auto",
+                        readerDirection: App.settings.readerDirection || "ltr",
+                        readerSpread: App.settings.readerSpread || "single",
+                        readerGap: App.settings.readerGap || 0
+                    })
+                }
+            }
+        }
 
         Flow {
             x: 12
@@ -442,6 +518,51 @@ SettingsPane {
 
     SettingsGroup {
         title: qsTr("Novel reader")
+        note: qsTr("Light novels and text chapters")
+
+        SettingRow {
+            iconName: "sparkles"
+            title: qsTr("Quick presets")
+            wide: true
+            Flow {
+                width: parent.width
+                spacing: 8
+                Repeater {
+                    model: pane.novelQuickPresets
+                    ScButton {
+                        required property var modelData
+                        compact: true
+                        variant: pane.matchesPrefs(modelData.prefs) ? "primary" : "ghost"
+                        text: modelData.label
+                        onClicked: pane.applyPrefs(modelData.prefs)
+                    }
+                }
+            }
+        }
+        SettingRow {
+            iconName: "bookmark"
+            title: qsTr("Saved novel preset")
+            wide: true
+            PresetPicker {
+                width: Math.min(360, parent.width)
+                preset: novelPreset
+                onPicked: (id) => {
+                    novelPreset.pick(id)
+                    if (novelPreset.prefs) pane.applyPrefs(novelPreset.prefs)
+                }
+                onNamed: (name) => {
+                    if (!name) return
+                    novelPreset.add(name, {
+                        novelTheme: App.settings.novelTheme || "app",
+                        novelFont: App.settings.novelFont || Theme.fontSerif,
+                        novelSize: App.settings.novelSize || 19,
+                        novelLineHeight: App.settings.novelLineHeight || 1.5,
+                        novelWidth: App.settings.novelWidth || 720,
+                        novelParagraphSpacing: App.settings.novelParagraphSpacing === undefined ? 0.9 : App.settings.novelParagraphSpacing
+                    })
+                }
+            }
+        }
 
         // Live preview in the chosen type and reading theme.
         Item {
