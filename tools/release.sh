@@ -55,7 +55,9 @@ prepare)
     [ -n "$summary" ] || die "prepare needs a one-line summary for the AppStream release notes"
     sed -i -E "/^project\\(/,/\\)/ s/^([[:space:]]*VERSION[[:space:]]+)[0-9]+\\.[0-9]+\\.[0-9]+/\\1$version/" CMakeLists.txt
     # The manifest's SCANCORE source (the line after its url).
-    sed -i -E "/url: https:\\/\\/github.com\\/medium-gh\\/scancore.git/{n;s/tag: v[0-9.]+[^[:space:]]*/tag: v$version/}" com.mediumdev.scancore.yml
+    repo_url=${SCANCORE_REPO_URL:-https://github.com/medium-gh/scancore.git}
+    escaped_url=$(printf '%s' "$repo_url" | sed -e 's/[.[\/*^$]/\\&/g')
+    sed -i -E "/url: ${escaped_url}/{n;s/tag: v[0-9.]+[^[:space:]]*/tag: v$version/}" com.mediumdev.scancore.yml
     metainfo=packaging/linux/com.mediumdev.scancore.metainfo.xml
     if ! grep -q "<release version=\"$version\"" "$metainfo"; then
         escaped=$(printf '%s' "$summary" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e 's/[\/|]/\\&/g')

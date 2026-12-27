@@ -5,6 +5,9 @@ on:
     branches: [main, pre-release]
   pull_request:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -21,6 +24,21 @@ env:
   QT_MODULES: qtwebengine qtwebview qtwebchannel qtpositioning qtimageformats qtpdf qtspeech qtmultimedia
 
 jobs:
+  static-checks:
+    name: Static checks (QML & workflows)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Check QML basenames, singletons, syntax & workflow YAML
+        run: python3 tools/ci/check-qml.py
+      - name: Optional qmllint (non-blocking)
+        run: |
+          if command -v qmllint >/dev/null 2>&1; then
+            find src/qml -name '*.qml' -print0 | xargs -0 qmllint || echo "::warning::qmllint reported issues (non-blocking)."
+          else
+            echo "qmllint not pre-installed on runner; skipping."
+          fi
+
   # A release moves main to a commit that already passed here on
   # pre-release; testing it again would only spend another 20 minutes.
   tested:

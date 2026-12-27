@@ -71,8 +71,10 @@ jobs:
           path = "com.mediumdev.scancore.yml"
           m = yaml.safe_load(open(path))
           app = next(mod for mod in m["modules"] if mod["name"] == "scancore")
+          repo_url = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}.git"
           for s in app["sources"]:
-              if s.get("url") == "https://github.com/medium-gh/scancore.git":
+              if s.get("url") in (repo_url, "https://github.com/medium-gh/scancore.git"):
+                  s["url"] = repo_url
                   s["tag"] = os.environ["RELEASE_TAG"]
           yaml.safe_dump(m, open(path, "w"), sort_keys=False)
           PY
@@ -80,7 +82,13 @@ jobs:
       - name: Check manifest release pin
         if: steps.tested.outputs.published != 'true'
         run: |
-          APP_TAG=$(python3 -c 'import yaml; m=yaml.safe_load(open("com.mediumdev.scancore.yml")); print(next(s["tag"] for mod in m["modules"] if mod["name"] == "scancore" for s in mod["sources"] if s.get("url") == "https://github.com/medium-gh/scancore.git"))')
+          APP_TAG=$(python3 - <<'PY'
+          import os, yaml
+          m = yaml.safe_load(open("com.mediumdev.scancore.yml"))
+          urls = {f"https://github.com/{os.environ['GITHUB_REPOSITORY']}.git", "https://github.com/medium-gh/scancore.git"}
+          print(next(s["tag"] for mod in m["modules"] if mod["name"] == "scancore" for s in mod["sources"] if s.get("url") in urls))
+          PY
+          )
           if [ "$APP_TAG" != "$RELEASE_TAG" ]; then
             echo "The Flatpak manifest pins $APP_TAG, but this release is $RELEASE_TAG." >&2
             echo "Update the manifest's SCANCORE tag and commit on main before releasing." >&2
@@ -104,6 +112,10 @@ jobs:
           RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
         run: |
           if [ -z "$RELEASE_SIGNING_KEY" ]; then
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+              echo "::warning::RELEASE_SIGNING_KEY is not set; leaving Flatpak bundle unsigned (workflow_dispatch)."
+              exit 0
+            fi
             echo "::error::The RELEASE_SIGNING_KEY secret is not set."
             exit 1
           fi
@@ -123,9 +135,10 @@ jobs:
           # The regular release workflow creates the GitHub release after its
           # platform builds finish. The Flatpak job starts at the same tag push,
           # so wait for that release instead of failing on a timing race.
+          FILES=$(ls dist/*.flatpak dist/*.flatpak.sig 2>/dev/null)
           for attempt in $(seq 1 60); do
             if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-              gh release upload "$RELEASE_TAG" dist/*.flatpak dist/*.flatpak.sig --repo "$GITHUB_REPOSITORY" --clobber
+              gh release upload "$RELEASE_TAG" $FILES --repo "$GITHUB_REPOSITORY" --clobber
               exit 0
             fi
             echo "Waiting for release $RELEASE_TAG (attempt $attempt/60)..."

@@ -19,6 +19,9 @@ on:
       - tools/libmpv/**
       - .github/workflows/libmpv.yml
 
+permissions:
+  contents: read
+
 jobs:
   linux:
     name: Linux

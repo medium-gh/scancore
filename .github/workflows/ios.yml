@@ -33,6 +33,9 @@ on:
       - tools/ios/**
       - .github/workflows/ios.yml
 
+permissions:
+  contents: read
+
 env:
   # Keys for TV and movies and for Simkl (repository secrets); empty hides them.
   SCANCORE_TMDB_API_KEY: ${{ secrets.SCANCORE_TMDB_API_KEY }}
@@ -115,4 +118,5 @@ jobs:
         with:
           name: scancore-iOS
           path: dist/*.ipa
+          retention-days: 30
           if-no-files-found: error

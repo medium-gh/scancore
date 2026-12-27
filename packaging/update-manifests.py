@@ -21,7 +21,7 @@ import shutil
 import sys
 import urllib.request
 
-REPO = "medium-gh/scancore"
+REPO = os.environ.get("GITHUB_REPOSITORY", "medium-gh/scancore")
 LEXBOR = ("2.7.0", "e2473ade7173f69c56731ba71291d2ba705675ede2bb4423dc939ed70bcb55b5")
 DESCRIPTION = "Read comics and novels and watch anime in a native Qt app"
 

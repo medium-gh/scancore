@@ -44,6 +44,7 @@ env:
   LINUX_QT_VERSION: 6.11.2
   # qtwebview: the anime player on Windows (WebView2) and macOS (WKWebView).
   QT_MODULES: qtwebengine qtwebview qtwebchannel qtpositioning qtimageformats qtpdf qtspeech qtmultimedia
+  UPSTREAM_REPO: medium-gh/scancore
 
 jobs:
   # Fails within seconds when the tag and the app's own version differ,
@@ -116,8 +117,12 @@ jobs:
             exit 1
           fi
           if ! gh release view "extensions-runtime-$APP" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            echo "::error::No extensions-runtime-$APP release. Push the tag extensions-runtime-$APP and let extensions-runtime.yml publish it first."
-            exit 1
+            if gh release view "extensions-runtime-$APP" --repo "$UPSTREAM_REPO" > /dev/null 2>&1; then
+              echo "::warning::extensions-runtime-$APP not found in $GITHUB_REPOSITORY; will fall back to $UPSTREAM_REPO."
+            else
+              echo "::error::No extensions-runtime-$APP release in $GITHUB_REPOSITORY or $UPSTREAM_REPO. Push the tag extensions-runtime-$APP and let extensions-runtime.yml publish it first."
+              exit 1
+            fi
           fi
           BUILT=$(git tag --list "extensions-runtime-$APP" "extensions-runtime-$APP-*" --sort=-creatordate | head -1)
           if ! git diff --quiet "$BUILT" HEAD -- host/core host/desktop host/compat host/api host/build.gradle.kts host/settings.gradle.kts host/gradle; then
@@ -315,7 +320,11 @@ jobs:
           HV=$(sed -nE 's/.*HostVersion = "([^"]+)".*/\1/p' src/extensions/Runtime.h)
           case "$RUNNER_OS" in Windows) PLATFORM=windows-x64 ;; macOS) PLATFORM=macos-arm64 ;; esac
           NAME="SCANCORE-extensions-runtime-$HV-$PLATFORM.zip"
-          gh release download "extensions-runtime-$HV" --repo "$GITHUB_REPOSITORY" --pattern "$NAME" --pattern "$NAME.sha256" --dir runtime-download
+          if ! gh release download "extensions-runtime-$HV" --repo "$GITHUB_REPOSITORY" --pattern "$NAME" --pattern "$NAME.sha256" --dir runtime-download 2>/dev/null; then
+            echo "::warning::extensions-runtime-$HV not found in $GITHUB_REPOSITORY; falling back to $UPSTREAM_REPO."
+            rm -rf runtime-download
+            gh release download "extensions-runtime-$HV" --repo "$UPSTREAM_REPO" --pattern "$NAME" --pattern "$NAME.sha256" --dir runtime-download
+          fi
           EXPECTED=$(cut -d' ' -f1 "runtime-download/$NAME.sha256" | tr 'A-F' 'a-f')
           ACTUAL=$( (sha256sum "runtime-download/$NAME" 2>/dev/null || shasum -a 256 "runtime-download/$NAME") | cut -d' ' -f1)
           [ "$EXPECTED" = "$ACTUAL" ] || { echo "::error::$NAME does not match its checksum"; exit 1; }
@@ -451,6 +460,7 @@ jobs:
             dist/*.zip
             dist/*setup.exe
             dist/*.dmg
+          retention-days: 30
           if-no-files-found: error
 
   # The packages just built, started once on their own system: a comic, a
@@ -512,6 +522,7 @@ jobs:
         with:
           name: scancore-smoke-${{ matrix.name }}
           path: smoke
+          retention-days: 30
           if-no-files-found: warn
 
   # Built beside the other packages (it used to wait for publish, and with
@@ -567,9 +578,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download "qtwebengine-$LINUX_QT_VERSION" --repo "$GITHUB_REPOSITORY" \
-            --pattern "qtwebengine-$LINUX_QT_VERSION-codecs-linux-x86_64.tar.xz" --dir "$RUNNER_TEMP"
-          tar -xJf "$RUNNER_TEMP/qtwebengine-$LINUX_QT_VERSION-codecs-linux-x86_64.tar.xz" -C "$QT_ROOT_DIR"
+          PATTERN="qtwebengine-$LINUX_QT_VERSION-codecs-linux-x86_64.tar.xz"
+          if ! gh release download "qtwebengine-$LINUX_QT_VERSION" --repo "$GITHUB_REPOSITORY" \
+            --pattern "$PATTERN" --dir "$RUNNER_TEMP" 2>/dev/null; then
+            echo "::warning::qtwebengine-$LINUX_QT_VERSION not found in $GITHUB_REPOSITORY; falling back to $UPSTREAM_REPO."
+            rm -f "$RUNNER_TEMP/$PATTERN"
+            gh release download "qtwebengine-$LINUX_QT_VERSION" --repo "$UPSTREAM_REPO" \
+              --pattern "$PATTERN" --dir "$RUNNER_TEMP"
+          fi
+          tar -xJf "$RUNNER_TEMP/$PATTERN" -C "$QT_ROOT_DIR"
           echo "Qt WebEngine with codecs laid over $QT_ROOT_DIR."
 
       - name: libmpv
@@ -612,7 +629,11 @@ jobs:
           # so extensions run without a download of their own.
           HV=$(sed -nE 's/.*HostVersion = "([^"]+)".*/\1/p' src/extensions/Runtime.h)
           NAME="SCANCORE-extensions-runtime-$HV-linux-x64.zip"
-          gh release download "extensions-runtime-$HV" --repo "$GITHUB_REPOSITORY" --pattern "$NAME" --pattern "$NAME.sha256" --dir runtime-download
+          if ! gh release download "extensions-runtime-$HV" --repo "$GITHUB_REPOSITORY" --pattern "$NAME" --pattern "$NAME.sha256" --dir runtime-download 2>/dev/null; then
+            echo "::warning::extensions-runtime-$HV not found in $GITHUB_REPOSITORY; falling back to $UPSTREAM_REPO."
+            rm -rf runtime-download
+            gh release download "extensions-runtime-$HV" --repo "$UPSTREAM_REPO" --pattern "$NAME" --pattern "$NAME.sha256" --dir runtime-download
+          fi
           (cd runtime-download && sha256sum -c <(echo "$(cut -d' ' -f1 "$NAME.sha256")  $NAME"))
           unzip -q "runtime-download/$NAME" -d runtime-unpacked
           mkdir -p AppDir/usr/share/scancore
@@ -664,6 +685,7 @@ jobs:
         with:
           name: scancore-AppImage
           path: dist/*.AppImage
+          retention-days: 30
           if-no-files-found: error
 
   # The AppImage built by this run, added once the release exists.
@@ -685,6 +707,10 @@ jobs:
           RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
         run: |
           if [ -z "$RELEASE_SIGNING_KEY" ]; then
+            if [ "${{ github.event_name }}" != "push" ] || [ "${{ github.ref_type }}" != "tag" ]; then
+              echo "::warning::RELEASE_SIGNING_KEY not set; leaving AppImage unsigned (non-tag run)."
+              exit 0
+            fi
             echo "::error::The RELEASE_SIGNING_KEY secret is not set; the app installs only signed updates."
             exit 1
           fi
@@ -700,7 +726,9 @@ jobs:
       - name: Upload
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.inputs.tag || github.ref_name }}" dist/*.AppImage dist/*.AppImage.sig --repo "$GITHUB_REPOSITORY" --clobber
+        run: |
+          FILES=$(ls dist/*.AppImage dist/*.AppImage.sig 2>/dev/null)
+          gh release upload "${{ github.event.inputs.tag || github.ref_name }}" $FILES --repo "$GITHUB_REPOSITORY" --clobber
 
   # A test build checks the Flatpak manifest here first (everything in it,
   # with the app built from this commit instead of the pinned tag) and keeps
@@ -750,6 +778,7 @@ jobs:
         with:
           name: scancore-Flatpak
           path: dist/*.flatpak
+          retention-days: 30
           if-no-files-found: error
 
   # One APK per processor: arm64 (most phones) and armv7 (32-bit phones,
@@ -855,14 +884,23 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/scancore.jks"
-          export QT_ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/scancore.jks" QT_ANDROID_KEYSTORE_ALIAS=scancore
-          export QT_ANDROID_KEYSTORE_STORE_PASS="$KEYSTORE_PASSWORD" QT_ANDROID_KEYSTORE_KEY_PASS="$KEYSTORE_PASSWORD"
+          SIGN_FLAG=OFF
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/scancore.jks"
+            export QT_ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/scancore.jks" QT_ANDROID_KEYSTORE_ALIAS=scancore
+            export QT_ANDROID_KEYSTORE_STORE_PASS="$KEYSTORE_PASSWORD" QT_ANDROID_KEYSTORE_KEY_PASS="$KEYSTORE_PASSWORD"
+            SIGN_FLAG=ON
+          elif [ "${{ github.event_name }}" != "push" ] || [ "${{ github.ref_type }}" != "tag" ]; then
+            echo "::warning::ANDROID_KEYSTORE_BASE64/PASSWORD not set; building unsigned APK (non-tag run)."
+          else
+            echo "::error::ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD must be set for tagged releases."
+            exit 1
+          fi
           HOST_QT=$(dirname "$QT_ROOT_DIR")/gcc_64
           # Qt's android_armv7 package ships qt-cmake without its execute bit.
           sh "$QT_ROOT_DIR/bin/qt-cmake" -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
             -DQT_HOST_PATH="$HOST_QT" -DANDROID_SDK_ROOT="$ANDROID_HOME" -DANDROID_NDK_ROOT="$ANDROID_NDK_ROOT" \
-            -DQT_ANDROID_SIGN_APK=ON -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+            -DQT_ANDROID_SIGN_APK="$SIGN_FLAG" -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
           # Gradle fetches over the network inside both builds; a failed
           # fetch is retried twice, after 30 s and 90 s (Ninja redoes only
           # what failed).
@@ -877,13 +915,20 @@ jobs:
           retry cmake --build build --parallel
           retry cmake --build build --target apk
           mkdir -p dist
-          cp build/src/android-build/build/outputs/apk/release/android-build-release-signed.apk \
-            "dist/SCANCORE-$VERSION-android-${{ matrix.name }}.apk"
+          if [ "$SIGN_FLAG" = "ON" ]; then
+            cp build/src/android-build/build/outputs/apk/release/android-build-release-signed.apk \
+              "dist/SCANCORE-$VERSION-android-${{ matrix.name }}.apk"
+          else
+            APK=$(find build/src/android-build/build/outputs/apk/release -name '*.apk' | head -1)
+            cp "$APK" "dist/SCANCORE-$VERSION-android-${{ matrix.name }}-unsigned.apk"
+          fi
+          rm -f "$RUNNER_TEMP/scancore.jks"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.artifact }}
           path: dist/*.apk
+          retention-days: 30
           if-no-files-found: error
 
       # The app's library before the APK strips it (kept, not shipped), to
@@ -920,7 +965,9 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
-          sparse-checkout: CHANGELOG.md
+          sparse-checkout: |
+            CHANGELOG.md
+            tools/ci/generate-release-notes.py
           sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: needs.version.outputs.reuse == ''
@@ -935,52 +982,20 @@ jobs:
           merge-multiple: true
           run-id: ${{ needs.version.outputs.reuse }}
           github-token: ${{ github.token }}
-      # The release page stays short so the downloads stay in view: an optional
-      # one-line summary (a plain line right under the version's heading in
-      # CHANGELOG.md), a link to the full entry and which file to download.
-      - name: Release notes
-        run: |
-          TAG="${{ github.event.inputs.tag || github.ref_name }}"
-          VERSION="${TAG#v}"
-          HEADING=$(awk -v v="$VERSION" 'index($0, "## " v " ") == 1 || $0 == "## " v { print substr($0, 4); exit }' CHANGELOG.md)
-          # A beta has no entry of its own: its release's.
-          if [ -z "$HEADING" ]; then
-            VERSION="${VERSION%%-*}"
-            HEADING=$(awk -v v="$VERSION" 'index($0, "## " v " ") == 1 || $0 == "## " v { print substr($0, 4); exit }' CHANGELOG.md)
-          fi
-          ANCHOR=$(printf '%s' "$HEADING" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9 -]//g; s/ /-/g')
-          SUMMARY=$(awk -v v="$VERSION" '
-            index($0, "## " v " ") == 1 || $0 == "## " v { on = 1; next }
-            on && NF { if ($0 !~ /^[-*#]/) print; exit }' CHANGELOG.md)
-          BETA=""
-          if [ "${{ needs.version.outputs.prerelease }}" = true ]; then
-            BETA="**Pre-release for testing.** Installed copies do not update to it by themselves, and it updates to the final release when that is out. Export a backup first (Settings → Storage → Back up everything), since this version changes the library database."
-          fi
-          cat > notes.md <<EOF
-          ${BETA:+$BETA
-
-          }${SUMMARY:+$SUMMARY }[Full changelog](https://github.com/${{ github.repository }}/blob/$TAG/CHANGELOG.md#$ANCHOR)
-
-          | System | Download |
-          | --- | --- |
-          | Windows | \`windows-x64-setup.exe\` or portable \`.zip\` |
-          | macOS 13+ | \`macos-universal.dmg\` |
-          | Linux | \`linux-x86_64.AppImage\` or \`.flatpak\` |
-          | Android 9+ | \`android-arm64.apk\` (32-bit phones: \`android-armv7.apk\`) |
-          | Android TV and Google TV | \`android-armv7.apk\` for most TVs or \`android-arm64.apk\` for newer 64-bit TVs |
-          EOF
-          if ls artifacts/*.ipa > /dev/null 2>&1; then
-            echo '| iPhone and iPad | `ios-unsigned.ipa`: sign and install it with AltStore, SideStore or Sideloadly (no extensions there) |' >> notes.md
-          fi
-          cat notes.md
       # Each package gets an Ed25519 signature (<file>.sig, base64), which
       # the app's updater checks before it installs anything: no key, no
-      # release (an unsigned one could not update installed apps).
+      # tagged release (an unsigned one could not update installed apps).
       - name: Sign packages
+        id: sign
         env:
           RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
         run: |
           if [ -z "$RELEASE_SIGNING_KEY" ]; then
+            if [ "${{ github.event_name }}" != "push" ] || [ "${{ github.ref_type }}" != "tag" ]; then
+              echo "::warning::RELEASE_SIGNING_KEY not set; publishing unsigned packages (non-tag run)."
+              echo "mode=unsigned" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             echo "::error::The RELEASE_SIGNING_KEY secret is not set; the app installs only signed updates."
             exit 1
           fi
@@ -993,6 +1008,25 @@ jobs:
             openssl pkeyutl -sign -inkey "$RUNNER_TEMP/signing.pem" -rawin -in "$f" | base64 -w0 > "$f.sig"
           done
           rm -f "$RUNNER_TEMP/signing.pem"
+          echo "mode=signed" >> "$GITHUB_OUTPUT"
+      - name: Release notes & SHA256SUMS.txt
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          VERSION="${TAG#v}"
+          PRERELEASE_FLAG=""
+          if [ "${{ needs.version.outputs.prerelease }}" = true ]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+          python3 tools/ci/generate-release-notes.py \
+            --version "$VERSION" \
+            --tag "$TAG" \
+            --artifacts-dir artifacts \
+            --signing-mode "${{ steps.sign.outputs.mode }}" \
+            --output-notes notes.md \
+            --output-sums artifacts/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" \
+            $PRERELEASE_FLAG
+          cat notes.md
       - name: Publish release
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
@@ -1001,9 +1035,11 @@ jobs:
           prerelease: ${{ needs.version.outputs.prerelease == 'true' }}
           body_path: notes.md
           generate_release_notes: true
-          # Only the packages: the smoke runs' screenshots and logs are
+          # Only the packages and checksums: the smoke runs' screenshots and logs are
           # artifacts of the same run (an empty one failed 2.16.0's publish).
-          files: artifacts/SCANCORE-*
+          files: |
+            artifacts/SCANCORE-*
+            artifacts/SHA256SUMS.txt
 
   # AUR, Homebrew and winget manifests with this release's checksums, ready
   # to submit (see packaging/update-manifests.py).
