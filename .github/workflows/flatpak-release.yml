@@ -135,10 +135,15 @@ jobs:
           # The regular release workflow creates the GitHub release after its
           # platform builds finish. The Flatpak job starts at the same tag push,
           # so wait for that release instead of failing on a timing race.
-          FILES=$(ls dist/*.flatpak dist/*.flatpak.sig 2>/dev/null)
+          shopt -s nullglob
+          FILES=(dist/*.flatpak dist/*.flatpak.sig)
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "::error::No Flatpak bundle files found in dist/."
+            exit 1
+          fi
           for attempt in $(seq 1 60); do
             if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-              gh release upload "$RELEASE_TAG" $FILES --repo "$GITHUB_REPOSITORY" --clobber
+              gh release upload "$RELEASE_TAG" "${FILES[@]}" --repo "$GITHUB_REPOSITORY" --clobber
               exit 0
             fi
             echo "Waiting for release $RELEASE_TAG (attempt $attempt/60)..."

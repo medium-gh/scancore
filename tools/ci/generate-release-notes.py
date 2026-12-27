@@ -7,6 +7,7 @@ Zero third-party dependencies required (Python 3 stdlib only).
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import hashlib
 import os
 import pathlib
@@ -115,7 +116,10 @@ def git_grouped_commits(repo_root: pathlib.Path) -> str:
 
 def signing_badge(mode: str) -> str:
     if mode == "signed":
-        return "> **Signing status:** Signed release build. Verify Ed25519 `.sig` files when present."
+        return (
+            "> **Signing status:** Detached Ed25519 updater signatures (`.sig`) attached when generated. "
+            "Android APK keystore signing is indicated by the APK filename (`-unsigned.apk` / `-debug.apk` vs release `.apk`)."
+        )
     if mode == "debug":
         return "> **Signing status:** Debug-signed build (no release keystore configured). Do not use as an in-place upgrade over an officially signed release."
     return "> **Signing status:** Unsigned build (no signing key configured). Intended for testing, sideloading, or fork builds."
@@ -130,6 +134,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Generate SCANCORE release notes and SHA256SUMS.txt.")
     parser.add_argument("--version", required=True, help="Release version (e.g. 4.3.0 or 4.3.0-abc1234)")
     parser.add_argument("--artifacts-dir", type=pathlib.Path, default=None, help="Directory with release artifacts")
+    parser.add_argument(
+        "--pattern",
+        action="append",
+        default=None,
+        help="Only include artifact filenames matching this glob (repeatable; default: '*')",
+    )
     parser.add_argument(
         "--signing-mode",
         choices=("signed", "unsigned", "debug"),
@@ -146,6 +156,7 @@ def main() -> int:
 
     version: str = args.version
     tag: str = args.tag or f"v{version}"
+    patterns: list[str] = args.pattern or ["*"]
     repo_root = pathlib.Path(__file__).resolve().parents[2]
 
     # Collect artifacts and compute SHA-256 checksums.
@@ -156,6 +167,8 @@ def main() -> int:
             if not entry.is_file():
                 continue
             if entry.name == args.output_sums.name or entry.name == "SHA256SUMS.txt":
+                continue
+            if not any(fnmatch.fnmatchcase(entry.name, pat) for pat in patterns):
                 continue
             if entry.name.endswith(".sig"):
                 has_sig = True

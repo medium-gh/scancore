@@ -727,8 +727,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          FILES=$(ls dist/*.AppImage dist/*.AppImage.sig 2>/dev/null)
-          gh release upload "${{ github.event.inputs.tag || github.ref_name }}" $FILES --repo "$GITHUB_REPOSITORY" --clobber
+          shopt -s nullglob
+          FILES=(dist/*.AppImage dist/*.AppImage.sig)
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "::error::No AppImage files found in dist/."
+            exit 1
+          fi
+          gh release upload "${{ github.event.inputs.tag || github.ref_name }}" "${FILES[@]}" --repo "$GITHUB_REPOSITORY" --clobber
 
   # A test build checks the Flatpak manifest here first (everything in it,
   # with the app built from this commit instead of the pinned tag) and keeps
@@ -920,6 +925,10 @@ jobs:
               "dist/SCANCORE-$VERSION-android-${{ matrix.name }}.apk"
           else
             APK=$(find build/src/android-build/build/outputs/apk/release -name '*.apk' | head -1)
+            if [ -z "$APK" ] || [ ! -f "$APK" ]; then
+              echo "::error::No APK produced under build/src/android-build/build/outputs/apk/release"
+              exit 1
+            fi
             cp "$APK" "dist/SCANCORE-$VERSION-android-${{ matrix.name }}-unsigned.apk"
           fi
           rm -f "$RUNNER_TEMP/scancore.jks"
@@ -1021,6 +1030,7 @@ jobs:
             --version "$VERSION" \
             --tag "$TAG" \
             --artifacts-dir artifacts \
+            --pattern 'SCANCORE-*' \
             --signing-mode "${{ steps.sign.outputs.mode }}" \
             --output-notes notes.md \
             --output-sums artifacts/SHA256SUMS.txt \

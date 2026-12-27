@@ -147,6 +147,17 @@ jobs:
           TAG="$IN_RELEASE_TAG"
           if [ -z "$TAG" ]; then
             TAG="v${PROJECT_VERSION}-${SHORTSHA}"
+          else
+            case "$TAG" in
+              *$'\n'*|*$'\r'*|*[[:space:]]*)
+                echo "::error::Invalid release_tag: must not contain whitespace or newlines."
+                exit 1
+                ;;
+            esac
+            if ! printf '%s' "$TAG" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9._+-]*$'; then
+              echo "::error::Invalid release_tag: allowed pattern is [A-Za-z0-9][A-Za-z0-9._+-]*."
+              exit 1
+            fi
           fi
           echo "version=$PROJECT_VERSION" >> "$GITHUB_OUTPUT"
           echo "shortsha=$SHORTSHA" >> "$GITHUB_OUTPUT"
@@ -743,20 +754,26 @@ jobs:
           echo "mode=signed" >> "$GITHUB_OUTPUT"
 
       - name: Generate release notes & SHA256SUMS.txt
+        env:
+          VERSION: ${{ needs.static-checks.outputs.version }}
+          RELEASE_TAG: ${{ needs.static-checks.outputs.release_tag }}
+          SIGN_MODE: ${{ steps.sign.outputs.mode }}
+          PRERELEASE: ${{ inputs.prerelease }}
         run: |
-          PRERELEASE_FLAG=""
-          if [ "${{ inputs.prerelease }}" = "true" ]; then
-            PRERELEASE_FLAG="--prerelease"
+          PRERELEASE_FLAG=()
+          if [ "$PRERELEASE" = "true" ]; then
+            PRERELEASE_FLAG=(--prerelease)
           fi
           python3 tools/ci/generate-release-notes.py \
-            --version "${{ needs.static-checks.outputs.version }}" \
-            --tag "${{ needs.static-checks.outputs.release_tag }}" \
+            --version "$VERSION" \
+            --tag "$RELEASE_TAG" \
             --artifacts-dir artifacts \
-            --signing-mode "${{ steps.sign.outputs.mode }}" \
+            --pattern 'SCANCORE-*' \
+            --signing-mode "$SIGN_MODE" \
             --output-notes notes.md \
             --output-sums artifacts/SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" \
-            $PRERELEASE_FLAG
+            "${PRERELEASE_FLAG[@]}"
           cat notes.md
 
       - name: Publish release
