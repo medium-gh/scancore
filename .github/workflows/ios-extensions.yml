@@ -245,7 +245,11 @@ jobs:
   check:
     name: Extensions in the simulator
     needs: [app, host, image]
-    runs-on: macos-26
+    # It compiles next to nothing, and these are free more often than the
+    # newest. They have its Xcode and simulators too.
+    runs-on: macos-15
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
     timeout-minutes: 60
     continue-on-error: ${{ inputs.optional == true }}
     steps:
