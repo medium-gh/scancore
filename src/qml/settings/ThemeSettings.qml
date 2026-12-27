@@ -77,6 +77,7 @@ SettingsPane {
         property real from: 0
         property real to: 1
         property string suffix: "%"
+        property bool percent: true
         signal moved(real value)
         spacing: 12
         ScSlider {
@@ -88,8 +89,8 @@ SettingsPane {
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            width: 40
-            text: Math.round(level.value * 100) + level.suffix
+            width: 44
+            text: Math.round(level.percent ? level.value * 100 : level.value) + level.suffix
             color: Theme.textMuted
             font.family: Theme.fontSans
             font.pixelSize: Theme.textSm
@@ -152,6 +153,93 @@ SettingsPane {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    SettingsGroup {
+        title: qsTr("Style & Material")
+        SettingRow {
+            iconName: "sparkles"
+            title: qsTr("Visual style")
+            description: qsTr("Adjust corner geometry, hairlines and card depth")
+            Segmented {
+                options: [{ value: "default", label: qsTr("Default") }, { value: "yugen", label: qsTr("Yugen") }, { value: "editorial", label: qsTr("Editorial") }]
+                value: App.settings.visualStyle || "default"
+                onPicked: (v) => App.setSetting("visualStyle", v)
+            }
+        }
+        SettingRow {
+            iconName: "palette"
+            title: qsTr("Material You")
+            description: qsTr("Follow system highlight colour when Mono accent is selected")
+            Toggle { checked: App.settings.materialYou === true; onToggled: App.setSetting("materialYou", checked) }
+        }
+        SettingRow {
+            iconName: "zap"
+            title: qsTr("Page transitions")
+            description: qsTr("Choose how screens animate when navigating")
+            Segmented {
+                options: [{ value: "slide", label: qsTr("Slide") }, { value: "fade", label: qsTr("Fade") }, { value: "minimal", label: qsTr("Minimal") }]
+                value: App.settings.transitionStyle || "slide"
+                onPicked: (v) => App.setSetting("transitionStyle", v)
+            }
+        }
+    }
+
+    SettingsGroup {
+        visible: Theme.glass
+        title: qsTr("Glass")
+        SettingRow {
+            iconName: "sliders"
+            title: qsTr("Blur intensity")
+            Row {
+                spacing: 8
+                Level {
+                    from: 0; to: 16; suffix: " px"; percent: false
+                    value: Theme.glassBlur
+                    onMoved: (v) => App.setSetting("glassBlur", Math.round(v * 2) / 2)
+                }
+                ScButton { text: qsTr("Reset"); compact: true; variant: "ghost"; onClicked: App.setSetting("glassBlur", 6.0) }
+            }
+        }
+        SettingRow {
+            iconName: "palette"
+            title: qsTr("Tint strength")
+            Row {
+                spacing: 8
+                Level {
+                    from: 0.10; to: 0.90
+                    value: Theme.glassTint
+                    onMoved: (v) => App.setSetting("glassTint", Math.round(v * 100) / 100)
+                }
+                ScButton { text: qsTr("Reset"); compact: true; variant: "ghost"; onClicked: App.setSetting("glassTint", 0.38) }
+            }
+        }
+        SettingRow {
+            iconName: "sun"
+            title: qsTr("Surface opacity")
+            Row {
+                spacing: 8
+                Level {
+                    from: 0.20; to: 1.0
+                    value: Theme.glassOpacity
+                    onMoved: (v) => App.setSetting("glassOpacity", Math.round(v * 100) / 100)
+                }
+                ScButton { text: qsTr("Reset"); compact: true; variant: "ghost"; onClicked: App.setSetting("glassOpacity", 0.85) }
+            }
+        }
+        SettingRow {
+            iconName: "maximize"
+            title: qsTr("Rim highlight")
+            Row {
+                spacing: 8
+                Level {
+                    from: 0.0; to: 1.0
+                    value: Theme.glassRim
+                    onMoved: (v) => App.setSetting("glassRim", Math.round(v * 100) / 100)
+                }
+                ScButton { text: qsTr("Reset"); compact: true; variant: "ghost"; onClicked: App.setSetting("glassRim", 0.50) }
             }
         }
     }
@@ -603,6 +691,8 @@ SettingsPane {
             font.pixelSize: Theme.textSm
         }
     }
+
+    ThemePresetsPanel {}
 
     SettingsGroup {
         title: qsTr("Share")

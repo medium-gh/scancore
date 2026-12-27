@@ -861,15 +861,17 @@ QtObject {
     // Everything a theme file carries beyond its colours and background
     // (Customize.h): light or dark, accent, layout, arranged pages and the
     // readers' colours.
-    readonly property var lookSettings: ["uiMode", "retroTitle", "retroTitleColor", "retroBackground", "retroCase",
+    readonly property var lookSettings: ["uiMode", "visualStyle", "materialYou", "glassBlur", "glassTint", "glassOpacity", "glassRim", "transitionStyle",
+        "retroTitle", "retroTitleColor", "retroBackground", "retroCase",
         "retroLiveTiles", "retroSections", "navStyle", "navSide", "dockSide", "pageSpacing", "roundness", "barRoundness", "coverSize",
         "motionSpeed", "textScale", "readerProgressWidth", "readerRailUnread", "readerRailRead", "readerRailCurrent",
         "readerProgressLook", "readerProgressEdge", "readerProgressOpacity",
         "novelTheme", "novelCustomBg", "novelCustomText"]
     readonly property var arrangedPages: ["home", "comics", "comics-top", "novels", "novels-top", "anime", "shows", "shows-tv", "shows-movie"]
     // What the ones with no stored value look like, so a file resets them too.
-    readonly property var lookDefaults: ({ uiMode: "standard", navStyle: "sidebar", navSide: "left", dockSide: "bottom", pageSpacing: "default",
-        roundness: "default", barRoundness: "auto", coverSize: "default", motionSpeed: "default", textScale: 1 })
+    readonly property var lookDefaults: ({ uiMode: "standard", visualStyle: "default", materialYou: false, glassBlur: 6.0, glassTint: 0.38,
+        glassOpacity: 0.85, glassRim: 0.50, transitionStyle: "slide", navStyle: "sidebar", navSide: "left", dockSide: "bottom",
+        pageSpacing: "default", roundness: "default", barRoundness: "auto", coverSize: "default", motionSpeed: "default", textScale: 1 })
     function currentLook() {
         const settings = {}
         for (const k of lookSettings) {

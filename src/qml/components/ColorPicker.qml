@@ -253,7 +253,7 @@ Popup {
                 width: parent.width - 64 - 10 - revert.width - 10
                 height: 36
                 text: picker.hex
-                font.family: Theme.fontSans
+                font.family: Theme.fontMono
                 font.pixelSize: Theme.textMd
                 font.capitalization: Font.AllUppercase
                 color: Theme.text
@@ -264,10 +264,14 @@ Popup {
                     radius: Theme.radiusMd
                     color: Theme.surface2
                     border.width: 1
-                    border.color: hexField.activeFocus ? Theme.accent : Theme.border
+                    border.color: hexField.activeFocus && hexField.text.length > 0 && !/^#?[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(hexField.text)
+                        ? Theme.danger
+                        : hexField.activeFocus ? Theme.accent : Theme.border
                 }
                 onEditingFinished: {
-                    const t = text.startsWith("#") ? text : "#" + text
+                    let t = text.startsWith("#") ? text : "#" + text
+                    if (/^#[0-9a-fA-F]{3}$/.test(t))
+                        t = "#" + t[1] + t[1] + t[2] + t[2] + t[3] + t[3]
                     if (/^#[0-9a-fA-F]{6}$/.test(t)) picker.setColor(t)
                     // Follow the picker again, typed colour or not.
                     text = Qt.binding(() => picker.hex)

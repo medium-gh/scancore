@@ -11,6 +11,11 @@ QtObject {
     readonly property bool reduced: App.settings.reducedMotion === true || App.settings.eink === true
     // Settings → Interface → Animation speed: a duration multiplier.
     readonly property real scale: ({ relaxed: 1.35, snappy: 0.7 })[App.settings.motionSpeed] || 1
+    // Settings → Theme → Page transitions: "slide" | "fade" | "minimal".
+    readonly property string transitionStyle: {
+        const v = App.settings.transitionStyle
+        return v === "fade" || v === "minimal" ? v : "slide"
+    }
 
     function ms(base) { return reduced ? 0 : Math.round(base * scale) }
 
@@ -34,6 +39,12 @@ QtObject {
     readonly property var decelerate: [0.05, 0.7, 0.1, 1, 1, 1]
     readonly property var accelerate: [0.3, 0, 0.8, 0.15, 1, 1]
     readonly property var spring: [0.34, 1.36, 0.64, 1, 1, 1]
+    // Yugen zero-initial-velocity S-curves for Easing.BezierSpline.
+    readonly property var smoothLiquid: [0.32, 0, 0.14, 1, 1, 1]
+    readonly property var smoothSettle: [0.26, 0, 0.12, 1, 1, 1]
+    readonly property var labelMorph: [0.16, 0, 0.12, 1, 1, 1]
+    readonly property var smoothFadeIn: [0.12, 0, 0.2, 1, 1, 1]
+    readonly property var smoothFadeOut: [0.28, 0, 0.6, 1, 1, 1]
 
     // Flings. Android lets a finger throw a list at up to 8000 dp/s and lets
     // it glide out for a second or two; Qt's own limits (2500 px/s, braking
@@ -48,6 +59,16 @@ QtObject {
 
     function stagger(index) {
         return ms(Math.min(index, 16) * 24)
+    }
+
+    // Yugen list/grid entrance stagger: 16ms per row modulo 5 (0 when reduced).
+    function staggerMs(row) {
+        return reduced ? 0 : (Math.max(0, row) % 5) * 16
+    }
+
+    // Yugen Pulse inward press dip (1.0 when reduced).
+    function pulseScale(pressed) {
+        return reduced ? 1.0 : (pressed ? 0.96 : 1.0)
     }
 
     // How a dialog, a sheet or a panel comes and goes: the same everywhere

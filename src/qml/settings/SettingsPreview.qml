@@ -33,14 +33,38 @@ Item {
             anchors.margins: 14
             Column {
                 spacing: 8
-                Rectangle { width: 150; height: 12; radius: 6; color: Theme.text }
-                Rectangle { width: 100; height: 8; radius: 4; color: Theme.textFaint }
+                Rectangle {
+                    width: 150; height: 12; radius: Theme.radiusSm; color: Theme.text
+                    Behavior on radius { NumberAnimation { duration: Motion.normal } }
+                    Behavior on color { ColorAnimation { duration: Motion.normal } }
+                }
+                Rectangle {
+                    width: 100; height: 8; radius: Theme.radiusSm; color: Theme.textFaint
+                    Behavior on radius { NumberAnimation { duration: Motion.normal } }
+                }
                 Item { width: 1; height: 2 }
                 Row {
                     spacing: 6
                     Repeater {
                         model: 3
-                        Rectangle { width: 40; height: 56; radius: 8; color: Theme.surface3 }
+                        Rectangle {
+                            width: 40; height: 56
+                            radius: Theme.radiusMd
+                            color: Theme.tonalCard
+                            border.width: 1
+                            border.color: Theme.tonalBorder
+                            Behavior on radius { NumberAnimation { duration: Motion.normal } }
+                            Behavior on color { ColorAnimation { duration: Motion.normal } }
+                            Behavior on border.color { ColorAnimation { duration: Motion.normal } }
+                            Rectangle {
+                                visible: index === 0
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                anchors.margins: 5
+                                width: 7; height: 7; radius: 3.5
+                                color: Theme.ratingGold
+                            }
+                        }
                     }
                 }
             }
@@ -49,17 +73,22 @@ Item {
                 anchors.bottom: parent.bottom
                 width: barRow.width + 10
                 height: 36
-                radius: 18
-                color: Theme.surface2
+                radius: Theme.pill(36)
+                color: Theme.glass ? Theme.alpha(Theme.surface2, Theme.glassOpacity) : Theme.surface2
                 border.width: 1
-                border.color: Theme.border
+                border.color: Theme.glass ? Theme.alpha(Theme.text, 0.14 * (0.3 + 0.7 * Theme.glassRim)) : Theme.border
+                Behavior on radius { NumberAnimation { duration: Motion.normal } }
+                Behavior on color { ColorAnimation { duration: Motion.normal } }
                 Row {
                     id: barRow
                     anchors.centerIn: parent
                     spacing: 6
                     Rectangle {
-                        width: 44; height: 26; radius: 13; color: Theme.accent
+                        width: 44; height: 26
+                        radius: Theme.pill(26)
+                        color: Theme.guardedAccent(Theme.accent, Theme.surface2)
                         anchors.verticalCenter: parent.verticalCenter
+                        Behavior on radius { NumberAnimation { duration: Motion.normal } }
                         Behavior on color { ColorAnimation { duration: Motion.normal } }
                     }
                     Rectangle { width: 8; height: 8; radius: 4; color: Theme.textFaint; anchors.verticalCenter: parent.verticalCenter }

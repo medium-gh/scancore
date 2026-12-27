@@ -104,9 +104,9 @@ Item {
             readonly property var s: surface.shapes[index] || ({})
             x: s.x || 0; y: s.y || 0; width: s.w || 0; height: s.h || 0
             radius: Math.min(s.r || 0, Math.min(width, height) / 2)
-            color: Theme.alpha(Theme.surface, s.inset ? 0.5 : 0.86)
+            color: Theme.alpha(Theme.surface, s.inset ? 0.5 * Theme.glassOpacity : Math.max(0.2, 0.86 * Theme.glassOpacity))
             border.width: 1
-            border.color: Theme.alpha(Theme.text, 0.12)
+            border.color: Theme.alpha(Theme.text, 0.12 * (0.3 + 0.7 * Theme.glassRim))
         }
     }
 }

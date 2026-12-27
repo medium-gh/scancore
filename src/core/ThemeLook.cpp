@@ -33,6 +33,8 @@ QString hexColour(const QString &text) {
 // Settings with a fixed set of values.
 const QHash<QString, QStringList> &choices() {
     static const QHash<QString, QStringList> c{
+        {"visualStyle", {"default", "yugen", "editorial"}},
+        {"transitionStyle", {"slide", "fade", "minimal"}},
         {"navStyle", {"sidebar", "floating", "rail", "dock"}},
         {"navSide", {"left", "right"}},
         {"dockSide", {"bottom", "top"}},
@@ -47,6 +49,7 @@ const QHash<QString, QStringList> &choices() {
     return c;
 }
 
+const QStringList kBools{"materialYou"};
 const QStringList kColours{"readerRailUnread", "readerRailRead", "readerRailCurrent", "novelCustomBg", "novelCustomText"};
 const QStringList kPages{"home", "comics", "comics-top", "novels", "novels-top", "anime", "shows", "shows-tv", "shows-movie"};
 const QStringList kModes{"system", "light", "dark", "black", "custom"};
@@ -58,11 +61,22 @@ QJsonObject sanitizeSettings(const QJsonObject &in) {
         if (it.value().contains(value))
             out.insert(it.key(), value);
     }
+    for (const auto &key : kBools)
+        if (in.value(key).isBool())
+            out.insert(key, in.value(key).toBool());
     for (const auto &key : kColours) {
         const auto value = hexColour(in.value(key).toString());
         if (!value.isEmpty())
             out.insert(key, value);
     }
+    if (in.value("glassBlur").isDouble())
+        out.insert("glassBlur", std::clamp(in.value("glassBlur").toDouble(), 0.0, 16.0));
+    if (in.value("glassTint").isDouble())
+        out.insert("glassTint", std::clamp(in.value("glassTint").toDouble(), 0.10, 0.90));
+    if (in.value("glassOpacity").isDouble())
+        out.insert("glassOpacity", std::clamp(in.value("glassOpacity").toDouble(), 0.20, 1.0));
+    if (in.value("glassRim").isDouble())
+        out.insert("glassRim", std::clamp(in.value("glassRim").toDouble(), 0.0, 1.0));
     if (in.value("textScale").isDouble())
         out.insert("textScale", std::clamp(in.value("textScale").toDouble(), 0.8, 1.4));
     if (in.value("readerProgressWidth").isDouble())
