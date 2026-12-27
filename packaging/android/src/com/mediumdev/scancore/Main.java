@@ -74,9 +74,23 @@ public final class Main extends QtActivity {
         super.onResume();
     }
 
+    // The home key, not a screensaver.
+    @Override
+    protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        if (Screen.isTv(this)) Sound.left();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        WebPlayer.screen(this, true);
+    }
+
     @Override
     protected void onStop() {
         super.onStop();
+        WebPlayer.screen(this, false);
         PowerManager power = (PowerManager) getSystemService(POWER_SERVICE);
         if (!out && !isChangingConfigurations() && power != null && power.isInteractive()) AppIcon.left(getApplicationContext());
     }

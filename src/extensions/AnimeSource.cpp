@@ -27,13 +27,13 @@ QJsonValue AnimeSource::call(const QString &method, QJsonObject params) {
         params.insert(QStringLiteral("signer"), m_entry.signer);
     try {
         const auto result = requireHost(m_entry.kind)->call(method, params);
-        Manager::recordSourceResult(key(), {});
+        Manager::recordSourceResult(key(), {}, method);
         return result;
     } catch (const Error &e) {
         // Cancelled, or an id from before the host restarted: not the
         // source's fault.
         if (e.status() != 499 && e.status() != 410)
-            Manager::recordSourceResult(key(), e.message());
+            Manager::recordSourceResult(key(), e.message(), method);
         throw;
     }
 }

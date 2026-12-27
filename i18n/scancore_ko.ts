@@ -1693,6 +1693,10 @@
             <source>Software</source>
             <translation>소프트웨어</translation>
         </message>
+        <message>
+            <source>Automatic</source>
+            <translation>자동</translation>
+        </message>
     </context>
     <context>
         <name>AuthForm</name>
@@ -4945,6 +4949,10 @@
         <message>
             <source>Text</source>
             <translation>본문</translation>
+        </message>
+        <message>
+            <source>Checking…</source>
+            <translation>확인 중…</translation>
         </message>
     </context>
     <context>
@@ -8802,6 +8810,10 @@
         <message>
             <source>Sharpen (Anime4K)</source>
             <translation>선명하게 (Anime4K)</translation>
+        </message>
+        <message>
+            <source>Match the TV to the video</source>
+            <translation>TV를 동영상에 맞추기</translation>
         </message>
     </context>
     <context>
@@ -12808,6 +12820,50 @@
             <source>%1 is locked with a password.</source>
             <translation>%1은(는) 비밀번호로 잠겨 있습니다.</translation>
         </message>
+        <message>
+            <source>The video is gone from its server (%1).</source>
+            <translation>동영상이 서버에서 사라졌습니다(%1).</translation>
+        </message>
+        <message>
+            <source>The video's server does not answer.</source>
+            <translation>동영상 서버가 응답하지 않습니다.</translation>
+        </message>
+        <message>
+            <source>The video's server had too many requests (%1).</source>
+            <translation>동영상 서버에 요청이 너무 많습니다(%1).</translation>
+        </message>
+        <message>
+            <source>The video's server has a problem (%1).</source>
+            <translation>동영상 서버에 문제가 있습니다(%1).</translation>
+        </message>
+        <message>
+            <source>The video's server refused it (%1).</source>
+            <translation>동영상 서버가 거부했습니다(%1).</translation>
+        </message>
+        <message>
+            <source>The video's server stopped sending.</source>
+            <translation>동영상 서버가 전송을 멈췄습니다.</translation>
+        </message>
+        <message>
+            <source>This add-on has nothing SCANCORE can use.</source>
+            <translation>이 애드온에는 SCANCORE가 쓸 수 있는 것이 없습니다.</translation>
+        </message>
+        <message>
+            <source>This device cannot decode this video (%1).</source>
+            <translation>이 기기에서는 이 동영상을 디코딩할 수 없습니다(%1).</translation>
+        </message>
+        <message>
+            <source>This device could not play the sound.</source>
+            <translation>이 기기에서 소리를 재생하지 못했습니다.</translation>
+        </message>
+        <message>
+            <source>This device could not show the picture.</source>
+            <translation>이 기기에서 화면을 표시하지 못했습니다.</translation>
+        </message>
+        <message>
+            <source>What the video's server sent is not a video.</source>
+            <translation>서버가 보낸 것은 동영상이 아닙니다.</translation>
+        </message>
     </context>
     <context>
         <name>ReadAloudBar</name>
@@ -14923,6 +14979,14 @@
         <message>
             <source>Trending</source>
             <translation>트렌딩</translation>
+        </message>
+        <message>
+            <source>Worked %1</source>
+            <translation>%1에 작동함</translation>
+        </message>
+        <message>
+            <source>Has not worked yet</source>
+            <translation>아직 작동한 적 없음</translation>
         </message>
     </context>
     <context>
@@ -17717,6 +17781,10 @@
             <source>Default source</source>
             <translation>기본 소스</translation>
         </message>
+        <message>
+            <source>Catalogues</source>
+            <translation>카탈로그</translation>
+        </message>
     </context>
     <context>
         <name>SplitPicker</name>
@@ -19838,6 +19906,14 @@
         <message>
             <source>More like this</source>
             <translation>비슷한 작품</translation>
+        </message>
+        <message>
+            <source>Open on the website</source>
+            <translation>웹사이트에서 열기</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>더보기</translation>
         </message>
     </context>
     <context>
@@ -22097,6 +22173,10 @@
             <source>First button</source>
             <translation>첫 번째 버튼</translation>
         </message>
+        <message>
+            <source>Automatic</source>
+            <translation>자동</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
@@ -23719,6 +23799,62 @@
             <source>Extensions</source>
             <translation>확장 프로그램</translation>
         </message>
+        <message>
+            <source>Subtitles</source>
+            <translation>자막</translation>
+        </message>
+        <message>
+            <source>Asking the server for its videos…</source>
+            <translation>서버에 동영상을 요청하는 중…</translation>
+        </message>
+        <message>
+            <source>Getting the video's address…</source>
+            <translation>동영상 주소를 가져오는 중…</translation>
+        </message>
+        <message>
+            <source>Asking %1 for the video…</source>
+            <translation>%1에 동영상을 요청하는 중…</translation>
+        </message>
+        <message>
+            <source>the source</source>
+            <translation>소스</translation>
+        </message>
+        <message>
+            <source>%1 of %2 servers answered</source>
+            <translation>서버 %2개 중 %1개 응답</translation>
+        </message>
+        <message>
+            <source>Connecting to the video's server…</source>
+            <translation>동영상 서버에 연결하는 중…</translation>
+        </message>
+        <message>
+            <source>The connection to the video's server was lost. Connecting again…</source>
+            <translation>동영상 서버와 연결이 끊겼습니다. 다시 연결하는 중…</translation>
+        </message>
+        <message>
+            <source>No picture came. Decoding it another way…</source>
+            <translation>화면이 나오지 않았습니다. 다른 방식으로 디코딩하는 중…</translation>
+        </message>
+        <message>
+            <source>Loading, %1 a second</source>
+            <translation>불러오는 중, 초당 %1</translation>
+        </message>
+        <message>
+            <source>Nothing comes from the video's server right now</source>
+            <translation>지금 동영상 서버에서 아무것도 오지 않습니다</translation>
+        </message>
+        <message>
+            <source>The video's server does not answer.</source>
+            <translation>동영상 서버가 응답하지 않습니다.</translation>
+        </message>
+        <message>
+            <source>There is no internet connection. The video goes on once there is.</source>
+            <translation>인터넷에 연결되어 있지 않습니다. 연결되면 동영상이 이어집니다.</translation>
+        </message>
+        <message>
+            <source>None of its servers played it:</source>
+            <translation>어느 서버에서도 재생되지 않았습니다:</translation>
+        </message>
     </context>
     <context>
         <name>WebNovel</name>
@@ -25265,6 +25401,164 @@
         <message>
             <source>Save</source>
             <translation>저장</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvTracks</name>
+        <message>
+            <source>Adjust</source>
+            <translation>조정</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonCard</name>
+        <message>
+            <source>Tell this add-on what you watch and save</source>
+            <translation>시청 및 저장 내용을 이 애드온에 알리기</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>주소</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>저장</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>제거</translation>
+        </message>
+        <message>
+            <source>Streams</source>
+            <translation>스트림</translation>
+        </message>
+        <message>
+            <source>1 catalogue</source>
+            <translation>카탈로그 1개</translation>
+        </message>
+        <message>
+            <source>%1 catalogues</source>
+            <translation>카탈로그 %1개</translation>
+        </message>
+        <message>
+            <source>Has to be set up first</source>
+            <translation>먼저 설정해야 합니다</translation>
+        </message>
+        <message>
+            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
+            <translation>스트림이 P2P 방식이라 SCANCORE에서 재생되지 않습니다</translation>
+        </message>
+        <message>
+            <source>Nothing in it that SCANCORE can use</source>
+            <translation>SCANCORE가 쓸 수 있는 것이 없습니다</translation>
+        </message>
+        <message>
+            <source>Version %1</source>
+            <translation>버전 %1</translation>
+        </message>
+        <message>
+            <source>Set it up on its own page</source>
+            <translation>자체 페이지에서 설정</translation>
+        </message>
+        <message>
+            <source>Then paste the address it gives you here.</source>
+            <translation>그런 다음 거기서 받은 주소를 여기에 붙여넣으세요.</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceHealth</name>
+        <message>
+            <source>Show all %1</source>
+            <translation>모두 보기(%1)</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>소스</translation>
+        </message>
+        <message>
+            <source>Your sources work</source>
+            <translation>소스가 모두 작동합니다</translation>
+        </message>
+        <message>
+            <source>1 source fails</source>
+            <translation>소스 1개가 작동하지 않습니다</translation>
+        </message>
+        <message>
+            <source>%1 sources fail</source>
+            <translation>소스 %1개가 작동하지 않습니다</translation>
+        </message>
+        <message>
+            <source>Testing %1 of %2</source>
+            <translation>%2개 중 %1개 테스트 중</translation>
+        </message>
+        <message>
+            <source>Test all</source>
+            <translation>모두 테스트</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonsPage</name>
+        <message>
+            <source>%1 added</source>
+            <translation>%1 추가됨</translation>
+        </message>
+        <message>
+            <source>Remove %1?</source>
+            <translation>%1을(를) 제거할까요?</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>제거</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>추가</translation>
+        </message>
+        <message>
+            <source>Set it up</source>
+            <translation>설정하기</translation>
+        </message>
+        <message>
+            <source>You have this one already.</source>
+            <translation>이미 추가되어 있습니다.</translation>
+        </message>
+        <message>
+            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
+            <translation>먼저 %1을(를) 자체 페이지에서 설정한 뒤 받은 주소를 붙여넣으세요.</translation>
+        </message>
+        <message>
+            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>%1에는 SCANCORE가 재생하지 않는 P2P 스트림만 있습니다.</translation>
+        </message>
+        <message>
+            <source>%1 has nothing SCANCORE can use.</source>
+            <translation>%1에는 SCANCORE가 쓸 수 있는 것이 없습니다.</translation>
+        </message>
+        <message>
+            <source>Titles you saved from it stay in your library.</source>
+            <translation>여기서 저장한 작품은 라이브러리에 그대로 남습니다.</translation>
+        </message>
+        <message>
+            <source>Add-ons</source>
+            <translation>애드온</translation>
+        </message>
+        <message>
+            <source>Paste an add-on's address</source>
+            <translation>애드온 주소 붙여넣기</translation>
+        </message>
+    </context>
+    <context>
+        <name>HealthBars</name>
+        <message>
+            <source>%1 of the last %2 worked</source>
+            <translation>최근 %2회 중 %1회 성공</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceTester</name>
+        <message>
+            <source>Tested: works</source>
+            <translation>테스트함: 작동합니다</translation>
         </message>
     </context>
 </TS>

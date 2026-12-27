@@ -1693,6 +1693,10 @@
             <source>Software</source>
             <translation>Perangkat lunak</translation>
         </message>
+        <message>
+            <source>Automatic</source>
+            <translation>Otomatis</translation>
+        </message>
     </context>
     <context>
         <name>AuthForm</name>
@@ -4945,6 +4949,10 @@
         <message>
             <source>Text</source>
             <translation>Teks</translation>
+        </message>
+        <message>
+            <source>Checking…</source>
+            <translation>Memeriksa…</translation>
         </message>
     </context>
     <context>
@@ -8802,6 +8810,10 @@
         <message>
             <source>Sharpen (Anime4K)</source>
             <translation>Pertajam (Anime4K)</translation>
+        </message>
+        <message>
+            <source>Match the TV to the video</source>
+            <translation>Sesuaikan TV dengan video</translation>
         </message>
     </context>
     <context>
@@ -12808,6 +12820,50 @@
             <source>%1 is locked with a password.</source>
             <translation>%1 dikunci dengan kata sandi.</translation>
         </message>
+        <message>
+            <source>The video is gone from its server (%1).</source>
+            <translation>Video sudah tidak ada di servernya (%1).</translation>
+        </message>
+        <message>
+            <source>The video's server does not answer.</source>
+            <translation>Server video tidak menjawab.</translation>
+        </message>
+        <message>
+            <source>The video's server had too many requests (%1).</source>
+            <translation>Server video menerima terlalu banyak permintaan (%1).</translation>
+        </message>
+        <message>
+            <source>The video's server has a problem (%1).</source>
+            <translation>Server video bermasalah (%1).</translation>
+        </message>
+        <message>
+            <source>The video's server refused it (%1).</source>
+            <translation>Server video menolaknya (%1).</translation>
+        </message>
+        <message>
+            <source>The video's server stopped sending.</source>
+            <translation>Server video berhenti mengirim.</translation>
+        </message>
+        <message>
+            <source>This add-on has nothing SCANCORE can use.</source>
+            <translation>Add-on ini tidak punya apa pun yang bisa dipakai SCANCORE.</translation>
+        </message>
+        <message>
+            <source>This device cannot decode this video (%1).</source>
+            <translation>Perangkat ini tidak bisa mendekode video ini (%1).</translation>
+        </message>
+        <message>
+            <source>This device could not play the sound.</source>
+            <translation>Perangkat ini tidak bisa memutar suaranya.</translation>
+        </message>
+        <message>
+            <source>This device could not show the picture.</source>
+            <translation>Perangkat ini tidak bisa menampilkan gambarnya.</translation>
+        </message>
+        <message>
+            <source>What the video's server sent is not a video.</source>
+            <translation>Yang dikirim server bukan video.</translation>
+        </message>
     </context>
     <context>
         <name>ReadAloudBar</name>
@@ -14923,6 +14979,14 @@
         <message>
             <source>Trending</source>
             <translation>Tren</translation>
+        </message>
+        <message>
+            <source>Worked %1</source>
+            <translation>Berfungsi %1</translation>
+        </message>
+        <message>
+            <source>Has not worked yet</source>
+            <translation>Belum pernah berfungsi</translation>
         </message>
     </context>
     <context>
@@ -17717,6 +17781,10 @@
             <source>Default source</source>
             <translation>Sumber bawaan</translation>
         </message>
+        <message>
+            <source>Catalogues</source>
+            <translation>Katalog</translation>
+        </message>
     </context>
     <context>
         <name>SplitPicker</name>
@@ -19838,6 +19906,14 @@
         <message>
             <source>More like this</source>
             <translation>Yang serupa</translation>
+        </message>
+        <message>
+            <source>Open on the website</source>
+            <translation>Buka di situs web</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Lainnya</translation>
         </message>
     </context>
     <context>
@@ -22097,6 +22173,10 @@
             <source>First button</source>
             <translation>Tombol pertama</translation>
         </message>
+        <message>
+            <source>Automatic</source>
+            <translation>Otomatis</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
@@ -23719,6 +23799,62 @@
             <source>Extensions</source>
             <translation>Ekstensi</translation>
         </message>
+        <message>
+            <source>Subtitles</source>
+            <translation>Subtitle</translation>
+        </message>
+        <message>
+            <source>Asking the server for its videos…</source>
+            <translation>Meminta video dari server…</translation>
+        </message>
+        <message>
+            <source>Getting the video's address…</source>
+            <translation>Mengambil alamat video…</translation>
+        </message>
+        <message>
+            <source>Asking %1 for the video…</source>
+            <translation>Meminta video dari %1…</translation>
+        </message>
+        <message>
+            <source>the source</source>
+            <translation>sumber</translation>
+        </message>
+        <message>
+            <source>%1 of %2 servers answered</source>
+            <translation>%1 dari %2 server menjawab</translation>
+        </message>
+        <message>
+            <source>Connecting to the video's server…</source>
+            <translation>Menghubungi server video…</translation>
+        </message>
+        <message>
+            <source>The connection to the video's server was lost. Connecting again…</source>
+            <translation>Koneksi ke server video terputus. Menghubungkan lagi…</translation>
+        </message>
+        <message>
+            <source>No picture came. Decoding it another way…</source>
+            <translation>Tidak ada gambar. Mendekode dengan cara lain…</translation>
+        </message>
+        <message>
+            <source>Loading, %1 a second</source>
+            <translation>Memuat, %1 per detik</translation>
+        </message>
+        <message>
+            <source>Nothing comes from the video's server right now</source>
+            <translation>Saat ini tidak ada yang datang dari server video</translation>
+        </message>
+        <message>
+            <source>The video's server does not answer.</source>
+            <translation>Server video tidak menjawab.</translation>
+        </message>
+        <message>
+            <source>There is no internet connection. The video goes on once there is.</source>
+            <translation>Tidak ada koneksi internet. Video berlanjut begitu tersambung.</translation>
+        </message>
+        <message>
+            <source>None of its servers played it:</source>
+            <translation>Tidak ada servernya yang memutarnya:</translation>
+        </message>
     </context>
     <context>
         <name>WebNovel</name>
@@ -25265,6 +25401,164 @@
         <message>
             <source>Save</source>
             <translation>Simpan</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvTracks</name>
+        <message>
+            <source>Adjust</source>
+            <translation>Sesuaikan</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonCard</name>
+        <message>
+            <source>Tell this add-on what you watch and save</source>
+            <translation>Beri tahu add-on ini apa yang Anda tonton dan simpan</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>Alamat</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>Simpan</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Hapus</translation>
+        </message>
+        <message>
+            <source>Streams</source>
+            <translation>Stream</translation>
+        </message>
+        <message>
+            <source>1 catalogue</source>
+            <translation>1 katalog</translation>
+        </message>
+        <message>
+            <source>%1 catalogues</source>
+            <translation>%1 katalog</translation>
+        </message>
+        <message>
+            <source>Has to be set up first</source>
+            <translation>Perlu diatur dulu</translation>
+        </message>
+        <message>
+            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
+            <translation>Stream-nya peer-to-peer, yang tidak diputar SCANCORE</translation>
+        </message>
+        <message>
+            <source>Nothing in it that SCANCORE can use</source>
+            <translation>Tidak ada yang bisa dipakai SCANCORE</translation>
+        </message>
+        <message>
+            <source>Version %1</source>
+            <translation>Versi %1</translation>
+        </message>
+        <message>
+            <source>Set it up on its own page</source>
+            <translation>Atur di halamannya sendiri</translation>
+        </message>
+        <message>
+            <source>Then paste the address it gives you here.</source>
+            <translation>Lalu tempel di sini alamat yang diberikannya.</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceHealth</name>
+        <message>
+            <source>Show all %1</source>
+            <translation>Tampilkan semua %1</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>Sumber</translation>
+        </message>
+        <message>
+            <source>Your sources work</source>
+            <translation>Sumbermu berfungsi</translation>
+        </message>
+        <message>
+            <source>1 source fails</source>
+            <translation>1 sumber gagal</translation>
+        </message>
+        <message>
+            <source>%1 sources fail</source>
+            <translation>%1 sumber gagal</translation>
+        </message>
+        <message>
+            <source>Testing %1 of %2</source>
+            <translation>Menguji %1 dari %2</translation>
+        </message>
+        <message>
+            <source>Test all</source>
+            <translation>Uji semua</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonsPage</name>
+        <message>
+            <source>%1 added</source>
+            <translation>%1 ditambahkan</translation>
+        </message>
+        <message>
+            <source>Remove %1?</source>
+            <translation>Hapus %1?</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Hapus</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>Tambah</translation>
+        </message>
+        <message>
+            <source>Set it up</source>
+            <translation>Siapkan</translation>
+        </message>
+        <message>
+            <source>You have this one already.</source>
+            <translation>Kamu sudah punya yang ini.</translation>
+        </message>
+        <message>
+            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
+            <translation>Atur %1 di halamannya dulu, lalu tempel alamat yang diberikannya.</translation>
+        </message>
+        <message>
+            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>%1 hanya punya stream peer-to-peer, yang tidak diputar SCANCORE.</translation>
+        </message>
+        <message>
+            <source>%1 has nothing SCANCORE can use.</source>
+            <translation>%1 tidak punya apa pun yang bisa dipakai SCANCORE.</translation>
+        </message>
+        <message>
+            <source>Titles you saved from it stay in your library.</source>
+            <translation>Judul yang kamu simpan darinya tetap ada di pustakamu.</translation>
+        </message>
+        <message>
+            <source>Add-ons</source>
+            <translation>Add-on</translation>
+        </message>
+        <message>
+            <source>Paste an add-on's address</source>
+            <translation>Tempel alamat add-on</translation>
+        </message>
+    </context>
+    <context>
+        <name>HealthBars</name>
+        <message>
+            <source>%1 of the last %2 worked</source>
+            <translation>%1 dari %2 terakhir berhasil</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceTester</name>
+        <message>
+            <source>Tested: works</source>
+            <translation>Diuji: berfungsi</translation>
         </message>
     </context>
 </TS>

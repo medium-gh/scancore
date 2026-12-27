@@ -3,10 +3,11 @@ import Scancore
 
 // The player's controls on a TV, over SCANCORE's own player: the title at
 // the top, the timeline and its controls at the bottom, Skip intro and the
-// next episode on offer at the right. The remote on the video plays and
-// pauses (Select) and scrubs (Left, Right); Up or Down brings the
-// controls. WatchPage keeps the playing, the saving and the next episode;
-// this is how a remote reaches them.
+// next episode on offer at the right, and what is being watched once it is
+// paused. The remote on the video plays and pauses (Select) and scrubs
+// (Left, Right); Up or Down brings the controls. WatchPage keeps the
+// playing, the saving and the next episode; this is how a remote reaches
+// them.
 FocusScope {
     id: chrome
     anchors.fill: parent
@@ -35,7 +36,9 @@ FocusScope {
     // put the controls away.
     property bool awake: true
     property bool putAway: false
-    readonly property bool menusOpen: settingsSheet.open || episodesOpen
+    readonly property bool menusOpen: settingsSheet.open || episodesOpen || tracks.open
+    // One of them has the foot of the screen.
+    readonly property bool footTaken: episodesOpen || tracks.open
     readonly property bool shown: awake || menusOpen || scrubbing || (paused && !putAway) || !mpv || !mpv.loaded
     // Skip and the next episode stand alone while the rest is away.
     readonly property bool offerSkip: !!watch && watch.showSkip
@@ -66,21 +69,31 @@ FocusScope {
     function rise(delay) { return Tv.still ? 1 : Tv.phase(revealT * 620, delay, 420, Tv.arrive) }
 
     // Subtitles sit above the controls while they show.
-    readonly property real coverHeight: shown ? 260 * Tv.unit : offerSkip || offerNext ? 200 * Tv.unit : 0
+    readonly property real coverHeight: Tv.unit * (episodesOpen ? 600 : tracks.open ? 540 : telling && told.wanted ? 274 + told.height
+                                                   : offerNext ? (shown ? 434 : 246) : shown ? 260 : offerSkip ? 200 : 0)
+
+    // Paused for a moment: what this is.
+    readonly property bool resting: paused && shown && !scrubbing && !menusOpen && !offerNext && !!mpv && mpv.loaded
+    property bool telling: false
+    onRestingChanged: if (!resting) telling = false
+    // The next episode on offer with the controls up: the remote goes to it.
+    onOfferNextChanged: if (offerNext && shown && !menusOpen && !scrubbing) Qt.callLater(() => { if (offerNext && shown) focusZone("offer") })
+    Timer { interval: 900; running: chrome.resting; onTriggered: chrome.telling = true }
 
     // --------------------------------------------------------------- focus
-    // "video" (nothing lit), "skip", "bar" or "row".
+    // "video" (nothing lit), "offer" (Skip, or the next episode), "bar" or
+    // "row".
     property string zone: "video"
-    property int at: 3
+    property int at: rowStops.indexOf(playButton)
+    readonly property Item offer: skipButton.visible ? skipButton : nextCard.visible ? nextCard : null
     // (The two at the left as the user has them.)
     readonly property bool subsFirst: { const all = VideoPrefs.buttons("right"); return all.indexOf("settings") < all.indexOf("episodes") }
-    readonly property var rowStops: subsFirst ? [subsButton, epsButton, backButton, playButton, forwardButton, nextButton]
-                                              : [epsButton, subsButton, backButton, playButton, forwardButton, nextButton]
+    readonly property var rowStops: (subsFirst ? [subsButton, moreButton, epsButton] : [epsButton, subsButton, moreButton]).concat([backButton, playButton, forwardButton, nextButton])
     function stopVisible(i) { const s = rowStops[i]; return !!s && s.visible }
     function focusRow(i) {
         let n = Math.max(0, Math.min(rowStops.length - 1, i))
         while (n < rowStops.length && !stopVisible(n)) n++
-        if (n >= rowStops.length) n = 3
+        if (n >= rowStops.length) n = rowStops.indexOf(playButton)
         at = n
         zone = "row"
         rowStops[n].forceActiveFocus()
@@ -90,14 +103,15 @@ FocusScope {
             if (stopVisible(i)) { focusRow(i); return }
     }
     function focusZone(z) {
-        if (z === "skip" && !skipButton.visible) z = "bar"
+        if (z === "offer" && !offer) z = "bar"
         zone = z
-        if (z === "skip") skipButton.forceActiveFocus()
+        if (z === "offer") offer.forceActiveFocus()
         else if (z === "bar") timeline.forceActiveFocus()
         else if (z === "row") focusRow(at)
         else chrome.forceActiveFocus()
     }
-    function takeFocus() { if (!menusOpen) focusZone(shown ? zone : "video") }
+    function takeFocus() { if (tracks.open) tracks.forceActiveFocus(); else if (!menusOpen) focusZone(shown ? zone : "video") }
+    function onRow(button) { zone = "row"; at = rowStops.indexOf(button) }
 
     // --------------------------------------------------------------- scrub
     // Left and Right move a marker along the timeline with the frame there
@@ -139,6 +153,7 @@ FocusScope {
     // the next episode stopped; false leaves the player.
     function back() {
         if (settingsSheet.open) { settingsSheet.close(); return true }
+        if (tracks.open) { tracks.close(); return true }
         if (episodesOpen) { closeEpisodes(); return true }
         if (scrubbing) { cancelScrub(); return true }
         if (shown) {
@@ -171,16 +186,15 @@ FocusScope {
                 scrub(k === Qt.Key_Left ? -1 : 1, event.isAutoRepeat)
             } else if (k === Qt.Key_Up || k === Qt.Key_Down) {
                 wake()
-                if (offerSkip) focusZone("skip")
-                else if (offerNext) focusRow(5)
-                else focusRow(3)
+                if (offer) focusZone("offer")
+                else focusRow(rowStops.indexOf(playButton))
             } else return
             event.accepted = true
             return
         }
         wake()
         switch (zone) {
-        case "skip":
+        case "offer":
             if (k === Qt.Key_Down) focusZone("bar")
             else if (k !== Qt.Key_Up && k !== Qt.Key_Left && k !== Qt.Key_Right) return
             break
@@ -188,7 +202,7 @@ FocusScope {
             if (k === Qt.Key_Left || k === Qt.Key_Right) scrub(k === Qt.Key_Left ? -1 : 1, event.isAutoRepeat)
             else if (select) { if (!event.isAutoRepeat) { if (scrubbing) commitScrub(); else togglePause() } }
             else if (k === Qt.Key_Down) { commitScrub(); focusRow(at) }
-            else if (k === Qt.Key_Up) { commitScrub(); if (skipButton.visible) focusZone("skip") }
+            else if (k === Qt.Key_Up) { commitScrub(); if (offer) focusZone("offer") }
             else return
             break
         case "row":
@@ -202,16 +216,16 @@ FocusScope {
     }
 
     // --------------------------------------------------------------- menus
-    // Audio, subtitles, quality, speed: the player's own settings, a list
-    // and then the choices of the one picked.
+    // Quality, server, speed and the rest (audio and subtitles have a panel
+    // of their own): a list, and then the choices of the one picked.
     function openSettings() {
         if (!np || !np.settingsSections) return
-        const sections = np.settingsSections().filter(s => s.choices && s.choices.length)
-        const order = ["audio", "subtitles", "quality", "speed", "chapters", "fit", "turn", "sharpen"]
+        const sections = np.settingsSections().concat(watch && watch.playSections ? watch.playSections() : [])
+            .filter(s => s.choices && s.choices.length && s.key !== "audio" && s.key !== "subtitles" && s.under !== "audio" && s.under !== "subtitles")
+        const order = ["quality", "server", "source", "speed", "chapters", "sleep", "intro", "fit", "turn", "sharpen"]
         const place = (s) => order.includes(s.key) ? order.indexOf(s.key) : order.length
         sections.sort((a, b) => place(a) - place(b))
-        const tracks = sections.some(s => s.key === "audio" || s.key === "subtitles")
-        settingsSheet.show({ kicker: qsTr("Watching"), title: tracks ? qsTr("Audio and subtitles") : qsTr("Playback"),
+        settingsSheet.show({ kicker: qsTr("Watching"), title: qsTr("Playback"),
                              options: sections.filter(s => !s.under).map(s => ({ label: s.label, value: s.key, icon: s.icon, detail: s.value || "" })),
                              onPick: (key) => Qt.callLater(() => openChoices(sections.find(s => s.key === key), sections)) })
     }
@@ -246,15 +260,19 @@ FocusScope {
         episodesT = 1
         episodes.forceActiveFocus()
     }
-    // Back to the button that opened them, once the row is back in view.
+    // Back to the button that opened it, once the row is back in view.
     property bool restoreRow: false
+    function returnTo(button) {
+        wake()
+        at = rowStops.indexOf(button)
+        if (controls.visible && stopVisible(at)) { focusRow(at); return }
+        restoreRow = true
+        chrome.forceActiveFocus()
+    }
     function closeEpisodes() {
         episodesOpen = false
         episodesT = 0
-        at = 0
-        if (controls.visible && stopVisible(0)) { focusRow(0); return }
-        restoreRow = true
-        chrome.forceActiveFocus()
+        returnTo(epsButton)
     }
     readonly property var episodeCards: {
         if (!watch || !episodesOpen) return []
@@ -266,10 +284,11 @@ FocusScope {
             const n = watch.numberOf(e)
             return { title: Router.episodeName(e) || qsTr("Episode %1").arg(n), filler: !!e.filler,
                      sub: i === watch.index ? qsTr("Playing") : "", ep: n.startsWith("S") ? n : "EP " + n, unitShort: n.startsWith("S") ? n : "E" + n,
-                     wide: e.image || "", poster: cover, watched: !!p.completed, progress: started ? p.percent : -1 }
+                     wide: e.image || "", poster: cover, watched: !!p.completed, progress: started ? p.percent : -1, about: plain(e.overview) }
         })
     }
 
+    function plain(text) { return String(text || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() }
     function formatTime(s) {
         s = Math.max(0, Math.floor(s || 0))
         const h = Math.floor(s / 3600)
@@ -310,6 +329,8 @@ FocusScope {
                 GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.88) }
             }
         }
+        // (The whole picture a little darker behind the words.)
+        Rectangle { width: parent.width; height: parent.height; color: "#000000"; opacity: told.visible ? 0.42 * told.opacity : 0; visible: opacity > 0 }
 
         // Loading or waiting for the stream.
         Spinner {
@@ -317,6 +338,17 @@ FocusScope {
             visible: chrome.waiting && !!chrome.watch && chrome.watch.currentUrl.length > 0
             size: 56
             color: "#f2f2f3"
+        }
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: parent.height / 2 + 60
+            visible: text.length > 0
+            text: chrome.watch ? chrome.watch.waitLine : ""
+            color: "#f2f2f3"
+            style: Text.Raised
+            styleColor: "#80000000"
+            font.family: Tv.sans
+            font.pixelSize: 26
         }
 
         // ---------------------------------------------------------- header
@@ -372,7 +404,7 @@ FocusScope {
                     // An own file's name says its season and number already.
                     readonly property bool numbered: /^S\d+ E\d+/.test(name)
                     readonly property string said: chrome.watch ? chrome.watch.numberOf(e) : ""
-                    text: (corner.rest ? corner.rest + " · " : "") + (numbered ? name : (said.startsWith("S") ? said : "E" + said) + (name ? " · " + name : ""))
+                    text: (corner.rest ? corner.rest + " · " : "") + (numbered ? name : (said.startsWith("S") ? said : "E" + said) + (name && !(chrome.telling && told.wanted) ? " · " + name : ""))
                     color: "#d4d4d8"
                     font.family: Tv.sans
                     font.pixelSize: 22
@@ -417,13 +449,137 @@ FocusScope {
             icon: "skip-forward"
             iconAfter: true
             visible: opacity > 0.01
-            opacity: chrome.offerSkip && !chrome.episodesOpen ? 1 : 0
+            opacity: chrome.offerSkip && !chrome.footTaken ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Tv.ms(320) } }
             transform: Translate { x: 30 * (1 - skipButton.opacity) }
-            onActiveFocusChanged: if (activeFocus) chrome.zone = "skip"
+            onActiveFocusChanged: if (activeFocus) chrome.zone = "offer"
             onActivated: if (chrome.watch) chrome.watch.pressSkip()
             // Gone while focused (the intro ended): to the timeline.
-            onVisibleChanged: if (!visible && chrome.zone === "skip") chrome.focusZone(chrome.shown ? "bar" : "video")
+            onVisibleChanged: if (!visible && chrome.zone === "offer") chrome.focusZone(chrome.shown ? "bar" : "video")
+        }
+
+        // The next episode, in the credits: its picture and its name, with
+        // the countdown running out under them. Select plays it at once.
+        TvControl {
+            id: nextCard
+            readonly property var episode: chrome.watch && chrome.watch.nextAt >= 0 ? chrome.watch.episodes[chrome.watch.nextAt] || ({}) : ({})
+            readonly property real countLeft: chrome.watch ? chrome.watch.nextLeft : 0
+            // (Alone on the screen, it is what Select presses.)
+            readonly property bool lit: focused || chrome.offerNext && !chrome.shown
+            width: 660
+            height: 176
+            x: canvas.width - 96 - width
+            y: chrome.shown ? 660 : 848
+            Behavior on y { NumberAnimation { duration: Tv.ms(360); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
+            visible: opacity > 0.01
+            opacity: chrome.offerNext && !chrome.footTaken && !chrome.scrubbing ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Tv.ms(320) } }
+            transform: Translate { x: 40 * (1 - nextCard.opacity) }
+            onActiveFocusChanged: if (activeFocus) chrome.zone = "offer"
+            onActivated: if (chrome.watch) chrome.watch.nextEpisode()
+            onVisibleChanged: if (!visible && chrome.zone === "offer") chrome.focusZone(chrome.shown ? "bar" : "video")
+            Rectangle {
+                anchors.fill: parent
+                radius: 26
+                color: nextCard.lit ? Tv.focus : Qt.rgba(28 / 255, 28 / 255, 31 / 255, 0.94)
+                Behavior on color { ColorAnimation { duration: Tv.quick } }
+            }
+            Cover {
+                id: nextStill
+                x: 14
+                y: 14
+                width: 263
+                height: 148
+                radius: 16
+                source: nextCard.visible ? nextCard.episode.image || "" : ""
+                pixelScale: Tv.unit
+                tint: Tv.surface3
+                titleSize: 40
+                title: chrome.watch ? chrome.watch.numberOf(nextCard.episode) : ""
+            }
+            Column {
+                x: nextStill.x + nextStill.width + 26
+                width: parent.width - x - 30
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 8
+                Text {
+                    width: parent.width
+                    text: chrome.watch ? chrome.watch.nextLabel : ""
+                    color: nextCard.lit ? Qt.rgba(Tv.focusInk.r, Tv.focusInk.g, Tv.focusInk.b, 0.66) : Tv.textMuted
+                    elide: Text.ElideRight
+                    font.family: Tv.sans
+                    font.pixelSize: 22
+                    font.weight: Font.Medium
+                    font.variableAxes: ({ "wght": 500 })
+                    font.features: { "tnum": 1 }
+                }
+                Text {
+                    width: parent.width
+                    readonly property string number: chrome.watch ? chrome.watch.numberOf(nextCard.episode) : ""
+                    text: [number.startsWith("S") ? number : "E" + number, Router.episodeName(nextCard.episode) || ""].filter(Boolean).join(" · ")
+                    textFormat: Text.PlainText
+                    color: nextCard.lit ? Tv.focusInk : Tv.text
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 2
+                    elide: Text.ElideRight
+                    font.family: Tv.sans
+                    font.pixelSize: 27
+                    font.weight: Font.DemiBold
+                    font.variableAxes: ({ "wght": 600 })
+                }
+                Rectangle {
+                    visible: nextCard.countLeft > 0
+                    width: parent.width * nextCard.countLeft
+                    height: 5
+                    radius: 2.5
+                    color: nextCard.lit ? Tv.focusInk : Tv.text
+                    opacity: 0.7
+                }
+            }
+        }
+
+        // ---------------------------------------------------------- paused
+        // What is being watched, in full: the name and what it is about.
+        Column {
+            id: told
+            readonly property var episode: chrome.watch ? chrome.watch.episode || ({}) : ({})
+            readonly property string about: chrome.watch ? chrome.plain(chrome.watch.film ? chrome.watch.media.description || chrome.watch.series.description : episode.overview) : ""
+            x: 120
+            y: 826 - height
+            width: 980
+            spacing: 14
+            readonly property bool wanted: about.length > 0 || named.text.length > 0
+            visible: opacity > 0.01 && wanted
+            opacity: chrome.telling ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Tv.ms(chrome.telling ? 520 : 220); easing.type: Easing.OutCubic } }
+            transform: Translate { y: 20 * (1 - told.opacity) }
+            Text {
+                id: named
+                width: parent.width
+                visible: text.length > 0
+                text: chrome.watch && !chrome.watch.film ? Router.episodeName(told.episode) || "" : ""
+                textFormat: Text.PlainText
+                color: Tv.text
+                elide: Text.ElideRight
+                font.family: Tv.display
+                font.pixelSize: 46
+                font.weight: Font.DemiBold
+                font.variableAxes: ({ "wght": 600 })
+            }
+            Text {
+                width: parent.width
+                visible: text.length > 0
+                text: told.about
+                textFormat: Text.PlainText
+                color: Tv.textSoft
+                wrapMode: Text.Wrap
+                maximumLineCount: 4
+                elide: Text.ElideRight
+                font.family: Tv.sans
+                font.pixelSize: 26
+                lineHeightMode: Text.FixedHeight
+                lineHeight: 39
+            }
         }
 
         // -------------------------------------------------------- timeline
@@ -434,9 +590,9 @@ FocusScope {
             width: canvas.width - 240
             height: 56
             visible: opacity > 0.01
-            opacity: chrome.shown && !chrome.episodesOpen ? chrome.rise(60) : 0
-            Behavior on opacity { enabled: !chrome.shown || chrome.episodesOpen; NumberAnimation { duration: Tv.ms(300) } }
-            transform: Translate { y: 24 * (1 - (chrome.shown && !chrome.episodesOpen ? chrome.rise(60) : 1)) }
+            opacity: chrome.shown && !chrome.footTaken ? chrome.rise(60) : 0
+            Behavior on opacity { enabled: !chrome.shown || chrome.footTaken; NumberAnimation { duration: Tv.ms(300) } }
+            transform: Translate { y: 24 * (1 - (chrome.shown && !chrome.footTaken ? chrome.rise(60) : 1)) }
             onActiveFocusChanged: if (activeFocus) chrome.zone = "bar"
             readonly property real fraction: chrome.duration > 0 ? Math.min(1, chrome.shownAt / chrome.duration) : 0
             readonly property real playedFraction: chrome.duration > 0 ? Math.min(1, chrome.playedAt / chrome.duration) : 0
@@ -456,6 +612,17 @@ FocusScope {
                     width: chrome.mpv && chrome.duration > 0 ? Math.min(1, (chrome.playedAt + (chrome.mpv.buffered || 0)) / chrome.duration) * parent.width : 0
                     color: Qt.rgba(0.95, 0.95, 0.95, 0.4)
                 }
+                // The opening, the ending and a recap.
+                Repeater {
+                    model: chrome.duration > 0 && chrome.np ? chrome.np.segments : []
+                    Rectangle {
+                        required property var modelData
+                        x: Math.max(0, modelData.start) / chrome.duration * track.width
+                        width: Math.max(4, Math.min(track.width - x, (modelData.end - modelData.start) / chrome.duration * track.width))
+                        height: track.height
+                        color: Qt.rgba(0.95, 0.95, 0.95, 0.42)
+                    }
+                }
                 // Played, and while scrubbing the stretch to where it will go.
                 Rectangle {
                     height: parent.height
@@ -471,6 +638,17 @@ FocusScope {
                     x: Math.min(timeline.playedFraction, timeline.fraction) * parent.width
                     width: Math.abs(timeline.fraction - timeline.playedFraction) * parent.width
                     color: "#f2f2f3"
+                }
+                // Where one part ends and the next begins.
+                Repeater {
+                    model: chrome.duration > 0 && chrome.np ? chrome.np.partStarts : []
+                    Rectangle {
+                        required property real modelData
+                        x: Math.round(modelData / chrome.duration * track.width) - 2
+                        width: 4
+                        height: track.height
+                        color: "#0b0b0c"
+                    }
                 }
             }
             Rectangle {
@@ -509,7 +687,7 @@ FocusScope {
                 id: preview
                 readonly property bool on: chrome.scrubbing && timeline.focused
                 width: 320
-                height: frame.visible ? 180 + 48 : 48
+                height: (frame.visible ? 180 + 48 : 48) + (part.visible ? 34 : 0)
                 x: Math.max(0, Math.min(timeline.width - width, timeline.fraction * timeline.width - width / 2))
                 y: -height - 34
                 opacity: on ? 1 : 0
@@ -547,8 +725,24 @@ FocusScope {
                     }
                 }
                 Text {
+                    id: part
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom
+                    visible: text.length > 0
+                    width: Math.min(implicitWidth, 460)
+                    text: chrome.scrubbing && chrome.np ? chrome.np.chapterAt(chrome.scrubTo) : ""
+                    textFormat: Text.PlainText
+                    elide: Text.ElideRight
+                    color: "#d4d4d8"
+                    font.family: Tv.sans
+                    font.pixelSize: 22
+                    style: Text.Outline
+                    styleColor: Qt.rgba(0, 0, 0, 0.35)
+                }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: part.visible ? 34 : 0
                     text: chrome.formatTime(chrome.scrubTo)
                     color: "#f2f2f3"
                     font.family: Tv.sans
@@ -569,11 +763,11 @@ FocusScope {
             y: 950
             width: canvas.width - 240
             height: 88
-            visible: opacity > 0.01 || nextButton.floating
+            visible: opacity > 0.01
             onVisibleChanged: if (visible && chrome.restoreRow) { chrome.restoreRow = false; chrome.focusRow(chrome.at) }
-            opacity: chrome.shown && !chrome.episodesOpen ? chrome.rise(120) : 0
-            Behavior on opacity { enabled: !chrome.shown || chrome.episodesOpen; NumberAnimation { duration: Tv.ms(300) } }
-            transform: Translate { y: 24 * (1 - (chrome.shown && !chrome.episodesOpen ? chrome.rise(120) : 1)) }
+            opacity: chrome.shown && !chrome.footTaken ? chrome.rise(120) : 0
+            Behavior on opacity { enabled: !chrome.shown || chrome.footTaken; NumberAnimation { duration: Tv.ms(300) } }
+            transform: Translate { y: 24 * (1 - (chrome.shown && !chrome.footTaken ? chrome.rise(120) : 1)) }
 
             Row {
                 anchors.verticalCenter: parent.verticalCenter
@@ -584,14 +778,23 @@ FocusScope {
                     kind: "glassy"
                     icon: "list"
                     visible: !!chrome.watch && chrome.watch.episodes.length > 1 && VideoPrefs.hasButton("episodes")
-                    onActiveFocusChanged: if (activeFocus) { chrome.zone = "row"; chrome.at = chrome.subsFirst ? 1 : 0 }
+                    onActiveFocusChanged: if (activeFocus) chrome.onRow(epsButton)
                     onActivated: chrome.openEpisodes()
                 }
                 TvButton {
                     id: subsButton
                     kind: "glassy"
                     icon: "captions"
-                    onActiveFocusChanged: if (activeFocus) { chrome.zone = "row"; chrome.at = chrome.subsFirst ? 0 : 1 }
+                    Accessible.name: qsTr("Audio and subtitles")
+                    onActiveFocusChanged: if (activeFocus) chrome.onRow(subsButton)
+                    onActivated: { tracks.show(); if (!tracks.lists.length) { tracks.close(); chrome.openSettings() } }
+                }
+                TvButton {
+                    id: moreButton
+                    kind: "glassy"
+                    icon: "sliders-horizontal"
+                    Accessible.name: qsTr("Playback")
+                    onActiveFocusChanged: if (activeFocus) chrome.onRow(moreButton)
                     onActivated: chrome.openSettings()
                 }
             }
@@ -606,7 +809,7 @@ FocusScope {
                     anchors.verticalCenter: parent.verticalCenter
                     kind: "plain"
                     icon: "rotate-ccw"
-                    onActiveFocusChanged: if (activeFocus) { chrome.zone = "row"; chrome.at = 2 }
+                    onActiveFocusChanged: if (activeFocus) chrome.onRow(backButton)
                     onActivated: chrome.seekBy(-10)
                 }
                 // Play and pause: a disc, its mark changing in place.
@@ -614,7 +817,7 @@ FocusScope {
                     id: playButton
                     width: 88
                     height: 88
-                    onActiveFocusChanged: if (activeFocus) { chrome.zone = "row"; chrome.at = 3 }
+                    onActiveFocusChanged: if (activeFocus) chrome.onRow(playButton)
                     onActivated: chrome.togglePause()
                     Rectangle {
                         anchors.fill: parent
@@ -659,43 +862,28 @@ FocusScope {
                     anchors.verticalCenter: parent.verticalCenter
                     kind: "plain"
                     icon: "rotate-cw"
-                    onActiveFocusChanged: if (activeFocus) { chrome.zone = "row"; chrome.at = 4 }
+                    onActiveFocusChanged: if (activeFocus) chrome.onRow(forwardButton)
                     onActivated: chrome.seekBy(10)
                 }
                 Item { visible: backButton.visible && !forwardButton.visible; width: backButton.width; height: 1 }
             }
         }
 
-        // The next episode: in the row with the rest, and on its own in the
-        // credits with the countdown filling it.
+        // The next episode, in the row with the rest.
         TvButton {
             id: nextButton
-            readonly property bool floating: chrome.offerNext && !chrome.shown
-            readonly property real countLeft: chrome.watch ? chrome.watch.nextLeft : 0
             anchors.right: parent.right
             anchors.rightMargin: 120
             y: 958
-            kind: chrome.offerNext ? "primary" : "glassy"
-            text: chrome.offerNext && chrome.watch.askContinue ? qsTr("Play next") : qsTr("Next episode")
+            kind: "glassy"
+            text: qsTr("Next episode")
             icon: "skip-forward"
             iconAfter: true
-            visible: !!chrome.watch && chrome.watch.hasNext && opacity > 0.01 && (chrome.offerNext || VideoPrefs.hasButton("next"))
-            opacity: floating ? 1 : chrome.shown && !chrome.episodesOpen ? chrome.rise(120) : 0
-            Behavior on opacity { enabled: !chrome.shown || chrome.episodesOpen; NumberAnimation { duration: Tv.ms(300) } }
-            onActiveFocusChanged: if (activeFocus) { chrome.zone = "row"; chrome.at = 5 }
+            visible: !!chrome.watch && chrome.watch.hasNext && opacity > 0.01 && VideoPrefs.hasButton("next")
+            opacity: chrome.shown && !chrome.footTaken ? chrome.rise(120) : 0
+            Behavior on opacity { enabled: !chrome.shown || chrome.footTaken; NumberAnimation { duration: Tv.ms(300) } }
+            onActiveFocusChanged: if (activeFocus) chrome.onRow(nextButton)
             onActivated: if (chrome.watch) chrome.watch.nextEpisode()
-            // The countdown: a band across the button, running out.
-            Rectangle {
-                visible: nextButton.countLeft > 0
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: 10
-                x: 36
-                width: (parent.width - 72) * nextButton.countLeft
-                height: 4
-                radius: 2
-                color: nextButton.ink
-                opacity: 0.5
-            }
         }
 
         // -------------------------------------------------------- episodes
@@ -708,15 +896,15 @@ FocusScope {
             Rectangle {
                 anchors.fill: parent
                 gradient: Gradient {
-                    GradientStop { position: 0.3; color: "transparent" }
-                    GradientStop { position: 0.62; color: Qt.rgba(0, 0, 0, 0.82) }
+                    GradientStop { position: 0.18; color: "transparent" }
+                    GradientStop { position: 0.5; color: Qt.rgba(0, 0, 0, 0.82) }
                     GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.94) }
                 }
             }
             TvRail {
                 id: episodes
                 x: 120
-                y: 640 + 40 * (1 - chrome.episodesT)
+                y: 500 + 40 * (1 - chrome.episodesT)
                 width: canvas.width - 120
                 title: qsTr("Episodes")
                 note: chrome.watch && chrome.watch.episodes.length ? chrome.watch.episodes.length + "" : ""
@@ -734,11 +922,35 @@ FocusScope {
                     return false
                 }
             }
+            Text {
+                x: 120
+                y: episodes.y + episodes.implicitHeight + 24
+                width: 1100
+                text: episodes.currentItem ? episodes.currentItem.about : ""
+                textFormat: Text.PlainText
+                color: Tv.textSoft
+                wrapMode: Text.Wrap
+                maximumLineCount: 3
+                elide: Text.ElideRight
+                font.family: Tv.sans
+                font.pixelSize: 24
+                lineHeightMode: Text.FixedHeight
+                lineHeight: 36
+            }
+        }
+
+        TvTracks {
+            id: tracks
+            anchors.bottom: parent.bottom
+            width: parent.width
+            np: chrome.np
+            onClosed: chrome.returnTo(subsButton)
+            onMore: (section, all) => chrome.openChoices(section, all)
         }
 
         TvSheet {
             id: settingsSheet
-            onDismissed: Qt.callLater(chrome.wake)
+            onDismissed: Qt.callLater(() => { if (tracks.open) tracks.refresh(); chrome.wake() })
         }
     }
 }

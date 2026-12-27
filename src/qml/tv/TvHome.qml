@@ -89,6 +89,14 @@ TvStage {
                  meta: join([(it.genres || []).slice(0, 3).map(Router.word).join(", "), it.year]), overview: strip(it.description),
                  open: () => readFrom.get().start(it), play: () => readFrom.get().start(it) }
     }
+    // Covers of the lists anybody sees (not of what is read or watched here).
+    function covers() {
+        const out = []
+        for (const key in rowData)
+            for (const card of rowData[key].items || [])
+                if (/^(tmdb|anilist):/.test(card.key) && card.poster && !(card.anime && card.anime.isAdult) && out.indexOf(card.poster) < 0) out.push(card.poster)
+        return out
+    }
     function seriesCard(it) {
         return { key: "s:" + (it.id || it.url), title: it.title, poster: it.cover || "", wide: "",
                  meta: "", overview: strip(it.description),
@@ -470,30 +478,36 @@ TvStage {
                 transform: Translate { y: home.lift(0) }
             }
             Item { width: 1; height: 16 }
-            Text {
-                id: titleText
-                width: parent.width / scale
-                text: info.card ? info.card.title : ""
-                color: Tv.text
-                font.family: Tv.display
-                font.pixelSize: !twoLines ? 96 : text.length > 56 ? 48 : text.length > 44 ? 56 : 66
-                font.weight: Font.DemiBold
-                font.variableAxes: ({ "wght": 600 })
-                font.letterSpacing: -96 * 0.025
-                // One line; a name too long for it takes two, smaller.
-                readonly property bool twoLines: text.length > 24
-                height: (twoLines ? font.pixelSize * (lineCount > 1 ? 2.4 : 1.3) : 96) * scale
-                fontSizeMode: twoLines ? Text.FixedSize : Text.HorizontalFit
-                minimumPixelSize: 58
-                wrapMode: twoLines ? Text.Wrap : Text.NoWrap
-                maximumLineCount: twoLines ? 2 : 1
-                lineHeight: twoLines ? 0.92 : 1
-                elide: Text.ElideRight
-                scale: home.lead && home.hasHero ? 1 : 0.79
-                transformOrigin: Item.TopLeft
-                Behavior on scale { NumberAnimation { duration: Tv.ms(450); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
-                opacity: home.rise(60) * art.titleShown
-                transform: Translate { y: home.lift(60) }
+            // As tall as its lines (a height set on the text itself would
+            // cut a long name after the first).
+            Item {
+                id: titleBox
+                width: parent.width
+                height: (titleText.twoLines ? titleText.implicitHeight + 8 : 96) * titleText.scale
+                Text {
+                    id: titleText
+                    width: parent.width / scale
+                    text: info.card ? info.card.title : ""
+                    color: Tv.text
+                    font.family: Tv.display
+                    font.pixelSize: !twoLines ? 96 : text.length > 56 ? 48 : text.length > 44 ? 56 : 66
+                    font.weight: Font.DemiBold
+                    font.variableAxes: ({ "wght": 600 })
+                    font.letterSpacing: -96 * 0.025
+                    // One line; a name too long for it takes two, smaller.
+                    readonly property bool twoLines: text.length > 24
+                    fontSizeMode: twoLines ? Text.FixedSize : Text.HorizontalFit
+                    minimumPixelSize: 58
+                    wrapMode: twoLines ? Text.Wrap : Text.NoWrap
+                    maximumLineCount: twoLines ? 2 : 1
+                    lineHeight: twoLines ? 0.92 : 1
+                    elide: Text.ElideRight
+                    scale: home.lead && home.hasHero ? 1 : 0.79
+                    transformOrigin: Item.TopLeft
+                    Behavior on scale { NumberAnimation { duration: Tv.ms(450); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
+                    opacity: home.rise(60) * art.titleShown
+                    transform: Translate { y: home.lift(60) }
+                }
             }
             Item { width: 1; height: 22 }
             Text {
@@ -535,9 +549,10 @@ TvStage {
                     font.pixelSize: 22
                 }
             }
-            // The spotlight: what it is about, and Watch.
+            // What it is about: the spotlight, or the first row of a page
+            // without one, where there is room.
             Text {
-                visible: home.zone === "hero" && text.length > 0
+                visible: home.lead && text.length > 0
                 topPadding: 16
                 width: 760
                 text: info.card ? info.card.overview || "" : ""
@@ -547,7 +562,7 @@ TvStage {
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 36
                 wrapMode: Text.Wrap
-                maximumLineCount: 2
+                maximumLineCount: home.zone === "hero" ? 2 : 3
                 elide: Text.ElideRight
                 opacity: home.rise(160)
                 transform: Translate { y: home.lift(160) }
@@ -562,9 +577,9 @@ TvStage {
             settle: home.zone === "hero" ? 0 : 260
             patience: home.zone === "hero" ? 600 : 0
             anchors.bottom: infoColumn.top
-            anchors.bottomMargin: -(titleText.y + titleText.height - 4)
+            anchors.bottomMargin: -(titleBox.y + titleBox.height - 4)
             mostWidth: 640 * by
-            mostHeight: home.zone === "hero" ? 190 : titleText.y + titleText.height + 56
+            mostHeight: home.zone === "hero" ? 190 : titleBox.y + titleBox.height + 56
             area: 88000 * by * by
             opacity: drawn * info.swap * home.rise(0)
             transform: Translate { y: art.travelling ? 0 : home.lift(0) + 10 * (1 - info.swap) }

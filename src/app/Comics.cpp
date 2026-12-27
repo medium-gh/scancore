@@ -1184,6 +1184,70 @@ QString Comics::saveServer(const QVariantMap &map) {
     return server.id;
 }
 
+// Whether a server that cannot be asked over https answers without it.
+static bool onlyPlain(const QString &address) {
+    QUrl url(address);
+    if (url.scheme() != QLatin1String("https"))
+        return false;
+    url.setScheme(QStringLiteral("http"));
+    try {
+        return Http::get(url, {}, 8000).status > 0;
+    } catch (const Error &) {
+        return false;
+    }
+}
+
+QVariantList Comics::addons() const {
+    QVariantList out;
+    for (const auto &s : servers::load())
+        if (s.kind == QLatin1String("addon"))
+            out.append(addons::about(s, addons::keptManifest(s)));
+    return out;
+}
+
+Task *Comics::askAddon(const QString &idOrAddress) {
+    return Task::run([idOrAddress]() -> QVariant {
+        if (auto server = servers::byId(idOrAddress)) {
+            const auto manifest = addons::manifest(*server, true);
+            // Its own name, when it was saved without one.
+            const auto name = manifest.value(QStringLiteral("name")).toString();
+            if (!name.isEmpty() && server->label == QUrl(server->url).host()) {
+                auto list = servers::load();
+                for (auto &s : list)
+                    if (s.id == server->id)
+                        s.label = server->label = name;
+                servers::save(list);
+                anime::Registry::rebuild();
+            }
+            return addons::about(*server, manifest);
+        }
+        servers::Server server;
+        server.kind = QStringLiteral("addon");
+        server.url = servers::withScheme(addons::baseUrl(idOrAddress));
+        server.label = QUrl(server.url).host();
+        try {
+            return addons::about(server, addons::manifest(server, true));
+        } catch (const Error &e) {
+            if (e.status() > 0 || CancelScope::cancelled() || !onlyPlain(server.url))
+                throw;
+            throw Error(tr("This server has no secure connection. To use it anyway, start its address with http://"));
+        }
+    });
+}
+
+void Comics::setAddonCatalogue(const QString &id, const QString &catalogue, bool on) {
+    auto list = servers::load();
+    for (auto &s : list)
+        if (s.id == id) {
+            s.hiddenCatalogues.removeAll(catalogue);
+            if (!on)
+                s.hiddenCatalogues.append(catalogue);
+        }
+    servers::save(list);
+    anime::Registry::rebuild();
+    emit App::instance()->manifestChanged();
+}
+
 void Comics::setServerEvents(const QString &id, bool allowed) {
     auto list = servers::load();
     for (auto &s : list)
@@ -1202,37 +1266,9 @@ void Comics::removeServer(const QString &id) {
     emit App::instance()->manifestChanged();
 }
 
-// Whether a server that cannot be asked over https answers without it.
-static bool onlyPlain(const QString &address) {
-    QUrl url(address);
-    if (url.scheme() != QLatin1String("https"))
-        return false;
-    url.setScheme(QStringLiteral("http"));
-    try {
-        return Http::get(url, {}, 8000).status > 0;
-    } catch (const Error &) {
-        return false;
-    }
-}
-
 Task *Comics::testServer(const QString &id) {
     return Task::run([id]() -> QVariant {
         const auto test = [&]() -> QVariant {
-        // An add-on: its manifest, and its name as the label when none was
-        // given.
-        if (const auto server = servers::byId(id); server && server->kind == QLatin1String("addon")) {
-            auto result = addons::test(*server);
-            const auto name = result.value(QStringLiteral("name")).toString();
-            if (!name.isEmpty() && server->label == QUrl(server->url).host()) {
-                auto list = servers::load();
-                for (auto &s : list)
-                    if (s.id == id)
-                        s.label = name;
-                servers::save(list);
-                anime::Registry::rebuild();
-            }
-            return result;
-        }
         // Jellyfin: its shows and films.
         if (auto video = anime::Registry::byKey(QStringLiteral("aniyomi:server-") + id)) {
             servers::authHeaders(*servers::byId(id), true);

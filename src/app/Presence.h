@@ -12,7 +12,8 @@ namespace sc {
 
 // Discord Rich Presence: the title, chapter or episode, or the song with its
 // cover and time on the user's Discord profile, through the Discord app's
-// local socket (what is said: DiscordActivity). Off unless turned
+// local socket, on Android its service (what is said: DiscordActivity;
+// DiscordLink.java). Off unless turned
 // on in Settings → Connections, and titles can stay private. Needs the
 // SCANCORE application id on Discord (SCANCORE_DISCORD_APP_ID at build time).
 class Presence : public QObject {
@@ -21,6 +22,8 @@ class Presence : public QObject {
     QML_SINGLETON
     Q_PROPERTY(bool available READ available CONSTANT)
     Q_PROPERTY(bool connected READ connected NOTIFY changed)
+    // Android: no Discord app on this phone.
+    Q_PROPERTY(bool missing READ missing NOTIFY changed)
 
 public:
     static Presence *instance();
@@ -28,6 +31,7 @@ public:
 
     bool available() const;
     bool connected() const { return m_ready; }
+    bool missing() const;
 
     // media: "comic", "novel" or "anime"; title and unit ("Chapter 12").
     // `more`: {cover, anilist (its id there, when known)}.
@@ -44,6 +48,12 @@ signals:
 private:
     explicit Presence(QObject *parent = nullptr);
     bool enabled() const;
+    // There is a line to Discord, or one is being opened.
+    bool linked() const;
+    void unlink();
+    // A song or a video runs.
+    bool playing() const;
+    void heard(const QJsonObject &message);
     void connectToDiscord();
     void send(int opcode, const QJsonObject &payload);
     void publish();
@@ -61,6 +71,10 @@ private:
     QJsonObject m_said;
     bool m_told = false;
     QTimer m_retry, m_soon;
+#ifdef Q_OS_ANDROID
+    bool m_linked = false;
+    QTimer m_leave;
+#endif
 };
 
 } // namespace sc

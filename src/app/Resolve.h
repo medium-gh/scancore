@@ -56,6 +56,8 @@ template <typename T>
 concept HasOtherNames = requires(const T &item) { item.names; };
 template <typename T>
 concept HasUnitCount = requires(const T &item) { item.units; };
+template <typename T>
+concept HasMediaKind = requires(const T &item) { item.mediaKind; };
 
 // "Read from" for a catalogue title: the series on the given sources listed
 // under any of its names. The main name is asked everywhere first; other
@@ -68,12 +70,17 @@ concept HasUnitCount = requires(const T &item) { item.units; };
 // (not yet checked with `readable`), so they show before the slowest source.
 // `kinds`: the media kinds of an anime source's listings that count ("anime";
 // a TV show also "series", a film "movie"); a listing with no kind always does.
+// Some extensions call everything a film in a search: `kindOf` asks the page
+// of a listing of that name what it is.
+// `alike` knows a listing by more than its bare name (anime::listedAs).
 template <typename SourcePtr>
 QVariantList resolveAcross(const QList<SourcePtr> &sources, const QStringList &titles,
                            const std::function<bool(const SourcePtr &, const QString &url)> &readable = {},
                            const std::function<QString(const SourcePtr &)> &known = {},
                            const std::function<void(const QVariantList &)> &progress = {},
-                           const QStringList &kinds = {QStringLiteral("anime")}) {
+                           const QStringList &kinds = {QStringLiteral("anime")},
+                           const std::function<QString(const SourcePtr &, const QString &url, const QString &title)> &kindOf = {},
+                           const std::function<bool(const QString &title)> &alike = {}) {
     QStringList names;
     QSet<QString> wanted;
     for (const auto &title : titles) {
@@ -128,23 +135,30 @@ QVariantList resolveAcross(const QList<SourcePtr> &sources, const QStringList &t
         for (const auto &source : sources)
             if (!done.contains(source->key())) {
                 asked.append(source);
-                jobs.append([source, name = names[round], many = sources.size() > 1, kinds] {
+                jobs.append([source, name = names[round], many = sources.size() > 1, kinds, kindOf, alike, wanted, main = names.first()] {
                     // Many sites at once: a browser check waits for its own
                     // button, for as long as this source's call runs.
                     std::optional<QuietSite> quiet;
                     if (many)
                         quiet.emplace(siteOf(source));
                     Hit hits;
+                    int asked = 0;
                     for (const auto &item : source->search(name)) {
-                            if constexpr (requires { item.mediaKind; }) {
-                                if (!item.mediaKind.isEmpty() && !kinds.contains(item.mediaKind))
+                        const bool named = wanted.contains(normalizedTitle(item.title));
+                        const bool same = named || (alike && alike(item.title));
+                        if constexpr (HasMediaKind<std::decay_t<decltype(item)>>) {
+                            if (!item.mediaKind.isEmpty() && !kinds.contains(item.mediaKind)) {
+                                if (!same || !kindOf || ++asked > 2 || !kinds.contains(kindOf(source, item.url, item.title)))
                                     continue;
                             }
+                        }
                         QStringList hit{item.title, item.url, item.cover, QStringLiteral("0")};
                         if constexpr (HasUnitCount<std::decay_t<decltype(item)>>)
                             hit[3] = QString::number(item.units);
                         if constexpr (HasOtherNames<std::decay_t<decltype(item)>>)
                             hit += item.names;
+                        if (same && !named)
+                            hit.append(main);
                         hits.append(hit);
                     }
                     return hits;

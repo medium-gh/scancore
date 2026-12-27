@@ -6,6 +6,7 @@
 
 #include <QList>
 #include <QString>
+#include <QStringList>
 #include <memory>
 
 namespace sc::ext {
@@ -37,6 +38,8 @@ struct Server {
     // An add-on (addons/Addon.h) may be told what is played and added to
     // the library: only when the reader allowed it.
     bool events = false;
+    // An add-on's catalogues the reader does not want ("movie/top").
+    QStringList hiddenCatalogues;
 };
 
 // An address as typed, with how it is asked: at home (a private address, a

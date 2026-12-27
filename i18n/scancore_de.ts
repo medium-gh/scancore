@@ -1693,6 +1693,10 @@
             <source>Software</source>
             <translation>Software</translation>
         </message>
+        <message>
+            <source>Automatic</source>
+            <translation>Automatisch</translation>
+        </message>
     </context>
     <context>
         <name>AuthForm</name>
@@ -4945,6 +4949,10 @@
         <message>
             <source>Text</source>
             <translation>Text</translation>
+        </message>
+        <message>
+            <source>Checking…</source>
+            <translation>Prüfe…</translation>
         </message>
     </context>
     <context>
@@ -8803,6 +8811,10 @@
         <message>
             <source>Sharpen (Anime4K)</source>
             <translation>Schärfen (Anime4K)</translation>
+        </message>
+        <message>
+            <source>Match the TV to the video</source>
+            <translation>Fernseher an das Video anpassen</translation>
         </message>
     </context>
     <context>
@@ -12809,6 +12821,50 @@
             <source>%1 is locked with a password.</source>
             <translation>%1 ist mit einem Passwort geschützt.</translation>
         </message>
+        <message>
+            <source>The video is gone from its server (%1).</source>
+            <translation>Das Video gibt es auf seinem Server nicht mehr (%1).</translation>
+        </message>
+        <message>
+            <source>The video's server does not answer.</source>
+            <translation>Der Server des Videos antwortet nicht.</translation>
+        </message>
+        <message>
+            <source>The video's server had too many requests (%1).</source>
+            <translation>Der Server des Videos hatte zu viele Anfragen (%1).</translation>
+        </message>
+        <message>
+            <source>The video's server has a problem (%1).</source>
+            <translation>Der Server des Videos hat ein Problem (%1).</translation>
+        </message>
+        <message>
+            <source>The video's server refused it (%1).</source>
+            <translation>Der Server des Videos hat es verweigert (%1).</translation>
+        </message>
+        <message>
+            <source>The video's server stopped sending.</source>
+            <translation>Der Server des Videos sendet nichts mehr.</translation>
+        </message>
+        <message>
+            <source>This add-on has nothing SCANCORE can use.</source>
+            <translation>Dieses Add-on hat nichts, das SCANCORE nutzen kann.</translation>
+        </message>
+        <message>
+            <source>This device cannot decode this video (%1).</source>
+            <translation>Dieses Gerät kann dieses Video nicht dekodieren (%1).</translation>
+        </message>
+        <message>
+            <source>This device could not play the sound.</source>
+            <translation>Dieses Gerät konnte den Ton nicht abspielen.</translation>
+        </message>
+        <message>
+            <source>This device could not show the picture.</source>
+            <translation>Dieses Gerät konnte das Bild nicht zeigen.</translation>
+        </message>
+        <message>
+            <source>What the video's server sent is not a video.</source>
+            <translation>Was der Server geschickt hat, ist kein Video.</translation>
+        </message>
     </context>
     <context>
         <name>ReadAloudBar</name>
@@ -14924,6 +14980,14 @@
         <message>
             <source>Trending</source>
             <translation>Im Trend</translation>
+        </message>
+        <message>
+            <source>Worked %1</source>
+            <translation>Funktionierte %1</translation>
+        </message>
+        <message>
+            <source>Has not worked yet</source>
+            <translation>Hat noch nicht funktioniert</translation>
         </message>
     </context>
     <context>
@@ -17718,6 +17782,10 @@
             <source>Default source</source>
             <translation>Standardquelle</translation>
         </message>
+        <message>
+            <source>Catalogues</source>
+            <translation>Kataloge</translation>
+        </message>
     </context>
     <context>
         <name>SplitPicker</name>
@@ -19839,6 +19907,14 @@
         <message>
             <source>More like this</source>
             <translation>Ähnliches</translation>
+        </message>
+        <message>
+            <source>Open on the website</source>
+            <translation>Auf der Website öffnen</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Mehr</translation>
         </message>
     </context>
     <context>
@@ -22098,6 +22174,10 @@
             <source>First button</source>
             <translation>Erste Taste</translation>
         </message>
+        <message>
+            <source>Automatic</source>
+            <translation>Automatisch</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
@@ -23720,6 +23800,62 @@
             <source>Extensions</source>
             <translation>Erweiterungen</translation>
         </message>
+        <message>
+            <source>Subtitles</source>
+            <translation>Untertitel</translation>
+        </message>
+        <message>
+            <source>Asking the server for its videos…</source>
+            <translation>Server wird nach Videos gefragt…</translation>
+        </message>
+        <message>
+            <source>Getting the video's address…</source>
+            <translation>Adresse des Videos wird geholt…</translation>
+        </message>
+        <message>
+            <source>Asking %1 for the video…</source>
+            <translation>%1 wird nach dem Video gefragt…</translation>
+        </message>
+        <message>
+            <source>the source</source>
+            <translation>die Quelle</translation>
+        </message>
+        <message>
+            <source>%1 of %2 servers answered</source>
+            <translation>%1 von %2 Servern haben geantwortet</translation>
+        </message>
+        <message>
+            <source>Connecting to the video's server…</source>
+            <translation>Verbindung zum Server des Videos…</translation>
+        </message>
+        <message>
+            <source>The connection to the video's server was lost. Connecting again…</source>
+            <translation>Die Verbindung zum Server des Videos ist abgebrochen. Neuer Versuch…</translation>
+        </message>
+        <message>
+            <source>No picture came. Decoding it another way…</source>
+            <translation>Es kam kein Bild. Es wird anders dekodiert…</translation>
+        </message>
+        <message>
+            <source>Loading, %1 a second</source>
+            <translation>Lädt, %1 pro Sekunde</translation>
+        </message>
+        <message>
+            <source>Nothing comes from the video's server right now</source>
+            <translation>Vom Server des Videos kommt gerade nichts</translation>
+        </message>
+        <message>
+            <source>The video's server does not answer.</source>
+            <translation>Der Server des Videos antwortet nicht.</translation>
+        </message>
+        <message>
+            <source>There is no internet connection. The video goes on once there is.</source>
+            <translation>Keine Internetverbindung. Das Video geht weiter, sobald sie wieder da ist.</translation>
+        </message>
+        <message>
+            <source>None of its servers played it:</source>
+            <translation>Keiner der Server hat es abgespielt:</translation>
+        </message>
     </context>
     <context>
         <name>WebNovel</name>
@@ -25266,6 +25402,164 @@
         <message>
             <source>Save</source>
             <translation>Speichern</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvTracks</name>
+        <message>
+            <source>Adjust</source>
+            <translation>Anpassen</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonCard</name>
+        <message>
+            <source>Tell this add-on what you watch and save</source>
+            <translation>Diesem Add-on mitteilen, was du siehst und speicherst</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>Adresse</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>Speichern</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Entfernen</translation>
+        </message>
+        <message>
+            <source>Streams</source>
+            <translation>Streams</translation>
+        </message>
+        <message>
+            <source>1 catalogue</source>
+            <translation>1 Katalog</translation>
+        </message>
+        <message>
+            <source>%1 catalogues</source>
+            <translation>%1 Kataloge</translation>
+        </message>
+        <message>
+            <source>Has to be set up first</source>
+            <translation>Muss erst eingerichtet werden</translation>
+        </message>
+        <message>
+            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
+            <translation>Seine Streams sind Peer-to-Peer, das spielt SCANCORE nicht ab</translation>
+        </message>
+        <message>
+            <source>Nothing in it that SCANCORE can use</source>
+            <translation>Nichts dabei, das SCANCORE nutzen kann</translation>
+        </message>
+        <message>
+            <source>Version %1</source>
+            <translation>Version %1</translation>
+        </message>
+        <message>
+            <source>Set it up on its own page</source>
+            <translation>Auf seiner Seite einrichten</translation>
+        </message>
+        <message>
+            <source>Then paste the address it gives you here.</source>
+            <translation>Füge dann hier die Adresse ein, die du dort bekommst.</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceHealth</name>
+        <message>
+            <source>Show all %1</source>
+            <translation>Alle %1 zeigen</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>Quellen</translation>
+        </message>
+        <message>
+            <source>Your sources work</source>
+            <translation>Deine Quellen funktionieren</translation>
+        </message>
+        <message>
+            <source>1 source fails</source>
+            <translation>1 Quelle geht nicht</translation>
+        </message>
+        <message>
+            <source>%1 sources fail</source>
+            <translation>%1 Quellen gehen nicht</translation>
+        </message>
+        <message>
+            <source>Testing %1 of %2</source>
+            <translation>Teste %1 von %2</translation>
+        </message>
+        <message>
+            <source>Test all</source>
+            <translation>Alle testen</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonsPage</name>
+        <message>
+            <source>%1 added</source>
+            <translation>%1 hinzugefügt</translation>
+        </message>
+        <message>
+            <source>Remove %1?</source>
+            <translation>%1 entfernen?</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Entfernen</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>Hinzufügen</translation>
+        </message>
+        <message>
+            <source>Set it up</source>
+            <translation>Einrichten</translation>
+        </message>
+        <message>
+            <source>You have this one already.</source>
+            <translation>Das hast du schon.</translation>
+        </message>
+        <message>
+            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
+            <translation>Richte %1 zuerst auf seiner Seite ein und füge dann die Adresse ein, die du dort bekommst.</translation>
+        </message>
+        <message>
+            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>%1 hat nur Peer-to-Peer-Streams, die SCANCORE nicht abspielt.</translation>
+        </message>
+        <message>
+            <source>%1 has nothing SCANCORE can use.</source>
+            <translation>%1 hat nichts, das SCANCORE nutzen kann.</translation>
+        </message>
+        <message>
+            <source>Titles you saved from it stay in your library.</source>
+            <translation>Titel, die du daraus gespeichert hast, bleiben in deiner Bibliothek.</translation>
+        </message>
+        <message>
+            <source>Add-ons</source>
+            <translation>Add-ons</translation>
+        </message>
+        <message>
+            <source>Paste an add-on's address</source>
+            <translation>Adresse eines Add-ons einfügen</translation>
+        </message>
+    </context>
+    <context>
+        <name>HealthBars</name>
+        <message>
+            <source>%1 of the last %2 worked</source>
+            <translation>%1 der letzten %2 gingen</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceTester</name>
+        <message>
+            <source>Tested: works</source>
+            <translation>Getestet: geht</translation>
         </message>
     </context>
 </TS>

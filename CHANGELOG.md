@@ -2,21 +2,38 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
-## 4.4.0 — 2026-12-27
+## 4.4.0 — 2026-12-28
 
-SCANCORE runs on Windows computers with an ARM processor, comics, novels and anime show who is in them, profiles have favourite characters, and speech bubbles are found in many more comics.
+Extensions run on iPhones and iPads, Android TV has new pages and a new player, SCANCORE runs on Windows computers with an ARM processor, comics, novels and anime show who is in them, profiles have favourite characters, and speech bubbles are found in many more comics.
 
+- **Extensions on iPhone and iPad (beta).** Mihon, Aniyomi, CloudStream and Echo extensions run on the device itself, without a computer or a server. There is still one file, `ios-unsigned.ipa`, installed with AltStore, SideStore or Sideloadly as before. It is about 100 MB now, as Java comes with it, and needs iOS 17 or later. So far it has only run in Apple’s simulator, so tell us how it does on yours.
+- **Browser checks and sign-ins on iPhone and iPad** open inside SCANCORE: sites that ask for a check, YouTube Music, and trackers.
 - **Windows on ARM.** An installer and a portable version of their own, for Windows 11. It is new and has only been started on GitHub’s test computers so far, so tell us how it runs on yours.
 - **Characters.** About shows who is in a comic, a novel or an anime, the main ones first.
 - **Favourite characters.** Up to 24 go on your profile, each with a line of your own if you like. Search for them there, or hold one in About.
 - **Speech bubbles.** Bubbles without an outline and bubbles joined to each other can be lifted too. The page stays dark while you go from one to the next.
 - **Videos** play on Windows computers without a graphics driver too, where the picture stayed black.
-- **Videos on a Mac** could show a strip of the page before at the top. Fixed.
+- **Leaving SCANCORE on Android TV** pauses what plays, songs and audiobooks too. The sound went on, and after a while the TV took the video for a broken one and stopped it. On a phone a video pauses as well, unless it goes on in the small window.
+- **A black picture with sound** after coming back to a video, when the device was short of memory. Fixed.
+- **Android TV looks new.** Films, series and anime open on their own picture, with episodes, watch order, characters and details one step below. Comics and novels show their cover beside the text. SCANCORE opens on a wall of covers from your own Home.
+- **The player on a TV.** The next episode comes up as a card with its picture and a countdown. Audio and subtitles sit side by side while the video goes on. A paused video tells what the episode is about. Opening, ending and chapters are marked on the timeline. Server, quality, speed and the sleep timer are in one place.
+- **Smoother video on TVs with a MediaTek chip,** Sony’s among them. Their video hardware was never used, so 4K stuttered. The first moment of sound is no longer lost either.
+- **Sound straight to the receiver** on Android and Android TV no longer stops the video when the receiver or the TV refuses it: the sound is played the normal way then.
+- **The player says what it waits for** when a video takes longer: which source it asks, whether the video’s server answers, how fast it loads. If a server hangs up or goes silent, it is asked again and the video goes on where it was. If none of the servers works, you see what each of them said, and whether it was the server or your device. After a lost connection the video goes on by itself.
+- **Add-ons have a page of their own,** under Extensions and in Settings → Sources: what each one offers, its own set-up page, which of its catalogues you want to see, a test, and why one cannot be used.
+- **Source health.** Extensions → Diagnostics shows which of your sources worked lately and which fail, at which step and why, and tests all of them at once. SCANCORE learns that on your device and keeps it there.
+- **On a TV,** long titles are no longer cut off after the first line, and Comics and Novels say what a title is about.
+- **Series from extensions.** Some extensions call every series a film. Those have their seasons, episodes and About page now, and are found when you look for a source.
+- **Subtitles inside a video** show for Blu-ray, DVD, TV recordings and MP4 files too.
+- **Subtitle add-ons** are asked for films and shows from extensions too.
+- **Where part of GitHub cannot be reached,** extensions and their repositories load anyway: SCANCORE tries GitHub’s other addresses.
+- **Home servers and sources without https** work on Android, for extensions too. Android refused their addresses before.
 - **Keyboard on Android 12.** It was open but could not be seen (issue 74). Fixed.
 - **Scrolling a comic.** A second finger that brushed the screen for a moment could still zoom (issue 73). Fixed.
+- **Discord on Android.** Discord can show what you read, watch and play there too: turn it on under Settings → Connections. It needs the Discord app on the same phone. It is new and has not been tried with the real Discord app yet, so tell us how it does.
+- **Closing SCANCORE** while covers were still loading could end in a crash. Fixed.
 - **Sharing a look.** Rows set to “Its own row” stay that way when you share a look or bring one in.
 - **Colours** can be typed in short, like #f60.
-- **On iPhone and iPad,** SCANCORE says which extensions cannot run there, and that the others do.
 
 ## 4.3.0 — 2026-12-27
 

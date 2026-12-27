@@ -38,6 +38,7 @@ add_library(scancore_core STATIC
     extensions/Apk.cpp
     extensions/AppleHost.cpp
     extensions/ExtensionSource.cpp
+    extensions/Health.cpp
     extensions/Host.cpp
     extensions/Index.cpp
     extensions/LineHost.cpp
@@ -242,7 +243,7 @@ qt_add_qml_module(scancore
         app/Listens.cpp app/Listens.h
         app/Scrobbler.cpp app/Scrobbler.h
         app/Shows.cpp app/Shows.h
-        app/AudioPlayer.cpp app/AudioPlayer.h
+        app/AudioPlayer.cpp app/AudioPlayer.h app/Refusals.h
         app/Platform.cpp app/Platform.h
         app/KeepAwake.cpp app/KeepAwake.h
         app/PageBuilder.cpp app/PageBuilder.h

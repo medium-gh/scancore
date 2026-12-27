@@ -30,6 +30,8 @@ QtObject {
             // A TV's remote, through the player's own message API (play,
             // pause, seek): play or pause, and a jump from where it is.
             + "window.scToggle=function(){post({command:S.p?'pause':'play'});S.p=!S.p};"
+            // Android: SCANCORE left the screen (WebPlayer.java).
+            + "window.scPause=function(){post({command:'pause'});S.p=false};"
             + "window.scSeekBy=function(d){var v=Math.max(0,S.t+d);if(S.d>0)v=Math.min(S.d-1,v);S.t=v;last=-1;post({command:'seek',value:v})};"
             // The frame went somewhere else after playback started: back.
             + "f.addEventListener('load',function(){loads++;if(restoring){restoring=false;return}"

@@ -112,6 +112,29 @@ public final class WebPlayer {
         });
     }
 
+    // SCANCORE left the screen, or is back on it: the player's page goes quiet
+    // with it and waits for Play, as SCANCORE's own player does (MpvPlayer).
+    static void screen(Activity activity, boolean on) {
+        screenIn(activity.getWindow().getDecorView(), on);
+        for (WebView web : WebPane.views(activity)) screenIn(web, on);
+    }
+
+    private static void screenIn(View view, boolean on) {
+        if (view instanceof WebView) {
+            WebView web = (WebView) view;
+            if (!(web.getWebChromeClient() instanceof Client)) return;
+            if (on) {
+                web.onResume();
+            } else {
+                web.evaluateJavascript("window.scPause&&scPause()", null);
+                web.onPause();
+            }
+        } else if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) screenIn(group.getChildAt(i), on);
+        }
+    }
+
     // Every 100 ms; after 5 s the page loads anyway, and the search goes on
     // for half a minute in case the web view still turns up.
     private static void attempt(final Activity activity, final int tries) {

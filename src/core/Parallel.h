@@ -21,6 +21,14 @@
 
 namespace sc {
 
+// A pool of SCANCORE's own. Never deleted: its destructor would wait for
+// every worker without a time limit.
+QThreadPool *makePool(int threads, int expiryMs = 30000);
+// As SCANCORE quits, with everything cancelled (CancelScope::cancelAll):
+// gives what still runs on those pools `msecs` to end. False when something
+// does not.
+bool finishPools(int msecs);
+
 QThreadPool &fanoutPool();
 // Long batches by site (library updates): a few threads of their own, so
 // they never queue ahead of a search on the fan-out pool.

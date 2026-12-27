@@ -2150,7 +2150,7 @@ Task *Anime::sourceAnime(const QString &url, const QVariantMap &summary) {
         const auto results = parallel(jobs);
         if (!results[1].ok())
             throw Error(results[1].error, results[1].status);
-        const auto details = results[0].ok() ? results[0].value->toMap() : QVariantMap();
+        auto details = results[0].ok() ? results[0].value->toMap() : QVariantMap();
         // The source may only now say the anime has seasons.
         const bool split = seasons || details.value("fetchType").toString() == QLatin1String("seasons");
         QVariantList units = seasons ? QVariantList() : results[1].value->toList();
@@ -2173,6 +2173,14 @@ Task *Anime::sourceAnime(const QString &url, const QVariantMap &summary) {
         if (const auto status = ext::ExtensionSource::statusName(details.value("status").toInt()); !status.isEmpty())
             series.insert("status", status);
         auto extra = series.value("extra").toMap();
+        // Some extensions call everything a film in a search, and a show had
+        // no episodes to choose from: its own page knows, and more than one
+        // episode is none.
+        if (units.size() > 1 && !details.value("single").toBool() && (summary.value("single").toBool() || extra.value("single").toBool())) {
+            details.insert("single", false);
+            if (details.value("mediaKind", summary.value("mediaKind")).toString() == QLatin1String("movie"))
+                details.insert("mediaKind", QStringLiteral("series"));
+        }
         extra.insert("background", details.value("background"));
         extra.insert("author", details.value("author"));
         extra.insert("seasons", split);
@@ -2386,7 +2394,7 @@ Task *Anime::watchFrom(const QVariantMap &media, const QStringList &only) {
         ids.insert("title", media.value("title").toString());
         const int tmdb = ids.value("tmdb").toInt();
         const auto sourcesHash = QCryptographicHash::hash(keys.join(QLatin1Char(',')).toUtf8(), QCryptographicHash::Md5).toHex().left(12);
-        const auto cacheKey = QStringLiteral("resolve:anime:v3:%1:%2:%3:%4:%5:%6:%7")
+        const auto cacheKey = QStringLiteral("resolve:anime:v4:%1:%2:%3:%4:%5:%6:%7")
                                   .arg(QString::fromLatin1(sourcesHash), language, contentLanguage(), kind)
                                   .arg(id)
                                   .arg(tmdb)
@@ -2427,8 +2435,24 @@ Task *Anime::watchFrom(const QVariantMap &media, const QStringList &only) {
         const QStringList kinds = kind == QLatin1String("movie")    ? QStringList{"movie", "anime"}
                                   : kind == QLatin1String("series") ? QStringList{"series", "tv", "anime"}
                                                                     : QStringList{"anime"};
+        const auto kindOf = [](const std::shared_ptr<ext::AnimeSource> &source, const QString &url, const QString &title) -> QString {
+            try {
+                const auto page = source->details(url, title, false);
+                const auto said = page.value("mediaKind").toString();
+                return !said.isEmpty() || !page.contains("single") ? said : page.value("single").toBool() ? QStringLiteral("movie") : QStringLiteral("series");
+            } catch (const Error &) {
+                return {};
+            }
+        };
+        int wantedSeason = kind == QLatin1String("movie") ? 0 : std::max(1, season);
+        if (kind == QLatin1String("anime"))
+            for (const auto &name : std::as_const(names))
+                wantedSeason = std::max(wantedSeason, anime::showTitle(name).season);
+        const auto alike = [names, wantedSeason, year = media.value("year").toInt()](const QString &listing) {
+            return anime::listedAs(listing, names, wantedSeason, year);
+        };
         const auto matches = resolveAcross<std::shared_ptr<ext::AnimeSource>>(
-            sources, names, {}, known, [&](const QVariantList &partial) { Task::report(snapshot(partial)); }, kinds);
+            sources, names, {}, known, [&](const QVariantList &partial) { Task::report(snapshot(partial)); }, kinds, kindOf, alike);
         const auto result = snapshot(matches);
         if (cacheable && !matches.isEmpty())
             Database::cachePut(cacheKey, QJsonDocument::fromVariant(result).toJson(QJsonDocument::Compact), 86400);
@@ -2459,6 +2483,11 @@ void Anime::playerEvent(const QString &source, const QString &episodeUrl, const 
     if (!source.startsWith(QLatin1String("aniyomi:server-")))
         return;
     runInBackground([=] { addons::playerEvent(source, episodeUrl, action, seconds, duration); });
+}
+
+void Anime::playbackTold(const QString &source, const QString &error) const {
+    if (!source.isEmpty() && source != QLatin1String("aniyomi:local"))
+        ext::Manager::recordSourceResult(source, error, QStringLiteral("played"));
 }
 
 Task *Anime::videos(const QString &key, const QString &episodeUrl, const QString &animeUrl, double number) {
@@ -2784,6 +2813,27 @@ QVariantMap Anime::videoForDownload(const QString &key, const QString &episodeUr
 Task *Anime::addonSubtitles(const QString &key, const QString &episodeUrl, const QVariantMap &video) {
     return Task::run([key, episodeUrl, video]() -> QVariant {
         return addons::subtitlesFor(key, episodeUrl, video, [](const QJsonArray &some) { Task::report(some.toVariantList()); }).toVariantList();
+    });
+}
+
+Task *Anime::showSubtitles(const QVariantMap &show, const QVariantMap &video) {
+    return Task::run([show, video]() -> QVariant {
+        const auto added = servers::load();
+        if (std::none_of(added.begin(), added.end(), [](const servers::Server &s) { return s.kind == QLatin1String("addon"); }))
+            return QVariantList();
+        const int season = show.value("season").toInt();
+        auto id = show.value("imdb").toString();
+        if (!id.startsWith(QLatin1String("tt")))
+            id = show.value("tmdb").toInt() ? catalogue::tmdb::details(kTmdb, season > 0 ? QStringLiteral("tv") : QStringLiteral("movie"), show.value("tmdb").toInt()).value("imdbId").toString()
+                                            : QString();
+        if (id.isEmpty())
+            return QVariantList();
+        if (season > 0)
+            id += QStringLiteral(":%1:%2").arg(season).arg(show.value("episode").toInt());
+        return addons::subtitles(season > 0 ? QStringLiteral("series") : QStringLiteral("movie"), id,
+                                 {video.value("filename").toString(), video.value("size").toDouble(), video.value("videoHash").toString()},
+                                 [](const QJsonArray &some) { Task::report(some.toVariantList()); })
+            .toVariantList();
     });
 }
 

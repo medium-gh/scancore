@@ -13,6 +13,7 @@ Item {
     property string shape: "poster"
     property bool focused: false
     property bool showTitle: shape === "still" || shape === "square"
+    property real named: 1
     readonly property real artWidth: width
     readonly property real artHeight: shape === "poster" ? Math.round(width * 1.5) : shape === "square" ? width : shape === "tile" ? 112 : Math.round(width * 9 / 16)
     readonly property real corner: item.round ? width / 2 : 16
@@ -231,7 +232,8 @@ Item {
     }
 
     Column {
-        visible: card.showTitle
+        visible: card.showTitle && opacity > 0
+        opacity: card.named
         y: card.artHeight + 18
         width: card.width
         spacing: 6

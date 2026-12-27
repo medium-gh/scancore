@@ -1693,6 +1693,10 @@
             <source>Software</source>
             <translation>ซอฟต์แวร์</translation>
         </message>
+        <message>
+            <source>Automatic</source>
+            <translation>อัตโนมัติ</translation>
+        </message>
     </context>
     <context>
         <name>AuthForm</name>
@@ -4945,6 +4949,10 @@
         <message>
             <source>Text</source>
             <translation>ข้อความ</translation>
+        </message>
+        <message>
+            <source>Checking…</source>
+            <translation>กำลังตรวจ…</translation>
         </message>
     </context>
     <context>
@@ -8802,6 +8810,10 @@
         <message>
             <source>Sharpen (Anime4K)</source>
             <translation>ทำให้คม (Anime4K)</translation>
+        </message>
+        <message>
+            <source>Match the TV to the video</source>
+            <translation>ปรับทีวีให้ตรงกับวิดีโอ</translation>
         </message>
     </context>
     <context>
@@ -12808,6 +12820,50 @@
             <source>%1 is locked with a password.</source>
             <translation>%1 ถูกล็อกด้วยรหัสผ่าน</translation>
         </message>
+        <message>
+            <source>The video is gone from its server (%1).</source>
+            <translation>วิดีโอไม่อยู่บนเซิร์ฟเวอร์แล้ว (%1)</translation>
+        </message>
+        <message>
+            <source>The video's server does not answer.</source>
+            <translation>เซิร์ฟเวอร์ของวิดีโอไม่ตอบ</translation>
+        </message>
+        <message>
+            <source>The video's server had too many requests (%1).</source>
+            <translation>เซิร์ฟเวอร์ของวิดีโอมีคำขอมากเกินไป (%1)</translation>
+        </message>
+        <message>
+            <source>The video's server has a problem (%1).</source>
+            <translation>เซิร์ฟเวอร์ของวิดีโอมีปัญหา (%1)</translation>
+        </message>
+        <message>
+            <source>The video's server refused it (%1).</source>
+            <translation>เซิร์ฟเวอร์ของวิดีโอปฏิเสธ (%1)</translation>
+        </message>
+        <message>
+            <source>The video's server stopped sending.</source>
+            <translation>เซิร์ฟเวอร์ของวิดีโอหยุดส่งข้อมูล</translation>
+        </message>
+        <message>
+            <source>This add-on has nothing SCANCORE can use.</source>
+            <translation>ส่วนเสริมนี้ไม่มีอะไรที่ SCANCORE ใช้ได้</translation>
+        </message>
+        <message>
+            <source>This device cannot decode this video (%1).</source>
+            <translation>อุปกรณ์นี้ถอดรหัสวิดีโอนี้ไม่ได้ (%1)</translation>
+        </message>
+        <message>
+            <source>This device could not play the sound.</source>
+            <translation>อุปกรณ์นี้เล่นเสียงไม่ได้</translation>
+        </message>
+        <message>
+            <source>This device could not show the picture.</source>
+            <translation>อุปกรณ์นี้แสดงภาพไม่ได้</translation>
+        </message>
+        <message>
+            <source>What the video's server sent is not a video.</source>
+            <translation>สิ่งที่เซิร์ฟเวอร์ส่งมาไม่ใช่วิดีโอ</translation>
+        </message>
     </context>
     <context>
         <name>ReadAloudBar</name>
@@ -14923,6 +14979,14 @@
         <message>
             <source>Trending</source>
             <translation>กำลังมาแรง</translation>
+        </message>
+        <message>
+            <source>Worked %1</source>
+            <translation>ใช้ได้ %1</translation>
+        </message>
+        <message>
+            <source>Has not worked yet</source>
+            <translation>ยังใช้ไม่ได้เลย</translation>
         </message>
     </context>
     <context>
@@ -17717,6 +17781,10 @@
             <source>Default source</source>
             <translation>แหล่งเริ่มต้น</translation>
         </message>
+        <message>
+            <source>Catalogues</source>
+            <translation>แค็ตตาล็อก</translation>
+        </message>
     </context>
     <context>
         <name>SplitPicker</name>
@@ -19838,6 +19906,14 @@
         <message>
             <source>More like this</source>
             <translation>เรื่องที่คล้ายกัน</translation>
+        </message>
+        <message>
+            <source>Open on the website</source>
+            <translation>เปิดบนเว็บไซต์</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>เพิ่มเติม</translation>
         </message>
     </context>
     <context>
@@ -22097,6 +22173,10 @@
             <source>First button</source>
             <translation>ปุ่มแรก</translation>
         </message>
+        <message>
+            <source>Automatic</source>
+            <translation>อัตโนมัติ</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
@@ -23719,6 +23799,62 @@
             <source>Extensions</source>
             <translation>ส่วนขยาย</translation>
         </message>
+        <message>
+            <source>Subtitles</source>
+            <translation>คำบรรยาย</translation>
+        </message>
+        <message>
+            <source>Asking the server for its videos…</source>
+            <translation>กำลังขอวิดีโอจากเซิร์ฟเวอร์…</translation>
+        </message>
+        <message>
+            <source>Getting the video's address…</source>
+            <translation>กำลังรับที่อยู่ของวิดีโอ…</translation>
+        </message>
+        <message>
+            <source>Asking %1 for the video…</source>
+            <translation>กำลังขอวิดีโอจาก %1…</translation>
+        </message>
+        <message>
+            <source>the source</source>
+            <translation>แหล่ง</translation>
+        </message>
+        <message>
+            <source>%1 of %2 servers answered</source>
+            <translation>เซิร์ฟเวอร์ตอบแล้ว %1 จาก %2</translation>
+        </message>
+        <message>
+            <source>Connecting to the video's server…</source>
+            <translation>กำลังเชื่อมต่อเซิร์ฟเวอร์ของวิดีโอ…</translation>
+        </message>
+        <message>
+            <source>The connection to the video's server was lost. Connecting again…</source>
+            <translation>การเชื่อมต่อกับเซิร์ฟเวอร์ของวิดีโอขาด กำลังเชื่อมต่อใหม่…</translation>
+        </message>
+        <message>
+            <source>No picture came. Decoding it another way…</source>
+            <translation>ไม่มีภาพ กำลังถอดรหัสด้วยวิธีอื่น…</translation>
+        </message>
+        <message>
+            <source>Loading, %1 a second</source>
+            <translation>กำลังโหลด %1 ต่อวินาที</translation>
+        </message>
+        <message>
+            <source>Nothing comes from the video's server right now</source>
+            <translation>ตอนนี้ไม่มีข้อมูลจากเซิร์ฟเวอร์ของวิดีโอ</translation>
+        </message>
+        <message>
+            <source>The video's server does not answer.</source>
+            <translation>เซิร์ฟเวอร์ของวิดีโอไม่ตอบ</translation>
+        </message>
+        <message>
+            <source>There is no internet connection. The video goes on once there is.</source>
+            <translation>ไม่มีการเชื่อมต่ออินเทอร์เน็ต วิดีโอจะเล่นต่อเมื่อเชื่อมต่อได้</translation>
+        </message>
+        <message>
+            <source>None of its servers played it:</source>
+            <translation>ไม่มีเซิร์ฟเวอร์ใดเล่นได้:</translation>
+        </message>
     </context>
     <context>
         <name>WebNovel</name>
@@ -25265,6 +25401,164 @@
         <message>
             <source>Save</source>
             <translation>บันทึก</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvTracks</name>
+        <message>
+            <source>Adjust</source>
+            <translation>ปรับ</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonCard</name>
+        <message>
+            <source>Tell this add-on what you watch and save</source>
+            <translation>บอกส่วนเสริมนี้ว่าคุณดูและบันทึกอะไร</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>ที่อยู่</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>บันทึก</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>นำออก</translation>
+        </message>
+        <message>
+            <source>Streams</source>
+            <translation>สตรีม</translation>
+        </message>
+        <message>
+            <source>1 catalogue</source>
+            <translation>1 แคตตาล็อก</translation>
+        </message>
+        <message>
+            <source>%1 catalogues</source>
+            <translation>%1 แคตตาล็อก</translation>
+        </message>
+        <message>
+            <source>Has to be set up first</source>
+            <translation>ต้องตั้งค่าก่อน</translation>
+        </message>
+        <message>
+            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
+            <translation>สตรีมเป็นแบบเพียร์ทูเพียร์ ซึ่ง SCANCORE เล่นไม่ได้</translation>
+        </message>
+        <message>
+            <source>Nothing in it that SCANCORE can use</source>
+            <translation>ไม่มีอะไรที่ SCANCORE ใช้ได้</translation>
+        </message>
+        <message>
+            <source>Version %1</source>
+            <translation>เวอร์ชัน %1</translation>
+        </message>
+        <message>
+            <source>Set it up on its own page</source>
+            <translation>ตั้งค่าในหน้าของส่วนเสริม</translation>
+        </message>
+        <message>
+            <source>Then paste the address it gives you here.</source>
+            <translation>แล้ววางที่อยู่ที่ได้ไว้ตรงนี้</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceHealth</name>
+        <message>
+            <source>Show all %1</source>
+            <translation>แสดงทั้งหมด %1</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>แหล่ง</translation>
+        </message>
+        <message>
+            <source>Your sources work</source>
+            <translation>แหล่งของคุณใช้ได้</translation>
+        </message>
+        <message>
+            <source>1 source fails</source>
+            <translation>1 แหล่งใช้ไม่ได้</translation>
+        </message>
+        <message>
+            <source>%1 sources fail</source>
+            <translation>%1 แหล่งใช้ไม่ได้</translation>
+        </message>
+        <message>
+            <source>Testing %1 of %2</source>
+            <translation>กำลังทดสอบ %1 จาก %2</translation>
+        </message>
+        <message>
+            <source>Test all</source>
+            <translation>ทดสอบทั้งหมด</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonsPage</name>
+        <message>
+            <source>%1 added</source>
+            <translation>เพิ่ม %1 แล้ว</translation>
+        </message>
+        <message>
+            <source>Remove %1?</source>
+            <translation>เอา %1 ออกไหม</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>นำออก</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>เพิ่ม</translation>
+        </message>
+        <message>
+            <source>Set it up</source>
+            <translation>ตั้งค่า</translation>
+        </message>
+        <message>
+            <source>You have this one already.</source>
+            <translation>คุณมีอันนี้แล้ว</translation>
+        </message>
+        <message>
+            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
+            <translation>ตั้งค่า %1 ในหน้าของมันก่อน แล้ววางที่อยู่ที่ได้</translation>
+        </message>
+        <message>
+            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>%1 มีแต่สตรีมแบบเพียร์ทูเพียร์ ซึ่ง SCANCORE เล่นไม่ได้</translation>
+        </message>
+        <message>
+            <source>%1 has nothing SCANCORE can use.</source>
+            <translation>%1 ไม่มีอะไรที่ SCANCORE ใช้ได้</translation>
+        </message>
+        <message>
+            <source>Titles you saved from it stay in your library.</source>
+            <translation>เรื่องที่บันทึกจากที่นี่จะยังอยู่ในคลังของคุณ</translation>
+        </message>
+        <message>
+            <source>Add-ons</source>
+            <translation>ส่วนเสริม</translation>
+        </message>
+        <message>
+            <source>Paste an add-on's address</source>
+            <translation>วางที่อยู่ของส่วนเสริม</translation>
+        </message>
+    </context>
+    <context>
+        <name>HealthBars</name>
+        <message>
+            <source>%1 of the last %2 worked</source>
+            <translation>สำเร็จ %1 จาก %2 ครั้งล่าสุด</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceTester</name>
+        <message>
+            <source>Tested: works</source>
+            <translation>ทดสอบแล้ว: ใช้ได้</translation>
         </message>
     </context>
 </TS>

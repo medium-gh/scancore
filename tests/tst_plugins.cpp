@@ -11,6 +11,7 @@
 #include <QFile>
 #include <QHostAddress>
 #include <QJsonDocument>
+#include <QTcpServer>
 #include <QTemporaryDir>
 #include <QTimeZone>
 #include <QUrlQuery>
@@ -447,6 +448,19 @@ private slots:
             QVERIFY2(Http::isLocalAddress(QHostAddress(QString::fromLatin1(local))), local);
         for (const auto *global : {"1.1.1.1", "104.16.1.1", "2606:4700::1111"})
             QVERIFY2(!Http::isLocalAddress(QHostAddress(QString::fromLatin1(global))), global);
+        // Of a site's addresses, the first that takes a connection when the
+        // usual one does not.
+        {
+            QTcpServer server;
+            QVERIFY(server.listen(QHostAddress(QStringLiteral("127.0.0.1"))));
+            const QHostAddress live(QStringLiteral("127.0.0.1")), dead(QStringLiteral("127.0.0.77"));
+            const auto port = server.serverPort();
+            QCOMPARE(Http::answering({dead, live}, port, 400), live);
+            QVERIFY(Http::answering({live, dead}, port, 400).isNull());
+            QVERIFY(Http::answering({live}, port, 400).isNull());
+            server.close();
+            QVERIFY(Http::answering({dead, live}, port, 400).isNull());
+        }
         Database::setPref(QStringLiteral("account.site"), QString());
         CookieJar::refreshProtected();
         // A plugin that never returns is stopped at its limit, and the

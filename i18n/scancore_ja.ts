@@ -1693,6 +1693,10 @@
             <source>Software</source>
             <translation>ソフトウェア</translation>
         </message>
+        <message>
+            <source>Automatic</source>
+            <translation>自動</translation>
+        </message>
     </context>
     <context>
         <name>AuthForm</name>
@@ -4945,6 +4949,10 @@
         <message>
             <source>Text</source>
             <translation>本文</translation>
+        </message>
+        <message>
+            <source>Checking…</source>
+            <translation>確認中…</translation>
         </message>
     </context>
     <context>
@@ -8802,6 +8810,10 @@
         <message>
             <source>Sharpen (Anime4K)</source>
             <translation>シャープ化 (Anime4K)</translation>
+        </message>
+        <message>
+            <source>Match the TV to the video</source>
+            <translation>テレビを動画に合わせる</translation>
         </message>
     </context>
     <context>
@@ -12808,6 +12820,50 @@
             <source>%1 is locked with a password.</source>
             <translation>%1 はパスワードで保護されています。</translation>
         </message>
+        <message>
+            <source>The video is gone from its server (%1).</source>
+            <translation>動画はサーバーから消えています（%1）。</translation>
+        </message>
+        <message>
+            <source>The video's server does not answer.</source>
+            <translation>動画のサーバーが応答しません。</translation>
+        </message>
+        <message>
+            <source>The video's server had too many requests (%1).</source>
+            <translation>動画のサーバーへのリクエストが多すぎます（%1）。</translation>
+        </message>
+        <message>
+            <source>The video's server has a problem (%1).</source>
+            <translation>動画のサーバーに問題があります（%1）。</translation>
+        </message>
+        <message>
+            <source>The video's server refused it (%1).</source>
+            <translation>動画のサーバーに拒否されました（%1）。</translation>
+        </message>
+        <message>
+            <source>The video's server stopped sending.</source>
+            <translation>動画のサーバーからの送信が止まりました。</translation>
+        </message>
+        <message>
+            <source>This add-on has nothing SCANCORE can use.</source>
+            <translation>このアドオンにはSCANCOREで使えるものがありません。</translation>
+        </message>
+        <message>
+            <source>This device cannot decode this video (%1).</source>
+            <translation>この端末ではこの動画をデコードできません（%1）。</translation>
+        </message>
+        <message>
+            <source>This device could not play the sound.</source>
+            <translation>この端末では音声を再生できませんでした。</translation>
+        </message>
+        <message>
+            <source>This device could not show the picture.</source>
+            <translation>この端末では映像を表示できませんでした。</translation>
+        </message>
+        <message>
+            <source>What the video's server sent is not a video.</source>
+            <translation>サーバーから届いたものは動画ではありません。</translation>
+        </message>
     </context>
     <context>
         <name>ReadAloudBar</name>
@@ -14923,6 +14979,14 @@
         <message>
             <source>Trending</source>
             <translation>トレンド</translation>
+        </message>
+        <message>
+            <source>Worked %1</source>
+            <translation>%1に動作</translation>
+        </message>
+        <message>
+            <source>Has not worked yet</source>
+            <translation>まだ動作していません</translation>
         </message>
     </context>
     <context>
@@ -17717,6 +17781,10 @@
             <source>Default source</source>
             <translation>標準のソース</translation>
         </message>
+        <message>
+            <source>Catalogues</source>
+            <translation>カタログ</translation>
+        </message>
     </context>
     <context>
         <name>SplitPicker</name>
@@ -19838,6 +19906,14 @@
         <message>
             <source>More like this</source>
             <translation>似た作品</translation>
+        </message>
+        <message>
+            <source>Open on the website</source>
+            <translation>ウェブサイトで開く</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>もっと見る</translation>
         </message>
     </context>
     <context>
@@ -22097,6 +22173,10 @@
             <source>First button</source>
             <translation>最初のボタン</translation>
         </message>
+        <message>
+            <source>Automatic</source>
+            <translation>自動</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
@@ -23719,6 +23799,62 @@
             <source>Extensions</source>
             <translation>拡張機能</translation>
         </message>
+        <message>
+            <source>Subtitles</source>
+            <translation>字幕</translation>
+        </message>
+        <message>
+            <source>Asking the server for its videos…</source>
+            <translation>サーバーに動画を問い合わせています…</translation>
+        </message>
+        <message>
+            <source>Getting the video's address…</source>
+            <translation>動画のアドレスを取得しています…</translation>
+        </message>
+        <message>
+            <source>Asking %1 for the video…</source>
+            <translation>%1に動画を問い合わせています…</translation>
+        </message>
+        <message>
+            <source>the source</source>
+            <translation>ソース</translation>
+        </message>
+        <message>
+            <source>%1 of %2 servers answered</source>
+            <translation>%2台中%1台のサーバーが応答</translation>
+        </message>
+        <message>
+            <source>Connecting to the video's server…</source>
+            <translation>動画のサーバーに接続しています…</translation>
+        </message>
+        <message>
+            <source>The connection to the video's server was lost. Connecting again…</source>
+            <translation>動画のサーバーとの接続が切れました。再接続しています…</translation>
+        </message>
+        <message>
+            <source>No picture came. Decoding it another way…</source>
+            <translation>映像が出ませんでした。別の方法でデコードしています…</translation>
+        </message>
+        <message>
+            <source>Loading, %1 a second</source>
+            <translation>読み込み中、毎秒%1</translation>
+        </message>
+        <message>
+            <source>Nothing comes from the video's server right now</source>
+            <translation>動画のサーバーから今は何も届いていません</translation>
+        </message>
+        <message>
+            <source>The video's server does not answer.</source>
+            <translation>動画のサーバーが応答しません。</translation>
+        </message>
+        <message>
+            <source>There is no internet connection. The video goes on once there is.</source>
+            <translation>インターネットに接続されていません。つながり次第、動画の続きを再生します。</translation>
+        </message>
+        <message>
+            <source>None of its servers played it:</source>
+            <translation>どのサーバーでも再生できませんでした：</translation>
+        </message>
     </context>
     <context>
         <name>WebNovel</name>
@@ -25265,6 +25401,164 @@
         <message>
             <source>Save</source>
             <translation>保存</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvTracks</name>
+        <message>
+            <source>Adjust</source>
+            <translation>調整</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonCard</name>
+        <message>
+            <source>Tell this add-on what you watch and save</source>
+            <translation>視聴と保存の内容をこのアドオンに伝える</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>アドレス</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>保存</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>削除</translation>
+        </message>
+        <message>
+            <source>Streams</source>
+            <translation>ストリーム</translation>
+        </message>
+        <message>
+            <source>1 catalogue</source>
+            <translation>カタログ1件</translation>
+        </message>
+        <message>
+            <source>%1 catalogues</source>
+            <translation>カタログ%1件</translation>
+        </message>
+        <message>
+            <source>Has to be set up first</source>
+            <translation>先に設定が必要です</translation>
+        </message>
+        <message>
+            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
+            <translation>ストリームはP2P方式で、SCANCOREでは再生できません</translation>
+        </message>
+        <message>
+            <source>Nothing in it that SCANCORE can use</source>
+            <translation>SCANCOREで使えるものがありません</translation>
+        </message>
+        <message>
+            <source>Version %1</source>
+            <translation>バージョン %1</translation>
+        </message>
+        <message>
+            <source>Set it up on its own page</source>
+            <translation>専用ページで設定する</translation>
+        </message>
+        <message>
+            <source>Then paste the address it gives you here.</source>
+            <translation>そこで表示されたアドレスをここに貼り付けてください。</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceHealth</name>
+        <message>
+            <source>Show all %1</source>
+            <translation>すべて表示（%1）</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>ソース</translation>
+        </message>
+        <message>
+            <source>Your sources work</source>
+            <translation>ソースは正常です</translation>
+        </message>
+        <message>
+            <source>1 source fails</source>
+            <translation>1件のソースが失敗しています</translation>
+        </message>
+        <message>
+            <source>%1 sources fail</source>
+            <translation>%1件のソースが失敗しています</translation>
+        </message>
+        <message>
+            <source>Testing %1 of %2</source>
+            <translation>%2件中%1件目をテスト中</translation>
+        </message>
+        <message>
+            <source>Test all</source>
+            <translation>すべてテスト</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonsPage</name>
+        <message>
+            <source>%1 added</source>
+            <translation>%1 を追加しました</translation>
+        </message>
+        <message>
+            <source>Remove %1?</source>
+            <translation>%1 を削除しますか？</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>削除</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>追加</translation>
+        </message>
+        <message>
+            <source>Set it up</source>
+            <translation>設定する</translation>
+        </message>
+        <message>
+            <source>You have this one already.</source>
+            <translation>すでに追加されています。</translation>
+        </message>
+        <message>
+            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
+            <translation>先に%1の専用ページで設定し、表示されたアドレスを貼り付けてください。</translation>
+        </message>
+        <message>
+            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>%1にはP2Pのストリームしかなく、SCANCOREでは再生できません。</translation>
+        </message>
+        <message>
+            <source>%1 has nothing SCANCORE can use.</source>
+            <translation>%1にはSCANCOREで使えるものがありません。</translation>
+        </message>
+        <message>
+            <source>Titles you saved from it stay in your library.</source>
+            <translation>保存した作品はライブラリに残ります。</translation>
+        </message>
+        <message>
+            <source>Add-ons</source>
+            <translation>アドオン</translation>
+        </message>
+        <message>
+            <source>Paste an add-on's address</source>
+            <translation>アドオンのアドレスを貼り付け</translation>
+        </message>
+    </context>
+    <context>
+        <name>HealthBars</name>
+        <message>
+            <source>%1 of the last %2 worked</source>
+            <translation>直近%2回のうち%1回成功</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceTester</name>
+        <message>
+            <source>Tested: works</source>
+            <translation>テスト済み：動作します</translation>
         </message>
     </context>
 </TS>

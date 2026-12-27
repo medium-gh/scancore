@@ -39,7 +39,8 @@ class TestPlugin : Plugin() {
     }
 }
 
-data class Item(val name: String, val url: String, val poster: String? = null)
+// `film`: listed as one, whatever it is (some sites' plugins do that with everything).
+data class Item(val name: String, val url: String, val poster: String? = null, val film: Boolean = false)
 
 data class Title(val name: String, val poster: String? = null, val plot: String? = null, val episodes: List<Ep> = emptyList())
 
@@ -55,7 +56,8 @@ open class TestProvider : MainAPI() {
 
     private suspend fun items(path: String) = parseJson<List<Item>>(app.get("$mainUrl/$path").text).map(::result)
 
-    private fun result(item: Item): SearchResponse = newMovieSearchResponse(item.name, "$mainUrl/${item.url}", TvType.TvSeries) { posterUrl = item.poster?.let { "$mainUrl/$it" } }
+    private fun result(item: Item): SearchResponse =
+        newMovieSearchResponse(item.name, "$mainUrl/${item.url}", if (item.film) TvType.Movie else TvType.TvSeries) { posterUrl = item.poster?.let { "$mainUrl/$it" } }
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse = newHomePageResponse(request.name, items(request.data), hasNext = page < 2)
 

@@ -551,12 +551,20 @@ class HostTest {
         val filters = csCall("filters").jsonArray
         assertTrue(filters.toString().contains("New"))
         val search = csCall("search", mapOf("query" to "found")).jsonObject
-        assertEquals("Found Show", search["items"]!!.jsonArray.single().jsonObject.text("title"))
+        assertEquals("Found Show", search["items"]!!.jsonArray[0].jsonObject.text("title"))
+        // Listed as a film: its own page says what it is.
+        val listed = search["items"]!!.jsonArray[1].jsonObject
+        assertEquals("movie", listed.text("mediaKind"))
+        assertEquals("true", listed.text("single"))
+        val opened = csCall("details", mapOf("url" to listed.text("url"))).jsonObject
+        assertEquals("series", opened.text("mediaKind"))
+        assertEquals("false", opened.text("single"))
 
         val details = csCall("details", mapOf("url" to first.text("url"))).jsonObject
         assertEquals("First Show", details.text("title"))
         assertEquals("A test show.", details.text("description"))
         assertEquals("series", details.text("mediaKind"))
+        assertEquals("false", details.text("single"))
         // Two seasons: numbered on, newest first, "S2 E1" in the name.
         val episodes = csCall("episodes", mapOf("url" to first.text("url"))).jsonArray.map { it.jsonObject }
         assertEquals(listOf("S2 E1 · Return", "S1 E2", "S1 E1 · Pilot"), episodes.map { it.text("name") })

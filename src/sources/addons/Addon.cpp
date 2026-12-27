@@ -116,6 +116,54 @@ QString linkOf(const QString &url) {
     return wrapped ? wrapped->url : url;
 }
 
+// What a catalogue must be given, whether it takes something, and its genres.
+QStringList required(const QJsonObject &c) {
+    QStringList names;
+    for (const auto &e : c.value(QStringLiteral("extra")).toArray())
+        if (e.toObject().value(QStringLiteral("isRequired")).toBool())
+            names.append(e.toObject().value(QStringLiteral("name")).toString());
+    for (const auto &e : c.value(QStringLiteral("extraRequired")).toArray())
+        names.append(e.toString());
+    return names;
+}
+
+bool supports(const QJsonObject &c, const QString &name) {
+    for (const auto &e : c.value(QStringLiteral("extra")).toArray())
+        if (e.toObject().value(QStringLiteral("name")).toString() == name)
+            return true;
+    for (const auto &e : c.value(QStringLiteral("extraSupported")).toArray())
+        if (e.toString() == name)
+            return true;
+    return false;
+}
+
+QStringList genresOf(const QJsonObject &c) {
+    QStringList out;
+    for (const auto &e : c.value(QStringLiteral("extra")).toArray())
+        if (e.toObject().value(QStringLiteral("name")).toString() == QLatin1String("genre"))
+            for (const auto &o : e.toObject().value(QStringLiteral("options")).toArray())
+                out.append(o.toString());
+    for (const auto &o : c.value(QStringLiteral("genres")).toArray())
+        out.append(o.toString());
+    out.removeAll(QString());
+    out.removeDuplicates();
+    return out;
+}
+
+// How a catalogue is named in Server::hiddenCatalogues.
+QString catalogueKey(const QJsonObject &c) { return c.value(QStringLiteral("type")).toString() + QLatin1Char('/') + c.value(QStringLiteral("id")).toString(); }
+
+// The catalogues that can be browsed one by one: those that need nothing but
+// a genre (which the Genre filter gives them).
+bool browses(const QJsonObject &c) {
+    auto need = required(c);
+    need.removeAll(QStringLiteral("genre"));
+    return need.isEmpty();
+}
+bool searches(const QJsonObject &c) {
+    return supports(c, QStringLiteral("search")) && required(c).value(0, QStringLiteral("search")) == QLatin1String("search");
+}
+
 std::optional<servers::Server> serverOf(const QString &sourceKey) {
     if (!sourceKey.startsWith(QLatin1String("aniyomi:server-")))
         return std::nullopt;
@@ -201,11 +249,14 @@ protected:
     QJsonValue call(const QString &method, QJsonObject params) override {
         try {
             const auto result = answer(method, params);
-            ext::Manager::recordSourceResult(key(), {});
+            ext::Manager::recordSourceResult(key(), {}, method);
             return result;
         } catch (const Error &e) {
-            if (e.status() != 499)
-                ext::Manager::recordSourceResult(key(), e.message());
+            // (404: it has no stream for this one, and works.)
+            if (e.status() == 404 && method == QLatin1String("hosters"))
+                ext::Manager::recordSourceResult(key(), {}, method);
+            else if (e.status() != 499)
+                ext::Manager::recordSourceResult(key(), e.message(), method);
             throw;
         }
     }
@@ -266,47 +317,47 @@ private:
         return out;
     }
 
-    static QStringList required(const QJsonObject &c) {
+    // Those the reader wants.
+    QList<QJsonObject> catalogues() {
+        QList<QJsonObject> out;
+        for (const auto &v : manifest(m_server).value(QStringLiteral("catalogs")).toArray())
+            if (const auto c = v.toObject(); !m_server.hiddenCatalogues.contains(catalogueKey(c)))
+                out.append(c);
+        return out;
+    }
+    QList<QJsonObject> browsable() {
+        auto out = catalogues();
+        out.removeIf([](const QJsonObject &c) { return !browses(c); });
+        return out;
+    }
+    // As the Catalogue filter names them: two of one name with their type.
+    static QStringList namesOf(const QList<QJsonObject> &catalogs) {
         QStringList names;
-        for (const auto &e : c.value(QStringLiteral("extra")).toArray())
-            if (e.toObject().value(QStringLiteral("isRequired")).toBool())
-                names.append(e.toObject().value(QStringLiteral("name")).toString());
-        for (const auto &e : c.value(QStringLiteral("extraRequired")).toArray())
-            names.append(e.toString());
+        for (const auto &c : catalogs) {
+            auto name = c.value(QStringLiteral("name")).toString(c.value(QStringLiteral("id")).toString());
+            if (const auto type = c.value(QStringLiteral("type")).toString(); names.contains(name) && !type.isEmpty())
+                name += QStringLiteral(" (%1)").arg(type);
+            names.append(name);
+        }
         return names;
     }
-    static bool supports(const QJsonObject &c, const QString &name) {
-        for (const auto &e : c.value(QStringLiteral("extra")).toArray())
-            if (e.toObject().value(QStringLiteral("name")).toString() == name)
-                return true;
-        for (const auto &e : c.value(QStringLiteral("extraSupported")).toArray())
-            if (e.toString() == name)
-                return true;
-        return false;
-    }
-    static QStringList genresOf(const QJsonObject &c) {
-        QStringList out;
-        for (const auto &e : c.value(QStringLiteral("extra")).toArray())
-            if (e.toObject().value(QStringLiteral("name")).toString() == QLatin1String("genre"))
-                for (const auto &o : e.toObject().value(QStringLiteral("options")).toArray())
-                    out.append(o.toString());
-        for (const auto &o : c.value(QStringLiteral("genres")).toArray())
-            out.append(o.toString());
-        out.removeAll(QString());
-        out.removeDuplicates();
-        return out;
-    }
-    // The catalogues to browse one by one: those that need nothing but a
-    // genre (which the Genre filter gives them).
-    QList<QJsonObject> browsable() {
-        QList<QJsonObject> out;
-        for (const auto &v : manifest(m_server).value(QStringLiteral("catalogs")).toArray()) {
-            auto need = required(v.toObject());
-            need.removeAll(QStringLiteral("genre"));
-            if (need.isEmpty())
-                out.append(v.toObject());
-        }
-        return out;
+    // The one a Catalogue filter picked. By its name when that came along: a
+    // section of Home keeps the filter while catalogues come and go (and
+    // shows one left out here all the same).
+    std::optional<QJsonObject> picked(const QJsonObject &filter) {
+        const int state = filter.value(QStringLiteral("state")).toInt();
+        const auto name = filter.value(QStringLiteral("values")).toArray().at(state).toString();
+        const auto list = browsable();
+        if (name.isEmpty())
+            return state >= 0 && state < list.size() ? std::optional(list.at(state)) : std::nullopt;
+        if (const auto at = namesOf(list).indexOf(name); at >= 0)
+            return list.at(at);
+        QList<QJsonObject> all;
+        for (const auto &v : manifest(m_server).value(QStringLiteral("catalogs")).toArray())
+            if (browses(v.toObject()))
+                all.append(v.toObject());
+        const auto at = namesOf(all).indexOf(name);
+        return at >= 0 ? std::optional(all.at(at)) : std::nullopt;
     }
 
     // Catalogue (each one the add-on lists) and Genre (every one they
@@ -315,18 +366,10 @@ private:
         const auto catalogs = browsable();
         if (catalogs.isEmpty())
             return {};
-        QJsonArray names;
+        const auto names = QJsonArray::fromStringList(namesOf(catalogs));
         QStringList genres;
-        QSet<QString> taken;
-        for (const auto &c : catalogs) {
-            auto name = c.value(QStringLiteral("name")).toString(c.value(QStringLiteral("id")).toString());
-            const auto type = c.value(QStringLiteral("type")).toString();
-            if (taken.contains(name) && !type.isEmpty())
-                name += QStringLiteral(" (%1)").arg(type);
-            taken.insert(name);
-            names.append(name);
+        for (const auto &c : catalogs)
             genres += genresOf(c);
-        }
         genres.removeDuplicates();
         QJsonArray out{QJsonObject{{"type", "select"}, {"name", QObject::tr("Catalogue")}, {"values", names}, {"state", 0}}};
         if (!genres.isEmpty())
@@ -340,8 +383,7 @@ private:
     // there is one; a search asks every catalogue that can search, or the
     // one the Catalogue filter picked, in the Genre picked.
     QJsonObject listing(const QString &method, int page, const QString &query, const QJsonArray &filterStates = {}) {
-        const auto m = manifest(m_server);
-        const auto catalogs = m.value(QStringLiteral("catalogs")).toArray();
+        const auto catalogs = catalogues();
         QString genre;
         QList<QJsonObject> chosen;
         if (method == QLatin1String("search") && !filterStates.isEmpty()) {
@@ -353,9 +395,10 @@ private:
             for (const auto &v : filterStates) {
                 const auto f = v.toObject();
                 const int state = f.value(QStringLiteral("state")).toInt();
-                if (f.value(QStringLiteral("name")).toString() == QObject::tr("Catalogue") && state >= 0 && state < list.size())
-                    chosen.append(list.at(state));
-                else if (f.value(QStringLiteral("name")).toString() == QObject::tr("Genre") && state > 0)
+                if (f.value(QStringLiteral("name")).toString() == QObject::tr("Catalogue")) {
+                    if (const auto one = picked(f))
+                        chosen.append(*one);
+                } else if (f.value(QStringLiteral("name")).toString() == QObject::tr("Genre") && state > 0)
                     genre = genres.value(state);
             }
             // A search in a catalogue that cannot search: every one that can.
@@ -370,14 +413,14 @@ private:
         if (!chosen.isEmpty()) {
             // Picked with the filters above.
         } else if (method == QLatin1String("search")) {
-            for (const auto &v : catalogs)
-                if (const auto c = v.toObject(); supports(c, QStringLiteral("search")) && required(c).value(0, QStringLiteral("search")) == QLatin1String("search"))
+            for (const auto &c : catalogs)
+                if (searches(c))
                     chosen.append(c);
         } else {
             QList<QJsonObject> plain;
-            for (const auto &v : catalogs)
-                if (required(v.toObject()).isEmpty())
-                    plain.append(v.toObject());
+            for (const auto &c : catalogs)
+                if (required(c).isEmpty())
+                    plain.append(c);
             if (!plain.isEmpty())
                 chosen.append(method == QLatin1String("latest") && plain.size() > 1 ? plain.at(1) : plain.first());
         }
@@ -608,6 +651,11 @@ QString under(const QString &base, const QString &path) {
     return asked < 0 ? base + path : base.left(asked) + path + base.mid(asked);
 }
 
+QJsonObject keptManifest(const servers::Server &server) {
+    const auto kept = Database::cacheGet(QStringLiteral("addon:manifest:") + baseUrl(server.url), true);
+    return kept ? QJsonDocument::fromJson(*kept).object() : QJsonObject();
+}
+
 QJsonObject manifest(const servers::Server &server, bool fresh) {
     const auto base = baseUrl(server.url);
     const auto cacheKey = QStringLiteral("addon:manifest:") + base;
@@ -620,8 +668,9 @@ QJsonObject manifest(const servers::Server &server, bool fresh) {
         Database::cachePut(cacheKey, QJsonDocument(json).toJson(QJsonDocument::Compact), kManifestTtl);
         return json;
     }
-    if (const auto stale = Database::cacheGet(cacheKey, true))
-        return QJsonDocument::fromJson(*stale).object();
+    if (!fresh)
+        if (const auto stale = keptManifest(server); !stale.isEmpty())
+            return stale;
     if (response.ok())
         throw Error(QObject::tr("That address is not an add-on: it should end in manifest.json."), 422);
     throw Error(response.status == 0 ? QObject::tr("%1 could not be reached.").arg(server.label)
@@ -640,26 +689,49 @@ std::unique_ptr<ext::AnimeSource> createSource(const servers::Server &server) {
     entry.pkg = QStringLiteral("addon");
     // Adult catalogues, as the add-on says (from the kept manifest only:
     // no network here).
-    if (const auto cached = Database::cacheGet(QStringLiteral("addon:manifest:") + entry.baseUrl, true))
-        entry.nsfw = QJsonDocument::fromJson(*cached).object().value(QStringLiteral("behaviorHints")).toObject().value(QStringLiteral("adult")).toBool();
+    entry.nsfw = keptManifest(server).value(QStringLiteral("behaviorHints")).toObject().value(QStringLiteral("adult")).toBool();
     return std::make_unique<AddonSource>(entry, server);
 }
 
-QVariantMap test(const servers::Server &server) {
-    const auto m = manifest(server, true);
+QVariantMap about(const servers::Server &server, const QJsonObject &m) {
     const auto hints = m.value(QStringLiteral("behaviorHints")).toObject();
-    if (peerToPeerOnly(m))
-        throw Error(QObject::tr("This add-on only offers peer-to-peer streams, which SCANCORE does not play."), 422);
-    if (hints.value(QStringLiteral("configurationRequired")).toBool())
-        throw Error(QObject::tr("Set this add-on up first, then paste the address it gives you."), 428);
-    return {{"ok", true},
-            {"addon", true},
-            {"name", m.value(QStringLiteral("name")).toString()},
-            {"hooks", resourceOf(m, QStringLiteral("player")).offered || resourceOf(m, QStringLiteral("library")).offered},
-            {"configurable", hints.value(QStringLiteral("configurable")).toBool()},
+    QVariantList catalogues;
+    for (const auto &v : m.value(QStringLiteral("catalogs")).toArray()) {
+        const auto c = v.toObject();
+        if (!browses(c) && !searches(c))
+            continue;
+        const auto key = catalogueKey(c);
+        catalogues.append(QVariantMap{{"key", key},
+                                      {"name", c.value(QStringLiteral("name")).toString(c.value(QStringLiteral("id")).toString())},
+                                      {"type", c.value(QStringLiteral("type")).toString()},
+                                      {"searches", searches(c)},
+                                      {"on", !server.hiddenCatalogues.contains(key)}});
+    }
+    const bool peers = peerToPeerOnly(m), streams = resourceOf(m, QStringLiteral("stream")).offered,
+               subtitles = resourceOf(m, QStringLiteral("subtitles")).offered, details = resourceOf(m, QStringLiteral("meta")).offered;
+    const bool needsSetup = hints.value(QStringLiteral("configurationRequired")).toBool();
+    const auto logo = m.value(QStringLiteral("logo")).toString();
+    return {{"id", server.id},
+            {"source", QStringLiteral("aniyomi:server-") + server.id},
+            {"address", under(baseUrl(server.url), QStringLiteral("/manifest.json"))},
+            {"host", QUrl(server.url).host()},
+            {"known", !m.isEmpty()},
+            {"name", server.label.isEmpty() || server.label == QUrl(server.url).host() ? m.value(QStringLiteral("name")).toString(server.label) : server.label},
+            {"version", m.value(QStringLiteral("version")).toString()},
+            {"about", m.value(QStringLiteral("description")).toString().simplified()},
+            {"logo", logo.isEmpty() ? QString() : QUrl(under(baseUrl(server.url), QStringLiteral("/manifest.json"))).resolved(QUrl(logo)).toString()},
+            {"adult", hints.value(QStringLiteral("adult")).toBool()},
+            {"streams", streams && !peers},
+            {"subtitles", subtitles},
+            {"details", details},
+            {"catalogues", catalogues},
+            {"peerToPeer", peers},
+            {"needsSetup", needsSetup},
+            {"configurable", needsSetup || hints.value(QStringLiteral("configurable")).toBool()},
             {"setup", under(baseUrl(server.url), QStringLiteral("/configure"))},
-            {"streams", resourceOf(m, QStringLiteral("stream")).offered},
-            {"catalogs", int(m.value(QStringLiteral("catalogs")).toArray().size())}};
+            {"usable", !needsSetup && ((streams && !peers) || subtitles || !catalogues.isEmpty())},
+            {"hooks", resourceOf(m, QStringLiteral("player")).offered || resourceOf(m, QStringLiteral("library")).offered},
+            {"events", server.events}};
 }
 
 QJsonArray subtitles(const QString &type, const QString &videoId, const Release &release, const std::function<void(const QJsonArray &)> &some) {
@@ -716,6 +788,12 @@ QJsonArray subtitles(const QString &type, const QString &videoId, const Release 
             some(together());
     });
     return together();
+}
+
+int subtitlesOf(const servers::Server &server, const QString &type, const QString &videoId) {
+    if (!covers(resourceOf(manifest(server), QStringLiteral("subtitles")), type, videoId))
+        return 0;
+    return int(fetch(baseUrl(server.url), QStringLiteral("subtitles"), type, videoId).value(QStringLiteral("subtitles")).toArray().size());
 }
 
 QJsonArray subtitlesFor(const QString &sourceKey, const QString &episodeUrl, const QVariantMap &video,

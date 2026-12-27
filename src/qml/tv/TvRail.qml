@@ -21,9 +21,14 @@ TvControl {
     readonly property var currentItem: items.length ? items[Math.min(current, items.length - 1)] : null
     readonly property int pitch: cardWidth + gap
     // The title line (Space Grotesk 32 at its normal line height) and 22 below it.
-    readonly property int head: 63
+    property bool untitled: false
+    readonly property int head: untitled ? 0 : 63
+    // Its names, faded with the page around it.
+    property real named: 1
 
     signal opened(var item, int index)
+    // On past its first or last one (-1, 1).
+    signal past(int direction)
     // Select held on one: its menu.
     property bool menus: false
     signal menu(var item, int index)
@@ -52,14 +57,18 @@ TvControl {
         currentKey = items[current]?.key || ""
     }
     keys: (event) => {
-        if (event.key === Qt.Key_Left) { moveTo(current - 1); return true }
-        if (event.key === Qt.Key_Right) { moveTo(current + 1); return true }
+        const step = event.key === Qt.Key_Left ? -1 : event.key === Qt.Key_Right ? 1 : 0
+        if (step) {
+            if (!moveTo(current + step) && items.length && !event.isAutoRepeat) past(step)
+            return true
+        }
         return false
     }
     onActivated: if (currentItem) opened(currentItem, current)
 
     Row {
         spacing: 16
+        visible: !rail.untitled
         Text {
             text: rail.title
             color: Tv.text
@@ -105,6 +114,7 @@ TvControl {
                 item: slot.modelData
                 shape: rail.shape
                 showTitle: rail.showTitles
+                named: rail.named
                 focused: rail.focused && slot.index === rail.current
             }
             // Those gone past dim a little at the edge.

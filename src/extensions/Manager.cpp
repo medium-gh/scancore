@@ -1,6 +1,7 @@
 #include "Manager.h"
 
 #include "Apk.h"
+#include "Health.h"
 #include "Host.h"
 #include "Index.h"
 #include "Runtime.h"
@@ -1608,7 +1609,13 @@ void Manager::setSourceEnabled(const QString &key, bool enabled) {
     changed();
 }
 
-void Manager::recordSourceResult(const QString &key, const QString &error) {
+void Manager::recordSourceResult(const QString &key, const QString &error, const QString &method) {
+    if (!error.isEmpty() && health::offline())
+        return;
+    health::record(key, error, method);
+    // Its filters or settings say nothing about its site.
+    if (error.isEmpty() && health::stepOf(method).isEmpty())
+        return;
     // Written only when the health changes, not on every request.
     const bool same = reading([&](const State &s) { return s.errors.value(key) == error; });
     if (same)

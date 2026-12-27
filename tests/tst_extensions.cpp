@@ -11,6 +11,7 @@
 #include "extensions/Apk.h"
 #include "extensions/AppleHost.h"
 #include "extensions/ExtensionSource.h"
+#include "extensions/Health.h"
 #include "extensions/Host.h"
 #include "extensions/LineHost.h"
 #include "extensions/Index.h"
@@ -840,10 +841,44 @@ private slots:
     }
 
     void sourceHealth() {
-        Manager::recordSourceResult(QStringLiteral("mihon:7894320198765432101"), QStringLiteral("HTTP 503"));
+        const auto key = QStringLiteral("mihon:7894320198765432101");
+        Manager::recordSourceResult(key, QStringLiteral("HTTP 503"), QStringLiteral("pages"));
         QCOMPARE(Manager::sourceError(QStringLiteral("mihon:7894320198765432101")), QStringLiteral("HTTP 503"));
-        Manager::recordSourceResult(QStringLiteral("mihon:7894320198765432101"), {});
-        QVERIFY(Manager::sourceError(QStringLiteral("mihon:7894320198765432101")).isEmpty());
+        const auto mine = [&] {
+            for (const auto &h : health::all())
+                if (h.key == key)
+                    return h;
+            return health::Health{};
+        };
+        QCOMPARE(mine().recent, QStringLiteral("-"));
+        QCOMPARE(mine().step, QStringLiteral("pages"));
+        QCOMPARE(mine().state(), health::State::Failing);
+        QCOMPARE(mine().okAt, 0);
+        // Its settings opening is no sign that its site works.
+        Manager::recordSourceResult(key, {}, QStringLiteral("preferences"));
+        QCOMPARE(Manager::sourceError(key), QStringLiteral("HTTP 503"));
+        // Nor is anything its fault without a network.
+        health::setOffline(true);
+        Manager::recordSourceResult(key, QStringLiteral("No connection"), QStringLiteral("popular"));
+        health::setOffline(false);
+        QCOMPARE(Manager::sourceError(key), QStringLiteral("HTTP 503"));
+        Manager::recordSourceResult(key, {}, QStringLiteral("pages"));
+        QVERIFY(Manager::sourceError(key).isEmpty());
+        QCOMPARE(mine().recent, QStringLiteral("-+"));
+        QCOMPARE(mine().state(), health::State::Unsteady);
+        QVERIFY(mine().okAt > 0);
+        // A run of the same counts as one, and only so many are kept.
+        Manager::recordSourceResult(key, {}, QStringLiteral("pages"));
+        QCOMPARE(mine().recent, QStringLiteral("-+"));
+        for (int i = 0; i < 30; ++i)
+            Manager::recordSourceResult(key, {}, i % 2 ? QStringLiteral("details") : QStringLiteral("popular"));
+        QCOMPARE(mine().recent, QString(health::Kept, QLatin1Char('+')));
+        QCOMPARE(mine().state(), health::State::Good);
+        QCOMPARE(mine().error, QStringLiteral("HTTP 503"));
+        health::flush();
+        QVERIFY(Database::pref(QStringLiteral("sources.health")).toString().contains(key));
+        health::forget(key);
+        QVERIFY(mine().key.isEmpty());
         Manager::setPreference(QStringLiteral("mihon:1"), QStringLiteral("quality"), QStringLiteral("[\"high\"]"));
         QCOMPARE(Manager::preference(QStringLiteral("mihon:1"), QStringLiteral("quality")), QStringLiteral("[\"high\"]"));
     }

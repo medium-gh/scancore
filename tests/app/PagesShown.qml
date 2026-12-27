@@ -17,6 +17,7 @@ Item {
         ["pages/ShowDetails.qml", { summary: { title: "Probe" } }],
         ["pages/ExtensionsPage.qml", {}],
         ["pages/ExtensionsDiagnostics.qml", {}],
+        ["pages/AddonsPage.qml", {}],
         ["pages/Upcoming.qml", {}],
         ["pages/LibraryCare.qml", {}],
         ["pages/Upcoming.qml", { everything: true }],

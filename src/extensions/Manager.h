@@ -134,8 +134,9 @@ public:
     // The extension and source a repository here lists for a source key.
     static std::optional<OfferedSource> offered(const QString &sourceKey);
     static void setSourceEnabled(const QString &key, bool enabled);
-    // Health: the last error a source gave, cleared by a success.
-    static void recordSourceResult(const QString &key, const QString &error);
+    // Health: the last error a source gave, cleared by the next content it
+    // gives (more in Health.h). `method` as the source was asked with.
+    static void recordSourceResult(const QString &key, const QString &error, const QString &method);
     static QString sourceError(const QString &key);
     static QString preference(const QString &sourceKey, const QString &key);
     static void setPreference(const QString &sourceKey, const QString &key, const QString &value);

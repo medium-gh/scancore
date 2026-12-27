@@ -144,6 +144,13 @@ public:
     // card: blurred once, off the interface, instead of on every frame.
     Q_INVOKABLE QString softImage(const QString &url, const QString &referer = QString()) const;
     Q_INVOKABLE Task *cachedAnimation(const QString &url) const;
+    // The covers behind the TV's opening, painted once into one picture: a
+    // hundred of them are too much for a TV that is still starting. Its
+    // address, or "" (none yet).
+    Q_INVOKABLE QString coversPicture() const;
+    // Paints it anew out of `covers`, those of them already on the disk,
+    // unless it was today.
+    Q_INVOKABLE void paintCovers(const QStringList &covers) const;
     Q_INVOKABLE QString icon(const QString &name, const QString &color) const;
     Q_INVOKABLE bool openBrowser(const QString &url) const;
     Q_INVOKABLE void openUrl(const QString &url) const;
@@ -274,6 +281,8 @@ public:
     // A light tick under the finger, where the device has one and its owner
     // left it on.
     Q_INVOKABLE void tick() const;
+    // A TV that can change its rate to a video's.
+    Q_INVOKABLE bool screenHasRates() const;
     // From the tray; `link` is opened when it is clicked.
     Q_INVOKABLE void notify(const QString &title, const QString &body, const QString &link = {});
     Q_INVOKABLE QString relativeTime(const QVariant &when) const;

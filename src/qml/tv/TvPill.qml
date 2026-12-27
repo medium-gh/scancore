@@ -10,6 +10,8 @@ TvControl {
     property string count
     property string icon
     property bool on: false
+    // Opens a list to choose from.
+    property bool more: false
     // A dot of this colour before the word (a source's).
     property color dot: "transparent"
     property real most: 600
@@ -50,7 +52,7 @@ TvControl {
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(implicitWidth, pill.most - 52 - (pill.icon ? 36 : 0) - (pill.count ? 40 : 0) - (pill.dot.a > 0 ? 22 : 0))
+            width: Math.min(implicitWidth, pill.most - 52 - (pill.icon ? 36 : 0) - (pill.count ? 40 : 0) - (pill.dot.a > 0 ? 22 : 0) - (pill.more ? 36 : 0))
             text: pill.text
             elide: Text.ElideRight
             color: pill.focused ? Tv.focusInk : pill.on ? Tv.text : Tv.textSoft
@@ -68,6 +70,13 @@ TvControl {
             font.pixelSize: 22
             font.weight: Font.DemiBold
             font.variableAxes: ({ "wght": 600 })
+        }
+        Icon {
+            visible: pill.more
+            anchors.verticalCenter: parent.verticalCenter
+            name: "chevron-down"
+            size: 24
+            color: pill.focused ? Tv.focusInk : Tv.textMuted
         }
     }
 }

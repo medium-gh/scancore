@@ -8,6 +8,7 @@
 #include "Images.h"
 #include "Announcements.h"
 #include "SiteNotifications.h"
+#include "SoundFocus.h"
 #include "Downloads.h"
 #include "CrashLog.h"
 #include "Library.h"
@@ -29,6 +30,7 @@
 #include "core/StreamRelay.h"
 #include "core/SyncExport.h"
 #include "extensions/ExtensionSource.h"
+#include "extensions/Health.h"
 #include "extensions/LineHost.h"
 #include "extensions/Manager.h"
 #include "core/Task.h"
@@ -190,8 +192,9 @@ const QVariantMap kDefaults{
     {"subtitleBox", false},
     {"animeSharpen", "off"},
     // Android's video decoding: "copy" (MediaCodec, frames copied back),
-    // "direct" (into OpenGL; faster, froze on some phones) or "off".
-    {"playerHwdec", "copy"},
+    // "direct" (into OpenGL; faster, froze on some phones), "off", or
+    // "auto": direct on a TV, copy on a phone.
+    {"playerHwdec", "auto"},
     {"playerSpeed", 1},
     // Faster and slower in steps of 0.05 as well.
     {"playerFineSpeed", false},
@@ -489,6 +492,11 @@ App::App(QObject *parent) : QObject(parent) {
         video::StreamRelay::songLines = 1080;
     // The network's kind (metered, cellular) for "only on Wi-Fi" checks.
     QNetworkInformation::loadDefaultBackend();
+    // Without a network no source is to blame.
+    if (auto *network = QNetworkInformation::instance()) {
+        ext::health::setOffline(offline());
+        connect(network, &QNetworkInformation::reachabilityChanged, this, [this] { ext::health::setOffline(offline()); });
+    }
     m_libraryTimer.setSingleShot(false);
     connect(&m_libraryTimer, &QTimer::timeout, this, [this] {
         const int hours = m_settings.value(QStringLiteral("libraryCheckHours")).toInt();
@@ -802,6 +810,9 @@ QVariantMap App::startAction() const {
             return QVariantMap();
         const auto map = QJsonDocument::fromJson(file.readAll()).object().toVariantMap();
         file.remove();
+        const auto environment = map.value(QStringLiteral("env")).toMap();
+        for (auto it = environment.begin(); it != environment.end(); ++it)
+            qputenv(it.key().toUtf8().constData(), it.value().toString().toUtf8());
         return map;
     }();
     if (!fromFile.isEmpty())
@@ -1020,6 +1031,32 @@ Task *App::cachedAnimation(const QString &url) const {
     });
 }
 
+namespace {
+QString coversFile() { return QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/opening-covers.jpg"); }
+} // namespace
+
+QString App::coversPicture() const {
+    const auto path = coversFile();
+    return QFile::exists(path) ? QUrl::fromLocalFile(path).toString() : QString();
+}
+
+void App::paintCovers(const QStringList &covers) const {
+    if (QFileInfo(coversFile()).lastModified().date() == QDate::currentDate())
+        return;
+    auto *task = Task::run([covers]() -> QVariant {
+        QStringList files;
+        for (const auto &url : covers)
+            if (const auto path = ImageCache::cachedPath(url); !path.isEmpty())
+                files.append(path);
+        const auto wall = coverWall(files, QSize(1600, 1000));
+        QSaveFile file(coversFile());
+        if (!wall.isNull() && file.open(QIODevice::WriteOnly) && wall.save(&file, "JPG", 82))
+            file.commit();
+        return {};
+    });
+    connect(task, &Task::finished, task, &QObject::deleteLater);
+}
+
 QString App::icon(const QString &name, const QString &color) const {
     return QStringLiteral("image://icon/%1?color=%2").arg(name, QString::fromUtf8(QUrl::toPercentEncoding(color)));
 }
@@ -1050,6 +1087,9 @@ bool App::openAuthenticator(const QString &uri) const {
 
 void App::moveToBackground() const {
 #ifdef Q_OS_ANDROID
+    // On a TV nothing outside SCANCORE could stop a song.
+    if (tv())
+        SoundFocus::instance()->taken(SoundFocus::Unplugged);
     // What Back on an app's first screen does on Android 12 and later. Runs on
     // the Android UI thread without waiting for it, so it cannot deadlock with
     // Qt's thread.
@@ -1235,6 +1275,7 @@ void App::setMediaVolume(double level) const { platform::setMediaVolume(level); 
 
 void App::copy(const QString &text) const { QGuiApplication::clipboard()->setText(text); }
 
+bool App::screenHasRates() const { return platform::screenHasRates(); }
 void App::tick() const { platform::tick(); }
 
 bool App::pipAllowed() const { return platform::pipAllowed(); }

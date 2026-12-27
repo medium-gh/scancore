@@ -1,7 +1,8 @@
 import QtQuick
 import Scancore
 
-// Diagnostics on the TV, for when an extension misbehaves: the runtime, a
+// Diagnostics on the TV, for when an extension misbehaves: how the sources
+// used lately have done, the runtime, a
 // test of one source step by step, the sites contacted and the log's end.
 TvPage {
     id: page
@@ -30,8 +31,20 @@ TvPage {
         function onFinished() { page.task = Extensions.diagnostics() }
     }
     Component.onDestruction: stopTest()
+    // The sources used lately, those that fail first (as SourceHealth.qml).
+    readonly property var health: { App.dependOn(Extensions.healthRevision); App.dependOn(Extensions.revision); return Extensions.sourceHealth() }
+    property int most: 6
+    SourceTester { id: tester }
     text: report.log || ""
     groups: [
+        { label: qsTranslate("SourceHealth", "Sources"), shown: health.length > 0, rows: health.slice(0, most).map(s => {
+            const said = tester.describe(s.key), busy = tester.testing === s.key
+            return { kind: s.media === "music" ? "info" : "action", label: s.name + (s.language ? " · " + s.language : ""), icon: s.state === "good" ? "circle-check" : s.state === "failing" ? "circle-alert" : "triangle-alert", busy: busy,
+                     value: s.worked + "/" + s.recent.length, sub: [busy ? said : "", Router.workedText(s)].filter(Boolean).join(" · "),
+                     error: busy ? "" : said && !tester.results[s.key].ok ? said : s.state === "failing" ? Router.testStep(s.step) + ": " + s.error : "", run: () => tester.start([s.key]) } })
+            .concat([{ kind: "action", label: tester.total > 1 ? qsTranslate("TvExtensionsPage", "Stop") : qsTranslate("SourceHealth", "Test all"), icon: "gauge", value: tester.total > 1 ? tester.done + "/" + tester.total : "",
+                       run: () => tester.total > 1 ? tester.stop() : tester.start(page.health.filter(s => s.media !== "music").map(s => s.key)) },
+                     { kind: "action", label: qsTranslate("SourceHealth", "Show all %1").arg(health.length), icon: "chevron-down", shown: health.length > most, run: () => page.most = page.health.length }]) },
         { rows: [
             { kind: "action", label: qsTr("Extensions runtime"), icon: "refresh-cw", busy: !!page.task && page.task.loading, run: () => page.task = Extensions.diagnostics(), error: page.report.hostError || "",
               value: !page.task || page.task.loading ? "" : page.report.runtimeInstalled ? qsTr("Installed") : page.report.runtimeAvailable ? qsTr("Not installed") : qsTr("Not for this system"),

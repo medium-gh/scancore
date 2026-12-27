@@ -8,6 +8,7 @@
 #include "core/Task.h"
 
 #include <memory>
+#include <utility>
 
 class QTimer;
 
@@ -89,6 +90,16 @@ class MpvPlayer : public QQuickFramebufferObject {
     // video is decoded in software.
     Q_PROPERTY(QString hwdec READ hwdec NOTIFY hwdecChanged)
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
+    // Whose that is: "source" (its server, or what that sent), "device" (it
+    // cannot decode or show this video), "" when nobody can tell.
+    Q_PROPERTY(QString fault READ fault NOTIFY errorChanged)
+    // What `buffering` waits for: "connecting" (to the video's server),
+    // "again" (the same after it was lost), "decoder" (another way to decode
+    // it, as no picture came), "seeking" or "network"; "" while it plays.
+    Q_PROPERTY(QString waiting READ waiting NOTIFY waitingChanged)
+    // Meanwhile: bytes a second coming in, 0 once nothing has come for a few
+    // seconds.
+    Q_PROPERTY(double arriving READ arriving NOTIFY arrivingChanged)
 
 public:
     explicit MpvPlayer(QQuickItem *parent = nullptr);
@@ -98,6 +109,11 @@ public:
     // main() says so once it knows the graphics API, and whether that is
     // OpenGL: without it mpv draws the pictures with the processor.
     static bool supported();
+    // Straight into the scene, copied back, or in software.
+    enum class Decoding { Direct, Copy, Software };
+    // What to start with: the setting's choice, and what a TV that never got
+    // a picture last time was trying (mpv's name for it, "" for none).
+    static Decoding firstDecoding(const QString &choice, bool tv, const QByteArray &interrupted);
     static void setSceneSupported(bool supported);
     static void setSceneOpenGL(bool openGL);
     // Android: FFmpeg and mpv reach Java through the VM, once per process
@@ -155,6 +171,17 @@ public:
     QVariantList tracks() const { return m_tracks; }
     QString hwdec() const { return m_hwdec; }
     QString error() const { return m_error; }
+    QString fault() const { return m_fault; }
+    QString waiting() const { return m_waiting; }
+    double arriving() const { return m_arriving; }
+    // Why a video was given up, and whose fault that is: mpv's error, the
+    // last HTTP error its server answered with (0 for none), what the video
+    // is ("HEVC 2160p", "" when nothing of it was read) and whether it is a
+    // file on this device.
+    static std::pair<QString, QString> reasonOf(int error, int status, const QString &video, bool local);
+    // Seconds without anything coming in until its server is asked anew
+    // (tests are less patient).
+    inline static int lostAfter = 20;
 
     // To an absolute position, or by an offset (both in seconds).
     Q_INVOKABLE void seek(double seconds);
@@ -182,6 +209,7 @@ public:
 
     // From the renderer: it has its mpv render context, so videos can open.
     void rendererReady();
+    void rendererGone();
     void rendererFailed();
 
 protected:
@@ -217,6 +245,8 @@ signals:
     void aspectChanged();
     void hwdecChanged();
     void errorChanged();
+    void waitingChanged();
+    void arrivingChanged();
     // The video ran to its end.
     void finished();
 
@@ -227,8 +257,33 @@ private:
     // phone, for other apps.
     void tellFocus();
     bool checkTvPicture(double time);
+    // The same on a phone, until its first picture.
+    void checkFirstPicture(double time);
+    // The same video once more from where it is: decoded one step down, or
+    // after its server was lost.
+    void openAgain(const QString &why);
+    void stepDown();
+    void tellFailure(int error);
+    // Every second while it waits: whether anything still comes in.
+    void watchWait();
+    void tellWaiting();
+    // The stream ended well before the video does.
+    bool cutShort() const;
+    void videoTrackLost();
+    QString videoName() const;
+    // SCANCORE left the screen, or is back on it (phones and TVs): nothing
+    // plays on unseen.
+    void followScreen();
+    bool m_away = false;
+    bool m_playsWhenBack = false;
+    // Paused as far as anyone here asked (mpv tells m_paused a little later).
+    bool m_pauseAsked = false;
     void markTvStartup(bool pending);
     bool m_tv = false;
+    // How a TV decodes now: one step down when no picture comes
+    // (checkTvPicture).
+    Decoding m_decoding = Decoding::Copy;
+    static const char *hwdecOf(Decoding decoding);
     bool m_software = false;
     bool m_startupMarked = false;
     double m_lastSample = -1;
@@ -245,7 +300,7 @@ private:
     int m_sharpenStep = 2;
     QElapsedTimer m_sharpenSince;
     QTimer *m_sharpenTimer = nullptr;
-    void setError(const QString &error);
+    void setError(const QString &error, const QString &fault = {});
     // The variant for preferredHeight, once a new file's tracks are known.
     void pickVariant();
     // The file's own subtitle tracks for subtitleChoice, once they are known.
@@ -284,6 +339,24 @@ private:
     bool m_buffering = false;
     bool m_cachePause = false;
     bool m_seeking = false;
+    QString m_fault;
+    QString m_waiting;
+    QString m_openingAgain; // why, until it is loaded
+    double m_arriving = 0;
+    double m_speedNow = 0;
+    // While it waits: how much was ahead at the last look, and for how many
+    // seconds that has not grown.
+    double m_aheadThen = -1;
+    int m_nothingFor = 0;
+    QTimer *m_waitTimer = nullptr;
+    // Where it was opened again after its server was lost, last.
+    double m_cutAt = -1;
+    qint64 m_openedAt = 0; // for what its server answered since (Refusals.h)
+    int m_failedWith = 0; // mpv's error, told once its log is read
+    // The video track that was shown, and its codec and height.
+    bool m_hadVideo = false;
+    QString m_videoName;
+    QElapsedTimer m_pictureBack;
     bool m_loaded = false;
     quint64 m_loadRequest = 100;
     qint64 m_requestedEntry = 0;
@@ -314,10 +387,16 @@ private:
     bool m_heldForScreen = false;
     bool m_passthrough = false;
     bool m_matchedScreen = false;
+    double m_frameRate = 0;
     QString m_hwdec;
     QString m_error;
     bool m_loadQueued = false;
     bool m_rendererReady = false;
+    // For when the scene is thrown away and the picture with it: the track
+    // that is shown, where it was, and whether mpv gave up the whole file.
+    qint64 m_videoTrack = 0;
+    double m_lostAt = 0;
+    bool m_reopen = false;
     // Playing from a server in the extension host (ext::holdHost).
     bool m_holdsHost = false;
     bool m_loadWaiting = false;

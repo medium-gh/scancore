@@ -1693,6 +1693,10 @@
             <source>Software</source>
             <translation>Yazılım</translation>
         </message>
+        <message>
+            <source>Automatic</source>
+            <translation>Otomatik</translation>
+        </message>
     </context>
     <context>
         <name>AuthForm</name>
@@ -4945,6 +4949,10 @@
         <message>
             <source>Text</source>
             <translation>Metin</translation>
+        </message>
+        <message>
+            <source>Checking…</source>
+            <translation>Denetleniyor…</translation>
         </message>
     </context>
     <context>
@@ -8802,6 +8810,10 @@
         <message>
             <source>Sharpen (Anime4K)</source>
             <translation>Keskinleştir (Anime4K)</translation>
+        </message>
+        <message>
+            <source>Match the TV to the video</source>
+            <translation>TV'yi videoya uydur</translation>
         </message>
     </context>
     <context>
@@ -12808,6 +12820,50 @@
             <source>%1 is locked with a password.</source>
             <translation>%1 bir parolayla kilitli.</translation>
         </message>
+        <message>
+            <source>The video is gone from its server (%1).</source>
+            <translation>Video artık sunucusunda yok (%1).</translation>
+        </message>
+        <message>
+            <source>The video's server does not answer.</source>
+            <translation>Videonun sunucusu yanıt vermiyor.</translation>
+        </message>
+        <message>
+            <source>The video's server had too many requests (%1).</source>
+            <translation>Videonun sunucusuna çok fazla istek geldi (%1).</translation>
+        </message>
+        <message>
+            <source>The video's server has a problem (%1).</source>
+            <translation>Videonun sunucusunda bir sorun var (%1).</translation>
+        </message>
+        <message>
+            <source>The video's server refused it (%1).</source>
+            <translation>Videonun sunucusu reddetti (%1).</translation>
+        </message>
+        <message>
+            <source>The video's server stopped sending.</source>
+            <translation>Videonun sunucusu göndermeyi bıraktı.</translation>
+        </message>
+        <message>
+            <source>This add-on has nothing SCANCORE can use.</source>
+            <translation>Bu eklentide SCANCORE'un kullanabileceği bir şey yok.</translation>
+        </message>
+        <message>
+            <source>This device cannot decode this video (%1).</source>
+            <translation>Bu cihaz bu videoyu çözemiyor (%1).</translation>
+        </message>
+        <message>
+            <source>This device could not play the sound.</source>
+            <translation>Bu cihaz sesi çalamadı.</translation>
+        </message>
+        <message>
+            <source>This device could not show the picture.</source>
+            <translation>Bu cihaz görüntüyü gösteremedi.</translation>
+        </message>
+        <message>
+            <source>What the video's server sent is not a video.</source>
+            <translation>Sunucunun gönderdiği şey video değil.</translation>
+        </message>
     </context>
     <context>
         <name>ReadAloudBar</name>
@@ -14923,6 +14979,14 @@
         <message>
             <source>Trending</source>
             <translation>Trend</translation>
+        </message>
+        <message>
+            <source>Worked %1</source>
+            <translation>%1 çalıştı</translation>
+        </message>
+        <message>
+            <source>Has not worked yet</source>
+            <translation>Henüz çalışmadı</translation>
         </message>
     </context>
     <context>
@@ -17717,6 +17781,10 @@
             <source>Default source</source>
             <translation>Varsayılan kaynak</translation>
         </message>
+        <message>
+            <source>Catalogues</source>
+            <translation>Kataloglar</translation>
+        </message>
     </context>
     <context>
         <name>SplitPicker</name>
@@ -19838,6 +19906,14 @@
         <message>
             <source>More like this</source>
             <translation>Benzerleri</translation>
+        </message>
+        <message>
+            <source>Open on the website</source>
+            <translation>Web sitesinde aç</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Daha fazla</translation>
         </message>
     </context>
     <context>
@@ -22097,6 +22173,10 @@
             <source>First button</source>
             <translation>İlk düğme</translation>
         </message>
+        <message>
+            <source>Automatic</source>
+            <translation>Otomatik</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
@@ -23719,6 +23799,62 @@
             <source>Extensions</source>
             <translation>Eklentiler</translation>
         </message>
+        <message>
+            <source>Subtitles</source>
+            <translation>Altyazılar</translation>
+        </message>
+        <message>
+            <source>Asking the server for its videos…</source>
+            <translation>Sunucudan videolar isteniyor…</translation>
+        </message>
+        <message>
+            <source>Getting the video's address…</source>
+            <translation>Videonun adresi alınıyor…</translation>
+        </message>
+        <message>
+            <source>Asking %1 for the video…</source>
+            <translation>%1 kaynağından video isteniyor…</translation>
+        </message>
+        <message>
+            <source>the source</source>
+            <translation>kaynak</translation>
+        </message>
+        <message>
+            <source>%1 of %2 servers answered</source>
+            <translation>%2 sunucudan %1 tanesi yanıt verdi</translation>
+        </message>
+        <message>
+            <source>Connecting to the video's server…</source>
+            <translation>Videonun sunucusuna bağlanılıyor…</translation>
+        </message>
+        <message>
+            <source>The connection to the video's server was lost. Connecting again…</source>
+            <translation>Videonun sunucusuyla bağlantı koptu. Yeniden bağlanılıyor…</translation>
+        </message>
+        <message>
+            <source>No picture came. Decoding it another way…</source>
+            <translation>Görüntü gelmedi. Başka bir yolla çözülüyor…</translation>
+        </message>
+        <message>
+            <source>Loading, %1 a second</source>
+            <translation>Yükleniyor, saniyede %1</translation>
+        </message>
+        <message>
+            <source>Nothing comes from the video's server right now</source>
+            <translation>Videonun sunucusundan şu an bir şey gelmiyor</translation>
+        </message>
+        <message>
+            <source>The video's server does not answer.</source>
+            <translation>Videonun sunucusu yanıt vermiyor.</translation>
+        </message>
+        <message>
+            <source>There is no internet connection. The video goes on once there is.</source>
+            <translation>İnternet bağlantısı yok. Gelince video devam eder.</translation>
+        </message>
+        <message>
+            <source>None of its servers played it:</source>
+            <translation>Hiçbir sunucusu oynatamadı:</translation>
+        </message>
     </context>
     <context>
         <name>WebNovel</name>
@@ -25265,6 +25401,164 @@
         <message>
             <source>Save</source>
             <translation>Kaydet</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvTracks</name>
+        <message>
+            <source>Adjust</source>
+            <translation>Ayarla</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonCard</name>
+        <message>
+            <source>Tell this add-on what you watch and save</source>
+            <translation>İzlediklerini ve kaydettiklerini bu eklentiye bildir</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>Adres</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>Kaydet</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Kaldır</translation>
+        </message>
+        <message>
+            <source>Streams</source>
+            <translation>Yayınlar</translation>
+        </message>
+        <message>
+            <source>1 catalogue</source>
+            <translation>1 katalog</translation>
+        </message>
+        <message>
+            <source>%1 catalogues</source>
+            <translation>%1 katalog</translation>
+        </message>
+        <message>
+            <source>Has to be set up first</source>
+            <translation>Önce ayarlanması gerekiyor</translation>
+        </message>
+        <message>
+            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
+            <translation>Yayınları eşler arası, SCANCORE bunları oynatmaz</translation>
+        </message>
+        <message>
+            <source>Nothing in it that SCANCORE can use</source>
+            <translation>İçinde SCANCORE'un kullanabileceği bir şey yok</translation>
+        </message>
+        <message>
+            <source>Version %1</source>
+            <translation>Sürüm %1</translation>
+        </message>
+        <message>
+            <source>Set it up on its own page</source>
+            <translation>Kendi sayfasında ayarla</translation>
+        </message>
+        <message>
+            <source>Then paste the address it gives you here.</source>
+            <translation>Sonra verdiği adresi buraya yapıştır.</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceHealth</name>
+        <message>
+            <source>Show all %1</source>
+            <translation>Tümünü göster (%1)</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>Kaynaklar</translation>
+        </message>
+        <message>
+            <source>Your sources work</source>
+            <translation>Kaynakların çalışıyor</translation>
+        </message>
+        <message>
+            <source>1 source fails</source>
+            <translation>1 kaynak çalışmıyor</translation>
+        </message>
+        <message>
+            <source>%1 sources fail</source>
+            <translation>%1 kaynak çalışmıyor</translation>
+        </message>
+        <message>
+            <source>Testing %1 of %2</source>
+            <translation>%1/%2 sınanıyor</translation>
+        </message>
+        <message>
+            <source>Test all</source>
+            <translation>Tümünü sına</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonsPage</name>
+        <message>
+            <source>%1 added</source>
+            <translation>%1 eklendi</translation>
+        </message>
+        <message>
+            <source>Remove %1?</source>
+            <translation>%1 kaldırılsın mı?</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Kaldır</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>Ekle</translation>
+        </message>
+        <message>
+            <source>Set it up</source>
+            <translation>Kur</translation>
+        </message>
+        <message>
+            <source>You have this one already.</source>
+            <translation>Bu sende zaten var.</translation>
+        </message>
+        <message>
+            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
+            <translation>Önce %1 eklentisini kendi sayfasında ayarla, sonra verdiği adresi yapıştır.</translation>
+        </message>
+        <message>
+            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>%1 yalnızca eşler arası yayın sunuyor, SCANCORE bunları oynatmaz.</translation>
+        </message>
+        <message>
+            <source>%1 has nothing SCANCORE can use.</source>
+            <translation>%1 içinde SCANCORE'un kullanabileceği bir şey yok.</translation>
+        </message>
+        <message>
+            <source>Titles you saved from it stay in your library.</source>
+            <translation>Ondan kaydettiklerin kitaplığında kalır.</translation>
+        </message>
+        <message>
+            <source>Add-ons</source>
+            <translation>Eklentiler</translation>
+        </message>
+        <message>
+            <source>Paste an add-on's address</source>
+            <translation>Bir eklentinin adresini yapıştır</translation>
+        </message>
+    </context>
+    <context>
+        <name>HealthBars</name>
+        <message>
+            <source>%1 of the last %2 worked</source>
+            <translation>Son %2 denemenin %1 tanesi başarılı</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceTester</name>
+        <message>
+            <source>Tested: works</source>
+            <translation>Sınandı: çalışıyor</translation>
         </message>
     </context>
 </TS>

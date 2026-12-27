@@ -90,7 +90,7 @@ Every file is on the [releases page](https://github.com/medium-gh/scancore/relea
 * **Windows:** the installer or the portable zip, `windows-x64` for most computers, `windows-arm64` for Windows 11 on ARM. If SmartScreen warns about an unknown app, choose *More info*, then *Run anyway*.
 * **macOS:** Intel and Apple silicon. The app is not notarised yet, so the first time, right-click it and choose *Open*.
 * **Linux (x86_64):** make the AppImage executable (it needs FUSE 2), or install the `.flatpak` with `flatpak install --user`.
-* **iPhone and iPad:** the IPA is unsigned, so sign and sideload it yourself. Kotlin extensions do not run there, JavaScript ones and add-ons do.
+* **iPhone and iPad (beta):** `ios-unsigned.ipa` is unsigned, so sign and install it with AltStore, SideStore or Sideloadly. iOS 17 or later. Extensions run in it too.
 * **Episodes as files on a computer:** install FFmpeg on your PATH and choose a folder under *Settings → Storage → Anime downloads*. Each episode becomes one MKV there.
 
 </div>

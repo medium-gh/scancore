@@ -70,7 +70,7 @@ Item {
                 onLoadedChanged: if (loaded) { paused = root.pipWasPaused; root.applyTitlePrefs() }
                 onPositionChanged: if (pip.visible) root.time(position, duration, ended ? "Ended" : paused ? "Paused" : "Playing")
                 onFinished: if (pip.visible) root.time(duration, duration, "Ended")
-                onErrorChanged: if (error) root.failed(error)
+                onErrorChanged: if (error) root.failed(error, fault)
             }
         }
         onClosing: close => { close.accepted = false; root.togglePictureInPicture() }
@@ -241,7 +241,8 @@ Item {
     signal manuallySeeking()
     signal key(var press)
     signal unsupported()
-    signal failed(string message)
+    // (`fault`: MpvPlayer's.)
+    signal failed(string message, string fault)
     signal fullScreenRequested()
     signal turnRequested()
     signal alternativePicked(string id)
@@ -439,6 +440,11 @@ Item {
         const sharpen = root.phone && App.settings.animeSharpen === "hq" ? "fast" : App.settings.animeSharpen || "off"
         out.push({ key: "sharpen", icon: "sparkles", label: qsTr("Sharpen (Anime4K)"), value: (sharpens.find(s => s.value === sharpen) || sharpens[0]).label,
                    choices: sharpens.map(s => ({ label: s.label, detail: s.detail || "", selected: s.value === sharpen, pick: () => App.setSetting("animeSharpen", s.value) })) })
+        if (App.tv && App.screenHasRates()) {
+            const match = App.settings.tvMatchRefresh === true
+            out.push({ key: "match", look: "switch", icon: "tv-minimal", label: qsTr("Match the TV to the video"), value: match ? qsTr("On") : qsTr("Off"),
+                       choices: [false, true].map(on => ({ label: on ? qsTr("On") : qsTr("Off"), selected: on === match, pick: () => App.setSetting("tvMatchRefresh", on) })) })
+        }
         if (chapters.length > 1) {
             const at = chapterIndex(player.position)
             out.push({ key: "chapters", icon: "bookmark", label: qsTr("Chapters"), value: at >= 0 ? chapters[at].title : "",
@@ -508,7 +514,7 @@ Item {
         }
         onPositionChanged: if (!pip.visible) root.time(position, duration, ended ? "Ended" : paused ? "Paused" : "Playing")
         onFinished: if (!pip.visible) root.time(duration, duration, "Ended")
-        onErrorChanged: if (error) root.failed(error)
+        onErrorChanged: if (error) root.failed(error, fault)
     }
 
     // ------------------------------------------------------------ controls

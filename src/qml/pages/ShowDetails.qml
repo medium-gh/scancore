@@ -79,7 +79,7 @@ Item {
         const names = [show.originalTitle].concat(movie || number <= 1 ? [] : [show.title + " Season " + number])
         watchFrom.start({ title: movie || number <= 1 ? show.title : show.title + " Season " + number,
                           titles: names.filter(Boolean), anilistId: 0, kind: movie ? "movie" : "series",
-                          season: movie ? 0 : number, externalIds: ids }, false, !ask)
+                          season: movie ? 0 : number, year: Number(show.year) || 0, externalIds: ids }, false, !ask)
     }
 
     WatchFromDialog {

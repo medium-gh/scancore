@@ -4,6 +4,7 @@
 #include <QSemaphore>
 #include <QtTest>
 
+#include "core/Parallel.h"
 #include "core/Task.h"
 
 using namespace sc;
@@ -81,6 +82,21 @@ private slots:
         collect(engine);
         QVERIFY(!only);
         QVERIFY(root->property("task").value<QObject *>() == nullptr);
+    }
+
+    // Quitting waits for work on every pool, but not longer than it is given.
+    void quittingWaitsForWork() {
+        QSemaphore go;
+        std::atomic_bool done = false;
+        makePool(1)->start([&] {
+            go.acquire();
+            done = true;
+        });
+        QVERIFY(!finishPools(20));
+        QVERIFY(!done);
+        go.release();
+        QVERIFY(finishPools(10000));
+        QVERIFY(done);
     }
 };
 

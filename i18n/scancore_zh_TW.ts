@@ -1693,6 +1693,10 @@
             <source>Software</source>
             <translation>軟體</translation>
         </message>
+        <message>
+            <source>Automatic</source>
+            <translation>自動</translation>
+        </message>
     </context>
     <context>
         <name>AuthForm</name>
@@ -4945,6 +4949,10 @@
         <message>
             <source>Text</source>
             <translation>正文</translation>
+        </message>
+        <message>
+            <source>Checking…</source>
+            <translation>正在檢查…</translation>
         </message>
     </context>
     <context>
@@ -8802,6 +8810,10 @@
         <message>
             <source>Sharpen (Anime4K)</source>
             <translation>銳利化 (Anime4K)</translation>
+        </message>
+        <message>
+            <source>Match the TV to the video</source>
+            <translation>讓電視配合影片</translation>
         </message>
     </context>
     <context>
@@ -12808,6 +12820,50 @@
             <source>%1 is locked with a password.</source>
             <translation>%1 已用密碼鎖定。</translation>
         </message>
+        <message>
+            <source>The video is gone from its server (%1).</source>
+            <translation>影片已不在伺服器上（%1）。</translation>
+        </message>
+        <message>
+            <source>The video's server does not answer.</source>
+            <translation>影片伺服器沒有回應。</translation>
+        </message>
+        <message>
+            <source>The video's server had too many requests (%1).</source>
+            <translation>影片伺服器的要求過多（%1）。</translation>
+        </message>
+        <message>
+            <source>The video's server has a problem (%1).</source>
+            <translation>影片伺服器發生問題（%1）。</translation>
+        </message>
+        <message>
+            <source>The video's server refused it (%1).</source>
+            <translation>影片伺服器拒絕了要求（%1）。</translation>
+        </message>
+        <message>
+            <source>The video's server stopped sending.</source>
+            <translation>影片伺服器停止了傳送。</translation>
+        </message>
+        <message>
+            <source>This add-on has nothing SCANCORE can use.</source>
+            <translation>此附加元件沒有 SCANCORE 可用的內容。</translation>
+        </message>
+        <message>
+            <source>This device cannot decode this video (%1).</source>
+            <translation>此裝置無法解碼此影片（%1）。</translation>
+        </message>
+        <message>
+            <source>This device could not play the sound.</source>
+            <translation>此裝置無法播放聲音。</translation>
+        </message>
+        <message>
+            <source>This device could not show the picture.</source>
+            <translation>此裝置無法顯示畫面。</translation>
+        </message>
+        <message>
+            <source>What the video's server sent is not a video.</source>
+            <translation>伺服器傳來的不是影片。</translation>
+        </message>
     </context>
     <context>
         <name>ReadAloudBar</name>
@@ -14923,6 +14979,14 @@
         <message>
             <source>Trending</source>
             <translation>熱門</translation>
+        </message>
+        <message>
+            <source>Worked %1</source>
+            <translation>%1可用</translation>
+        </message>
+        <message>
+            <source>Has not worked yet</source>
+            <translation>尚未成功過</translation>
         </message>
     </context>
     <context>
@@ -17717,6 +17781,10 @@
             <source>Default source</source>
             <translation>預設來源</translation>
         </message>
+        <message>
+            <source>Catalogues</source>
+            <translation>目錄</translation>
+        </message>
     </context>
     <context>
         <name>SplitPicker</name>
@@ -19838,6 +19906,14 @@
         <message>
             <source>More like this</source>
             <translation>類似作品</translation>
+        </message>
+        <message>
+            <source>Open on the website</source>
+            <translation>在網站上開啟</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>更多</translation>
         </message>
     </context>
     <context>
@@ -22097,6 +22173,10 @@
             <source>First button</source>
             <translation>第一個按鈕</translation>
         </message>
+        <message>
+            <source>Automatic</source>
+            <translation>自動</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
@@ -23719,6 +23799,62 @@
             <source>Extensions</source>
             <translation>擴充功能</translation>
         </message>
+        <message>
+            <source>Subtitles</source>
+            <translation>字幕</translation>
+        </message>
+        <message>
+            <source>Asking the server for its videos…</source>
+            <translation>正在向伺服器要求影片…</translation>
+        </message>
+        <message>
+            <source>Getting the video's address…</source>
+            <translation>正在取得影片網址…</translation>
+        </message>
+        <message>
+            <source>Asking %1 for the video…</source>
+            <translation>正在向 %1 要求影片…</translation>
+        </message>
+        <message>
+            <source>the source</source>
+            <translation>來源</translation>
+        </message>
+        <message>
+            <source>%1 of %2 servers answered</source>
+            <translation>%2 個伺服器中有 %1 個已回應</translation>
+        </message>
+        <message>
+            <source>Connecting to the video's server…</source>
+            <translation>正在連線到影片伺服器…</translation>
+        </message>
+        <message>
+            <source>The connection to the video's server was lost. Connecting again…</source>
+            <translation>與影片伺服器的連線中斷，正在重新連線…</translation>
+        </message>
+        <message>
+            <source>No picture came. Decoding it another way…</source>
+            <translation>沒有畫面，正在換一種方式解碼…</translation>
+        </message>
+        <message>
+            <source>Loading, %1 a second</source>
+            <translation>正在載入，每秒 %1</translation>
+        </message>
+        <message>
+            <source>Nothing comes from the video's server right now</source>
+            <translation>影片伺服器目前沒有傳來任何內容</translation>
+        </message>
+        <message>
+            <source>The video's server does not answer.</source>
+            <translation>影片伺服器沒有回應。</translation>
+        </message>
+        <message>
+            <source>There is no internet connection. The video goes on once there is.</source>
+            <translation>沒有網路連線。恢復後影片會繼續播放。</translation>
+        </message>
+        <message>
+            <source>None of its servers played it:</source>
+            <translation>所有伺服器都無法播放：</translation>
+        </message>
     </context>
     <context>
         <name>WebNovel</name>
@@ -25265,6 +25401,164 @@
         <message>
             <source>Save</source>
             <translation>儲存</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvTracks</name>
+        <message>
+            <source>Adjust</source>
+            <translation>調整</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonCard</name>
+        <message>
+            <source>Tell this add-on what you watch and save</source>
+            <translation>告訴此附加元件你觀看和儲存的內容</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>位址</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>儲存</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>移除</translation>
+        </message>
+        <message>
+            <source>Streams</source>
+            <translation>影片來源</translation>
+        </message>
+        <message>
+            <source>1 catalogue</source>
+            <translation>1 個目錄</translation>
+        </message>
+        <message>
+            <source>%1 catalogues</source>
+            <translation>%1 個目錄</translation>
+        </message>
+        <message>
+            <source>Has to be set up first</source>
+            <translation>需要先設定</translation>
+        </message>
+        <message>
+            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
+            <translation>它的影片來源是點對點的，SCANCORE 不播放</translation>
+        </message>
+        <message>
+            <source>Nothing in it that SCANCORE can use</source>
+            <translation>其中沒有 SCANCORE 可用的內容</translation>
+        </message>
+        <message>
+            <source>Version %1</source>
+            <translation>版本 %1</translation>
+        </message>
+        <message>
+            <source>Set it up on its own page</source>
+            <translation>在它自己的頁面上設定</translation>
+        </message>
+        <message>
+            <source>Then paste the address it gives you here.</source>
+            <translation>然後把它給你的網址貼到這裡。</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceHealth</name>
+        <message>
+            <source>Show all %1</source>
+            <translation>顯示全部 %1</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>來源</translation>
+        </message>
+        <message>
+            <source>Your sources work</source>
+            <translation>你的來源正常</translation>
+        </message>
+        <message>
+            <source>1 source fails</source>
+            <translation>1 個來源失敗</translation>
+        </message>
+        <message>
+            <source>%1 sources fail</source>
+            <translation>%1 個來源失敗</translation>
+        </message>
+        <message>
+            <source>Testing %1 of %2</source>
+            <translation>正在測試 %1/%2</translation>
+        </message>
+        <message>
+            <source>Test all</source>
+            <translation>全部測試</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonsPage</name>
+        <message>
+            <source>%1 added</source>
+            <translation>已新增 %1</translation>
+        </message>
+        <message>
+            <source>Remove %1?</source>
+            <translation>要移除 %1 嗎？</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>移除</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>新增</translation>
+        </message>
+        <message>
+            <source>Set it up</source>
+            <translation>進行設定</translation>
+        </message>
+        <message>
+            <source>You have this one already.</source>
+            <translation>你已經有這個了。</translation>
+        </message>
+        <message>
+            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
+            <translation>請先在 %1 自己的頁面上設定，然後貼上它給你的網址。</translation>
+        </message>
+        <message>
+            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>%1 只有點對點影片來源，SCANCORE 不播放。</translation>
+        </message>
+        <message>
+            <source>%1 has nothing SCANCORE can use.</source>
+            <translation>%1 沒有 SCANCORE 可用的內容。</translation>
+        </message>
+        <message>
+            <source>Titles you saved from it stay in your library.</source>
+            <translation>從中儲存的作品會留在你的書庫裡。</translation>
+        </message>
+        <message>
+            <source>Add-ons</source>
+            <translation>附加元件</translation>
+        </message>
+        <message>
+            <source>Paste an add-on's address</source>
+            <translation>貼上附加元件的網址</translation>
+        </message>
+    </context>
+    <context>
+        <name>HealthBars</name>
+        <message>
+            <source>%1 of the last %2 worked</source>
+            <translation>最近 %2 次中 %1 次成功</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceTester</name>
+        <message>
+            <source>Tested: works</source>
+            <translation>已測試：可用</translation>
         </message>
     </context>
 </TS>

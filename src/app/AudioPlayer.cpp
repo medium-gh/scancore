@@ -11,6 +11,7 @@
 #include "core/Http.h"
 #include "core/StreamRelay.h"
 #include "MpvPlayer.h"
+#include "Refusals.h"
 #include "SoundFocus.h"
 
 #include <QCoreApplication>
@@ -1171,6 +1172,7 @@ void AudioPlayer::drain(const std::shared_ptr<AudioCore> &core) {
             break;
         case MPV_EVENT_LOG_MESSAGE: {
             const auto *log = static_cast<mpv_event_log_message *>(event->data);
+            refusals::hear(log->text);
             qWarning("mpv audio [%s] %s", log->prefix, QByteArray(log->text).trimmed().constData());
             break;
         }

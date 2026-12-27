@@ -12,9 +12,9 @@ import android.os.Looper;
 
 // Songs, episodes and the reading voice among the phone's other sounds
 // (src/app/SoundFocus.cpp): they wait for a call or an alarm, stop for
-// another app that plays, and pause when headphones are pulled out or a
-// Bluetooth speaker goes. Lowering them under a short notice is left to
-// Android, which does it by itself.
+// another app that plays, and pause when headphones are pulled out, a
+// Bluetooth speaker goes or a TV is switched off. Lowering them under a
+// short notice is left to Android, which does it by itself.
 public final class Sound {
     private static AudioFocusRequest held;
     private static BroadcastReceiver unplugged;
@@ -22,8 +22,13 @@ public final class Sound {
     private Sound() {}
 
     // 0: another app plays from now on, 1: for a moment, 2: ours again,
-    // 3: the headphones are gone.
+    // 3: the headphones are gone, or a TV is off or shows something else.
     static native void nativeTaken(int what);
+
+    // SCANCORE left on a TV, where nothing outside it could stop a song.
+    static synchronized void left() {
+        if (unplugged != null) nativeTaken(3);
+    }
 
     public static synchronized void want(Context context, boolean on) {
         final Context app = context.getApplicationContext();
@@ -41,7 +46,10 @@ public final class Sound {
                 unplugged = new BroadcastReceiver() {
                     @Override public void onReceive(Context c, Intent intent) { nativeTaken(3); }
                 };
-                app.registerReceiver(unplugged, new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
+                final IntentFilter when = new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
+                // A TV switched off: Android itself goes on for a while.
+                if (Screen.isTv(app)) when.addAction(Intent.ACTION_SCREEN_OFF);
+                app.registerReceiver(unplugged, when);
             }
             if (held != null) return;
             held = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)

@@ -61,6 +61,10 @@
             <data android:mimeType="video/mp4" />
         </intent>
         <package android:name="com.instantbits.cast.webvideo" />
+        <!-- The status on Discord (DiscordLink). -->
+        <package android:name="com.discord" />
+        <package android:name="com.discord.canary" />
+        <package android:name="com.discord.ptb" />
         <intent>
             <action android:name="android.intent.action.OPEN_DOCUMENT_TREE" />
         </intent>
@@ -83,6 +87,8 @@
         android:largeScreens="true"
         android:normalScreens="true"
         android:smallScreens="true" />
+    <!-- Plain http: home servers (Komga) and some of the sites extensions read have
+         no other address. SCANCORE itself asks over https. -->
     <application
         android:name="com.mediumdev.scancore.Launch"
         android:hardwareAccelerated="true"
@@ -90,7 +96,7 @@
         android:icon="@mipmap/ic_launcher"
         android:banner="@drawable/tv_banner"
         android:enableOnBackInvokedCallback="false"
-        android:usesCleartextTraffic="false"
+        android:usesCleartextTraffic="true"
         android:allowBackup="true"
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"

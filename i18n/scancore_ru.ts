@@ -1693,6 +1693,10 @@
             <source>Software</source>
             <translation>Программное</translation>
         </message>
+        <message>
+            <source>Automatic</source>
+            <translation>Автоматически</translation>
+        </message>
     </context>
     <context>
         <name>AuthForm</name>
@@ -4945,6 +4949,10 @@
         <message>
             <source>Text</source>
             <translation>Текст</translation>
+        </message>
+        <message>
+            <source>Checking…</source>
+            <translation>Проверка…</translation>
         </message>
     </context>
     <context>
@@ -8804,6 +8812,10 @@
         <message>
             <source>Sharpen (Anime4K)</source>
             <translation>Резкость (Anime4K)</translation>
+        </message>
+        <message>
+            <source>Match the TV to the video</source>
+            <translation>Подстроить телевизор под видео</translation>
         </message>
     </context>
     <context>
@@ -12810,6 +12822,50 @@
             <source>%1 is locked with a password.</source>
             <translation>Файл %1 защищён паролем.</translation>
         </message>
+        <message>
+            <source>The video is gone from its server (%1).</source>
+            <translation>Видео больше нет на сервере (%1).</translation>
+        </message>
+        <message>
+            <source>The video's server does not answer.</source>
+            <translation>Сервер видео не отвечает.</translation>
+        </message>
+        <message>
+            <source>The video's server had too many requests (%1).</source>
+            <translation>К серверу видео слишком много запросов (%1).</translation>
+        </message>
+        <message>
+            <source>The video's server has a problem (%1).</source>
+            <translation>На сервере видео ошибка (%1).</translation>
+        </message>
+        <message>
+            <source>The video's server refused it (%1).</source>
+            <translation>Сервер видео отказал (%1).</translation>
+        </message>
+        <message>
+            <source>The video's server stopped sending.</source>
+            <translation>Сервер видео перестал отправлять данные.</translation>
+        </message>
+        <message>
+            <source>This add-on has nothing SCANCORE can use.</source>
+            <translation>В этом дополнении нет ничего для SCANCORE.</translation>
+        </message>
+        <message>
+            <source>This device cannot decode this video (%1).</source>
+            <translation>Это устройство не может декодировать видео (%1).</translation>
+        </message>
+        <message>
+            <source>This device could not play the sound.</source>
+            <translation>Устройство не смогло воспроизвести звук.</translation>
+        </message>
+        <message>
+            <source>This device could not show the picture.</source>
+            <translation>Устройство не смогло показать изображение.</translation>
+        </message>
+        <message>
+            <source>What the video's server sent is not a video.</source>
+            <translation>Сервер прислал не видео.</translation>
+        </message>
     </context>
     <context>
         <name>ReadAloudBar</name>
@@ -14925,6 +14981,14 @@
         <message>
             <source>Trending</source>
             <translation>В тренде</translation>
+        </message>
+        <message>
+            <source>Worked %1</source>
+            <translation>Работал: %1</translation>
+        </message>
+        <message>
+            <source>Has not worked yet</source>
+            <translation>Ещё ни разу не работал</translation>
         </message>
     </context>
     <context>
@@ -17719,6 +17783,10 @@
             <source>Default source</source>
             <translation>Источник по умолчанию</translation>
         </message>
+        <message>
+            <source>Catalogues</source>
+            <translation>Каталоги</translation>
+        </message>
     </context>
     <context>
         <name>SplitPicker</name>
@@ -19840,6 +19908,14 @@
         <message>
             <source>More like this</source>
             <translation>Похожее</translation>
+        </message>
+        <message>
+            <source>Open on the website</source>
+            <translation>Открыть на сайте</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Ещё</translation>
         </message>
     </context>
     <context>
@@ -22099,6 +22175,10 @@
             <source>First button</source>
             <translation>Первая кнопка</translation>
         </message>
+        <message>
+            <source>Automatic</source>
+            <translation>Автоматически</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
@@ -23721,6 +23801,62 @@
             <source>Extensions</source>
             <translation>Расширения</translation>
         </message>
+        <message>
+            <source>Subtitles</source>
+            <translation>Субтитры</translation>
+        </message>
+        <message>
+            <source>Asking the server for its videos…</source>
+            <translation>Запрашиваем видео у сервера…</translation>
+        </message>
+        <message>
+            <source>Getting the video's address…</source>
+            <translation>Получаем адрес видео…</translation>
+        </message>
+        <message>
+            <source>Asking %1 for the video…</source>
+            <translation>Запрашиваем видео у %1…</translation>
+        </message>
+        <message>
+            <source>the source</source>
+            <translation>источник</translation>
+        </message>
+        <message>
+            <source>%1 of %2 servers answered</source>
+            <translation>Ответили серверы: %1 из %2</translation>
+        </message>
+        <message>
+            <source>Connecting to the video's server…</source>
+            <translation>Подключаемся к серверу видео…</translation>
+        </message>
+        <message>
+            <source>The connection to the video's server was lost. Connecting again…</source>
+            <translation>Связь с сервером видео потеряна. Подключаемся снова…</translation>
+        </message>
+        <message>
+            <source>No picture came. Decoding it another way…</source>
+            <translation>Изображения нет. Декодируем другим способом…</translation>
+        </message>
+        <message>
+            <source>Loading, %1 a second</source>
+            <translation>Загрузка, %1 в секунду</translation>
+        </message>
+        <message>
+            <source>Nothing comes from the video's server right now</source>
+            <translation>С сервера видео сейчас ничего не приходит</translation>
+        </message>
+        <message>
+            <source>The video's server does not answer.</source>
+            <translation>Сервер видео не отвечает.</translation>
+        </message>
+        <message>
+            <source>There is no internet connection. The video goes on once there is.</source>
+            <translation>Нет подключения к интернету. Видео продолжится, как только оно появится.</translation>
+        </message>
+        <message>
+            <source>None of its servers played it:</source>
+            <translation>Ни один из серверов не подошёл:</translation>
+        </message>
     </context>
     <context>
         <name>WebNovel</name>
@@ -25267,6 +25403,164 @@
         <message>
             <source>Save</source>
             <translation>Сохранить</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvTracks</name>
+        <message>
+            <source>Adjust</source>
+            <translation>Настройка</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonCard</name>
+        <message>
+            <source>Tell this add-on what you watch and save</source>
+            <translation>Сообщать этому дополнению, что вы смотрите и сохраняете</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>Адрес</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>Сохранить</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Удалить</translation>
+        </message>
+        <message>
+            <source>Streams</source>
+            <translation>Потоки</translation>
+        </message>
+        <message>
+            <source>1 catalogue</source>
+            <translation>1 каталог</translation>
+        </message>
+        <message>
+            <source>%1 catalogues</source>
+            <translation>Каталогов: %1</translation>
+        </message>
+        <message>
+            <source>Has to be set up first</source>
+            <translation>Сначала нужно настроить</translation>
+        </message>
+        <message>
+            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
+            <translation>Его потоки одноранговые, SCANCORE их не воспроизводит</translation>
+        </message>
+        <message>
+            <source>Nothing in it that SCANCORE can use</source>
+            <translation>В нём нет ничего для SCANCORE</translation>
+        </message>
+        <message>
+            <source>Version %1</source>
+            <translation>Версия %1</translation>
+        </message>
+        <message>
+            <source>Set it up on its own page</source>
+            <translation>Настроить на его странице</translation>
+        </message>
+        <message>
+            <source>Then paste the address it gives you here.</source>
+            <translation>Затем вставьте сюда адрес, который она даст.</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceHealth</name>
+        <message>
+            <source>Show all %1</source>
+            <translation>Показать все (%1)</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>Источники</translation>
+        </message>
+        <message>
+            <source>Your sources work</source>
+            <translation>Ваши источники работают</translation>
+        </message>
+        <message>
+            <source>1 source fails</source>
+            <translation>1 источник не работает</translation>
+        </message>
+        <message>
+            <source>%1 sources fail</source>
+            <translation>Не работают источники: %1</translation>
+        </message>
+        <message>
+            <source>Testing %1 of %2</source>
+            <translation>Проверка %1 из %2</translation>
+        </message>
+        <message>
+            <source>Test all</source>
+            <translation>Проверить все</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonsPage</name>
+        <message>
+            <source>%1 added</source>
+            <translation>%1: добавлено</translation>
+        </message>
+        <message>
+            <source>Remove %1?</source>
+            <translation>Удалить %1?</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Удалить</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>Добавить</translation>
+        </message>
+        <message>
+            <source>Set it up</source>
+            <translation>Настроить</translation>
+        </message>
+        <message>
+            <source>You have this one already.</source>
+            <translation>Он у вас уже есть.</translation>
+        </message>
+        <message>
+            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
+            <translation>Сначала настройте %1 на его странице, затем вставьте полученный адрес.</translation>
+        </message>
+        <message>
+            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>У %1 только одноранговые потоки, SCANCORE их не воспроизводит.</translation>
+        </message>
+        <message>
+            <source>%1 has nothing SCANCORE can use.</source>
+            <translation>В %1 нет ничего для SCANCORE.</translation>
+        </message>
+        <message>
+            <source>Titles you saved from it stay in your library.</source>
+            <translation>Сохранённое из него останется в вашей библиотеке.</translation>
+        </message>
+        <message>
+            <source>Add-ons</source>
+            <translation>Дополнения</translation>
+        </message>
+        <message>
+            <source>Paste an add-on's address</source>
+            <translation>Вставьте адрес дополнения</translation>
+        </message>
+    </context>
+    <context>
+        <name>HealthBars</name>
+        <message>
+            <source>%1 of the last %2 worked</source>
+            <translation>Успешно: %1 из последних %2</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceTester</name>
+        <message>
+            <source>Tested: works</source>
+            <translation>Проверено: работает</translation>
         </message>
     </context>
 </TS>

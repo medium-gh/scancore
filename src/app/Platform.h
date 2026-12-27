@@ -122,6 +122,12 @@ void setPip(const Pip &pip);
 // It became one or came back, and its buttons (seconds; 0: play or pause);
 // on the GUI thread.
 void setPipHeard(std::function<void(bool)> shown, std::function<void(int)> pressed);
+// Android: the line to the Discord app on this phone (DiscordLink.java).
+// `said` hears its messages, and an empty one when the line is gone.
+bool discordInstalled();
+void openDiscord(qint64 application, std::function<void(const QByteArray &message)> said);
+void sendDiscord(const QByteArray &message);
+void closeDiscord();
 
 // The system's share sheet for a text (Android); false elsewhere.
 bool shareText(const QString &text, const QString &subject);
@@ -187,6 +193,8 @@ void setFastestRefresh(bool on);
 // Android TV: the screen at a video's frames per second, 0 to put it back.
 // Whether it changes for it (its picture is gone for a moment then).
 bool matchVideo(double framesPerSecond);
+// The screen has other rates to change to.
+bool screenHasRates();
 // Android: touches as the system's own lists take them. A finger that has
 // moved more than the touch slop (ViewConfiguration's, 8 dp; Qt's own is
 // 10 of its pixels, a third more on most phones) is scrolling, not

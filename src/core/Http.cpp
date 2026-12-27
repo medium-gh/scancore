@@ -15,6 +15,9 @@
 #include <QPointer>
 #include <QRegularExpression>
 #include <QSslConfiguration>
+#include <QTcpSocket>
+#include <QHostInfo>
+#include <QNetworkProxy>
 #include <QThread>
 #include <QThreadStorage>
 #include <QTimer>
@@ -82,9 +85,11 @@ private:
 };
 
 Limiter &limiter(Lane lane) {
-    static Limiter pages(4, 12);
-    static Limiter images(6, 32);
-    return lane == Lane::Images ? images : pages;
+    // Never destroyed: a request may still be giving its place back while the
+    // process ends.
+    static auto *pages = new Limiter(4, 12);
+    static auto *images = new Limiter(6, 32);
+    return lane == Lane::Images ? *images : *pages;
 }
 
 // A connection manager, and the requests on it.
@@ -726,6 +731,46 @@ Response settled(const Request &request, const QString &host, Response response,
     return response;
 }
 
+// GitHub's files (extension repositories, SCANCORE's own downloads) are on
+// four addresses. Where a network cannot reach the first of them, Qt stays
+// with it for 30 seconds, longer than these requests last, and Android gives
+// the same first one every time: extensions could not be installed there.
+bool onGitHub(const QUrl &url) {
+    const auto host = url.host().toLower();
+    return url.scheme() == QLatin1String("https") && url.port(443) == 443 &&
+           (host.endsWith(QLatin1String(".githubusercontent.com")) || host.endsWith(QLatin1String(".github.io")));
+}
+
+struct Detours {
+    struct Known {
+        QHostAddress address;
+        QDeadlineTimer until;
+    };
+    std::mutex mutex;
+    QHash<QString, Known> known;
+};
+Detours &detours() {
+    static auto *all = new Detours;
+    return *all;
+}
+
+// Null for the usual way. Asked on the worker threads only: it may take a
+// moment, once every few minutes for a host.
+QHostAddress detourFor(const QString &host) {
+    auto &all = detours();
+    std::lock_guard lock(all.mutex);
+    if (const auto it = all.known.constFind(host); it != all.known.cend() && !it->until.hasExpired())
+        return it->address;
+    const auto address = Http::answering(QHostInfo::fromName(host).addresses(), 443);
+    all.known.insert(host, {address, QDeadlineTimer(std::chrono::minutes(5))});
+    return address;
+}
+void forgetDetour(const QString &host) {
+    auto &all = detours();
+    std::lock_guard lock(all.mutex);
+    all.known.remove(host);
+}
+
 Response sendOnce(const Request &request) {
     if (request.url.scheme() != QLatin1String("https") && request.url.scheme() != QLatin1String("http"))
         throw Error(QStringLiteral("Unsupported address: %1").arg(request.url.toString()));
@@ -771,6 +816,18 @@ Response sendOnce(const Request &request) {
     }
 
     if (const auto *app = QCoreApplication::instance(); app && QThread::currentThread() != app->thread()) {
+        const auto detour = onGitHub(request.url) ? detourFor(slot.host) : QHostAddress();
+        if (!detour.isNull()) {
+            // To that address, still as the site itself: its name in the
+            // request, and its certificate the one that counts.
+            auto direct = request.url;
+            direct.setHost(detour.toString());
+            req.setUrl(direct);
+            req.setPeerVerifyName(slot.host);
+            req.setRawHeader("Host", slot.host.toLatin1());
+            req.setAttribute(QNetworkRequest::Http2AllowedAttribute, false);
+            req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
+        }
         auto *connections = Connections::get();
         if (!connections)
             throw Error(QStringLiteral("Cancelled"), 499);
@@ -787,6 +844,11 @@ Response sendOnce(const Request &request) {
         }
         if (exchange->tooLarge)
             throw Error(QStringLiteral("The response from %1 was too large.").arg(slot.host), 502);
+        if (!detour.isNull()) {
+            exchange->response.finalUrl = request.url;
+            if (exchange->response.status == 0)
+                forgetDetour(slot.host);
+        }
         return settled(request, slot.host, std::move(exchange->response), exchange->error, exchange->errorText, exchange->timedOut);
     }
 
@@ -988,6 +1050,23 @@ Response sendGuarded(const Request &request, bool strict) {
 
 } // namespace
 
+QHostAddress Http::answering(const QList<QHostAddress> &addresses, quint16 port, int patienceMs) {
+    if (addresses.size() < 2)
+        return {};
+    for (qsizetype i = 0; i < std::min<qsizetype>(addresses.size(), 6); ++i) {
+        QTcpSocket socket;
+        socket.setProxy(QNetworkProxy::NoProxy);
+        socket.connectToHost(addresses.at(i), port);
+        if (socket.waitForConnected(patienceMs)) {
+            socket.abort();
+            return i == 0 ? QHostAddress() : addresses.at(i);
+        }
+        if (CancelScope::cancelled())
+            break;
+    }
+    return {};
+}
+
 bool Http::isCredentialHeader(const QByteArray &name) {
     const auto lower = name.trimmed().toLower();
     if (lower == "authorization" || lower == "proxy-authorization" || lower == "cookie")
@@ -1003,7 +1082,8 @@ Response Http::send(const Request &request) {
         return sendGuarded(request, true);
     const bool credentials = std::any_of(request.headers.begin(), request.headers.end(),
                                          [](const auto &header) { return Http::isCredentialHeader(header.first); });
-    if (!credentials)
+    // (GitHub's too: its downloads go on to another host of its own.)
+    if (!credentials && !onGitHub(request.url) && request.url.host() != QLatin1String("github.com"))
         return sendRetrying(request);
     // Followed here rather than by Qt, so each hop is checked for credentials
     // whatever Qt itself would forward.

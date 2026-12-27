@@ -28,7 +28,9 @@
 #include "core/Profiles.h"
 #include "core/Http.h"
 #include "core/ImageCache.h"
+#include "core/Parallel.h"
 #include "core/Task.h"
+#include "extensions/Health.h"
 #include "extensions/Manager.h"
 #include "sources/Manifest.h"
 #include "sources/anime/Registry.h"
@@ -1067,7 +1069,11 @@ int main(int argc, char *argv[]) {
     QObject::connect(&app, &Application::aboutToQuit, [] {
         CancelScope::cancelAll();
         Extensions::instance()->stopHost();
+        const QDeadlineTimer until(3000);
         workLeft = !Task::finishAll(3000);
+        // (Covers and pages being loaded, searches over many sources.)
+        workLeft |= !finishPools(int(std::max<qint64>(until.remainingTime(), 200)));
+        ext::health::flush();
         workLeft |= !Database::finish(200);
         closeConnections();
         CookieJar::shared().save();
@@ -1080,7 +1086,7 @@ int main(int argc, char *argv[]) {
     sc::crashlog::setExitCode(code);
     // Work still running (a site that never answers) would meet the
     // database and Qt torn down under it: end here, everything is saved.
-    if (workLeft && !(Task::waitAll(0) && Database::finish(0))) {
+    if ((workLeft && !(Task::waitAll(0) && Database::finish(0))) || !finishPools(0)) {
         qWarning("Quitting with work still running");
         std::fflush(nullptr);
         std::_Exit(code);
