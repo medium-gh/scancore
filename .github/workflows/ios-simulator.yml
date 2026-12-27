@@ -24,8 +24,6 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - name: Tools
-        run: brew install librsvg
       - name: Qt (host)
         uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
@@ -40,7 +38,8 @@ jobs:
           cache: true
       - name: Build
         run: |
-          tools/ios/icons.sh
+          # (No icon on the home screen here: Homebrew has none of the tool for it
+          # ready for an Intel Mac, and builds it for over an hour.)
           HOST_QT=$(dirname "$QT_ROOT_DIR")/macos
           "$QT_ROOT_DIR/bin/qt-cmake" -S . -B build -G Xcode -DQT_HOST_PATH="$HOST_QT" -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_OSX_SYSROOT=iphonesimulator -DCMAKE_OSX_ARCHITECTURES=x86_64
