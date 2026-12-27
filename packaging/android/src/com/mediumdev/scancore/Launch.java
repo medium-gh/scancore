@@ -29,8 +29,11 @@ public class Launch extends QtApplication {
     // opened where it was (App::keptPlace). Not set when it was swiped away.
     public static boolean restored;
 
-    // Android 9 has no hook before the activity is made: left as it is.
-    static final boolean TAKES = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q;
+    // Android 9 has no hook before the activity is made: left as it is. So is
+    // Android 12: it shows the keyboard only with the window's next picture, and
+    // as that never came, the keyboard was open but unseen (#74).
+    static final boolean TAKES = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+        && Build.VERSION.SDK_INT != Build.VERSION_CODES.S && Build.VERSION.SDK_INT != Build.VERSION_CODES.S_V2;
 
     @Override
     public void onCreate() {

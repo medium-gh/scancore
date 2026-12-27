@@ -26,7 +26,16 @@ def run(app, profile, mode, path, expect_failure=False, entries=0):
     env["SCANCORE_LOG_FILE"] = str(log)
     process = subprocess.run([app], env=env, timeout=120)
     if process.returncode:
-        raise RuntimeError(log.read_text(encoding="utf-8", errors="replace")[-2000:])
+        text = log.read_text(encoding="utf-8", errors="replace")[-2000:]
+        for report in crash_reports(profile):
+            text += "\n" + report.read_text(encoding="utf-8", errors="replace")
+        raise RuntimeError(f"{mode} ended with {process.returncode}\n{text}")
+
+
+def crash_reports(profile):
+    """What the app wrote about its own crash: it can come after the work, while quitting."""
+    data = Path(os.environ["APPDATA"], "qttest") if os.name == "nt" else Path.home() / ".qttest"
+    return data.glob(f"**/*{uuid.UUID(profile).hex}/crashes/crash-*.txt")
 
 
 def contents(path):

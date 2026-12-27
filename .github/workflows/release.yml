@@ -356,13 +356,18 @@ jobs:
           if ($arm) {
             $crt = Get-ChildItem "$env:VCToolsRedistDir\arm64" -Directory -Filter 'Microsoft.VC*.CRT' | Select-Object -First 1
             if (-not $crt) { throw "No C++ runtime in $env:VCToolsRedistDir\arm64" }
-            Copy-Item "$($crt.FullName)\*.dll" dist\windows\
+            # (This one is for x64 programs, in the ARM folder as well.)
+            Copy-Item "$($crt.FullName)\*.dll" dist\windows\ -Exclude vcruntime140_1.dll
             # Nothing but the Java for extensions may be for another processor.
             $wrong = Get-ChildItem dist\windows -Recurse -Include *.exe, *.dll | Where-Object { $_.FullName -notmatch '\\extensions-runtime\\' } | Where-Object {
               $bytes = [IO.File]::ReadAllBytes($_.FullName)
               [BitConverter]::ToUInt16($bytes, [BitConverter]::ToInt32($bytes, 60) + 4) -ne 0xAA64
             }
             if ($wrong) { $wrong | ForEach-Object { Write-Host $_.FullName }; throw "Files for another processor are in the package" }
+            $asks = Get-ChildItem dist\windows -Recurse -Include *.exe, *.dll | Where-Object { $_.FullName -notmatch '\\extensions-runtime\\' } | Where-Object {
+              (dumpbin /nologo /dependents $_.FullName) -match 'vcruntime140_1\.dll'
+            }
+            if ($asks) { $asks | ForEach-Object { Write-Host $_.FullName }; throw "Files in the package need vcruntime140_1.dll" }
           }
           # The anime player's WebView2 backend, which windeployqt may leave out.
           if (-not (Test-Path dist\windows\plugins\webview\qtwebview_webview2.dll)) {
