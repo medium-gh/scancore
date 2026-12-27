@@ -1,8 +1,8 @@
-// The desktop host for iPhone and iPad, where it runs in a helper process with
-// a Java of its own (tools/ios/extensions): no java.desktop, no libraries
+// The desktop host for iPhone and iPad, where it runs inside the app with a
+// Java made for that (tools/ios/extensions): no java.desktop, no libraries
 // compiled for another system. The classes here stand before host/compat's of
-// the same name on the class path; hostJars collects everything the helper
-// takes along.
+// the same name on the class path; hostJars collects everything the app takes
+// along.
 plugins {
     `java-library`
 }
@@ -17,12 +17,11 @@ java {
 }
 
 // The modules that Java has (tools/ios/extensions/java/source.sh).
-val phoneModules = "java.base,java.logging,java.xml,jdk.unsupported,jdk.zipfs"
+val phoneModules = "java.base,java.logging,java.sql,java.transaction.xa,java.xml,jdk.charsets,jdk.localedata,jdk.unsupported,jdk.zipfs"
 
 configurations.runtimeClasspath {
-    // The browser and SQLite, and what pictures and Zstd have instead.
+    // The browser, and what pictures and Zstd have instead.
     exclude(group = "org.jetbrains.intellij.deps.jcef")
-    exclude(group = "org.xerial")
     exclude(group = "com.twelvemonkeys.imageio")
     exclude(group = "com.twelvemonkeys.common")
     exclude(group = "com.github.usefulness")
@@ -55,8 +54,9 @@ fun trimmed(library: String, what: CopySpec.() -> Unit) = tasks.register<Jar>("t
 
 val trimmedJars =
     listOf(
-        // The engine itself is a framework of the helper (tools/ios/extensions/quickjs.sh).
+        // The engine and the database are frameworks (tools/ios/extensions/quickjs.sh, sqlite.sh).
         trimmed("quickjs-jvm") { exclude("jni/**") },
+        trimmed("sqlite-jdbc") { exclude("org/sqlite/native/**") },
         // Android's own pictures, layouts and texts.
         trimmed("android") { include("**/*.class") },
         // How to sort, break and rewrite text in every language.
@@ -67,7 +67,7 @@ val hostJars by tasks.registering(Sync::class) {
     into("jars") {
         // Named so that it stands before the others, which are sorted.
         from(tasks.jar) { rename { "0-ios.jar" } }
-        from(configurations.runtimeClasspath) { exclude("quickjs-jvm*.jar", "android.jar", "icu4j-*.jar") }
+        from(configurations.runtimeClasspath) { exclude("quickjs-jvm*.jar", "sqlite-jdbc-*.jar", "android.jar", "icu4j-*.jar") }
         from(trimmedJars)
     }
     // CloudStream's and Echo's runtimes, beside the host's jars as on computers.

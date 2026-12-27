@@ -98,11 +98,14 @@ void Extensions::startHost() {
     ext::setHost(ext::Kind::Echo, host);
     ext::ExtensionSource::installImageWriter();
 #elif defined(Q_OS_IOS)
-    // Its package with extensions has Java in a helper process. In the other
-    // one, and before iOS 26, those that need Java say that they cannot run.
-    std::shared_ptr<ext::Host> host = std::make_shared<ext::ProcessHost>(ext::ProcessHost::Launch{});
-    if (const auto link = ext::AppleHost::find())
-        host = std::make_shared<ext::AppleHost>(*link, ext::AppleHost::Launch{QString::fromUtf8(Http::userAgent()), QCoreApplication::applicationVersion()});
+    // Its Java is in the package (tools/ios/extensions). A copy built without
+    // it says of the extensions that need it that they cannot run.
+    std::shared_ptr<ext::Host> host = ext::AppleHost::create({QCoreApplication::applicationDirPath(),
+        QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/extensions/host"),
+        QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/extensions/java.log"),
+        QString::fromUtf8(Http::userAgent()), QCoreApplication::applicationVersion()});
+    if (!host)
+        host = std::make_shared<ext::ProcessHost>(ext::ProcessHost::Launch{});
     ext::setHost(ext::Kind::Mihon, host);
     ext::setHost(ext::Kind::Aniyomi, host);
     ext::setHost(ext::Kind::CloudStream, host);

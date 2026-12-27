@@ -60,7 +60,7 @@ void Runtime::setDownloadBase(const QString &base) {
 }
 
 QString Runtime::platform() {
-    // Android carries its host in the APK, an iPhone in its helper (AppleHost).
+    // Android carries its host in the APK, an iPhone in the app (AppleHost).
 #if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
     return {};
 #else

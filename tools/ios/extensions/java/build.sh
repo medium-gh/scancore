@@ -10,11 +10,7 @@ TARGET=$1
 mkdir -p "$2" && OUT=$(cd "$2" && pwd)
 WORK=${WORK:-$PWD/java-work}
 mkdir -p "$WORK" && cd "$WORK"
-case $TARGET in
-  simulator) SDK=iphonesimulator TRIPLE=arm64-apple-ios26.0-simulator ;;
-  device) SDK=iphoneos TRIPLE=arm64-apple-ios26.0 ;;
-esac
-SDK_PATH=$(xcrun --sdk "$SDK" --show-sdk-path)
+. "$HERE/../target.sh"
 JOBS=$(sysctl -n hw.ncpu)
 
 [ -d mobile/make ] || get_java mobile

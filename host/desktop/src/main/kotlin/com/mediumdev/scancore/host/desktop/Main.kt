@@ -34,7 +34,7 @@ import kotlin.system.exitProcess
 const val HOST_VERSION = "19"
 
 fun main(args: Array<String>) {
-    val options = args.toList().zipWithNext().filter { it.first.startsWith("--") }.associate { it.first.removePrefix("--") to it.second }
+    val options = optionsOf(args)
     val root = File(options["root"] ?: run { System.err.println("--root is required"); exitProcess(2) })
     root.mkdirs()
 
@@ -42,13 +42,25 @@ fun main(args: Array<String>) {
     val protocol = OutputStreamWriter(System.out, Charsets.UTF_8)
     System.setOut(PrintStream(System.err, true, "UTF-8"))
 
+    val (server, memos) = serverFor(root, options)
+    server.serve(System.`in`.bufferedReader(Charsets.UTF_8), protocol)
+    memos.save()
+    exitProcess(0)
+}
+
+// "--name value" pairs.
+internal fun optionsOf(args: Array<String>) =
+    args.toList().zipWithNext().filter { it.first.startsWith("--") }.associate { it.first.removePrefix("--") to it.second }
+
+internal fun serverFor(
+    root: File,
+    options: Map<String, String>,
+): Pair<RpcServer, MemoStore> {
     val (host, memos) = setUp(root, options["user-agent"], options["app-version"])
     val server = RpcServer(host::handle)
     HostNetwork.browserCheckSolver = AppBrowserCheck(server)
     HostNetwork.readerBrowserCheck = com.mediumdev.scancore.host.ReaderBrowserCheck(server)
-    server.serve(System.`in`.bufferedReader(Charsets.UTF_8), protocol)
-    memos.save()
-    exitProcess(0)
+    return server to memos
 }
 
 // Everything an extension expects of the app: Android stand-ins, Injekt's

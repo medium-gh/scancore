@@ -1,12 +1,12 @@
 package com.mediumdev.scancore.host.ios;
 
-// What the helper on iPhone and iPad does for Java with the system's own
-// libraries (tools/ios/extensions/Helper/Pictures.c). Pixels are Android's:
+// What the app on iPhone and iPad does for Java with the system's own
+// libraries (tools/ios/extensions/Runner/Pictures.c). Pixels are Android's:
 // ARGB, not premultiplied, row by row.
 public final class Native {
     private Native() {}
 
-    // For the check on a Mac; the helper gives this class its functions itself.
+    // For the check on a Mac; the app gives this class its functions itself.
     public static void load(String library) { System.load(library); }
 
     public static final int BOLD = 1, ITALIC = 2;

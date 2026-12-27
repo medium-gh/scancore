@@ -149,10 +149,7 @@ QString Updater::assetSuffix() const {
 #elif defined(Q_OS_MACOS)
     return QStringLiteral("-macos-universal.dmg");
 #elif defined(Q_OS_IOS)
-    // Unsigned: signed and installed by the user's own sideloading tool. The
-    // one with the extension helper (tools/ios/extensions) is a file of its own.
-    if (QFileInfo::exists(QCoreApplication::applicationDirPath() + QStringLiteral("/Frameworks/ExtensionLink.framework")))
-        return QStringLiteral("-ios-extensions-unsigned.ipa");
+    // Unsigned: signed and installed by the user's own sideloading tool.
     return QStringLiteral("-ios-unsigned.ipa");
 #else
     return QStringLiteral("-linux-x86_64.AppImage");

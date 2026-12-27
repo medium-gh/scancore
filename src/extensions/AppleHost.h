@@ -2,71 +2,56 @@
 
 #include "LineHost.h"
 
-#include <QHash>
+#include <QStringList>
 
-#include <atomic>
 #include <memory>
-#include <mutex>
 #include <optional>
-
-class QTimer;
 
 namespace sc::ext {
 
-// The extension host on iPhone and iPad (iOS 26 and newer), in the package
-// that has one: Java runs in a helper process the system starts from an app
-// extension (tools/ios/extensions), never in the app itself. The two share no
-// files, so an extension's file goes there as bytes and a picture comes back
-// as bytes. The helper starts with the first call; iOS may end it whenever it
-// wants its memory, and the call it had then is made once more.
+// The extension host inside the app on iPhone and iPad: a Java of its own
+// (tools/ios/extensions) in the app's package runs the host for computers,
+// and lines go to it and come back through a framework's functions. It
+// starts with the first call and then stays: Java cannot end or start again
+// within a program.
 class AppleHost : public LineHost {
 public:
-    // The functions of the framework that finds the helper and passes the
-    // lines (Link/Link.swift): `line` for each one from there, `gone` once
-    // with the reason, both on a thread of its own and not after close().
-    struct Link {
-        using Said = void (*)(const char *text, void *context);
-        void *(*open)(Said line, Said gone, void *context) = nullptr;
-        void (*send)(void *link, const char *line) = nullptr;
-        void (*close)(void *link) = nullptr;
+    // The framework's functions, see tools/ios/extensions/Runner/Run.h.
+    struct Java {
+        using Said = void (*)(const char *line, void *context);
+        const char *(*start)(const char *library, const char *mainClass, const char *const *options, int optionCount,
+                             const char *const *arguments, int argumentCount, Said said, void *context) = nullptr;
+        void (*send)(const char *line) = nullptr;
+        void (*memory)(quint64 *used, quint64 *left) = nullptr;
     };
     struct Launch {
+        QString app;       // the app's folder, with Frameworks and ExtensionHost
+        QString root;      // the host's data folder (cookies, memos, settings)
+        QString log;       // what Java and extensions print
         QString userAgent; // so browser-check cookies stay valid
         QString appVersion;
     };
 
-    // This app's, or nothing: an older system, or the package without it.
-    static std::optional<Link> find();
-
-    AppleHost(Link link, Launch launch);
+    // Null where the package has no Java.
+    static std::shared_ptr<AppleHost> create(Launch launch);
+    static std::shared_ptr<AppleHost> create(Java java, Launch launch);
     ~AppleHost() override;
 
     bool available() const override { return true; }
     QJsonValue call(const QString &method, const QJsonObject &params) override;
 
-    // Ends the helper now; the next call starts another.
-    void stop();
-    void setIdleTimeout(int ms);
+    // Java's own options, for `left` bytes that the app may still take.
+    static QStringList options(const Launch &launch, quint64 left);
 
 protected:
     void sendLine(const QByteArray &line) override;
 
 private:
-    struct Run;
-    std::shared_ptr<Run> running() const;
-    std::shared_ptr<Run> started();
-    QJsonValue callOn(const std::shared_ptr<Run> &run, const QString &method, QJsonObject params);
-    QString handed(const std::shared_ptr<Run> &run, const QString &path, const QString &pkg);
-    void lost(Run *run, const QString &why);
-    void end(const std::shared_ptr<Run> &run);
+    AppleHost(Java java, Launch launch);
+    static void said(const char *line, void *);
 
-    const Link m_link;
-    const Launch m_launch;
-    std::timed_mutex m_starting;
-    mutable std::mutex m_mutex;
-    std::shared_ptr<Run> m_run;
-    std::atomic<int> m_ending{0}; // helpers told to finish that have not yet
-    QTimer *m_idle;
+    struct State;
+    std::unique_ptr<State> m_state;
 };
 
 } // namespace sc::ext

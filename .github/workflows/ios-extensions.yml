@@ -1,9 +1,8 @@
 name: iOS extensions
 
-# What lets SCANCORE run its extensions on iPhone and iPad (iOS 26 and
-# later): a helper with a Java of its own, tried in the simulator
-# (tools/ios/extensions/README.md). The artifact ios-extension-helper is
-# what ios.yml puts into the second IPA.
+# What lets SCANCORE run its extensions on iPhone and iPad: a Java inside the
+# app, tried in the simulator (tools/ios/extensions/README.md). The artifact
+# ios-extension-parts is what ios.yml puts into the IPA.
 
 on:
   workflow_call:
@@ -36,10 +35,10 @@ defaults:
     shell: bash
 
 jobs:
-  # The helper process, the framework the app speaks to it through and the
-  # JavaScript engine, for the simulator and for real devices.
+  # What the app needs beside Java, for the simulator and for real devices:
+  # the framework that runs it, the JavaScript engine and the database.
   app:
-    name: Helper
+    name: Libraries
     runs-on: macos-26
     timeout-minutes: 40
     continue-on-error: ${{ inputs.optional == true }}
@@ -50,28 +49,20 @@ jobs:
       - name: Change to try
         if: env.PATCH != ''
         run: echo "$PATCH" | base64 -d | gunzip | git apply --verbose
-      - name: Tools
-        run: brew install xcodegen
       - name: Build
         run: |
           export JAVA_HOME=$JAVA_HOME_21_arm64
           for TARGET in simulator device; do
-            SDK=iphonesimulator; [ $TARGET = device ] && SDK=iphoneos
-            bash $DIR/app.sh $SDK out/$TARGET
+            bash $DIR/runner.sh $TARGET out/$TARGET
             bash $DIR/quickjs.sh $TARGET out/$TARGET/QuickJS
+            bash $DIR/sqlite.sh $TARGET out/$TARGET/SQLite
           done
-      - run: tar -czf ios-helper-app.tar.gz -C out simulator/Carrier.app simulator/QuickJS device/Carrier.app device/QuickJS
+      - run: tar -czf ios-ext-libraries.tar.gz -C out .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ios-helper-app
-          path: ios-helper-app.tar.gz
+          name: ios-ext-libraries
+          path: ios-ext-libraries.tar.gz
           retention-days: 3
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
-        with:
-          name: ios-helper-build-logs
-          path: out/*/xcodebuild.log
-          retention-days: 7
 
   # The extension host as the phone gets it and the test extensions, checked
   # in a Java as small as the phone's.
@@ -101,17 +92,18 @@ jobs:
         run: |
           mkdir -p out && cp -R host/ios/build/host out/host
           bash $DIR/check/extensions.sh host/testext/build out/extensions
-          "$JAVA_HOME_27_X64/bin/jlink" --add-modules java.base,java.logging,java.xml,jdk.unsupported,jdk.zipfs --output small-java
+          . $DIR/java/source.sh
+          "$JAVA_HOME_27_X64/bin/jlink" --add-modules "${JAVA_MODULES// /,}" --output small-java
           # The engine the computers' jar has; the phone gets its own (quickjs.sh).
           ENGINE=$(find ~/.gradle -name 'quickjs-*jvm*.jar' ! -name '*sources*' | head -1)
           unzip -qj "$ENGINE" 'jni/linux_x64/*' -d engine
           node $DIR/host/check.js small-java/bin/java out/host out/extensions 8123 -Xint -Xss2m -Xmx192m -XX:+UseSerialGC \
             --sun-misc-unsafe-memory-access=allow -Dcom.dokar.quickjs.library.path="$PWD/engine" -Dcom.dokar.quickjs.library.name="$(ls engine)"
-      - run: tar -czf ios-helper-host.tar.gz -C out .
+      - run: tar -czf ios-ext-host.tar.gz -C out .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ios-helper-host
-          path: ios-helper-host.tar.gz
+          name: ios-ext-host
+          path: ios-ext-host.tar.gz
           retention-days: 3
 
   java:
@@ -137,7 +129,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: out/parts
-          key: ios-java-${{ matrix.target }}-${{ hashFiles('tools/ios/extensions/java/source.sh', 'tools/ios/extensions/java/build.sh') }}
+          key: ios-java-${{ matrix.target }}-${{ hashFiles('tools/ios/extensions/java/source.sh', 'tools/ios/extensions/java/build.sh', 'tools/ios/extensions/target.sh') }}
       # Only there after a build that failed, to go on faster.
       - if: steps.built.outputs.cache-hit != 'true'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -269,22 +261,29 @@ jobs:
           path: in
       - name: Unpack
         run: |
-          mkdir -p app host-parts java
-          tar -xzf in/ios-helper-app/ios-helper-app.tar.gz -C app
-          tar -xzf in/ios-helper-host/ios-helper-host.tar.gz -C host-parts
+          mkdir -p libraries host-parts java
+          tar -xzf in/ios-ext-libraries/ios-ext-libraries.tar.gz -C libraries
+          tar -xzf in/ios-ext-host/ios-ext-host.tar.gz -C host-parts
           tar -xzf in/ios-java/ios-java.tar.gz -C java
       - name: Pictures and text, on the Mac
         run: JAVA_HOME=$JAVA_HOME_21_arm64 bash $DIR/host/pictures.sh host-parts/host out/pictures
       - name: Put together
         run: |
-          bash $DIR/assemble.sh app/simulator/Carrier.app java/simulator app/simulator/QuickJS host-parts/host simulator out/simulator/Carrier.app host-parts/extensions out/pictures/check.jar
-          bash $DIR/assemble.sh app/device/Carrier.app java/device app/device/QuickJS host-parts/host device out/device/Carrier.app
-          bash $DIR/sizes.sh out/device/Carrier.app
+          for TARGET in simulator device; do
+            bash $DIR/assemble.sh $TARGET libraries/$TARGET java/$TARGET host-parts/host out/$TARGET
+          done
+          bash $DIR/sizes.sh out/device
+          # The app that checks it, with the test extensions.
+          APP=libraries/simulator/Check.app
+          cp -R out/simulator/Frameworks out/simulator/ExtensionHost "$APP/"
+          cp -R host-parts/extensions "$APP/extensions"
+          cp out/pictures/check.jar "$APP/ExtensionHost/jars/zz-check.jar"
+          for PART in "$APP"/Frameworks/*.framework "$APP"; do codesign --force --sign - "$PART"; done
       - name: In the simulator
         run: |
           bash $DIR/check/simulator.sh
           # A runner's simulator is slow at times: once more before it counts.
-          bash $DIR/check/try.sh out/simulator/Carrier.app out/logs/first || bash $DIR/check/try.sh out/simulator/Carrier.app out/logs/second
+          bash $DIR/check/try.sh libraries/simulator/Check.app out/logs/first || bash $DIR/check/try.sh libraries/simulator/Check.app out/logs/second
       # The logs, and the picture and note the checks drew.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -295,13 +294,11 @@ jobs:
             out/pictures/*.png
           retention-days: 14
       - name: Parts for the app
-        run: |
-          mkdir -p parts
-          cp -R out/device/Carrier.app/Frameworks/ExtensionLink.framework out/device/Carrier.app/Extensions parts/
-          find parts -maxdepth 3
-          tar -czf ios-extension-helper.tar.gz -C parts .
+        if: ${{ !cancelled() }}
+        run: tar -czf ios-extension-parts.tar.gz -C out/device .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
         with:
-          name: ios-extension-helper
-          path: ios-extension-helper.tar.gz
+          name: ios-extension-parts
+          path: ios-extension-parts.tar.gz
           retention-days: 14

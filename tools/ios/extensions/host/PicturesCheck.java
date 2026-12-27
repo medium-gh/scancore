@@ -14,7 +14,7 @@ import java.nio.file.Path;
 
 // What sources do with pictures, through the classes the iPhone gets and the
 // system's functions behind them (host/pictures.sh runs it on a Mac,
-// Carrier/Check.swift in the simulator).
+// PhoneCheck in the simulator).
 public class PicturesCheck {
     private static int failed;
 
@@ -108,7 +108,7 @@ public class PicturesCheck {
 
     public static void main(String[] args) throws Exception {
         if (System.getProperty("scancore.pictures") != null) Class.forName("com.mediumdev.scancore.host.ios.Native").getMethod("load", String.class).invoke(null, System.getProperty("scancore.pictures"));
-        // (The helper starts it like the host: "--root <folder> …".)
+        // (Started like the host: "--root <folder> …".)
         System.exit(run(args.length > 1 ? Path.of(args[1], "page.png") : null) == 0 ? 0 : 1);
     }
 }

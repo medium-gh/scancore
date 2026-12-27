@@ -17,6 +17,6 @@ http.createServer((request, response) => {
     response.writeHead(file ? 200 : 404, { "Content-Type": file?.endsWith(".png") ? "image/png" : "application/json" });
     response.end(file ? fs.readFileSync(path.join(root, file)) : "{}");
   };
-  // Long enough to end the helper in the middle of a call.
+  // For calls that are still running.
   if (request.url.includes("slow")) setTimeout(send, 5000); else send();
 }).listen(+process.argv[2], "127.0.0.1", () => console.log("ready"));
