@@ -22,8 +22,12 @@ Item {
           keywords: "anilist myanimelist mal comick tracking tracker list discord rich presence status import tachibk proto.gz zip backup export xml bring library" },
         { key: "theme", file: "ThemeSettings.qml", title: qsTr("Theme"), icon: "palette", tint: "violet",
           keywords: "dark light black system custom colour color accent wheel background picture image gif wallpaper transparency transparent opacity panels export import sct share" },
+        { key: "home", file: "HomeSettings.qml", title: qsTr("Home"), icon: "house", tint: "indigo",
+          keywords: "home layout sections order hide show greeting title columns spacing cover shape background list grid row reset" },
         { key: "interface", file: "InterfaceSettings.qml", title: qsTr("Interface"), icon: "layout-grid", tint: "indigo",
           keywords: "language translation idioma langue bahasa idioma sidebar dock rail floating navigation left right top bottom text size font cover animation motion speed reduce start page" },
+        { key: "accessibility", file: "AccessibilitySettings.qml", title: qsTr("Accessibility"), icon: "hand", tint: "emerald",
+          keywords: "accessibility text size font reduced motion speed eink e-ink refresh rate keep awake volume keys highlight read aloud tts" },
         { key: "keyboard", file: "KeyboardSettings.qml", title: qsTr("Keyboard"), icon: "keyboard", tint: "mono",
           keywords: "keys shortcuts keybinds hotkeys bindings key profiles per series", desktop: true },
         { key: "reading", file: "ReadingSettings.qml", title: qsTr("Reading"), icon: "book-open", tint: "ember",
@@ -32,12 +36,16 @@ Item {
           keywords: "player next episode autoplay countdown skip intro ending recap" },
         { key: "library", file: "LibrarySettings.qml", title: qsTr("Library"), icon: "library", tint: "green",
           keywords: "updates new chapters check notifications tray background" },
+        { key: "notifications", file: "NotificationsSettings.qml", title: qsTr("Notifications"), icon: "bell", tint: "amber",
+          keywords: "notifications alerts digest announcements update checks wifi unmetered charging android permission" },
         { key: "privacy", file: "PrivacySettings.qml", title: qsTr("Privacy"), icon: "lock", tint: "rose",
           keywords: "anonymous comments replies reviews local-only cloud sync library incognito private history lock pin password fingerprint face biometric security" },
         { key: "sources", file: "SourcesSettings.qml", title: qsTr("Sources"), icon: "globe", tint: "amber",
           keywords: "sites nsfw manifest novel pack extensions search global selected selective catalogue comick anilist pinned" },
         { key: "storage", file: "StorageSettings.qml", title: qsTr("Storage"), icon: "hard-drive", tint: "mono",
           keywords: "cache downloads folder backup restore export data" },
+        { key: "advanced", file: "AdvancedSettings.qml", title: qsTr("Advanced"), icon: "settings", tint: "mono",
+          keywords: "advanced cache clear preload hwdec video decoding sharpen anime4k stream wait tray data folder downloads version reset layouts visual style" },
         { key: "about", file: "AboutSettings.qml", title: qsTr("About"), icon: "info", tint: "mono",
           keywords: "version updates help licence discord welcome" }
     ]
@@ -45,9 +53,9 @@ Item {
     // The rail's groups.
     readonly property var railGroups: [
         { title: qsTr("You"), keys: ["account", "sync", "profiles", "privacy"] },
-        { title: qsTr("Look and feel"), keys: ["theme", "interface", "keyboard"] },
-        { title: qsTr("Reading and watching"), keys: ["reading", "anime", "library"] },
-        { title: qsTr("Sources and data"), keys: ["connections", "sources", "storage", "about"] }
+        { title: qsTr("Look and feel"), keys: ["theme", "home", "interface", "accessibility", "keyboard"] },
+        { title: qsTr("Reading and watching"), keys: ["reading", "anime", "library", "notifications"] },
+        { title: qsTr("Sources and data"), keys: ["connections", "sources", "storage", "advanced", "about"] }
     ]
 
     function sectionFor(key) {
@@ -73,6 +81,8 @@ Item {
             const theme = { system: qsTr("System"), light: qsTr("Light"), dark: qsTr("Dark"), black: qsTr("Black"), custom: qsTr("Custom") }[App.settings.theme] || qsTr("Dark")
             return theme + " · " + Router.shade(App.settings.accent)
         }
+        case "home":
+            return PageLayout.isArranged("home") ? qsTr("Custom section layout") : qsTr("Sections, greeting and card styles")
         case "interface": {
             const motion = App.settings.reducedMotion === true ? qsTr("Reduced motion") : { relaxed: qsTr("Relaxed motion"), snappy: qsTr("Snappy motion") }[App.settings.motionSpeed] || qsTr("Default motion")
             if (Theme.retro) return qsTr("Retro") + " · " + motion
@@ -80,6 +90,10 @@ Item {
             if (Theme.compact) return motion
             return ({ sidebar: qsTr("Sidebar"), floating: qsTr("Floating sidebar"), rail: qsTr("Icon rail"), dock: qsTr("Dock") }[App.settings.navStyle] || qsTr("Sidebar")) + " · " + motion
         }
+        case "accessibility":
+            return [App.settings.reducedMotion === true ? qsTr("Reduced motion") : "",
+                    App.settings.eink === true ? qsTr("E-ink") : "",
+                    Math.round(Theme.textScale * 100) + "%"].filter(Boolean).join(" · ")
         case "keyboard": {
             const changed = Object.keys(Keymap.changed).length
             return changed === 1 ? qsTr("1 shortcut changed") : changed ? qsTr("%1 shortcuts changed").arg(changed) : qsTr("Default shortcuts")
@@ -97,12 +111,16 @@ Item {
             const hours = App.settings.libraryCheckHours
             return hours > 0 ? qsTr("Checks every %1 h").arg(hours) : qsTr("Update checks off")
         }
+        case "notifications":
+            return App.settings.notifyUpdates === false ? qsTr("Update alerts off")
+                : App.settings.notifyDigest === true ? qsTr("Digest alerts on") : qsTr("Update alerts on")
         case "connections": {
             const on = connected()
             return on.length ? on.map(s => s.label).join(" · ") : qsTr("Tracking and imports")
         }
         case "sources": return qsTr("Source list version ") + App.manifestVersion
         case "storage": return qsTr("Cache, downloads and backup")
+        case "advanced": return qsTr("Cache, decoding and resets")
         case "about": return qsTr("Version ") + App.version
         }
         return ""

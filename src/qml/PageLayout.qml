@@ -22,7 +22,7 @@ QtObject {
     // Bumped on every change, for bindings that read through functions.
     property int revision: 0
 
-    readonly property var defaultLook: ({ style: "row", size: "medium", count: 0, subtitles: true, progress: true, apart: false })
+    readonly property var defaultLook: ({ style: "row", size: "medium", count: 0, subtitles: true, progress: true, apart: false, title: "", columns: 0, spacing: "default", coverShape: "portrait", background: "none" })
     // Where a section starts from something else: what you are in the middle
     // of as tiles or wide pictures, picks that tell of themselves, and lists
     // that are an order.

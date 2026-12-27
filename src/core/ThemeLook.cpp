@@ -114,12 +114,44 @@ QJsonObject sanitizePage(const QJsonObject &in) {
             continue;
         const auto l = it.value().toObject();
         QJsonObject look;
-        for (const auto *field : {"style", "size"})
-            if (isWord(l.value(field).toString(), 20))
-                look.insert(field, l.value(field).toString());
+        const auto style = l.value("style").toString();
+        static const QStringList kStyles{"row", "grid", "list", "chart", "tiles", "deck", "stills", "day", "places"};
+        if (kStyles.contains(style))
+            look.insert("style", style);
+        const auto size = l.value("size").toString();
+        static const QStringList kSizes{"small", "medium", "large"};
+        if (kSizes.contains(size))
+            look.insert("size", size);
+        if (l.value("title").isString()) {
+            QString title;
+            const auto raw = l.value("title").toString();
+            title.reserve(std::min<qsizetype>(raw.size(), 60));
+            for (const QChar ch : raw) {
+                if (ch.unicode() < 0x20 || ch.unicode() == 0x7f)
+                    continue;
+                title.append(ch);
+            }
+            title = title.trimmed().left(60);
+            if (!title.isEmpty())
+                look.insert("title", title);
+        }
+        if (l.value("columns").isDouble())
+            look.insert("columns", std::clamp(int(std::lround(l.value("columns").toDouble())), 0, 6));
+        const auto spacing = l.value("spacing").toString();
+        static const QStringList kSpacings{"compact", "default", "spacious"};
+        if (kSpacings.contains(spacing))
+            look.insert("spacing", spacing);
+        const auto coverShape = l.value("coverShape").toString();
+        static const QStringList kCoverShapes{"portrait", "square", "wide"};
+        if (kCoverShapes.contains(coverShape))
+            look.insert("coverShape", coverShape);
+        const auto background = l.value("background").toString();
+        static const QStringList kBackgrounds{"none", "tonal", "glass", "accent"};
+        if (kBackgrounds.contains(background))
+            look.insert("background", background);
         if (l.value("count").isDouble())
             look.insert("count", std::clamp(int(l.value("count").toDouble()), 0, 200));
-        for (const auto *field : {"subtitles", "progress"})
+        for (const auto *field : {"subtitles", "progress", "apart"})
             if (l.value(field).isBool())
                 look.insert(field, l.value(field).toBool());
         if (!look.isEmpty())

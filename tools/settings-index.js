@@ -7,10 +7,12 @@ const path = require('path');
 const dir = path.join(__dirname, '..', 'src', 'qml', 'settings');
 const cats = {
   'ProfileSettings.qml': 'account', 'AccountSettings.qml': 'sync', 'ProfilesSettings.qml': 'profiles',
-  'ConnectionsSettings.qml': 'connections', 'ThemeSettings.qml': 'theme', 'InterfaceSettings.qml': 'interface',
-  'KeyboardSettings.qml': 'keyboard', 'ReadingSettings.qml': 'reading', 'AnimeSettings.qml': 'anime',
-  'LibrarySettings.qml': 'library', 'PrivacySettings.qml': 'privacy', 'SourcesSettings.qml': 'sources',
-  'StorageSettings.qml': 'storage', 'AboutSettings.qml': 'about'
+  'ConnectionsSettings.qml': 'connections', 'ThemeSettings.qml': 'theme', 'HomeSettings.qml': 'home', 'InterfaceSettings.qml': 'interface',
+  'AccessibilitySettings.qml': 'accessibility', 'KeyboardSettings.qml': 'keyboard',
+  'ReadingSettings.qml': 'reading', 'AnimeSettings.qml': 'anime',
+  'LibrarySettings.qml': 'library', 'NotificationsSettings.qml': 'notifications',
+  'PrivacySettings.qml': 'privacy', 'SourcesSettings.qml': 'sources',
+  'StorageSettings.qml': 'storage', 'AdvancedSettings.qml': 'advanced', 'AboutSettings.qml': 'about'
 };
 const str = (s) => {
   if (!s) return null;
