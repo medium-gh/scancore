@@ -10,9 +10,10 @@
 #
 #   tools/release.sh publish 2.18.0
 #       Pushes that commit to pre-release, waits for its test build (every
-#       package, release.yml) and, once it passed, pushes main and the tag
-#       v2.18.0, which publishes those very packages. A failed test build
-#       stops here: fix, commit, publish again.
+#       package, release.yml and macos.yml) and, once it passed, pushes main
+#       and the tag v2.18.0, which publishes those very packages. A failed
+#       test build stops here: fix, commit, publish again. A Mac job GitHub
+#       dropped because no Mac was free is started again.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -47,6 +48,17 @@ checks() {
         fi
     fi
     [ $ok = 1 ]
+}
+
+# Whether every job of a finished run that did not pass was dropped by GitHub
+# before it began, for want of a free machine (15 minutes for a Mac).
+dropped() {
+    local ids id
+    ids=$(gh run view "$1" --json jobs -q '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled") | .databaseId') || return 1
+    [ -n "$ids" ] || return 1
+    for id in $ids; do
+        gh api "repos/{owner}/{repo}/check-runs/$id/annotations" -q '.[].message' 2> /dev/null | grep -q "not acquired by Runner" || return 1
+    done
 }
 
 case $step in
@@ -84,7 +96,8 @@ publish)
     # pre-release only ever holds what is being tested: it follows main.
     git push --force-with-lease origin "HEAD:refs/heads/pre-release"
     echo "Waiting for the test build of ${sha:0:7}…"
-    for workflow in ci.yml release.yml; do
+    waiting=() release=""
+    for workflow in ci.yml release.yml macos.yml; do
         run=""
         for _ in $(seq 1 60); do
             run=$(gh run list --workflow "$workflow" --branch pre-release --event push --commit "$sha" --json databaseId -q '.[0].databaseId // empty')
@@ -92,15 +105,38 @@ publish)
             sleep 10
         done
         [ -n "$run" ] || die "no $workflow run started for $sha"
-        gh run watch "$run" --exit-status --interval 60 > /dev/null || die "$workflow run $run failed: gh run view $run --log-failed"
-        echo "$workflow run $run passed."
+        [ "$workflow" = release.yml ] && release=$run
+        waiting+=("$workflow:$run")
+    done
+    # All at once, so that a dropped Mac job starts again while the others build.
+    restarts=0
+    while [ ${#waiting[@]} -gt 0 ]; do
+        left=()
+        for entry in "${waiting[@]}"; do
+            workflow=${entry%%:*} run=${entry#*:}
+            state=$(gh run view "$run" --json status,conclusion -q '.status + " " + .conclusion') || state=""
+            case $state in
+            "completed success") echo "$workflow run $run passed."; continue ;;
+            completed*)
+                if [ $restarts -lt 8 ] && dropped "$run"; then
+                    restarts=$((restarts + 1))
+                    echo "$workflow run $run got no machine at GitHub: started again."
+                    gh run rerun "$run" --failed || die "could not start $workflow run $run again"
+                else
+                    die "$workflow run $run failed: gh run view $run --log-failed"
+                fi ;;
+            esac
+            left+=("$entry")
+        done
+        waiting=(${left[@]+"${left[@]}"})
+        [ ${#waiting[@]} -eq 0 ] || sleep 60
     done
     # The commit that was tested is the one tagged: a commit made here while
     # the build ran stops the release instead of going out untested.
     [ "$(git rev-parse HEAD)" = "$sha" ] || die "main moved to $(git rev-parse --short HEAD) during the test build of ${sha:0:7}: nothing tagged"
     git tag -a "v$version" -m "SCANCORE $version" "$sha"
     git push --atomic origin "$sha:refs/heads/main" "refs/tags/v$version"
-    echo "Tagged v$version: release.yml publishes test build $run's packages."
+    echo "Tagged v$version: release.yml publishes the packages of test build $release and the Mac's."
     ;;
 *)
     die "unknown step $step (prepare or publish)"

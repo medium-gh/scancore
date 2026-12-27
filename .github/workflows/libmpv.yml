@@ -14,6 +14,11 @@ name: libmpv
 
 on:
   workflow_call:
+    inputs:
+      without-macos:
+        description: Leave the Mac's out (macos.yml has its own)
+        type: boolean
+        default: false
   push:
     branches: ["**"]
     paths:
@@ -94,6 +99,7 @@ jobs:
 
   macos:
     name: macOS
+    if: ${{ !inputs.without-macos }}
     runs-on: macos-15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5

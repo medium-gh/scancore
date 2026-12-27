@@ -45,14 +45,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           SHA=$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" -q .sha)
-          RUN=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs?branch=pre-release&event=push&status=success&head_sha=$SHA" \
-                  -q '.workflow_runs[0].id // empty')
-          [ -n "$RUN" ] || exit 0
-          HAVE=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts?per_page=100" -q '[.artifacts[] | select(.expired | not) | .name] | join(" ")')
-          # The same packages release.yml requires to publish a test build.
-          for NAME in scancore-Windows scancore-macOS scancore-AppImage scancore-Android scancore-Android-armv7 scancore-Flatpak; do
-            case " $HAVE " in *" $NAME "*) ;; *) exit 0 ;; esac
-          done
+          # What release.yml asks before it publishes a test build.
+          read -r RUN MAC <<< "$(bash tools/ci/test-build.sh "$SHA")"
+          [ -n "$MAC" ] || exit 0
           echo "The Release workflow publishes test build $RUN's Flatpak."
           echo "published=true" >> "$GITHUB_OUTPUT"
 

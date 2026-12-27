@@ -5,10 +5,12 @@ name: Release
 # builds every package the same way as a test, keeps them as the run's
 # artifacts and publishes nothing: a release is tagged once that passed, and
 # the tag then publishes that run's packages instead of building them again
-# (it builds only when no complete test build of the same commit exists). A tag with a pre-release label
-# (v2.0.0-beta.1, SCANCORE_PRERELEASE in CMakeLists.txt) is published as a
-# GitHub pre-release: installed copies never take it as an update, and the
-# package manifests and the Flatpak skip it.
+# (it builds only when no complete test build of the same commit exists). The
+# Mac package's test build is a run of its own (macos.yml), which can be
+# started again by itself when GitHub had no Mac free.
+# A tag with a pre-release label (v2.0.0-beta.1, SCANCORE_PRERELEASE in
+# CMakeLists.txt) is published as a GitHub pre-release: installed copies never
+# take it as an update, and the package manifests and the Flatpak skip it.
 on:
   push:
     tags: ["v*"]
@@ -42,7 +44,7 @@ env:
   # The AppImage's Qt. Its Qt WebEngine is rebuilt with H.264 from Qt's
   # published sources (qtwebengine.yml), and Qt has not published 6.11.3's.
   LINUX_QT_VERSION: 6.11.2
-  # qtwebview: the anime player on Windows (WebView2) and macOS (WKWebView).
+  # qtwebview: the anime player on Windows (WebView2).
   QT_MODULES: qtwebengine qtwebview qtwebchannel qtpositioning qtimageformats qtpdf qtspeech qtmultimedia
 
 jobs:
@@ -63,6 +65,8 @@ jobs:
       # A tag: the successful test build of the same commit whose packages
       # are published as they are (its run id), or empty to build.
       reuse: ${{ steps.reuse.outputs.run }}
+      # The Mac package's run of that test build.
+      reuseMac: ${{ steps.reuse.outputs.mac }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -133,21 +137,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           SHA=$(git rev-parse HEAD)
-          RUN=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs?branch=pre-release&event=push&status=success&head_sha=$SHA" \
-                  -q '.workflow_runs[0].id // empty')
-          if [ -z "$RUN" ]; then
-            echo "No successful test build of $SHA on pre-release: building."
+          read -r RUN MAC <<< "$(bash tools/ci/test-build.sh "$SHA")"
+          if [ -z "$MAC" ]; then
+            echo "No complete test build of $SHA on pre-release: building."
             exit 0
           fi
-          HAVE=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts?per_page=100" -q '[.artifacts[] | select(.expired | not) | .name] | join(" ")')
-          for NAME in scancore-Windows scancore-macOS scancore-AppImage scancore-Android scancore-Android-armv7 scancore-Flatpak; do
-            case " $HAVE " in
-              *" $NAME "*) ;;
-              *) echo "Test build $RUN has no $NAME: building."; exit 0 ;;
-            esac
-          done
-          echo "Publishing the packages of test build $RUN (same commit $SHA)."
+          echo "Publishing the packages of test builds $RUN and $MAC (same commit $SHA)."
           echo "run=$RUN" >> "$GITHUB_OUTPUT"
+          echo "mac=$MAC" >> "$GITHUB_OUTPUT"
 
   # Build codecs while the other release targets build. Only the Linux
   # AppImage needs this; other release artifacts can publish independently.
@@ -164,6 +161,19 @@ jobs:
     needs: version
     if: needs.version.outputs.reuse == ''
     uses: ./.github/workflows/libmpv.yml
+    with:
+      without-macos: true
+
+  # Only a release that has no test build to publish; the test build's Mac
+  # package is macos.yml's own run.
+  macos:
+    needs: version
+    if: needs.version.outputs.test != 'true' && needs.version.outputs.reuse == ''
+    uses: ./.github/workflows/macos.yml
+    with:
+      ref: ${{ github.event.inputs.tag || github.ref }}
+      version: ${{ needs.version.outputs.version }}
+    secrets: inherit
 
   build:
     name: ${{ matrix.name }}
@@ -179,9 +189,19 @@ jobs:
             # aqtinstall cannot read the Windows 6.11 repository layout yet.
             qt: 6.10.3
             mpv: windows-x64
-          - name: macOS
-            os: macos-15
-            mpv: macos-universal
+            arch: x64
+            tools: Microsoft.VisualStudio.Component.VC.Tools.x86.x64
+          # Built on an ARM machine. No Qt WebEngine (nothing of it ships on
+          # Windows), and aqtinstall from its repository: its last release
+          # looks for Qt PDF for Windows on ARM in the wrong folder.
+          - name: Windows-ARM64
+            os: windows-11-arm
+            qt: 6.10.3
+            modules: qtwebview qtwebchannel qtpositioning qtimageformats qtpdf qtspeech qtmultimedia
+            aqt: git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4
+            mpv: windows-arm64
+            arch: arm64
+            tools: Microsoft.VisualStudio.Component.VC.Tools.ARM64
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -191,26 +211,22 @@ jobs:
         shell: bash
         run: echo "VERSION=${{ needs.version.outputs.version }}" >> "$GITHUB_ENV"
 
-      - name: macOS packages
-        if: runner.os == 'macOS'
-        run: brew install ninja
-
-      # The x64 Developer Command Prompt's variables, for the steps after
-      # (what ilammy/msvc-dev-cmd did; it has no Node 24 release).
+      # The x64 (or ARM64) Developer Command Prompt's variables, for the steps
+      # after (what ilammy/msvc-dev-cmd did; it has no Node 24 release).
       - name: MSVC
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * `
-                  -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-          if (-not $vs) { throw "No Visual Studio with the C++ x64 tools." }
+                  -requires ${{ matrix.tools }} -property installationPath
+          if (-not $vs) { throw "No Visual Studio with the C++ ${{ matrix.arch }} tools." }
           $before = @{}
           foreach ($line in (cmd /c set)) { $k, $v = $line -split '=', 2; if ($k) { $before[$k] = $v } }
           $after = @{}
-          foreach ($line in (cmd /c "`"$vs\VC\Auxiliary\Build\vcvarsall.bat`" x64 >nul && set")) {
+          foreach ($line in (cmd /c "`"$vs\VC\Auxiliary\Build\vcvarsall.bat`" ${{ matrix.arch }} >nul && set")) {
             $k, $v = $line -split '=', 2; if ($k -and $null -ne $v) { $after[$k] = $v }
           }
-          if (-not $after['VCToolsInstallDir']) { throw "vcvarsall.bat x64 set up nothing." }
+          if (-not $after['VCToolsInstallDir']) { throw "vcvarsall.bat ${{ matrix.arch }} set up nothing." }
           foreach ($k in $after.Keys) {
             if ($before[$k] -ne $after[$k]) { "$k=$($after[$k])" | Out-File $env:GITHUB_ENV -Append -Encoding utf8 }
           }
@@ -235,14 +251,11 @@ jobs:
             dir="$(cygpath -m "$dir")"
             # MSVC links through an import library made from mpv's exports.
             # Dash options: Git Bash rewrites "/nologo" into a path.
-            lib -nologo -def:"$(cygpath -w "$dir/lib/mpv.def")" -machine:x64 -out:"$(cygpath -w "$dir/lib/mpv.lib")"
+            lib -nologo -def:"$(cygpath -w "$dir/lib/mpv.def")" -machine:${{ matrix.arch }} -out:"$(cygpath -w "$dir/lib/mpv.lib")"
             # The same for libavif (AVIF covers and pages), built beside it.
             if [ -f "$dir/lib/avif.def" ]; then
-              lib -nologo -def:"$(cygpath -w "$dir/lib/avif.def")" -machine:x64 -out:"$(cygpath -w "$dir/lib/avif.lib")"
+              lib -nologo -def:"$(cygpath -w "$dir/lib/avif.def")" -machine:${{ matrix.arch }} -out:"$(cygpath -w "$dir/lib/avif.lib")"
             fi
-          else
-            ln -sf libmpv.2.dylib "$dir/lib/libmpv.dylib"
-            [ -f "$dir/lib/libavif.16.dylib" ] && ln -sf libavif.16.dylib "$dir/lib/libavif.dylib"
           fi
           echo "MPV_DIR=$dir" >> "$GITHUB_ENV"
 
@@ -250,7 +263,8 @@ jobs:
         uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
           version: ${{ matrix.qt || env.QT_VERSION }}
-          modules: ${{ env.QT_MODULES }}
+          modules: ${{ matrix.modules || env.QT_MODULES }}
+          aqtsource: ${{ matrix.aqt }}
           cache: true
 
       - name: Ensure unzip is available for ccache and the extension runtime
@@ -270,7 +284,6 @@ jobs:
         shell: bash
         run: |
           EXTRA=""
-          if [ "$RUNNER_OS" = "macOS" ]; then EXTRA="-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64 -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0"; fi
           # Windows: symbols (build/bin/scancore.pdb, kept as an artifact,
           # not shipped) to read SCANCORE's frames in crash and hang reports.
           # Embedded (/Z7) debug info, which ccache can cache.
@@ -298,26 +311,26 @@ jobs:
         if: runner.os == 'Windows'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: scancore-windows-symbols
+          name: scancore-windows-${{ matrix.arch }}-symbols
           path: build/bin/scancore.pdb
           retention-days: 90
           if-no-files-found: error
 
       # The Extensions runtime this version needs, carried in the desktop
       # packages so extensions run without a download of their own (the
-      # app uses it in place; see Runtime::bundledDir). macOS: Apple
-      # silicon's only, Intel Macs download theirs with the first extension.
+      # app uses it in place; see Runtime::bundledDir).
+      # Windows on ARM runs the x64 one (Runtime::platform).
       - name: Extensions runtime
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           HV=$(sed -nE 's/.*HostVersion = "([^"]+)".*/\1/p' src/extensions/Runtime.h)
-          case "$RUNNER_OS" in Windows) PLATFORM=windows-x64 ;; macOS) PLATFORM=macos-arm64 ;; esac
+          PLATFORM=windows-x64
           NAME="SCANCORE-extensions-runtime-$HV-$PLATFORM.zip"
           gh release download "extensions-runtime-$HV" --repo "$GITHUB_REPOSITORY" --pattern "$NAME" --pattern "$NAME.sha256" --dir runtime-download
           EXPECTED=$(cut -d' ' -f1 "runtime-download/$NAME.sha256" | tr 'A-F' 'a-f')
-          ACTUAL=$( (sha256sum "runtime-download/$NAME" 2>/dev/null || shasum -a 256 "runtime-download/$NAME") | cut -d' ' -f1)
+          ACTUAL=$(sha256sum "runtime-download/$NAME" | cut -d' ' -f1)
           [ "$EXPECTED" = "$ACTUAL" ] || { echo "::error::$NAME does not match its checksum"; exit 1; }
           unzip -q "runtime-download/$NAME" -d runtime-unpacked
           mv runtime-unpacked/scancore-extensions-runtime extensions-runtime
@@ -336,7 +349,21 @@ jobs:
             Copy-Item "$env:MPV_DIR\bin\libavif*.dll" dist\windows\
             Copy-Item -Recurse "$env:MPV_DIR\licenses" dist\windows\licenses
           }
-          windeployqt --release --qmldir src\qml --no-translations --compiler-runtime dist\windows\scancore.exe
+          # Microsoft's C++ runtime: hardly any ARM computer has it already,
+          # so its files go beside the program there.
+          $arm = '${{ matrix.arch }}' -eq 'arm64'
+          windeployqt --release --qmldir src\qml --no-translations $($arm ? '--no-compiler-runtime' : '--compiler-runtime') dist\windows\scancore.exe
+          if ($arm) {
+            $crt = Get-ChildItem "$env:VCToolsRedistDir\arm64" -Directory -Filter 'Microsoft.VC*.CRT' | Select-Object -First 1
+            if (-not $crt) { throw "No C++ runtime in $env:VCToolsRedistDir\arm64" }
+            Copy-Item "$($crt.FullName)\*.dll" dist\windows\
+            # Nothing but the Java for extensions may be for another processor.
+            $wrong = Get-ChildItem dist\windows -Recurse -Include *.exe, *.dll | Where-Object { $_.FullName -notmatch '\\extensions-runtime\\' } | Where-Object {
+              $bytes = [IO.File]::ReadAllBytes($_.FullName)
+              [BitConverter]::ToUInt16($bytes, [BitConverter]::ToInt32($bytes, 60) + 4) -ne 0xAA64
+            }
+            if ($wrong) { $wrong | ForEach-Object { Write-Host $_.FullName }; throw "Files for another processor are in the package" }
+          }
           # The anime player's WebView2 backend, which windeployqt may leave out.
           if (-not (Test-Path dist\windows\plugins\webview\qtwebview_webview2.dll)) {
             New-Item -ItemType Directory -Force dist\windows\plugins\webview | Out-Null
@@ -349,8 +376,8 @@ jobs:
           Remove-Item -Force -ErrorAction SilentlyContinue dist\windows\resources\icudtl.dat
           $left = Get-ChildItem dist\windows -Recurse | Where-Object { $_.Name -match 'webengine' }
           if ($left) { $left | ForEach-Object { Write-Host $_.FullName }; throw "Qt WebEngine is still in the package" }
-          Compress-Archive -Path dist\windows\* -DestinationPath "dist\SCANCORE-$env:VERSION-windows-x64-portable.zip"
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:VERSION" "/DSourceDir=$PWD\dist\windows" `
+          Compress-Archive -Path dist\windows\* -DestinationPath "dist\SCANCORE-$env:VERSION-windows-${{ matrix.arch }}-portable.zip"
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:VERSION" "/DArch=${{ matrix.arch }}" "/DSourceDir=$PWD\dist\windows" `
             "/O$PWD\dist" packaging\windows\scancore.iss
 
       # Installs SCANCORE twice and updates it as the app does: the update has
@@ -358,91 +385,7 @@ jobs:
       - name: Updates land in the copy you open
         if: runner.os == 'Windows'
         shell: pwsh
-        run: packaging\windows\test-update.ps1 -Version $env:VERSION
-
-      # ---------------------------------------------------------------- macOS
-      - name: macOS disk image
-        if: runner.os == 'macOS'
-        env:
-          # Signing and notarization (#31), when the repository has them:
-          # MACOS_CERTIFICATE (a Developer ID Application .p12, base64),
-          # MACOS_CERTIFICATE_PASSWORD, APPLE_ID, APPLE_TEAM_ID and
-          # APPLE_APP_PASSWORD (an app-specific password). Without them the
-          # disk image is made as before, unsigned.
-          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
-          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
-        run: |
-          cp -R build/bin/scancore.app SCANCORE.app
-          if [ -n "${MPV_DIR:-}" ]; then
-            # The player's libmpv (@rpath/libmpv.2.dylib) beside Qt's frameworks.
-            mkdir -p SCANCORE.app/Contents/Frameworks
-            cp "$MPV_DIR/lib/libmpv.2.dylib" "$MPV_DIR/lib/libavif.16.dylib" SCANCORE.app/Contents/Frameworks/
-            mkdir -p SCANCORE.app/Contents/Resources
-            cp -R "$MPV_DIR/licenses" SCANCORE.app/Contents/Resources/licenses
-            otool -l SCANCORE.app/Contents/MacOS/scancore | grep -q '@executable_path/../Frameworks' || \
-              install_name_tool -add_rpath @executable_path/../Frameworks SCANCORE.app/Contents/MacOS/scancore
-          fi
-          # The anime player's WKWebView backend, in case macdeployqt leaves it
-          # out; listed with -executable so its Qt references are rewritten.
-          mkdir -p SCANCORE.app/Contents/PlugIns/webview
-          cp "$QT_ROOT_DIR/plugins/webview/libqtwebview_darwin.dylib" SCANCORE.app/Contents/PlugIns/webview/
-          mkdir -p SCANCORE.app/Contents/Resources
-          mv extensions-runtime SCANCORE.app/Contents/Resources/extensions-runtime
-          mkdir -p dist
-          if [ -z "${MACOS_CERTIFICATE:-}" ] || [ -z "${APPLE_ID:-}" ]; then
-            macdeployqt SCANCORE.app -qmldir=src/qml -always-overwrite \
-              -executable=SCANCORE.app/Contents/PlugIns/webview/libqtwebview_darwin.dylib
-          # Site checks and sign-ins use WKWebView too (NativeBrowser): nothing of
-          # Qt WebEngine's goes in, though macdeployqt may find it through the
-          # Linux build's QML.
-          find SCANCORE.app -iname '*webengine*' -prune -exec rm -rf {} +
-            # LZMA (ULMO) rather than zlib: a much smaller download, opened by
-            # every macOS the app runs on.
-            hdiutil create -volname SCANCORE -srcfolder SCANCORE.app -ov -format ULMO SCANCORE.dmg
-            mv SCANCORE.dmg "dist/SCANCORE-$VERSION-macos-universal.dmg"
-            exit 0
-          fi
-          # A keychain of its own for the Developer ID certificate.
-          KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
-          KEYCHAIN_PASSWORD="$(uuidgen)"
-          echo "$MACOS_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
-          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
-          security set-keychain-settings -lut 21600 "$KEYCHAIN"
-          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
-          security import "$RUNNER_TEMP/certificate.p12" -P "$MACOS_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN"
-          security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
-          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
-          IDENTITY="$(security find-identity -v -p codesigning "$KEYCHAIN" | grep 'Developer ID Application' | head -1 | sed -E 's/.*"(.*)"/\1/')"
-          macdeployqt SCANCORE.app -qmldir=src/qml -always-overwrite \
-            -executable=SCANCORE.app/Contents/PlugIns/webview/libqtwebview_darwin.dylib
-          # Site checks and sign-ins use WKWebView too (NativeBrowser): nothing of
-          # Qt WebEngine's goes in, though macdeployqt may find it through the
-          # Linux build's QML.
-          find SCANCORE.app -iname '*webengine*' -prune -exec rm -rf {} +
-          # Inside out: every library and plug-in, then the app, with the
-          # hardened runtime and a secure timestamp.
-          find SCANCORE.app/Contents \( -name '*.dylib' -o -name '*.so' \) -type f -print0 | \
-            xargs -0 codesign --force --timestamp --options runtime --sign "$IDENTITY"
-          find SCANCORE.app/Contents/Frameworks -name '*.framework' -maxdepth 1 -print0 | \
-            xargs -0 codesign --force --timestamp --options runtime --sign "$IDENTITY"
-          # The Extensions runtime's programs (its Java compiles code as it
-          # runs, which the hardened runtime allows only with these).
-          find SCANCORE.app/Contents/Resources/extensions-runtime -type f \( -path '*/bin/*' -o -name jspawnhelper \) -print0 | \
-            xargs -0 codesign --force --timestamp --options runtime --entitlements packaging/macos/entitlements.plist --sign "$IDENTITY"
-          codesign --force --timestamp --options runtime --entitlements packaging/macos/entitlements.plist \
-            --sign "$IDENTITY" SCANCORE.app
-          codesign --verify --deep --strict SCANCORE.app
-          hdiutil create -volname SCANCORE -srcfolder SCANCORE.app -ov -format ULMO SCANCORE.dmg
-          codesign --force --timestamp --sign "$IDENTITY" SCANCORE.dmg
-          # Apple checks it; the ticket is stapled so it opens offline too.
-          xcrun notarytool submit SCANCORE.dmg --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" \
-            --password "$APPLE_APP_PASSWORD" --wait
-          xcrun stapler staple SCANCORE.dmg
-          mv SCANCORE.dmg "dist/SCANCORE-$VERSION-macos-universal.dmg"
-          security delete-keychain "$KEYCHAIN"
+        run: packaging\windows\test-update.ps1 -Version $env:VERSION -Arch ${{ matrix.arch }}
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -450,13 +393,12 @@ jobs:
           path: |
             dist/*.zip
             dist/*setup.exe
-            dist/*.dmg
           if-no-files-found: error
 
   # The packages just built, started once on their own system: a comic, a
   # book and a video open (tests/app/Smoke.qml), with a picture of each in
   # the run's artifacts (scancore-smoke-<system>). 2.13.0 nearly shipped a
-  # macOS build that did not start.
+  # macOS build that did not start (the Mac's own: macos.yml).
   smoke:
     name: Smoke run (${{ matrix.name }})
     needs: [version, build]
@@ -468,7 +410,7 @@ jobs:
       matrix:
         include:
           - { name: Windows, os: windows-2022 }
-          - { name: macOS, os: macos-15 }
+          - { name: Windows-ARM64, os: windows-11-arm }
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -495,18 +437,6 @@ jobs:
           $p = Start-Process -FilePath $exe -PassThru -Wait -RedirectStandardError smoke\log.txt -RedirectStandardOutput smoke\out.txt
           Get-Content smoke\log.txt | Select-String -Pattern 'SMOKE|Smoke.qml|rror'
           if ($p.ExitCode -ne 0) { throw "Smoke run failed ($($p.ExitCode))" }
-      - name: Start the disk image (macOS)
-        if: runner.os == 'macOS'
-        run: |
-          hdiutil attach package/*.dmg -mountpoint /Volumes/SCANCORE -nobrowse
-          mkdir -p smoke
-          exe=$(ls /Volumes/SCANCORE/SCANCORE.app/Contents/MacOS/* | head -1)
-          QT_FORCE_STDERR_LOGGING=1 \
-          SCANCORE_START="{\"probe\":\"file://$PWD/tests/app/Smoke.qml\",\"size\":[1280,800],\"fixtures\":\"$PWD/tests/fixtures\",\"out\":\"$PWD/smoke\"}" \
-            "$exe" > smoke/log.txt 2>&1 && status=0 || status=$?
-          grep -E 'SMOKE|Smoke.qml|rror' smoke/log.txt || true
-          hdiutil detach /Volumes/SCANCORE || true
-          exit $status
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -907,13 +837,16 @@ jobs:
       ref: ${{ github.event.inputs.tag || github.ref }}
       version: ${{ needs.version.outputs.version }}
       optional: true
+    # The keys for TV and movies, Simkl and MangaBaka: without this the called
+    # workflow gets none, and the app hides all three.
+    secrets: inherit
 
   publish:
     # ios: waited for, so its IPA is among the packages; not required.
-    needs: [version, build, android, ios]
+    needs: [version, build, macos, android, ios]
     # Publish the independent desktop and Android artifacts without waiting
     # for the hours-long Linux codec build.
-    if: ${{ !cancelled() && needs.version.outputs.test != 'true' && (needs.version.outputs.reuse != '' || (needs.build.result == 'success' && needs.android.result == 'success')) }}
+    if: ${{ !cancelled() && needs.version.outputs.test != 'true' && (needs.version.outputs.reuse != '' || (needs.build.result == 'success' && needs.macos.result == 'success' && needs.android.result == 'success')) }}
     # Pinned: ubuntu-latest moves to a new release from 19 October 2026.
     runs-on: ubuntu-24.04
     steps:
@@ -934,6 +867,13 @@ jobs:
           path: artifacts
           merge-multiple: true
           run-id: ${{ needs.version.outputs.reuse }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.version.outputs.reuse != ''
+        with:
+          path: artifacts
+          merge-multiple: true
+          run-id: ${{ needs.version.outputs.reuseMac }}
           github-token: ${{ github.token }}
       # The release page stays short so the downloads stay in view: an optional
       # one-line summary (a plain line right under the version's heading in
@@ -964,6 +904,7 @@ jobs:
           | System | Download |
           | --- | --- |
           | Windows | \`windows-x64-setup.exe\` or portable \`.zip\` |
+          | Windows 11 on ARM | \`windows-arm64-setup.exe\` or portable \`.zip\` |
           | macOS 13+ | \`macos-universal.dmg\` |
           | Linux | \`linux-x86_64.AppImage\` or \`.flatpak\` |
           | Android 9+ | \`android-arm64.apk\` (32-bit phones: \`android-armv7.apk\`) |

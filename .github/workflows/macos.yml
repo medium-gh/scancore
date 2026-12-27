@@ -1,0 +1,248 @@
+name: macOS
+
+# The Mac package (arm64 + x86_64), start to finish on one Mac: the player's
+# libmpv, the build, the disk image and its smoke run. Each step on a Mac of
+# its own meant waiting for a free one each time.
+# It is a run of its own beside release.yml's on every push to pre-release:
+# GitHub drops a job that got no Mac within 15 minutes, and a dropped one can
+# only be started again once its whole run is over. The tag then publishes
+# both runs' packages (tools/ci/test-build.sh). release.yml calls it when it
+# has to build everything itself.
+
+on:
+  push:
+    branches: [pre-release]
+  workflow_call:
+    inputs:
+      ref:
+        description: Branch, tag or commit to build
+        type: string
+        default: ""
+      version:
+        description: The version the package is named with
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-package-${{ inputs.ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref_type == 'branch' }}
+
+env:
+  # Keys for TV and movies and for Simkl (repository secrets); empty hides them.
+  SCANCORE_TMDB_API_KEY: ${{ secrets.SCANCORE_TMDB_API_KEY }}
+  SCANCORE_SIMKL_CLIENT_ID: ${{ secrets.SCANCORE_SIMKL_CLIENT_ID }}
+  SCANCORE_LASTFM_KEY: ${{ secrets.SCANCORE_LASTFM_KEY }}
+  SCANCORE_LASTFM_SECRET: ${{ secrets.SCANCORE_LASTFM_SECRET }}
+  SCANCORE_MANGABAKA_CLIENT_ID: ${{ secrets.SCANCORE_MANGABAKA_CLIENT_ID }}
+  QT_VERSION: 6.11.3
+  # qtwebview: the anime player (WKWebView).
+  QT_MODULES: qtwebengine qtwebview qtwebchannel qtpositioning qtimageformats qtpdf qtspeech qtmultimedia
+
+jobs:
+  macos:
+    name: macOS package
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      # The app's own version, as release.yml reads it.
+      - name: Version
+        env:
+          GIVEN: ${{ inputs.version }}
+        run: |
+          VERSION="$GIVEN"
+          if [ -z "$VERSION" ]; then
+            VERSION=$(sed -nE '/^project\(/,/\)/ s/^[[:space:]]*VERSION[[:space:]]+([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' CMakeLists.txt | head -1)
+            LABEL=$(sed -nE 's/^set\(SCANCORE_PRERELEASE "([^"]*)"\)/\1/p' CMakeLists.txt | head -1)
+            [ -n "$VERSION" ] || { echo "::error file=CMakeLists.txt::No VERSION found in project() in CMakeLists.txt."; exit 1; }
+            VERSION="$VERSION${LABEL:+-$LABEL}"
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Packages
+        run: brew install ninja
+
+      # The same cache as libmpv.yml's, which builds it when its script changes.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: mpv
+        with:
+          path: build/libmpv/macos-universal
+          key: libmpv-macos-universal-${{ hashFiles('tools/libmpv/build.sh') }}
+      - name: Build libmpv
+        if: steps.mpv.outputs.cache-hit != 'true'
+        run: |
+          brew install meson nasm pkgconf
+          python3 -m pip install --break-system-packages jinja2
+          tools/libmpv/build.sh macos-universal
+      - name: Use libmpv
+        run: |
+          dir="$PWD/build/libmpv/macos-universal"
+          ln -sf libmpv.2.dylib "$dir/lib/libmpv.dylib"
+          ln -sf libavif.16.dylib "$dir/lib/libavif.dylib"
+          echo "MPV_DIR=$dir" >> "$GITHUB_ENV"
+
+      - name: Qt
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: ${{ env.QT_VERSION }}
+          modules: ${{ env.QT_MODULES }}
+          cache: true
+
+      # Compiled objects kept between runs: only what changed is compiled.
+      - name: Compiler cache
+        uses: hendrikmuhs/ccache-action@e91f31892a1d1b8c44424b1a94c0b7f52d337168 # v1.2.26
+        with:
+          key: release-macOS
+          max-size: 500M
+
+      # SCANCORE_WITH_EXTENSION_HOST=OFF: users download the Extensions
+      # runtime; the host from host/ is for development builds.
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DSCANCORE_BUILD_TESTS=OFF \
+            -DSCANCORE_WITH_EXTENSION_HOST=OFF -DCMAKE_INSTALL_PREFIX=/usr \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0
+          if ! grep -q "SCANCORE_HAVE_AVIF" build/build.ninja; then
+            echo "::error::libavif from libmpv was not linked"
+            exit 1
+          fi
+          cmake --build build --parallel
+
+      # The Extensions runtime this version needs, carried in the package (see
+      # release.yml). Apple silicon's only, Intel Macs download theirs with
+      # the first extension.
+      - name: Extensions runtime
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          HV=$(sed -nE 's/.*HostVersion = "([^"]+)".*/\1/p' src/extensions/Runtime.h)
+          NAME="SCANCORE-extensions-runtime-$HV-macos-arm64.zip"
+          gh release download "extensions-runtime-$HV" --repo "$GITHUB_REPOSITORY" --pattern "$NAME" --pattern "$NAME.sha256" --dir runtime-download
+          EXPECTED=$(cut -d' ' -f1 "runtime-download/$NAME.sha256" | tr 'A-F' 'a-f')
+          ACTUAL=$(shasum -a 256 "runtime-download/$NAME" | cut -d' ' -f1)
+          [ "$EXPECTED" = "$ACTUAL" ] || { echo "::error::$NAME does not match its checksum"; exit 1; }
+          unzip -q "runtime-download/$NAME" -d runtime-unpacked
+          mv runtime-unpacked/scancore-extensions-runtime extensions-runtime
+          printf '%s' macos-arm64 > extensions-runtime/scancore-bundled.txt
+          du -sh extensions-runtime
+
+      - name: Disk image
+        env:
+          # Signing and notarization (#31), when the repository has them:
+          # MACOS_CERTIFICATE (a Developer ID Application .p12, base64),
+          # MACOS_CERTIFICATE_PASSWORD, APPLE_ID, APPLE_TEAM_ID and
+          # APPLE_APP_PASSWORD (an app-specific password). Without them the
+          # disk image is made as before, unsigned.
+          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          cp -R build/bin/scancore.app SCANCORE.app
+          if [ -n "${MPV_DIR:-}" ]; then
+            # The player's libmpv (@rpath/libmpv.2.dylib) beside Qt's frameworks.
+            mkdir -p SCANCORE.app/Contents/Frameworks
+            cp "$MPV_DIR/lib/libmpv.2.dylib" "$MPV_DIR/lib/libavif.16.dylib" SCANCORE.app/Contents/Frameworks/
+            mkdir -p SCANCORE.app/Contents/Resources
+            cp -R "$MPV_DIR/licenses" SCANCORE.app/Contents/Resources/licenses
+            otool -l SCANCORE.app/Contents/MacOS/scancore | grep -q '@executable_path/../Frameworks' || \
+              install_name_tool -add_rpath @executable_path/../Frameworks SCANCORE.app/Contents/MacOS/scancore
+          fi
+          # The anime player's WKWebView backend, in case macdeployqt leaves it
+          # out; listed with -executable so its Qt references are rewritten.
+          mkdir -p SCANCORE.app/Contents/PlugIns/webview
+          cp "$QT_ROOT_DIR/plugins/webview/libqtwebview_darwin.dylib" SCANCORE.app/Contents/PlugIns/webview/
+          mkdir -p SCANCORE.app/Contents/Resources
+          mv extensions-runtime SCANCORE.app/Contents/Resources/extensions-runtime
+          mkdir -p dist
+          if [ -z "${MACOS_CERTIFICATE:-}" ] || [ -z "${APPLE_ID:-}" ]; then
+            macdeployqt SCANCORE.app -qmldir=src/qml -always-overwrite \
+              -executable=SCANCORE.app/Contents/PlugIns/webview/libqtwebview_darwin.dylib
+          # Site checks and sign-ins use WKWebView too (NativeBrowser): nothing of
+          # Qt WebEngine's goes in, though macdeployqt may find it through the
+          # Linux build's QML.
+          find SCANCORE.app -iname '*webengine*' -prune -exec rm -rf {} +
+            # LZMA (ULMO) rather than zlib: a much smaller download, opened by
+            # every macOS the app runs on.
+            hdiutil create -volname SCANCORE -srcfolder SCANCORE.app -ov -format ULMO SCANCORE.dmg
+            mv SCANCORE.dmg "dist/SCANCORE-$VERSION-macos-universal.dmg"
+            exit 0
+          fi
+          # A keychain of its own for the Developer ID certificate.
+          KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(uuidgen)"
+          echo "$MACOS_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/certificate.p12" -P "$MACOS_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          IDENTITY="$(security find-identity -v -p codesigning "$KEYCHAIN" | grep 'Developer ID Application' | head -1 | sed -E 's/.*"(.*)"/\1/')"
+          macdeployqt SCANCORE.app -qmldir=src/qml -always-overwrite \
+            -executable=SCANCORE.app/Contents/PlugIns/webview/libqtwebview_darwin.dylib
+          # Site checks and sign-ins use WKWebView too (NativeBrowser): nothing of
+          # Qt WebEngine's goes in, though macdeployqt may find it through the
+          # Linux build's QML.
+          find SCANCORE.app -iname '*webengine*' -prune -exec rm -rf {} +
+          # Inside out: every library and plug-in, then the app, with the
+          # hardened runtime and a secure timestamp.
+          find SCANCORE.app/Contents \( -name '*.dylib' -o -name '*.so' \) -type f -print0 | \
+            xargs -0 codesign --force --timestamp --options runtime --sign "$IDENTITY"
+          find SCANCORE.app/Contents/Frameworks -name '*.framework' -maxdepth 1 -print0 | \
+            xargs -0 codesign --force --timestamp --options runtime --sign "$IDENTITY"
+          # The Extensions runtime's programs (its Java compiles code as it
+          # runs, which the hardened runtime allows only with these).
+          find SCANCORE.app/Contents/Resources/extensions-runtime -type f \( -path '*/bin/*' -o -name jspawnhelper \) -print0 | \
+            xargs -0 codesign --force --timestamp --options runtime --entitlements packaging/macos/entitlements.plist --sign "$IDENTITY"
+          codesign --force --timestamp --options runtime --entitlements packaging/macos/entitlements.plist \
+            --sign "$IDENTITY" SCANCORE.app
+          codesign --verify --deep --strict SCANCORE.app
+          hdiutil create -volname SCANCORE -srcfolder SCANCORE.app -ov -format ULMO SCANCORE.dmg
+          codesign --force --timestamp --sign "$IDENTITY" SCANCORE.dmg
+          # Apple checks it; the ticket is stapled so it opens offline too.
+          xcrun notarytool submit SCANCORE.dmg --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" \
+            --password "$APPLE_APP_PASSWORD" --wait
+          xcrun stapler staple SCANCORE.dmg
+          mv SCANCORE.dmg "dist/SCANCORE-$VERSION-macos-universal.dmg"
+          security delete-keychain "$KEYCHAIN"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scancore-macOS
+          path: dist/*.dmg
+          if-no-files-found: error
+
+      # The disk image started once: a comic, a book and a video open
+      # (tests/app/Smoke.qml). Qt and the build are moved out of the way
+      # first, so the app has to run from what is in the package, as it does
+      # on anyone else's Mac.
+      - name: Smoke run
+        timeout-minutes: 15
+        run: |
+          mv "$QT_ROOT_DIR" "$QT_ROOT_DIR.away"
+          mv build build.away
+          hdiutil attach dist/*.dmg -mountpoint /Volumes/SCANCORE -nobrowse
+          mkdir -p smoke
+          exe=$(ls /Volumes/SCANCORE/SCANCORE.app/Contents/MacOS/* | head -1)
+          QT_FORCE_STDERR_LOGGING=1 \
+          SCANCORE_START="{\"probe\":\"file://$PWD/tests/app/Smoke.qml\",\"size\":[1280,800],\"fixtures\":\"$PWD/tests/fixtures\",\"out\":\"$PWD/smoke\"}" \
+            env -u QT_PLUGIN_PATH -u QML2_IMPORT_PATH "$exe" > smoke/log.txt 2>&1 && status=0 || status=$?
+          grep -E 'SMOKE|Smoke.qml|rror' smoke/log.txt || true
+          hdiutil detach /Volumes/SCANCORE || true
+          mv build.away build
+          mv "$QT_ROOT_DIR.away" "$QT_ROOT_DIR"
+          exit $status
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: scancore-smoke-macOS
+          path: smoke
+          if-no-files-found: warn
