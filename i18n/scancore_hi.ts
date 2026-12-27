@@ -1693,6 +1693,10 @@
             <source>Software</source>
             <translation>सॉफ़्टवेयर</translation>
         </message>
+        <message>
+            <source>Automatic</source>
+            <translation>अपने-आप</translation>
+        </message>
     </context>
     <context>
         <name>AuthForm</name>
@@ -4945,6 +4949,10 @@
         <message>
             <source>Text</source>
             <translation>पाठ</translation>
+        </message>
+        <message>
+            <source>Checking…</source>
+            <translation>जांच हो रही है…</translation>
         </message>
     </context>
     <context>
@@ -8803,6 +8811,10 @@
         <message>
             <source>Sharpen (Anime4K)</source>
             <translation>शार्प करें (Anime4K)</translation>
+        </message>
+        <message>
+            <source>Match the TV to the video</source>
+            <translation>टीवी को वीडियो से मिलाएं</translation>
         </message>
     </context>
     <context>
@@ -12809,6 +12821,50 @@
             <source>%1 is locked with a password.</source>
             <translation>%1 पासवर्ड से लॉक है।</translation>
         </message>
+        <message>
+            <source>The video is gone from its server (%1).</source>
+            <translation>वीडियो अपने सर्वर पर अब नहीं है (%1)।</translation>
+        </message>
+        <message>
+            <source>The video's server does not answer.</source>
+            <translation>वीडियो का सर्वर जवाब नहीं दे रहा।</translation>
+        </message>
+        <message>
+            <source>The video's server had too many requests (%1).</source>
+            <translation>वीडियो के सर्वर पर बहुत ज़्यादा अनुरोध थे (%1)।</translation>
+        </message>
+        <message>
+            <source>The video's server has a problem (%1).</source>
+            <translation>वीडियो के सर्वर में समस्या है (%1)।</translation>
+        </message>
+        <message>
+            <source>The video's server refused it (%1).</source>
+            <translation>वीडियो के सर्वर ने मना कर दिया (%1)।</translation>
+        </message>
+        <message>
+            <source>The video's server stopped sending.</source>
+            <translation>वीडियो के सर्वर ने भेजना बंद कर दिया।</translation>
+        </message>
+        <message>
+            <source>This add-on has nothing SCANCORE can use.</source>
+            <translation>इस ऐड-ऑन में SCANCORE के काम का कुछ नहीं है।</translation>
+        </message>
+        <message>
+            <source>This device cannot decode this video (%1).</source>
+            <translation>यह डिवाइस इस वीडियो को डिकोड नहीं कर सकता (%1)।</translation>
+        </message>
+        <message>
+            <source>This device could not play the sound.</source>
+            <translation>यह डिवाइस आवाज़ नहीं चला सका।</translation>
+        </message>
+        <message>
+            <source>This device could not show the picture.</source>
+            <translation>यह डिवाइस तस्वीर नहीं दिखा सका।</translation>
+        </message>
+        <message>
+            <source>What the video's server sent is not a video.</source>
+            <translation>सर्वर ने जो भेजा वह वीडियो नहीं है।</translation>
+        </message>
     </context>
     <context>
         <name>ReadAloudBar</name>
@@ -14924,6 +14980,14 @@
         <message>
             <source>Trending</source>
             <translation>ट्रेंडिंग</translation>
+        </message>
+        <message>
+            <source>Worked %1</source>
+            <translation>%1 काम किया</translation>
+        </message>
+        <message>
+            <source>Has not worked yet</source>
+            <translation>अभी तक काम नहीं किया</translation>
         </message>
     </context>
     <context>
@@ -17718,6 +17782,10 @@
             <source>Default source</source>
             <translation>डिफ़ॉल्ट स्रोत</translation>
         </message>
+        <message>
+            <source>Catalogues</source>
+            <translation>कैटलॉग</translation>
+        </message>
     </context>
     <context>
         <name>SplitPicker</name>
@@ -19839,6 +19907,14 @@
         <message>
             <source>More like this</source>
             <translation>इसी तरह के और</translation>
+        </message>
+        <message>
+            <source>Open on the website</source>
+            <translation>वेबसाइट पर खोलें</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>और</translation>
         </message>
     </context>
     <context>
@@ -22098,6 +22174,10 @@
             <source>First button</source>
             <translation>पहला बटन</translation>
         </message>
+        <message>
+            <source>Automatic</source>
+            <translation>अपने-आप</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
@@ -23720,6 +23800,62 @@
             <source>Extensions</source>
             <translation>एक्सटेंशन</translation>
         </message>
+        <message>
+            <source>Subtitles</source>
+            <translation>सबटाइटल</translation>
+        </message>
+        <message>
+            <source>Asking the server for its videos…</source>
+            <translation>सर्वर से वीडियो माँगे जा रहे हैं…</translation>
+        </message>
+        <message>
+            <source>Getting the video's address…</source>
+            <translation>वीडियो का पता लिया जा रहा है…</translation>
+        </message>
+        <message>
+            <source>Asking %1 for the video…</source>
+            <translation>%1 से वीडियो माँगा जा रहा है…</translation>
+        </message>
+        <message>
+            <source>the source</source>
+            <translation>स्रोत</translation>
+        </message>
+        <message>
+            <source>%1 of %2 servers answered</source>
+            <translation>%2 में से %1 सर्वर ने जवाब दिया</translation>
+        </message>
+        <message>
+            <source>Connecting to the video's server…</source>
+            <translation>वीडियो के सर्वर से जुड़ रहा है…</translation>
+        </message>
+        <message>
+            <source>The connection to the video's server was lost. Connecting again…</source>
+            <translation>वीडियो के सर्वर से कनेक्शन टूट गया। फिर से जुड़ रहा है…</translation>
+        </message>
+        <message>
+            <source>No picture came. Decoding it another way…</source>
+            <translation>तस्वीर नहीं आई। दूसरे तरीके से डिकोड हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Loading, %1 a second</source>
+            <translation>लोड हो रहा है, %1 प्रति सेकंड</translation>
+        </message>
+        <message>
+            <source>Nothing comes from the video's server right now</source>
+            <translation>वीडियो के सर्वर से अभी कुछ नहीं आ रहा</translation>
+        </message>
+        <message>
+            <source>The video's server does not answer.</source>
+            <translation>वीडियो का सर्वर जवाब नहीं दे रहा।</translation>
+        </message>
+        <message>
+            <source>There is no internet connection. The video goes on once there is.</source>
+            <translation>इंटरनेट कनेक्शन नहीं है। कनेक्शन आते ही वीडियो आगे चलेगा।</translation>
+        </message>
+        <message>
+            <source>None of its servers played it:</source>
+            <translation>इसके किसी सर्वर पर नहीं चला:</translation>
+        </message>
     </context>
     <context>
         <name>WebNovel</name>
@@ -25266,6 +25402,164 @@
         <message>
             <source>Save</source>
             <translation>सहेजें</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvTracks</name>
+        <message>
+            <source>Adjust</source>
+            <translation>समायोजित करें</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonCard</name>
+        <message>
+            <source>Tell this add-on what you watch and save</source>
+            <translation>इस ऐड-ऑन को बताएं कि आप क्या देखते और सेव करते हैं</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>पता</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>सहेजें</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>हटाएं</translation>
+        </message>
+        <message>
+            <source>Streams</source>
+            <translation>स्ट्रीम</translation>
+        </message>
+        <message>
+            <source>1 catalogue</source>
+            <translation>1 कैटलॉग</translation>
+        </message>
+        <message>
+            <source>%1 catalogues</source>
+            <translation>%1 कैटलॉग</translation>
+        </message>
+        <message>
+            <source>Has to be set up first</source>
+            <translation>पहले सेट अप करना होगा</translation>
+        </message>
+        <message>
+            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
+            <translation>इसकी स्ट्रीम पीयर-टू-पीयर हैं, जिन्हें SCANCORE नहीं चलाता</translation>
+        </message>
+        <message>
+            <source>Nothing in it that SCANCORE can use</source>
+            <translation>इसमें SCANCORE के काम का कुछ नहीं है</translation>
+        </message>
+        <message>
+            <source>Version %1</source>
+            <translation>संस्करण %1</translation>
+        </message>
+        <message>
+            <source>Set it up on its own page</source>
+            <translation>इसके अपने पेज पर सेट अप करें</translation>
+        </message>
+        <message>
+            <source>Then paste the address it gives you here.</source>
+            <translation>फिर वहाँ मिला पता यहाँ चिपकाएँ।</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceHealth</name>
+        <message>
+            <source>Show all %1</source>
+            <translation>सभी %1 दिखाएँ</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>स्रोत</translation>
+        </message>
+        <message>
+            <source>Your sources work</source>
+            <translation>आपके स्रोत काम कर रहे हैं</translation>
+        </message>
+        <message>
+            <source>1 source fails</source>
+            <translation>1 स्रोत विफल है</translation>
+        </message>
+        <message>
+            <source>%1 sources fail</source>
+            <translation>%1 स्रोत विफल हैं</translation>
+        </message>
+        <message>
+            <source>Testing %1 of %2</source>
+            <translation>%2 में से %1 की जाँच हो रही है</translation>
+        </message>
+        <message>
+            <source>Test all</source>
+            <translation>सभी जाँचें</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonsPage</name>
+        <message>
+            <source>%1 added</source>
+            <translation>%1 जोड़ी गई</translation>
+        </message>
+        <message>
+            <source>Remove %1?</source>
+            <translation>%1 हटाएं?</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>हटाएं</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>जोड़ें</translation>
+        </message>
+        <message>
+            <source>Set it up</source>
+            <translation>इसे सेट अप करें</translation>
+        </message>
+        <message>
+            <source>You have this one already.</source>
+            <translation>यह आपके पास पहले से है।</translation>
+        </message>
+        <message>
+            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
+            <translation>पहले %1 को इसके अपने पेज पर सेट अप करें, फिर वहाँ मिला पता चिपकाएँ।</translation>
+        </message>
+        <message>
+            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>%1 में सिर्फ़ पीयर-टू-पीयर स्ट्रीम हैं, जिन्हें SCANCORE नहीं चलाता।</translation>
+        </message>
+        <message>
+            <source>%1 has nothing SCANCORE can use.</source>
+            <translation>%1 में SCANCORE के काम का कुछ नहीं है।</translation>
+        </message>
+        <message>
+            <source>Titles you saved from it stay in your library.</source>
+            <translation>इससे सहेजे गए शीर्षक आपकी लाइब्रेरी में रहेंगे।</translation>
+        </message>
+        <message>
+            <source>Add-ons</source>
+            <translation>ऐड-ऑन</translation>
+        </message>
+        <message>
+            <source>Paste an add-on's address</source>
+            <translation>किसी ऐड-ऑन का पता चिपकाएँ</translation>
+        </message>
+    </context>
+    <context>
+        <name>HealthBars</name>
+        <message>
+            <source>%1 of the last %2 worked</source>
+            <translation>पिछले %2 में से %1 ने काम किया</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceTester</name>
+        <message>
+            <source>Tested: works</source>
+            <translation>जाँचा गया: काम करता है</translation>
         </message>
     </context>
 </TS>

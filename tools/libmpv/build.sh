@@ -39,7 +39,8 @@
 #
 # The dependency list and most build flags follow mpv-android's build
 # scripts (MIT, https://github.com/mpv-android/mpv-android), with GPL parts
-# and what SCANCORE does not use (Lua, curl, encoders, muxers) left out.
+# and what SCANCORE does not use (Lua, curl, encoders, muxers) left out. Of the
+# muxers one stays: it hands a receiver the sound as it is in the file.
 set -euo pipefail
 
 target=${1:-}
@@ -436,7 +437,9 @@ decoders=h264,hevc,vp8,vp9,av1,libdav1d,mpeg1video,mpeg2video,mpeg4,h263,msmpeg4
 decoders+=,aac,aac_fixed,aac_latm,mp1,mp2,mp3,mp3float,opus,vorbis,ac3,eac3,dca,truehd,flac,alac
 decoders+=,wmav1,wmav2,wmapro,wmalossless,ape,wavpack
 decoders+=,pcm_s16le,pcm_s16be,pcm_s24le,pcm_s32le,pcm_f32le,pcm_u8,pcm_alaw,pcm_mulaw
-decoders+=,ass,ssa,srt,subrip,webvtt,mov_text,text,microdvd,hdmv_pgs_subtitle,dvb_subtitle,dvd_subtitle
+# (By FFmpeg's own names for them, not the formats': configure says nothing
+# about a name it does not know.)
+decoders+=,ass,ssa,srt,subrip,webvtt,movtext,text,microdvd,pgssub,dvbsub,dvdsub
 decoders+=,png,mjpeg,bmp,webp,gif
 demuxers=hls,dash,mov,matroska,mpegts,flv,avi,mpegps,ogg,aac,mp3,ac3,eac3,flac,wav,h264,hevc
 demuxers+=,asf,ape,wv
@@ -466,6 +469,46 @@ if ! done_mark ffmpeg; then
     esac
     (
         cd "$work/ffmpeg"
+        # The decoders of MediaTek chips, which are in most Android TVs, give
+        # their frames in a format only MediaTek knows unless they are asked
+        # for another. Without this every video there is decoded in software.
+        grep -q "Asking %s for NV12" libavcodec/mediacodecdec_common.c || patch -p1 <<'PATCH'
+--- a/libavcodec/mediacodecdec_common.c
++++ b/libavcodec/mediacodecdec_common.c
+@@ -831,6 +831,7 @@
+ {
+     int ret;
+     int status;
++    int asked = 0;
+ 
+     s->avctx = avctx;
+     atomic_init(&s->refcount, 1);
+@@ -847,6 +848,7 @@
+     if (ret < 0)
+         goto fail;
+ 
++again:
+     status = ff_AMediaCodec_configure(s->codec, format, s->surface, NULL, 0);
+     if (status < 0) {
+         char *desc = ff_AMediaFormat_toString(format);
+@@ -874,6 +876,16 @@
+         s->format = ff_AMediaCodec_getOutputFormat(s->codec);
+         if (s->format) {
+             if ((ret = mediacodec_dec_parse_format(avctx, s)) < 0) {
++                /* MediaTek's decoders (Android TVs) give frames in a format
++                 * of their own unless they are asked for a common one. */
++                if (!s->surface && !asked++) {
++                    av_log(avctx, AV_LOG_WARNING, "Asking %s for NV12\n", s->codec_name);
++                    ff_AMediaFormat_delete(s->format);
++                    s->format = NULL;
++                    ff_AMediaCodec_stop(s->codec);
++                    ff_AMediaFormat_setInt32(format, "color-format", COLOR_FormatYUV420SemiPlanar);
++                    goto again;
++                }
+                 av_log(avctx, AV_LOG_ERROR,
+                     "Failed to configure context\n");
+                 goto fail;
+PATCH
         rm -rf _build && mkdir _build && cd _build
         # LGPL: no --enable-gpl.
         ../configure "${platform[@]}" \
@@ -474,10 +517,13 @@ if ! done_mark ffmpeg; then
             --extra-cflags="-I$prefix/include" --extra-ldflags="-L$prefix/lib ${LDFLAGS:-}" \
             --enable-libdav1d --disable-vulkan \
             --disable-stripping --disable-doc --disable-programs \
-            --disable-muxers --disable-encoders --disable-devices --disable-avdevice \
+            --disable-muxers --enable-muxer=spdif --disable-encoders --disable-devices --disable-avdevice \
             --disable-decoders --enable-decoder="$decoders" --disable-demuxers --enable-demuxer="$demuxers" \
             --disable-parsers --enable-parser="$parsers" --disable-protocols --enable-protocol="$protocols" \
             $([ $asm = yes ] || echo --disable-x86asm)
+        for name in $(echo "$decoders" | tr ',' ' '); do
+            grep -q "^#define CONFIG_$(echo "$name" | tr '[:lower:]' '[:upper:]')_DECODER 1" config_components.h || echo "warning: FFmpeg has no decoder called $name"
+        done
         make -j"$cores"
         make install
     )
@@ -527,6 +573,23 @@ PY
     macos) options+=(-Dprefer_static=true -Dswift-build=enabled "-Dswift-flags=-target $carch-apple-macos$macos_min"
         -Dmacos-cocoa-cb=disabled -Dmacos-media-player=disabled) ;;
     esac
+    # A receiver that refuses the sound as it is in the file gets it decoded:
+    # mpv then waited for the decoded sound without asking for it, and the
+    # video stood still.
+    grep -q "it has to ask anew" "$work/mpv/player/audio.c" || patch -d "$work/mpv" -p1 <<'PATCH'
+--- a/player/audio.c
++++ b/player/audio.c
+@@ -475,6 +475,9 @@
+                 goto init_error;
+             reset_audio_state(mpctx);
+             mp_output_chain_reset_harder(ao_c->filter);
++            // Its request for data went with that: it has to ask anew.
++            mp_filter_reset(ao_c->ao_filter);
++            mp_filter_wakeup(ao_c->ao_filter);
+             mp_wakeup_core(mpctx); // reinit with new format next time
+             return 0;
+         }
+PATCH
     meson_build mpv --default-library=shared "${options[@]}"
     mark mpv
 fi

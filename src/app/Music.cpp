@@ -630,10 +630,10 @@ QVariantList pluginSongs(const QString &key, const QString &method, const QJsonA
         // A plugin without popular songs simply has none.
         if (method == QLatin1String("popularSongs") && e.message().contains(QLatin1String("cannot do that")))
             return {};
-        ext::Manager::recordSourceResult(key, e.message());
+        ext::Manager::recordSourceResult(key, e.message(), method);
         throw;
     }
-    ext::Manager::recordSourceResult(key, {});
+    ext::Manager::recordSourceResult(key, {}, method);
     QVariantList out;
     for (const auto &value : result.toArray()) {
         const auto o = value.toObject();
@@ -718,10 +718,10 @@ QVariant appCall(const QString &key, const QString &method, const QJsonArray &ar
             return QVariantMap{{"unsupported", true}};
         // (A song without a radio says nothing about the source.)
         if (method != QLatin1String("musicRadio"))
-            ext::Manager::recordSourceResult(key, e.message());
+            ext::Manager::recordSourceResult(key, e.message(), method);
         throw;
     }
-    ext::Manager::recordSourceResult(key, {});
+    ext::Manager::recordSourceResult(key, {}, method);
     if (method == QLatin1String("musicRadio")) {
         QVariantList songs;
         for (const auto &value : result.toArray()) {
@@ -830,7 +830,17 @@ QVariantMap Music::streamNow(const QVariantMap &song, bool again) {
         return soundcloud::stream(song.value("id").toString());
     if (key == ytm::Key)
         return ytm::stream(raw.value("videoId").toString(), again);
-    const auto result = musicCall(requireSource(key), QStringLiteral("streamOf"), {QJsonObject::fromVariantMap(raw)}, 30000);
+    const auto method = QStringLiteral("streamOf");
+    const auto plugin = requireSource(key);
+    QJsonValue result;
+    try {
+        result = musicCall(plugin, method, {QJsonObject::fromVariantMap(raw)}, 30000);
+    } catch (const Error &e) {
+        if (e.status() != 499)
+            ext::Manager::recordSourceResult(key, e.message(), method);
+        throw;
+    }
+    ext::Manager::recordSourceResult(key, {}, method);
     const auto o = result.isString() ? QJsonObject{{"url", result.toString()}} : result.toObject();
     const QUrl url(o.value("url").toString());
     if (!url.isValid() || (url.scheme() != QLatin1String("https") && url.scheme() != QLatin1String("http")))

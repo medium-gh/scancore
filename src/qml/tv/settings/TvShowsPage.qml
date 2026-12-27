@@ -49,9 +49,10 @@ TvPage {
                 { value: "stretch", label: qsTr("Stretch") }, { value: "original", label: qsTr("Original size") }], App.settings.playerFit || "fit"),
             page.segmented(qsTr("Sharpen"), "sparkles", "animeSharpen", [{ value: "off", label: qsTr("Off") }, { value: "fast", label: qsTr("Fast") }],
                            (App.settings.animeSharpen || "off") === "off" ? "off" : "fast"),
-            page.choice(qsTr("Video decoding"), "gauge", "playerHwdec", [{ value: "copy", label: qsTr("Hardware (steady)") }, { value: "direct", label: qsTr("Hardware, direct") },
-                { value: "off", label: qsTr("Software") }], App.settings.playerHwdec || "copy"),
-            page.toggle(qsTr("Match the TV to the video"), "tv-minimal", "tvMatchRefresh", false),
+            page.choice(qsTr("Video decoding"), "gauge", "playerHwdec", [{ value: "auto", label: qsTr("Automatic") }, { value: "copy", label: qsTr("Hardware (steady)") }, { value: "direct", label: qsTr("Hardware, direct") },
+                { value: "off", label: qsTr("Software") }], App.settings.playerHwdec || "auto"),
+            // (Many TVs show one rate only: nothing to match.)
+            Object.assign(page.toggle(qsTr("Match the TV to the video"), "tv-minimal", "tvMatchRefresh", false), { shown: App.screenHasRates() }),
             page.toggle(qsTr("Sound straight to the receiver"), "volume-2", "tvPassthrough", false)] },
         { label: qsTr("Anime from AniList and MyAnimeList"), rows: [
             page.segmented(qsTr("Play from"), "server", "animeTrackerPlayer", [{ value: "extensions", label: qsTr("Extensions") }, { value: "ask", label: qsTr("Ask") }],

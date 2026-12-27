@@ -167,6 +167,12 @@ public:
     // Subtitles the reader's add-ons have for the video picked of an add-on's
     // episode, as they answer (partial results): [{url, lang, addon}].
     Q_INVOKABLE sc::Task *addonSubtitles(const QString &source, const QString &episodeUrl, const QVariantMap &video);
+    // The same for a show or film from anywhere else, by what it is: `show`
+    // {imdb, tmdb, season (0: a film), episode}.
+    Q_INVOKABLE sc::Task *showSubtitles(const QVariantMap &show, const QVariantMap &video);
+    // How a source's video did in the player (`error` empty: it plays), for
+    // its health in Diagnostics.
+    Q_INVOKABLE void playbackTold(const QString &source, const QString &error) const;
     // A lazy hoster's videos: [video]
     Q_INVOKABLE sc::Task *hosterVideos(const QString &source, const QString &hosterId);
     // A video's final address, for the one about to play: video

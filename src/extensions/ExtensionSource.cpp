@@ -84,11 +84,11 @@ QJsonValue ExtensionSource::call(const QString &method, QJsonObject params) {
         params.insert(QStringLiteral("signer"), m_entry.signer);
     try {
         const auto result = requireHost(m_entry.kind)->call(method, params);
-        Manager::recordSourceResult(key(), {});
+        Manager::recordSourceResult(key(), {}, method);
         return result;
     } catch (const Error &e) {
         if (e.status() != 499)
-            Manager::recordSourceResult(key(), e.message());
+            Manager::recordSourceResult(key(), e.message(), method);
         throw;
     }
 }

@@ -1,8 +1,8 @@
 import QtQuick
 import Scancore
 
-// The player on a TV before there is a picture: the show's own art, and its
-// logo (or title) where its page had it, filling up as the video loads; or
+// The player on a TV before there is a picture: the show's own art and its
+// logo (or title) as its page had them, filling up as the video loads; or
 // what went wrong and what can be done about it, with the remote on the
 // first of those. Then the logo goes on to the player's corner.
 FocusScope {
@@ -53,20 +53,14 @@ FocusScope {
         scale: Tv.unit
         transformOrigin: Item.TopLeft
 
-        // The picture its page had, where it had it, then the whole screen's.
-        TvBackdrop {
+        // The picture its page had.
+        TvScene {
             id: art
-            property bool grown: false
-            anchors.right: parent.right
-            width: grown ? parent.width : 1500
-            height: grown ? 1080 : 844
-            Behavior on width { NumberAnimation { duration: Tv.ms(1600); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
-            Behavior on height { NumberAnimation { duration: Tv.ms(1600); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
-            Component.onCompleted: Qt.callLater(() => { if (art) art.grown = true })
-            settleDelay: 0
-            same: true
-            wide: note.media.banner || (note.media.extra || {}).banner || note.series.banner || ""
-            poster: note.series.cover || note.media.cover || ""
+            anchors.fill: parent
+            wide: name.logo.about.wide || ""
+            banner: name.logo.looking ? "" : note.media.banner || (note.media.extra || {}).banner || note.series.banner || ""
+            cover: note.series.cover || note.media.cover || ""
+            footShade: 0.6
         }
         Column {
             // Where the title's own page has them (TvDetails).
@@ -112,7 +106,7 @@ FocusScope {
                     font.pixelSize: 28
                     lineHeight: 1.3
                     wrapMode: Text.Wrap
-                    maximumLineCount: 4
+                    maximumLineCount: 6
                     elide: Text.ElideRight
                 }
             }

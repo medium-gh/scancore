@@ -1,5 +1,7 @@
 #include "StreamRelay.h"
 
+#include "Parallel.h"
+
 #include <QCoreApplication>
 #include <QFileInfo>
 #include <QHash>
@@ -204,7 +206,7 @@ public:
     }
 
     QNetworkAccessManager *network() const { return m_network; }
-    QThreadPool *workers() { return &m_workers; }
+    QThreadPool *workers() { return m_workers; }
 
 private:
     Relay() = default;
@@ -233,7 +235,7 @@ private:
     QList<std::shared_ptr<Stream>> m_streams;
     QTcpServer *m_server = nullptr;
     QNetworkAccessManager *m_network = nullptr;
-    QThreadPool m_workers;
+    QThreadPool *m_workers = makePool(QThread::idealThreadCount());
     quint16 m_port = 0;
 };
 

@@ -1,5 +1,7 @@
 #include "Task.h"
 
+#include "Parallel.h"
+
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDebug>
@@ -22,13 +24,8 @@ QThreadPool &pool() {
     // was destroyed after main) for every worker without a time limit, so
     // one waiting on a site that never answers kept the process from
     // ending. finishAll gives work a bounded time instead.
-    static QThreadPool *instance = [] {
-        auto *p = new QThreadPool;
-        // Workers mostly wait on the network, so allow more than the core count.
-        p->setMaxThreadCount(std::max(16, QThread::idealThreadCount() * 2));
-        p->setExpiryTimeout(60000);
-        return p;
-    }();
+    // Workers mostly wait on the network, so allow more than the core count.
+    static QThreadPool *instance = makePool(std::max(16, QThread::idealThreadCount() * 2), 60000);
     return *instance;
 }
 

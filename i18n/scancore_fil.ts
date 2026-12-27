@@ -1693,6 +1693,10 @@
             <source>Software</source>
             <translation>Software</translation>
         </message>
+        <message>
+            <source>Automatic</source>
+            <translation>Awtomatiko</translation>
+        </message>
     </context>
     <context>
         <name>AuthForm</name>
@@ -4945,6 +4949,10 @@
         <message>
             <source>Text</source>
             <translation>Teksto</translation>
+        </message>
+        <message>
+            <source>Checking…</source>
+            <translation>Tinitingnan…</translation>
         </message>
     </context>
     <context>
@@ -8803,6 +8811,10 @@
         <message>
             <source>Sharpen (Anime4K)</source>
             <translation>Patalasin (Anime4K)</translation>
+        </message>
+        <message>
+            <source>Match the TV to the video</source>
+            <translation>Itugma ang TV sa video</translation>
         </message>
     </context>
     <context>
@@ -12809,6 +12821,50 @@
             <source>%1 is locked with a password.</source>
             <translation>Naka-lock gamit ang password ang %1.</translation>
         </message>
+        <message>
+            <source>The video is gone from its server (%1).</source>
+            <translation>Wala na ang video sa server nito (%1).</translation>
+        </message>
+        <message>
+            <source>The video's server does not answer.</source>
+            <translation>Hindi sumasagot ang server ng video.</translation>
+        </message>
+        <message>
+            <source>The video's server had too many requests (%1).</source>
+            <translation>Masyadong maraming request sa server ng video (%1).</translation>
+        </message>
+        <message>
+            <source>The video's server has a problem (%1).</source>
+            <translation>May problema ang server ng video (%1).</translation>
+        </message>
+        <message>
+            <source>The video's server refused it (%1).</source>
+            <translation>Tinanggihan ito ng server ng video (%1).</translation>
+        </message>
+        <message>
+            <source>The video's server stopped sending.</source>
+            <translation>Tumigil sa pagpapadala ang server ng video.</translation>
+        </message>
+        <message>
+            <source>This add-on has nothing SCANCORE can use.</source>
+            <translation>Walang magagamit ang SCANCORE sa add-on na ito.</translation>
+        </message>
+        <message>
+            <source>This device cannot decode this video (%1).</source>
+            <translation>Hindi ma-decode ng device na ito ang video (%1).</translation>
+        </message>
+        <message>
+            <source>This device could not play the sound.</source>
+            <translation>Hindi na-play ng device na ito ang tunog.</translation>
+        </message>
+        <message>
+            <source>This device could not show the picture.</source>
+            <translation>Hindi naipakita ng device na ito ang larawan.</translation>
+        </message>
+        <message>
+            <source>What the video's server sent is not a video.</source>
+            <translation>Hindi video ang ipinadala ng server.</translation>
+        </message>
     </context>
     <context>
         <name>ReadAloudBar</name>
@@ -14924,6 +14980,14 @@
         <message>
             <source>Trending</source>
             <translation>Trending</translation>
+        </message>
+        <message>
+            <source>Worked %1</source>
+            <translation>Gumana %1</translation>
+        </message>
+        <message>
+            <source>Has not worked yet</source>
+            <translation>Hindi pa gumana</translation>
         </message>
     </context>
     <context>
@@ -17718,6 +17782,10 @@
             <source>Default source</source>
             <translation>Default na source</translation>
         </message>
+        <message>
+            <source>Catalogues</source>
+            <translation>Mga katalogo</translation>
+        </message>
     </context>
     <context>
         <name>SplitPicker</name>
@@ -19839,6 +19907,14 @@
         <message>
             <source>More like this</source>
             <translation>Mga katulad nito</translation>
+        </message>
+        <message>
+            <source>Open on the website</source>
+            <translation>Buksan sa website</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Higit pa</translation>
         </message>
     </context>
     <context>
@@ -22098,6 +22174,10 @@
             <source>First button</source>
             <translation>Unang button</translation>
         </message>
+        <message>
+            <source>Automatic</source>
+            <translation>Awtomatiko</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
@@ -23720,6 +23800,62 @@
             <source>Extensions</source>
             <translation>Mga extension</translation>
         </message>
+        <message>
+            <source>Subtitles</source>
+            <translation>Subtitle</translation>
+        </message>
+        <message>
+            <source>Asking the server for its videos…</source>
+            <translation>Hinihingi sa server ang mga video…</translation>
+        </message>
+        <message>
+            <source>Getting the video's address…</source>
+            <translation>Kinukuha ang address ng video…</translation>
+        </message>
+        <message>
+            <source>Asking %1 for the video…</source>
+            <translation>Hinihingi ang video sa %1…</translation>
+        </message>
+        <message>
+            <source>the source</source>
+            <translation>source</translation>
+        </message>
+        <message>
+            <source>%1 of %2 servers answered</source>
+            <translation>%1 sa %2 server ang sumagot</translation>
+        </message>
+        <message>
+            <source>Connecting to the video's server…</source>
+            <translation>Kumokonekta sa server ng video…</translation>
+        </message>
+        <message>
+            <source>The connection to the video's server was lost. Connecting again…</source>
+            <translation>Naputol ang koneksyon sa server ng video. Kumokonekta ulit…</translation>
+        </message>
+        <message>
+            <source>No picture came. Decoding it another way…</source>
+            <translation>Walang lumabas na larawan. Dine-decode sa ibang paraan…</translation>
+        </message>
+        <message>
+            <source>Loading, %1 a second</source>
+            <translation>Naglo-load, %1 bawat segundo</translation>
+        </message>
+        <message>
+            <source>Nothing comes from the video's server right now</source>
+            <translation>Walang dumarating mula sa server ng video ngayon</translation>
+        </message>
+        <message>
+            <source>The video's server does not answer.</source>
+            <translation>Hindi sumasagot ang server ng video.</translation>
+        </message>
+        <message>
+            <source>There is no internet connection. The video goes on once there is.</source>
+            <translation>Walang koneksyon sa internet. Magpapatuloy ang video kapag mayroon na.</translation>
+        </message>
+        <message>
+            <source>None of its servers played it:</source>
+            <translation>Walang server na nakapag-play nito:</translation>
+        </message>
     </context>
     <context>
         <name>WebNovel</name>
@@ -25266,6 +25402,164 @@
         <message>
             <source>Save</source>
             <translation>I-save</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvTracks</name>
+        <message>
+            <source>Adjust</source>
+            <translation>Ayusin</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonCard</name>
+        <message>
+            <source>Tell this add-on what you watch and save</source>
+            <translation>Sabihin sa add-on na ito ang pinapanood at sine-save mo</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>Address</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>I-save</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Alisin</translation>
+        </message>
+        <message>
+            <source>Streams</source>
+            <translation>Mga stream</translation>
+        </message>
+        <message>
+            <source>1 catalogue</source>
+            <translation>1 katalogo</translation>
+        </message>
+        <message>
+            <source>%1 catalogues</source>
+            <translation>%1 katalogo</translation>
+        </message>
+        <message>
+            <source>Has to be set up first</source>
+            <translation>Kailangan munang i-set up</translation>
+        </message>
+        <message>
+            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
+            <translation>Peer-to-peer ang mga stream nito, na hindi pine-play ng SCANCORE</translation>
+        </message>
+        <message>
+            <source>Nothing in it that SCANCORE can use</source>
+            <translation>Wala itong magagamit ng SCANCORE</translation>
+        </message>
+        <message>
+            <source>Version %1</source>
+            <translation>Bersyon %1</translation>
+        </message>
+        <message>
+            <source>Set it up on its own page</source>
+            <translation>I-set up sa sarili nitong page</translation>
+        </message>
+        <message>
+            <source>Then paste the address it gives you here.</source>
+            <translation>Pagkatapos, i-paste dito ang address na ibibigay nito.</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceHealth</name>
+        <message>
+            <source>Show all %1</source>
+            <translation>Ipakita lahat (%1)</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>Mga source</translation>
+        </message>
+        <message>
+            <source>Your sources work</source>
+            <translation>Gumagana ang mga source mo</translation>
+        </message>
+        <message>
+            <source>1 source fails</source>
+            <translation>1 source ang pumapalya</translation>
+        </message>
+        <message>
+            <source>%1 sources fail</source>
+            <translation>%1 source ang pumapalya</translation>
+        </message>
+        <message>
+            <source>Testing %1 of %2</source>
+            <translation>Sinusubukan ang %1 sa %2</translation>
+        </message>
+        <message>
+            <source>Test all</source>
+            <translation>Subukan lahat</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonsPage</name>
+        <message>
+            <source>%1 added</source>
+            <translation>Naidagdag ang %1</translation>
+        </message>
+        <message>
+            <source>Remove %1?</source>
+            <translation>Alisin ang %1?</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Alisin</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>Idagdag</translation>
+        </message>
+        <message>
+            <source>Set it up</source>
+            <translation>I-set up ito</translation>
+        </message>
+        <message>
+            <source>You have this one already.</source>
+            <translation>Mayroon ka na nito.</translation>
+        </message>
+        <message>
+            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
+            <translation>I-set up muna ang %1 sa sarili nitong page, saka i-paste ang address na ibibigay nito.</translation>
+        </message>
+        <message>
+            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>Peer-to-peer lang ang mga stream ng %1, na hindi pine-play ng SCANCORE.</translation>
+        </message>
+        <message>
+            <source>%1 has nothing SCANCORE can use.</source>
+            <translation>Walang magagamit ang SCANCORE sa %1.</translation>
+        </message>
+        <message>
+            <source>Titles you saved from it stay in your library.</source>
+            <translation>Mananatili sa library mo ang mga pamagat na na-save mo mula rito.</translation>
+        </message>
+        <message>
+            <source>Add-ons</source>
+            <translation>Mga add-on</translation>
+        </message>
+        <message>
+            <source>Paste an add-on's address</source>
+            <translation>I-paste ang address ng isang add-on</translation>
+        </message>
+    </context>
+    <context>
+        <name>HealthBars</name>
+        <message>
+            <source>%1 of the last %2 worked</source>
+            <translation>%1 sa huling %2 ang gumana</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceTester</name>
+        <message>
+            <source>Tested: works</source>
+            <translation>Nasubukan: gumagana</translation>
         </message>
     </context>
 </TS>

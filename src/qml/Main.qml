@@ -807,7 +807,6 @@ ApplicationWindow {
         readonly property var playlists: playlistPicker
         readonly property var soundSheet: soundPanel
         function addRepository(link) { repositorySheet.start(link) }
-        function addAddon(link) { addOnSheet.get()?.start({ kind: "addon", url: link }) }
         function openExtensionSetup(offer, from) { if (window.tvUi) tvSetup.item.review(offer); else setupSheet.start(offer, from) }
         function toast(message, kind, action) { toasts.show(message, kind, action) }
 
@@ -1643,10 +1642,6 @@ ApplicationWindow {
         id: repositorySheet
         from: Qt.resolvedUrl("components/AddRepositoryDialog.qml")
         function start(link) { get()?.start(link) }
-    }
-    DeferredPanel {
-        id: addOnSheet
-        from: Qt.resolvedUrl("components/ServerDialog.qml")
     }
     DeferredPanel {
         id: setupSheet

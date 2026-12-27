@@ -4,13 +4,14 @@ import Scancore
 
 // The TV's opening, SCANCORE's signature (and the time the first screen
 // loads behind it). On black: the mark puts itself together out of its own
-// bars (MarkBuild) and moves over for its name, which comes up letter by
+// bars (MarkBuild), and as its halves part from the middle a wall of covers
+// opens up behind it. It moves over for its name, which comes up letter by
 // letter; it holds until the first screen is ready (a thin loader if that
 // takes long) and then shrinks into the corner, where every screen keeps
-// it, as the first screen rises in.
+// it, as the covers sink away and the first screen rises in.
 //
 // One clock drives it all (ms, the canvas's timeline):
-//   mark 150–1090 · aside 950–1590 · name 1340–2180 · exit 2500–3350,
+//   mark 150–1090 · covers 390–1290 · aside 950–1590 · name 1340–2180 · exit 2500–3350,
 //   held at 2500 until `ready`.
 Item {
     id: opening
@@ -60,8 +61,10 @@ Item {
         if (t >= endAt) finished()
     }
 
+    readonly property bool over: t >= endAt
     FrameAnimation {
-        running: opening.visible && opening.t < opening.endAt && opening.pinnedAt < 0
+        // (Not by `t` itself, which changes while this starts.)
+        running: opening.visible && !opening.over && opening.pinnedAt < 0
         onTriggered: {
             // The window's first frames come slowly while the app builds:
             // the timeline starts once they settle, and a long frame never
@@ -135,6 +138,45 @@ Item {
         color: Tv.bg
         // Gone as the first screen comes in under the lockup.
         opacity: 1 - Tv.phase(opening.t, opening.enterAt - 150, 500, [0.4, 0, 0.2, 1])
+
+        // The covers, from the line the mark parts along to the whole screen:
+        // one picture, moving as one.
+        Item {
+            id: band
+            readonly property real open: opening.still ? 1 : mark.way(240, 900)
+            width: parent.width
+            height: Math.round(parent.height * open / 2) * 2
+            anchors.verticalCenter: parent.verticalCenter
+            clip: open < 1
+            Image {
+                id: wall
+                property real there: status === Image.Ready ? 1 : 0
+                width: opening.width * 1.12
+                height: Math.round(width * 1000 / 1600)
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: (band.height - height) / 2 + (opening.still ? 0 : 46 - 0.026 * Math.min(opening.t, 3600))
+                source: App.coversPicture()
+                // (Painted anew while this runs: the old one stays.)
+                cache: false
+                asynchronous: true
+                opacity: 0.62 * there * (opening.still ? opening.fadeIn : 1)
+                Behavior on there { NumberAnimation { duration: 240 } }
+                // Away from the eye as the first screen comes.
+                scale: 1 + 0.1 * opening.exit
+            }
+            Rectangle {
+                anchors.centerIn: parent
+                width: opening.width
+                height: opening.height
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Qt.rgba(12 / 255, 12 / 255, 13 / 255, 0.3) }
+                    GradientStop { position: 0.34; color: Qt.rgba(12 / 255, 12 / 255, 13 / 255, 0.66) }
+                    GradientStop { position: 0.48; color: Qt.rgba(12 / 255, 12 / 255, 13 / 255, 0.78) }
+                    GradientStop { position: 0.62; color: Qt.rgba(12 / 255, 12 / 255, 13 / 255, 0.66) }
+                    GradientStop { position: 1; color: Qt.rgba(12 / 255, 12 / 255, 13 / 255, 0.42) }
+                }
+            }
+        }
     }
 
     // The lockup: scaled from its top left into the corner.
@@ -150,6 +192,7 @@ Item {
 
         // The mark, in the middle until its name comes.
         MarkBuild {
+            id: mark
             x: 381 * (1 - opening.aside)
             y: 1.2
             width: 244

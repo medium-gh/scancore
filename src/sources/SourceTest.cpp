@@ -3,9 +3,11 @@
 #include "core/Http.h"
 #include "core/ImageCache.h"
 #include "extensions/AnimeSource.h"
+#include "sources/addons/Addon.h"
 #include "sources/anime/Registry.h"
 #include "sources/comics/Registry.h"
 #include "sources/novels/Registry.h"
+#include "sources/servers/Servers.h"
 
 #include <QElapsedTimer>
 #include <QObject>
@@ -170,8 +172,8 @@ QVariantList run(novels::Source &source, const Told &told) {
     return step.rows();
 }
 
-QVariantList run(ext::AnimeSource &source, const Told &told) {
-    Steps step({"popular", "search", "details", "episodes", "videos"}, told);
+// `known`: something to ask it about when it lists nothing itself.
+static bool shows(ext::AnimeSource &source, Steps &step, const QString &known = {}) {
     QList<ext::AnimeItem> found;
     step("popular", [&] {
         found = source.browse(QStringLiteral("popular"), 1).items;
@@ -183,8 +185,13 @@ QVariantList run(ext::AnimeSource &source, const Told &told) {
             found = hits;
         return int(hits.size());
     });
+    if (found.isEmpty() && !known.isEmpty()) {
+        ext::AnimeItem item;
+        item.url = known;
+        found.append(item);
+    }
     if (found.isEmpty())
-        return step.rows();
+        return false;
     step("details", [&] { return source.details(found.first().url, found.first().title, found.first().seasons).isEmpty() ? 0 : 1; });
     QList<QJsonObject> episodes;
     if (!step("episodes", [&] {
@@ -200,8 +207,8 @@ QVariantList run(ext::AnimeSource &source, const Told &told) {
             });
             return int(episodes.size());
         }))
-        return step.rows();
-    step("videos", [&] {
+        return false;
+    return step("videos", [&] {
         const auto first = episodes.first();
         int videos = 0, asked = 0;
         const auto hosters = source.hosters(first.value(QStringLiteral("url")).toString(), first.value(QStringLiteral("name")).toString());
@@ -223,6 +230,47 @@ QVariantList run(ext::AnimeSource &source, const Told &told) {
         }
         return videos;
     });
+}
+
+QVariantList run(ext::AnimeSource &source, const Told &told) {
+    Steps step({"popular", "search", "details", "episodes", "videos"}, told);
+    shows(source, step);
+    return step.rows();
+}
+
+// Only what an add-on offers is asked of it, about a film everybody knows
+// when it has no catalogue.
+static QVariantList runAddon(const servers::Server &server, ext::AnimeSource &source, const Told &told) {
+    const auto about = addons::about(server, addons::manifest(server, true));
+    if (about.value("needsSetup").toBool())
+        throw Error(QObject::tr("Set this add-on up first, then paste the address it gives you."), 428);
+    if (!about.value("usable").toBool())
+        throw Error(about.value("peerToPeer").toBool() ? QObject::tr("This add-on only offers peer-to-peer streams, which SCANCORE does not play.")
+                                                       : QObject::tr("This add-on has nothing SCANCORE can use."), 422);
+    const auto film = QStringLiteral("tt0111161");
+    bool lists = false, searches = false;
+    for (const auto &v : about.value("catalogues").toList()) {
+        const auto c = v.toMap();
+        lists = lists || c.value("on").toBool();
+        searches = searches || (c.value("on").toBool() && c.value("searches").toBool());
+    }
+    const bool streams = about.value("streams").toBool(), subtitles = about.value("subtitles").toBool();
+    QStringList names;
+    if (lists)
+        names << QStringLiteral("popular");
+    if (searches)
+        names << QStringLiteral("search");
+    if (lists)
+        names << QStringLiteral("details");
+    if (streams)
+        names << QStringLiteral("episodes") << QStringLiteral("videos");
+    if (subtitles)
+        names << QStringLiteral("subtitles");
+    Steps step(names, told);
+    if (lists || streams)
+        shows(source, step, streams ? source.byIds({{"imdb", film}}, QStringLiteral("movie"), 0) : QString());
+    if (subtitles)
+        step("subtitles", [&] { return addons::subtitlesOf(server, QStringLiteral("movie"), film); });
     return step.rows();
 }
 
@@ -231,8 +279,12 @@ QVariantList run(const QString &key, const Told &told) {
         return run(*source, told);
     if (const auto source = novels::Registry::byKey(key))
         return run(*source, told);
-    if (const auto source = anime::Registry::byKey(key))
+    if (const auto source = anime::Registry::byKey(key)) {
+        if (const auto server = key.startsWith(QLatin1String("aniyomi:server-")) ? servers::byId(key.mid(15)) : std::nullopt;
+            server && server->kind == QLatin1String("addon"))
+            return runAddon(*server, *source, told);
         return run(*source, told);
+    }
     throw Error(QObject::tr("That source is switched off."), 404);
 }
 

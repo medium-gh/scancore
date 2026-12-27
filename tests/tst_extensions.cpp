@@ -9,7 +9,9 @@
 #include "core/Profiles.h"
 #include "core/Text.h"
 #include "extensions/Apk.h"
+#include "extensions/AppleHost.h"
 #include "extensions/ExtensionSource.h"
+#include "extensions/Health.h"
 #include "extensions/Host.h"
 #include "extensions/LineHost.h"
 #include "extensions/Index.h"
@@ -26,6 +28,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QMutex>
+#include <QQueue>
 #include <QRegularExpression>
 #include <QSqlDatabase>
 #include <QSqlQuery>
@@ -34,6 +37,10 @@
 #include <QBuffer>
 #include <QCryptographicHash>
 #include <QtCore/private/qzipwriter_p.h>
+
+#include <condition_variable>
+#include <future>
+#include <thread>
 
 using namespace sc;
 using namespace sc::ext;
@@ -166,6 +173,41 @@ public:
     void sendLine(const QByteArray &) override {}
 };
 
+// The Java inside the iPhone app, played by a thread that answers each line.
+class FakeJava {
+public:
+    inline static std::atomic<int> started{0};
+    inline static QStringList options, arguments;
+    inline static QByteArray refuses; // why it does not start
+    inline static AppleHost::Java::Said say = nullptr;
+    static AppleHost::Java functions() {
+        started = 0;
+        refuses.clear();
+        return {[](const char *, const char *, const char *const *given, int count, const char *const *words, int wordCount, AppleHost::Java::Said said, void *) -> const char * {
+                    ++started;
+                    options.clear();
+                    arguments.clear();
+                    for (int i = 0; i < count; ++i)
+                        options.append(QString::fromUtf8(given[i]));
+                    for (int i = 0; i < wordCount; ++i)
+                        arguments.append(QString::fromUtf8(words[i]));
+                    say = said;
+                    return refuses.isEmpty() ? nullptr : refuses.constData();
+                },
+                [](const char *line) {
+                    const auto request = QJsonDocument::fromJson(line).object();
+                    const auto method = request.value("method").toString();
+                    if (!request.value("id").toInteger() || method == QLatin1String("never"))
+                        return;
+                    std::thread([id = request.value("id"), method, params = request.value("params")] {
+                        const auto text = QJsonDocument(QJsonObject{{"id", id}, {"result", QJsonObject{{"did", method}, {"params", params}}}}).toJson(QJsonDocument::Compact);
+                        say(text.constData(), nullptr);
+                    }).detach();
+                },
+                [](quint64 *used, quint64 *left) { *used = 100ull << 20, *left = 1200ull << 20; }};
+    }
+};
+
 } // namespace
 
 class ExtensionTests : public QObject {
@@ -181,6 +223,63 @@ private slots:
         QCOMPARE(extensionErrorText(QStringLiteral("Class com.lagradost.cloudstream3.plugins.Plugin does not have member field 'int $stable'")),
                  QStringLiteral("This extension is incompatible with the installed video runtime."));
         QCOMPARE(extensionErrorText(QStringLiteral("Request timed out")), QStringLiteral("Request timed out"));
+    }
+    // iPhone: the host in a Java inside the app.
+    void hostInsideIphone() {
+        QTemporaryDir folder;
+        QVERIFY(QDir(folder.path()).mkpath("ExtensionHost/jars"));
+        for (const auto *name : {"b.jar", "0-ios.jar"}) {
+            QFile file(folder.filePath(QStringLiteral("ExtensionHost/jars/") + QLatin1String(name)));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+        }
+        const AppleHost::Launch launch{folder.path(), folder.filePath("data/host"), folder.filePath("cache/java.log"), "SCANCORE/test", "4.4.0"};
+        {
+            const auto host = AppleHost::create(FakeJava::functions(), launch);
+            QCOMPARE(FakeJava::started, 0);
+            // Many calls at once start it once.
+            std::vector<std::future<QString>> calls;
+            for (int i = 0; i < 8; ++i)
+                calls.push_back(std::async(std::launch::async, [host, i] { return host->call(QString::number(i), {}).toObject().value("did").toString(); }));
+            for (int i = 0; i < 8; ++i)
+                QCOMPARE(calls[i].get(), QString::number(i));
+            QCOMPARE(FakeJava::started, 1);
+            QVERIFY(QDir(launch.root).exists() && QDir(folder.filePath("cache")).exists());
+            // A quarter of what the app may still take; its own classes first.
+            QVERIFY(FakeJava::options.contains("-Xmx300m"));
+            const auto path = FakeJava::options.filter("-Djava.class.path=").value(0);
+            QVERIFY2(path.indexOf("0-ios.jar") < path.indexOf("b.jar") && path.contains("b.jar"), qPrintable(path));
+            QCOMPARE(FakeJava::arguments.value(FakeJava::arguments.indexOf("--root") + 1), launch.root);
+            QCOMPARE(FakeJava::arguments.value(FakeJava::arguments.indexOf("--user-agent") + 1), "SCANCORE/test");
+            // The app's own files: nothing is copied.
+            const QJsonObject params{{"apk", folder.filePath("one.apk")}, {"target", QStringLiteral("ünïcode 漫画.png")}};
+            QCOMPARE(host->call("fetchImage", params).toObject().value("params").toObject(), params);
+            // It ends by itself: the call it had fails, and so do later ones.
+            auto left = std::async(std::launch::async, [host] {
+                try {
+                    host->call("never", {});
+                } catch (const Error &error) {
+                    return error.status();
+                }
+                return 0;
+            });
+            QTest::qWait(100);
+            FakeJava::say(nullptr, nullptr);
+            QVERIFY(left.get() != 0);
+            QVERIFY_THROWS_EXCEPTION(Error, host->call("one", {}));
+            QCOMPARE(FakeJava::started, 1);
+        }
+        // An answer for a host that is gone is dropped.
+        FakeJava::say("{\"id\":1,\"result\":1}", nullptr);
+        const auto java = FakeJava::functions();
+        FakeJava::refuses = "no room";
+        const auto host = AppleHost::create(java, launch);
+        QVERIFY_THROWS_EXCEPTION(Error, host->call("one", {}));
+        QVERIFY_THROWS_EXCEPTION(Error, host->call("two", {}));
+        QCOMPARE(FakeJava::started, 1);
+        // Little memory, and a system that does not say.
+        QVERIFY(AppleHost::options(launch, 100ull << 20).contains("-Xmx96m"));
+        QVERIFY(AppleHost::options(launch, 8000ull << 20).contains("-Xmx512m"));
+        QVERIFY(AppleHost::options(launch, 0).contains("-Xmx256m"));
     }
     void interactiveCheckKeepsExtensionAgent() {
         BrowserCheckTestHost host;
@@ -742,10 +841,44 @@ private slots:
     }
 
     void sourceHealth() {
-        Manager::recordSourceResult(QStringLiteral("mihon:7894320198765432101"), QStringLiteral("HTTP 503"));
+        const auto key = QStringLiteral("mihon:7894320198765432101");
+        Manager::recordSourceResult(key, QStringLiteral("HTTP 503"), QStringLiteral("pages"));
         QCOMPARE(Manager::sourceError(QStringLiteral("mihon:7894320198765432101")), QStringLiteral("HTTP 503"));
-        Manager::recordSourceResult(QStringLiteral("mihon:7894320198765432101"), {});
-        QVERIFY(Manager::sourceError(QStringLiteral("mihon:7894320198765432101")).isEmpty());
+        const auto mine = [&] {
+            for (const auto &h : health::all())
+                if (h.key == key)
+                    return h;
+            return health::Health{};
+        };
+        QCOMPARE(mine().recent, QStringLiteral("-"));
+        QCOMPARE(mine().step, QStringLiteral("pages"));
+        QCOMPARE(mine().state(), health::State::Failing);
+        QCOMPARE(mine().okAt, 0);
+        // Its settings opening is no sign that its site works.
+        Manager::recordSourceResult(key, {}, QStringLiteral("preferences"));
+        QCOMPARE(Manager::sourceError(key), QStringLiteral("HTTP 503"));
+        // Nor is anything its fault without a network.
+        health::setOffline(true);
+        Manager::recordSourceResult(key, QStringLiteral("No connection"), QStringLiteral("popular"));
+        health::setOffline(false);
+        QCOMPARE(Manager::sourceError(key), QStringLiteral("HTTP 503"));
+        Manager::recordSourceResult(key, {}, QStringLiteral("pages"));
+        QVERIFY(Manager::sourceError(key).isEmpty());
+        QCOMPARE(mine().recent, QStringLiteral("-+"));
+        QCOMPARE(mine().state(), health::State::Unsteady);
+        QVERIFY(mine().okAt > 0);
+        // A run of the same counts as one, and only so many are kept.
+        Manager::recordSourceResult(key, {}, QStringLiteral("pages"));
+        QCOMPARE(mine().recent, QStringLiteral("-+"));
+        for (int i = 0; i < 30; ++i)
+            Manager::recordSourceResult(key, {}, i % 2 ? QStringLiteral("details") : QStringLiteral("popular"));
+        QCOMPARE(mine().recent, QString(health::Kept, QLatin1Char('+')));
+        QCOMPARE(mine().state(), health::State::Good);
+        QCOMPARE(mine().error, QStringLiteral("HTTP 503"));
+        health::flush();
+        QVERIFY(Database::pref(QStringLiteral("sources.health")).toString().contains(key));
+        health::forget(key);
+        QVERIFY(mine().key.isEmpty());
         Manager::setPreference(QStringLiteral("mihon:1"), QStringLiteral("quality"), QStringLiteral("[\"high\"]"));
         QCOMPARE(Manager::preference(QStringLiteral("mihon:1"), QStringLiteral("quality")), QStringLiteral("[\"high\"]"));
     }

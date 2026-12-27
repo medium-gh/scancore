@@ -1,0 +1,3 @@
+_scancore_java_start
+_scancore_java_send
+_scancore_java_memory

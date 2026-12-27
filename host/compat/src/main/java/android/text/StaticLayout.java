@@ -24,12 +24,6 @@ import android.annotation.SuppressLint;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.util.Log;
-import java.awt.RenderingHints;
-import java.awt.font.LineBreakMeasurer;
-import java.awt.font.FontRenderContext;
-import java.awt.font.TextAttribute;
-import java.awt.font.TextLayout;
-import java.text.AttributedString;
 
 import com.android.internal.util.ArrayUtils;
 import com.android.internal.util.GrowingArrayUtils;
@@ -366,13 +360,11 @@ public class StaticLayout extends Layout {
         mRightIndents = b.mRightIndents;
 
         String str = b.mText.subSequence(b.mStart, b.mEnd).toString();
-        AttributedString text = getPaint().getTypeface().createWithFallback(str);
-        FontRenderContext frc = new FontRenderContext(null, RenderingHints.VALUE_TEXT_ANTIALIAS_DEFAULT, RenderingHints.VALUE_FRACTIONALMETRICS_DEFAULT);
-        LineBreakMeasurer measurer = new LineBreakMeasurer(text.getIterator(), frc);
+        Lines lines = new Lines(str, getPaint());
         // TODO: directions
 
         float y = 0;
-        while (measurer.getPosition() < str.length()) {
+        while (lines.position() < str.length()) {
             int off = mLineCount * mColumns;
             int want = off + mColumns + TOP;
             if (want >= mLines.length) {
@@ -381,18 +373,18 @@ public class StaticLayout extends Layout {
                 mLines = grow;
             }
 
-            int pos = measurer.getPosition();
-            TextLayout l = measurer.nextLayout(getWidth());
+            int pos = lines.position();
+            lines.next(getWidth());
             mLines[off + START] = pos;
             mLines[off + TOP] = (int) y;
-            mLines[off + DESCENT] = (int) (l.getDescent() + l.getLeading());
-            mLines[off + EXTRA] = (int) l.getLeading();
+            mLines[off + DESCENT] = (int) (lines.descent + lines.leading);
+            mLines[off + EXTRA] = (int) lines.leading;
             mLines[off + DIR] |= Layout.DIR_LEFT_TO_RIGHT << DIR_SHIFT;
 
-            y += l.getAscent();
-            y += l.getDescent() + l.getLeading();
+            y += lines.ascent;
+            y += lines.descent + lines.leading;
 
-            mLines[off + mColumns + START] = measurer.getPosition();
+            mLines[off + mColumns + START] = lines.position();
             mLines[off + mColumns + TOP] = (int) y;
 
             mLineCount += 1;

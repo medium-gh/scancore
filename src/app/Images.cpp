@@ -3,6 +3,7 @@
 #include "PageFilter.h"
 #include "Platform.h"
 #include "core/ImageCache.h"
+#include "core/Parallel.h"
 
 #include <QObject>
 #include <QBuffer>
@@ -48,11 +49,7 @@ namespace {
 
 // Covers that are on the device: read and decoded, nothing to wait for.
 QThreadPool &coverPool() {
-    static QThreadPool *pool = [] {
-        auto *p = new QThreadPool;
-        p->setMaxThreadCount(std::clamp(QThread::idealThreadCount() - 2, 2, 6));
-        return p;
-    }();
+    static QThreadPool *pool = makePool(std::clamp(QThread::idealThreadCount() - 2, 2, 6));
     return *pool;
 }
 
@@ -84,8 +81,6 @@ private:
         int running = 0;
     };
 
-    CoverLines() { m_pool.setMaxThreadCount(kAtOnce); }
-
     // (With the mutex held.)
     void next() {
         for (int tried = 0; m_running < kAtOnce && tried < m_turns.size();) {
@@ -99,7 +94,7 @@ private:
             tried = 0;
             ++line.running;
             ++m_running;
-            m_pool.start([this, site, job = line.waiting.takeFirst()] {
+            m_pool->start([this, site, job = line.waiting.takeFirst()] {
                 job();
                 QMutexLocker lock(&m_mutex);
                 --m_running;
@@ -113,7 +108,7 @@ private:
     }
 
     QMutex m_mutex;
-    QThreadPool m_pool;
+    QThreadPool *m_pool = makePool(kAtOnce);
     QHash<QString, Line> m_lines;
     QStringList m_turns;
     int m_running = 0;
@@ -127,11 +122,7 @@ QSemaphore &coverDecodes() {
 }
 
 QThreadPool &panelPool() {
-    static QThreadPool *pool = [] {
-        auto *p = new QThreadPool;
-        p->setMaxThreadCount(6);
-        return p;
-    }();
+    static QThreadPool *pool = makePool(6);
     return *pool;
 }
 
@@ -248,6 +239,20 @@ QImage decode(const QByteArray &data, const QSize &requested, int maxWidth = 0, 
         if (full)
             *full = target == image.size();
         return target == image.size() ? image : image.scaled(target, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    }
+    // A drawn logo (add-ons have them).
+    if (data.size() < 256 * 1024 && data.left(2048).contains("<svg") && !reader.canRead()) {
+        QSvgRenderer renderer(data);
+        const auto own = renderer.defaultSize();
+        if (!renderer.isValid() || own.isEmpty())
+            throw Error(QStringLiteral("This picture could not be read."));
+        QImage image(own.scaled(256, 256, Qt::KeepAspectRatio), QImage::Format_ARGB32_Premultiplied);
+        image.fill(Qt::transparent);
+        QPainter painter(&image);
+        renderer.render(&painter);
+        if (full)
+            *full = true;
+        return image;
     }
     auto size = reader.size();
     if (full)
@@ -422,10 +427,11 @@ public:
     void run() {
         QImage image;
         QString error;
-        if (m_cancel->load()) {
+        CancelScope scope(m_cancel);
+        // (Not wanted any more, or SCANCORE is closing.)
+        if (CancelScope::cancelled()) {
             error = QStringLiteral("Cancelled");
         } else {
-            CancelScope scope(m_cancel);
             // Kept but unreadable (a page a site sent instead): dropped and
             // downloaded once more, rather than failing for good.
             for (int attempt = 0; attempt < 2 && image.isNull() && !m_cancel->load(); ++attempt) {
@@ -513,6 +519,47 @@ QList<QImage> tilesOf(QImage image) {
 
 QImage decodeImage(const QByteArray &data) { return decode(data, {}); }
 
+QImage coverWall(const QStringList &files, const QSize &size) {
+    const int across = size.width() / 10;
+    const int tall = across * 142 / 100;
+    const int gap = across / 8;
+    QList<QImage> covers;
+    for (const auto &path : files) {
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly))
+            continue;
+        try {
+            const auto image = decode(file.readAll(), QSize(across, 0));
+            covers.append(image.scaled(across, tall, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation).convertToFormat(QImage::Format_RGB32));
+        } catch (const Error &) {
+        }
+        if (covers.size() >= 48)
+            break;
+    }
+    if (covers.size() < 10)
+        return {};
+    QImage wall(size, QImage::Format_RGB32);
+    wall.fill(QColor(12, 12, 13));
+    QPainter painter(&wall);
+    painter.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
+    painter.setPen(Qt::NoPen);
+    painter.translate(size.width() / 2.0, size.height() / 2.0);
+    painter.rotate(-9);
+    // (Wide and tall enough for its corners once turned.)
+    const int columns = size.width() * 12 / 10 / (across + gap) + 3;
+    const int rows = (size.height() + size.width() / 5) / (tall + gap) + 3;
+    for (int x = 0; x < columns; ++x)
+        for (int y = 0; y < rows; ++y) {
+            const auto &cover = covers.at((x * 5 + y * 7) % covers.size());
+            const QPointF at((x - columns / 2.0) * (across + gap), (y - rows / 2.0) * (tall + gap) - (x % 2 ? tall * 0.55 : 0));
+            QBrush brush(cover);
+            brush.setTransform(QTransform::fromTranslate(at.x(), at.y()));
+            painter.setBrush(brush);
+            painter.drawRoundedRect(QRectF(at, QSizeF(across, tall)), across * 0.05, across * 0.05);
+        }
+    return wall;
+}
+
 QString RemoteImageProvider::encode(const QString &url, const QString &referer) {
     return QStringLiteral("image://remote/%1~%2").arg(b64(url), b64(referer));
 }
@@ -524,6 +571,11 @@ QQuickImageResponse *RemoteImageProvider::requestImageResponse(const QString &id
     auto *response = new RemoteResponse(state, cancel);
     const auto url = unb64(parts.value(0)), referer = unb64(parts.value(1));
     const auto job = std::make_shared<RemoteJob>(url, referer, requestedSize, parts.value(2) == QLatin1String("soft"), state, cancel);
+    // SCANCORE is closing: answered here, with nothing.
+    if (CancelScope::cancelled()) {
+        job->run();
+        return response;
+    }
     const auto site = ImageCache::siteFor(url, referer);
     if (site.isEmpty())
         coverPool().start([job] { job->run(); });
@@ -1266,7 +1318,7 @@ void PanelImage::start(bool keep) {
                        source = m_source, referer = m_referer, preload = m_preload, zoomed = m_zoom > 1.01, crop = m_cropBorders,
                        filter = m_filter, half = m_half, panelOrder = m_panelOrder]() mutable {
         CancelScope scope(cancel);
-        if (cancel->load())
+        if (CancelScope::cancelled())
             return;
         QList<QImage> tiles;
         QList<QImage> frames;

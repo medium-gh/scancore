@@ -33,15 +33,21 @@ QString baseUrl(const QString &address);
 QString under(const QString &base, const QString &path);
 
 // Its manifest, kept for a few hours (the last one when it cannot be
-// reached). Blocking; throws Error when there is none at all.
+// reached; `fresh`: from the add-on itself or not at all). Blocking; throws
+// Error when there is none.
 QJsonObject manifest(const servers::Server &server, bool fresh = false);
+// The last one there was, without asking; empty when there was none.
+QJsonObject keptManifest(const servers::Server &server);
 
 std::unique_ptr<ext::AnimeSource> createSource(const servers::Server &server);
 
-// For Settings: {ok, addon, name, hooks (asks for player or library
-// events), configurable}. Throws when it cannot be used (unreachable, only
-// peer-to-peer streams, still to be set up). Blocking.
-QVariantMap test(const servers::Server &server);
+// What the Add-ons page says of one, from its manifest: {id, source, address,
+// host, known (there is a manifest), name, version, about, logo, adult,
+// streams, subtitles, details, catalogues: [{key, name, type, searches, on}],
+// peerToPeer (its streams are nothing SCANCORE plays), needsSetup,
+// configurable, setup (its own page for that), usable, hooks (asks to hear
+// what is played and saved), events (it may)}.
+QVariantMap about(const servers::Server &server, const QJsonObject &manifest);
 
 // The file that plays, by which add-ons tell subtitles for one release from
 // those for another (a stream's behaviorHints).
@@ -57,6 +63,8 @@ struct Release {
 // failures skipped.
 QJsonArray subtitles(const QString &type, const QString &videoId, const Release &release = {},
                      const std::function<void(const QJsonArray &)> &some = {});
+// How many one add-on has, for its test. Throws when it does not answer.
+int subtitlesOf(const servers::Server &server, const QString &type, const QString &videoId);
 // Those for the video picked of an add-on's episode, `video` as
 // Anime::videos gives it. Nothing for other sources.
 QJsonArray subtitlesFor(const QString &sourceKey, const QString &episodeUrl, const QVariantMap &video,

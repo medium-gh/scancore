@@ -33,6 +33,12 @@ QString plainShowTitle(const QString &title);
 // episode wrongly.
 QJsonObject sameShow(const QJsonArray &found, const QStringList &titles, int last = 0, int year = 0);
 
+// Whether a site's listing is one of `titles`, written as sites for films
+// and series write them: "Show (Season 2) WEB-DL 1080p [Hindi & English]".
+// `season`: the one looked for (0: a film); `year`: when it came out, 0 when
+// not known. A listing with nothing of that around its name is none.
+bool listedAs(const QString &listing, const QStringList &titles, int season, int year = 0);
+
 // A name that only says which one it is: "Episode 12", "EP 12", "12".
 bool plainEpisodeName(const QString &name);
 

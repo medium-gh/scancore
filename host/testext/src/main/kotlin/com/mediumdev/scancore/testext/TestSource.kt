@@ -6,9 +6,16 @@
 // request for their image, and the app's main thread.
 package com.mediumdev.scancore.testext
 
+import android.annotation.SuppressLint
+import android.app.Application
 import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
+import android.webkit.JavascriptInterface
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.preference.ListPreference
 import androidx.preference.MultiSelectListPreference
 import androidx.preference.PreferenceScreen
@@ -33,10 +40,13 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
 import uy.kohesive.injekt.injectLazy
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -162,6 +172,85 @@ class TestSource :
                 date_upload = dates.parse(c["date"]!!.jsonPrimitive.content)!!.time
             }
         }
+
+    // Pages that only the site's own scripts know, read in a web view: the
+    // site calls this extension, which looks at its requests, answers one of
+    // them itself and reads a value (tools/ios/extensions/check).
+    override suspend fun getPageList(chapter: SChapter): List<Page> {
+        if (chapter.url != "/chapter/web") return super.getPageList(chapter)
+        val site = baseUrl.replace("fixture.test", "127.0.0.1") + "/web"
+        val requests = CopyOnWriteArrayList<String>()
+        val said = ConcurrentHashMap<String, String>()
+        val done = CountDownLatch(2)
+        var view: WebView? = null
+        main.post { view = webView(site, requests, said, done) }
+        val whole = { said.size == 3 && listOf("/web/film.m3u8", "/web/frame").all { end -> requests.any { it.endsWith(end) } } }
+        val finished = done.await(40, TimeUnit.SECONDS)
+        for (i in 0 until 50) if (!whole() || cookies(site) != "seen=1") Thread.sleep(100)
+        main.post { view?.destroy() }
+        check(finished && whole() && cookies(site) == "seen=1" && said["page"] == "7|early|from the extension|Test Agent" && said["title"] == "\"Web\"") {
+            "The web view said $said, asked for $requests and has the cookies ${cookies(site)}"
+        }
+        return listOf(Page(0, "", "$baseUrl/web-good"))
+    }
+
+    private fun cookies(site: String) = network.client.cookieJar.loadForRequest(site.toHttpUrl()).joinToString { "${it.name}=${it.value}" }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun webView(
+        site: String,
+        requests: MutableList<String>,
+        said: MutableMap<String, String>,
+        done: CountDownLatch,
+    ) = WebView(Injekt.get<Application>()).apply {
+        settings.javaScriptEnabled = true
+        settings.userAgentString = "Test Agent"
+        addJavascriptInterface(
+            object {
+                @JavascriptInterface
+                fun add(
+                    a: Int,
+                    b: Int,
+                ) = a + b
+
+                @JavascriptInterface
+                fun say(text: String) {
+                    said["page"] = text
+                    done.countDown()
+                }
+            },
+            "bridge",
+        )
+        webViewClient =
+            object : WebViewClient() {
+                override fun shouldInterceptRequest(
+                    view: WebView,
+                    request: WebResourceRequest,
+                ): WebResourceResponse? {
+                    requests += request.url.toString()
+                    return if (request.url.path == "/web/data.txt") WebResourceResponse("text/plain", "utf-8", "from the extension".byteInputStream()) else null
+                }
+
+                override fun onPageStarted(
+                    view: WebView,
+                    url: String,
+                    favicon: android.graphics.Bitmap?,
+                ) {
+                    said["started"] = url
+                }
+
+                override fun onPageFinished(
+                    view: WebView,
+                    url: String,
+                ) {
+                    view.evaluateJavascript("document.title") {
+                        said["title"] = it
+                        done.countDown()
+                    }
+                }
+            }
+        loadUrl(site)
+    }
 
     override fun pageListRequest(chapter: SChapter) = GET("$baseUrl${chapter.url}/pages", headers)
         .newBuilder().header("X-Test-Chapter", chapter.name).build()

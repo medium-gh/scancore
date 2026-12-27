@@ -233,7 +233,7 @@ jobs:
           mkdir -p smoke
           exe=$(ls /Volumes/SCANCORE/SCANCORE.app/Contents/MacOS/* | head -1)
           QT_FORCE_STDERR_LOGGING=1 \
-          SCANCORE_START="{\"probe\":\"file://$PWD/tests/app/Smoke.qml\",\"size\":[1280,800],\"fixtures\":\"$PWD/tests/fixtures\",\"out\":\"$PWD/smoke\"}" \
+          SCANCORE_START="{\"probe\":\"file://$PWD/tests/app/Smoke.qml\",\"size\":[1100,620],\"fixtures\":\"$PWD/tests/fixtures\",\"out\":\"$PWD/smoke\"}" \
             env -u QT_PLUGIN_PATH -u QML2_IMPORT_PATH "$exe" > smoke/log.txt 2>&1 && status=0 || status=$?
           grep -E 'SMOKE|Smoke.qml|rror' smoke/log.txt || true
           hdiutil detach /Volumes/SCANCORE || true

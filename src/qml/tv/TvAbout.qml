@@ -1,13 +1,15 @@
 import QtQuick
 import Scancore
 
-// A title's description, two lines of it. One that is longer is a stop:
+// A title's description, a few lines of it. One that is longer is a stop:
 // Select opens the whole text at the side.
 TvControl {
     id: about
     property string text
     property string title
     property var tv: null
+    property int lines: 2
+    property int size: 24
     readonly property bool stop: words.truncated
     activeFocusOnTab: stop
     implicitHeight: words.height
@@ -27,13 +29,13 @@ TvControl {
         id: words
         width: parent.width
         text: about.text
-        color: about.focused ? Tv.focusInk : Tv.textMuted
+        color: about.focused ? Tv.focusInk : Tv.textSoft
         font.family: Tv.sans
-        font.pixelSize: 24
+        font.pixelSize: about.size
         lineHeightMode: Text.FixedHeight
-        lineHeight: 36
+        lineHeight: Math.round(about.size * 1.5)
         wrapMode: Text.Wrap
-        maximumLineCount: 2
+        maximumLineCount: about.lines
         elide: Text.ElideRight
         Behavior on color { ColorAnimation { duration: Tv.quick } }
     }

@@ -1,6 +1,7 @@
 #include "Presence.h"
 
 #include "App.h"
+#include "Platform.h"
 #include "../core/DiscordActivity.h"
 #include "../core/Task.h"
 #include "../sources/catalogue/Catalogue.h"
@@ -9,6 +10,7 @@
 #include <QDateTime>
 #include <QDir>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QUuid>
@@ -56,7 +58,12 @@ QStringList discordSockets() {
 
 Presence::Presence(QObject *parent) : QObject(parent) {
     m_retry.setSingleShot(true);
+#ifdef Q_OS_ANDROID
+    // (Each try wakes Discord, and coming back to SCANCORE tries at once.)
+    m_retry.setInterval(120000);
+#else
     m_retry.setInterval(30000);
+#endif
     connect(&m_retry, &QTimer::timeout, this, &Presence::connectToDiscord);
     // Discord takes a few changes in 20 seconds: several at once go as one.
     m_soon.setSingleShot(true);
@@ -81,12 +88,8 @@ Presence::Presence(QObject *parent) : QObject(parent) {
             // Asked whether anyone is there.
             if (opcode == 3)
                 send(4, message);
-            else if (message.value("evt").toString() == QLatin1String("READY")) {
-                m_ready = true;
-                m_told = false;
-                emit changed();
-                publish();
-            }
+            else
+                heard(message);
         }
     });
     connect(&m_socket, &QLocalSocket::disconnected, this, [this] {
@@ -106,14 +109,31 @@ Presence::Presence(QObject *parent) : QObject(parent) {
             m_retry.start();
     });
     connect(App::instance(), &App::settingsChanged, this, [this] {
-        if (enabled() && m_socket.state() == QLocalSocket::UnconnectedState)
+        if (enabled() && !linked())
             connectToDiscord();
-        else if (!enabled() && m_socket.state() != QLocalSocket::UnconnectedState) {
-            // (Discord takes the status off with it.)
-            m_socket.disconnectFromServer();
-        } else
+        else if (!enabled() && linked())
+            unlink();
+        else
             publish();
     });
+#ifdef Q_OS_ANDROID
+    // Out of sight Android may stop SCANCORE at any moment, and what was
+    // read would stand on Discord for hours: only what still plays stays.
+    m_leave.setSingleShot(true);
+    m_leave.setInterval(1500);
+    connect(&m_leave, &QTimer::timeout, this, [this] {
+        if (linked() && !playing())
+            unlink();
+    });
+    connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
+        if (state == Qt::ApplicationActive) {
+            m_leave.stop();
+            emit changed();
+            connectToDiscord();
+        } else if (state != Qt::ApplicationInactive)
+            m_leave.start();
+    });
+#endif
     if (enabled())
         QTimer::singleShot(3000, this, &Presence::connectToDiscord);
 }
@@ -128,11 +148,53 @@ Presence *Presence::instance() {
 }
 
 bool Presence::available() const {
-#if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
-    return false; // Discord on phones has no local socket to talk to
+#if defined(Q_OS_IOS)
+    return false; // Discord on an iPhone has nothing to talk to
+#elif defined(Q_OS_ANDROID)
+    return !kAppId.isEmpty() && !platform::isTv(); // (nor is there one for televisions)
 #else
     return !kAppId.isEmpty();
 #endif
+}
+
+bool Presence::missing() const {
+#ifdef Q_OS_ANDROID
+    return !platform::discordInstalled();
+#else
+    return false;
+#endif
+}
+
+bool Presence::linked() const {
+#ifdef Q_OS_ANDROID
+    return m_linked;
+#else
+    return m_socket.state() != QLocalSocket::UnconnectedState;
+#endif
+}
+
+// Discord takes the status off with it.
+void Presence::unlink() {
+#ifdef Q_OS_ANDROID
+    m_linked = m_ready = false;
+    platform::closeDiscord();
+    emit changed();
+#else
+    m_socket.disconnectFromServer();
+#endif
+}
+
+bool Presence::playing() const {
+    return !m_song.isEmpty() || (m_current.value("media").toString() == QLatin1String("anime") && m_current.value("start").toLongLong() > 0);
+}
+
+void Presence::heard(const QJsonObject &message) {
+    if (message.value("evt").toString() != QLatin1String("READY"))
+        return;
+    m_ready = true;
+    m_told = false;
+    emit changed();
+    publish();
 }
 
 bool Presence::enabled() const {
@@ -140,8 +202,27 @@ bool Presence::enabled() const {
 }
 
 void Presence::connectToDiscord() {
-    if (!enabled() || m_socket.state() != QLocalSocket::UnconnectedState)
+    if (!enabled() || linked())
         return;
+#ifdef Q_OS_ANDROID
+    if (QGuiApplication::applicationState() != Qt::ApplicationActive && !playing())
+        return;
+    m_linked = true;
+    platform::openDiscord(kAppId.toLongLong(), [this](const QByteArray &message) {
+        if (!m_linked)
+            return;
+        if (!message.isEmpty()) {
+            heard(QJsonDocument::fromJson(message).object());
+            return;
+        }
+        // Not there, or gone.
+        m_linked = m_ready = false;
+        emit changed();
+        if (enabled())
+            m_retry.start();
+    });
+    return;
+#endif
     m_candidates = discordSockets();
     if (m_candidates.isEmpty()) {
         m_retry.start();
@@ -152,6 +233,10 @@ void Presence::connectToDiscord() {
 
 void Presence::send(int opcode, const QJsonObject &payload) {
     const auto body = QJsonDocument(payload).toJson(QJsonDocument::Compact);
+#ifdef Q_OS_ANDROID
+    platform::sendDiscord(body);
+    return;
+#endif
     QByteArray frame(8, Qt::Uninitialized);
     qToLittleEndian<qint32>(opcode, frame.data());
     qToLittleEndian<qint32>(qint32(body.size()), frame.data() + 4);
@@ -241,6 +326,12 @@ void Presence::lookUp() {
 void Presence::publish() {
     if (m_ready && !m_soon.isActive())
         m_soon.start();
+#ifdef Q_OS_ANDROID
+    // (Paused out of sight.)
+    const auto state = QGuiApplication::applicationState();
+    if (state == Qt::ApplicationSuspended || state == Qt::ApplicationHidden)
+        m_leave.start();
+#endif
 }
 
 void Presence::say() {

@@ -107,6 +107,10 @@ Rectangle {
     property var currentVideo: ({})
     property var failedIds: ({})
     property string playError: ""
+    // The servers of this episode that did not play: [{ name, reason }].
+    property var failures: []
+    // Without a network: goes on by itself once there is one.
+    property bool heldOffline: false
     property var skipTask: null
     property string currentUrl: ""
     property real position: 0
@@ -258,8 +262,33 @@ Rectangle {
             ? (videosTask.ok ? (videosTask.result.message || "") : videosTask.error) : ""))
         : !hasSources ? qsTr("Add a show extension to watch.")
         : qsTr("Pick an extension to watch from.")
+    // What it waits for, in words, once that takes longer than a moment.
+    readonly property string waitsFor: {
+        if (casting || finding || !nativeStream || playError || choosing) return ""
+        if (pickedHosterTask && pickedHosterTask.loading) return qsTr("Asking the server for its videos…")
+        if (resolveTask !== null && resolveTask.loading) return qsTr("Getting the video's address…")
+        if (!currentUrl) {
+            if (videosTask === null || !videosTask.loading) return ""
+            const servers = videoState ? videoState.hosters.filter(h => h.state !== "idle") : []
+            return servers.length < 2 ? qsTr("Asking %1 for the video…").arg(provider.sourceLabel || qsTr("the source"))
+                : qsTr("%1 of %2 servers answered").arg(servers.filter(h => h.state !== "loading").length).arg(servers.length)
+        }
+        const mpv = player.item && player.item.player || null
+        switch (mpv ? mpv.waiting : "") {
+        case "connecting": return offline ? "" : qsTr("Connecting to the video's server…")
+        case "again": return qsTr("The connection to the video's server was lost. Connecting again…")
+        case "decoder": return qsTr("No picture came. Decoding it another way…")
+        case "seeking":
+        case "network": return offline ? "" : mpv.arriving > 0 ? qsTr("Loading, %1 a second").arg(App.formatBytes(mpv.arriving)) : qsTr("Nothing comes from the video's server right now")
+        }
+        return ""
+    }
+    readonly property bool waits: waitsFor.length > 0
+    Timer { id: patience; interval: 2500; running: watch.waits }
+    readonly property string waitLine: waits && !patience.running ? waitsFor : ""
+
     readonly property var noteActions: {
-        const list = [], answered = videosTask !== null && !videosTask.loading && !currentId
+        const list = [], answered = videosTask !== null && !videosTask.loading && (!currentId || heldOffline)
         if (App.tv && choosing)
             list.push({ label: qsTr("Choose a quality"), icon: "sliders-horizontal", choices: streams.map(s => ({ label: s.quality, run: () => pickServer(s) })) })
         else if (choosing)
@@ -466,6 +495,8 @@ Rectangle {
         currentId = ""
         currentVideo = ({})
         failedIds = ({})
+        if (!recovering) failures = []
+        heldOffline = false
         playError = ""
         videoState = null
         resolveTask = null
@@ -693,8 +724,9 @@ Rectangle {
             .map(s => ({ id: s.id, label: s.video.title || s.quality, height: VideoPrefs.heightOf(s.video.title || ""), current: s.id === currentId }))
     }
 
-    // An add-on's video plays while the subtitle add-ons are asked about it;
-    // what they have joins it as they answer.
+    // The video plays while the subtitle add-ons are asked about it; what
+    // they have joins it as they answer. An add-on's own video is known to
+    // them by its address, a show or film from an extension by its ids.
     property var subtitleTask: null
     function dropSubtitles() {
         const task = subtitleTask
@@ -704,9 +736,13 @@ Rectangle {
     readonly property string episodeAddress: videoState?.episodeUrl || (fromOwn ? episode.url || "" : "")
     function askSubtitles() {
         dropSubtitles()
-        if (!String(provider.source || "").startsWith("aniyomi:server-")) return
+        const byAddress = String(provider.source || "").startsWith("aniyomi:server-")
+        const tmdb = Number(showIds.tmdb || (media.match || {}).tmdbId) || 0
+        if (!byAddress && (knownId || publishAnimeActivity || !(showIds.imdb || tmdb))) return
         const own = currentVideo.subtitles || [], there = own.map(t => t.url)
-        const task = Anime.addonSubtitles(provider.source, episodeAddress, currentVideo)
+        const task = byAddress ? Anime.addonSubtitles(provider.source, episodeAddress, currentVideo)
+            : Anime.showSubtitles({ imdb: showIds.imdb || "", tmdb: tmdb, season: film ? 0 : Number(episode.season) || showSeason,
+                                    episode: Number(episode.episode) || Number(Router.episodeNumber(episode)) || 1 }, currentVideo)
         const take = (found) => {
             if (watch.subtitleTask !== task || !found.length) return
             watch.currentVideo = Object.assign({}, watch.currentVideo, { subtitles: own.concat(found.filter(t => !there.includes(t.url))) })
@@ -724,6 +760,7 @@ Rectangle {
         if (stream.id !== currentId) resetSamples()
         currentId = stream.id
         playError = ""
+        heldOffline = false
         // Jellyfin: where the server says the episode was left (in another
         // of its apps, say), unless it already plays here.
         if (position <= 5 && !refreshedStream && (stream.video.resume || 0) > 5) resumeAt = stream.video.resume
@@ -735,7 +772,7 @@ Rectangle {
             resolveTask = task
             task.finished.connect((v) => {
                 if (watch.resolveTask !== task) return
-                if (!v.url) { watch.videoFailed(qsTr("Empty video address"), 0); return }
+                if (!v.url) { watch.videoFailed(qsTr("Empty video address"), 0, "source"); return }
                 watch.currentVideo = v
                 watch.askSubtitles()
                 watch.currentUrl = v.url
@@ -758,7 +795,7 @@ Rectangle {
         running: watch.nativeStream && !!watch.currentUrl && !watch.offline && !watch.casting
                  && !watch.clockMoving && !watch.ended && !player.item?.player?.paused
                  && Qt.application.state === Qt.ApplicationActive
-        onTriggered: watch.videoFailed(qsTr("The stream did not start."), 0)
+        onTriggered: watch.videoFailed(watch.started ? qsTr("The stream did not start.") : qsTr("The video's server does not answer."), 0, "source")
     }
 
     // A hoster that only lists its videos when asked.
@@ -794,10 +831,18 @@ Rectangle {
 
     // The video would not play: the next one does, if there is one. After
     // the extension host restarted, the episode's videos are asked again.
-    function videoFailed(message, status) {
+    // `fault`: whose it is (MpvPlayer.fault).
+    function videoFailed(message, status, fault) {
         const played = progressReady && position > 5
         if (played) resumeAt = position
         resetSamples()
+        // No other server would do better.
+        if (!offline && App.offline()) {
+            currentUrl = ""
+            playError = qsTr("There is no internet connection. The video goes on once there is.")
+            heldOffline = true
+            return
+        }
         // A handle can expire after a host restart, or a signed URL during
         // playback. Refresh at most once per episode before trying alternatives.
         if (!offline && provider.source && !refreshedStream &&
@@ -808,6 +853,8 @@ Rectangle {
         const failed = Object.assign({}, failedIds)
         failed[currentId] = true
         failedIds = failed
+        const tried = streams.find(s => s.id === currentId)
+        failures = failures.concat([{ name: tried ? tried.quality : "", reason: message }])
         // The next best by the same ranking, else any video left.
         const ranked = rankVideos(videoState)
         const next = ranked || streams.find(s => s.type === "hoster" && !failedIds[s.id])
@@ -817,9 +864,27 @@ Rectangle {
             Router.toast(qsTr("Trying another server: ") + message, "info")
             if (next.type === "hoster") loadHoster(next)
             else playVideo(next)
-        } else
-            playError = message
+            return
+        }
+        const said = failures.filter(f => f.name)
+        playError = said.length < 2 ? message
+            : qsTr("None of its servers played it:") + "\n" + said.slice(-4).map(f => f.name + ": " + f.reason).join("\n")
+        if (fault === "source" && !offline) Anime.playbackTold(provider.source || "", message)
     }
+    Timer {
+        interval: 2000
+        repeat: true
+        running: watch.heldOffline
+        onTriggered: {
+            if (App.offline()) return
+            watch.heldOffline = false
+            const stream = watch.streams.find(s => s.id === watch.currentId)
+            if (stream) watch.playVideo(stream)
+            else watch.load(watch.index, true)
+        }
+    }
+    // It plays: its source works.
+    onProgressReadyChanged: if (progressReady && nativeStream && !offline && !casting) Anime.playbackTold(provider.source || "", "")
 
     // This episode for watching offline: the video playing now (the source
     // is asked again if its address has expired by then).
@@ -1311,37 +1376,53 @@ Rectangle {
     // What the panel lists; again while it is open when the episode or its
     // video changes (auto-next, a new server), so it never shows the last one.
     onIndexChanged: if (panel.opened) fillPanel()
-    function fillPanel() {
-        const sections = nativeStream && player.item && player.item.settingsSections ? player.item.settingsSections() : []
-        if (!casting && !following && !skips.length && duration > 0 && series.id && !film) {
-            const seconds = manualIntro || Number(Library.seriesSettings(series.id).introJump) || 90
-            sections.push({ key: "intro", icon: "skip-forward", label: qsTr("Intro jump"), value: seconds + " s",
-                look: "chips", choices: [30, 60, 85, 90, 95, 120].map(n => ({ label: n + " s", selected: n === seconds, pick: () => {
-                    manualIntro = n
-                    if (!App.settings.incognito) Library.setSeriesSetting(series.id, "introJump", n)
-                } })) })
-        }
+    function introSection() {
+        if (casting || following || skips.length || !(duration > 0) || !series.id || film) return null
+        const seconds = manualIntro || Number(Library.seriesSettings(series.id).introJump) || 90
+        return { key: "intro", icon: "skip-forward", label: qsTr("Intro jump"), value: seconds + " s",
+            look: "chips", choices: [30, 60, 85, 90, 95, 120].map(n => ({ label: n + " s", selected: n === seconds, pick: () => {
+                manualIntro = n
+                if (!App.settings.incognito) Library.setSeriesSetting(series.id, "introJump", n)
+            } })) }
+    }
+    function sleepSection() {
+        if (!nativeStream || casting || !(duration > 0)) return null
+        const left = Math.max(1, Math.ceil((sleepAt - Date.now()) / 60000))
+        return { key: "sleep", icon: "moon", label: qsTr("Sleep timer"), look: "chips",
+                 value: sleepMinutes < 0 ? qsTr("End of the episode") : sleepMinutes > 0 ? qsTr("%1 min left").arg(left) : qsTr("Off"),
+                 choices: [0, -1, 15, 30, 45, 60, 90].filter(n => n !== -1 || !film).map(n => ({
+                     label: n < 0 ? qsTr("End of the episode") : n ? qsTr("%1 minutes").arg(n) : qsTr("Off"), selected: n === sleepMinutes, pick: () => setSleep(n) })) }
+    }
+    // Where it plays from: [{label, choices}], its sources and servers.
+    function placeGroups() {
         const from = []
+        if (offline) return from
         if (sourceChips.length > 0)
-            from.push({ label: qsTr("Source"), choices: sourceChips.filter(c => c.key !== "more").map(c => {
+            from.push({ key: "source", label: qsTr("Source"), choices: sourceChips.filter(c => c.key !== "more").map(c => {
                 const on = c.key === (provider.source || "")
                 return { label: c.label, detail: on ? qsTr("Playing") : "", selected: on, pick: () => pickSource(c.key) }
             }).concat([{ label: qsTr("All sources"), detail: String(Anime.sources().filter(s => s.enabled).length), pick: () => watchFrom.start(media, false) }]) })
         if (streams.length > 1)
-            from.push({ label: qsTr("Server"), choices: streams.map(s => ({ label: serverName(s), detail: serverDetail(s), selected: isCurrent(s), pick: () => pickServer(s) })) })
-        if (from.length > 0 && !offline)
+            from.push({ key: "server", label: qsTr("Server"), choices: streams.map(s => ({ label: serverName(s), detail: serverDetail(s), selected: isCurrent(s), pick: () => pickServer(s) })) })
+        return from
+    }
+    // The same for the TV's own controls, each a line of its list.
+    function playSections() {
+        return placeGroups().map(g => ({ key: g.key, icon: "server", label: g.label, value: (g.choices.find(c => c.selected) || {}).label || "", choices: g.choices }))
+            .concat([introSection(), sleepSection()]).filter(Boolean)
+    }
+    function fillPanel() {
+        const sections = nativeStream && player.item && player.item.settingsSections ? player.item.settingsSections() : []
+        const intro = introSection(), sleep = sleepSection()
+        if (intro) sections.push(intro)
+        const from = placeGroups()
+        if (from.length > 0)
             sections.push({ key: "from", icon: "server", label: qsTr("Playing from"), value: [placeName, placeDetail].filter(Boolean).join(" · "), groups: from, choices: [] })
         if (episodes.length > 1)
             sections.push({ key: "episodes", icon: "list", label: qsTr("Episodes"), value: qsTr("Episode ") + numberOf(episode),
                             choices: episodes.map((e, i) => ({ label: qsTr("Episode ") + numberOf(e), detail: [Router.episodeName(e), e.filler ? qsTr("Filler") : ""].filter(Boolean).join(" · "),
                                                                selected: i === index, pick: () => load(i) })) })
-        if (nativeStream && !casting && duration > 0) {
-            const left = Math.max(1, Math.ceil((sleepAt - Date.now()) / 60000))
-            sections.push({ key: "sleep", icon: "moon", label: qsTr("Sleep timer"), look: "chips",
-                            value: sleepMinutes < 0 ? qsTr("End of the episode") : sleepMinutes > 0 ? qsTr("%1 min left").arg(left) : qsTr("Off"),
-                            choices: [0, -1, 15, 30, 45, 60, 90].filter(n => n !== -1 || !film).map(n => ({
-                                label: n < 0 ? qsTr("End of the episode") : n ? qsTr("%1 minutes").arg(n) : qsTr("Off"), selected: n === sleepMinutes, pick: () => setSleep(n) })) })
-        }
+        if (sleep) sections.push(sleep)
         const actions = []
         if (sections.some(s => s.key === "intro")) {
             const jump = manualIntro || Number(Library.seriesSettings(series.id).introJump) || 90
@@ -1573,7 +1654,7 @@ Rectangle {
                 function onInteracted() { watch.autoPlays = 0; watch.wake() }
                 function onKey(press) { watch.pageKey(press) }
                 function onUnsupported() { watch.unsupported = true }
-                function onFailed(message) { watch.videoFailed(message, 0) }
+                function onFailed(message, fault) { watch.videoFailed(message, 0, fault) }
                 function onFullScreenRequested() { watch.toggleFullScreen() }
                 function onTurnRequested() { watch.turnScreen() }
                 function onAlternativePicked(id) { watch.pickServer(watch.streams.find(s => s.id === id)) }
@@ -1672,6 +1753,7 @@ Rectangle {
                 color: "#d4d4d8"
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textMd
+                lineHeight: 1.25
             }
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -1722,6 +1804,29 @@ Rectangle {
                 filling: watch.settingUp || watch.lit < 1
                 fill: watch.lit
             }
+        }
+
+        // Under the logo, or the spinner.
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.verticalCenter
+            anchors.topMargin: loadingLogo.ready && watch.settingUp ? loadingLogo.height / 2 + 26 : 46
+            width: Math.min(440, stage.width - 32)
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.Wrap
+            visible: opacity > 0
+            opacity: watch.waitLine.length > 0 && !watch.tvOwn && !watch.floating && watch.noteText.length === 0 ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Motion.normal } }
+            // (What it said last, while it goes.)
+            property string said: ""
+            readonly property string now: watch.waitLine
+            onNowChanged: if (now) said = now
+            text: said
+            color: "#d4d4d8"
+            style: Text.Raised
+            styleColor: "#80000000"
+            font.family: Theme.fontSans
+            font.pixelSize: Theme.textSm
         }
 
         // (Always over where the controls come, so it never moves. On phones
@@ -2151,7 +2256,7 @@ Rectangle {
         onLoaded: {
             item.away = Qt.binding(() => !watch.tvNote)
             item.watch = watch
-            item.message = Qt.binding(() => watch.noteText)
+            item.message = Qt.binding(() => watch.noteText || watch.waitLine)
             item.busy = Qt.binding(() => watch.gettingVideo)
             item.lit = Qt.binding(() => watch.lit)
             item.actions = Qt.binding(() => watch.noteActions)

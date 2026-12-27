@@ -21,7 +21,8 @@ class Source;
 namespace sc::sourcetest {
 
 // [{step, state, ms, count, error, verifyUrl}]. `step`: "popular", "search",
-// "details", "chapters", "episodes", "pages", "picture", "text" or "videos";
+// "details", "chapters", "episodes", "pages", "picture", "text", "videos" or
+// "subtitles";
 // `state`: "left" (not asked, or not yet), "busy", "ok", "none" (it answered
 // with nothing) or "failed". `told` hears of every change.
 using Told = std::function<void(const QVariantList &steps)>;

@@ -246,11 +246,11 @@ protected:
     QJsonValue call(const QString &method, QJsonObject params) override {
         try {
             const auto result = answer(method, params);
-            ext::Manager::recordSourceResult(key(), {});
+            ext::Manager::recordSourceResult(key(), {}, method);
             return result;
         } catch (const Error &e) {
             if (e.status() != 499)
-                ext::Manager::recordSourceResult(key(), e.message());
+                ext::Manager::recordSourceResult(key(), e.message(), method);
             throw;
         }
     }

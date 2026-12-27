@@ -8,6 +8,7 @@
 #include "core/Http.h"
 #include "extensions/AnimeSource.h"
 #include "extensions/Host.h"
+#include "sources/SourceTest.h"
 #include "sources/addons/Addon.h"
 #include "sources/anime/Playback.h"
 #include "sources/anime/Registry.h"
@@ -90,11 +91,31 @@ class Addons : public QObject {
                 m.insert("resources", QJsonArray{"stream", "player"});
             else if (host == QLatin1String("peers.test"))
                 m.insert("resources", QJsonArray{"stream"}), m.insert("behaviorHints", QJsonObject{{"p2p", true}});
+            else if (host == QLatin1String("lists.test")) {
+                m.insert("resources", QJsonArray{"catalog", "meta", "stream"});
+                m.insert("version", "1.2.3");
+                m.insert("logo", "/logo.png");
+                const auto extra = [](const char *name, bool needed = false) { return QJsonObject{{"name", name}, {"isRequired", needed}}; };
+                m.insert("catalogs", QJsonArray{QJsonObject{{"type", "movie"}, {"id", "top"}, {"name", "Top films"}, {"extra", QJsonArray{extra("search")}}},
+                                                QJsonObject{{"type", "series"}, {"id", "new"}, {"name", "New shows"}},
+                                                QJsonObject{{"type", "series"}, {"id", "found"}, {"name", "Found"}, {"extra", QJsonArray{extra("search", true)}}},
+                                                QJsonObject{{"type", "movie"}, {"id", "odd"}, {"name", "Odd"}, {"extra", QJsonArray{extra("lastVideosIds", true)}}}});
+            } else if (host == QLatin1String("setup.test"))
+                m.insert("resources", QJsonArray{"stream"}), m.insert("behaviorHints", QJsonObject{{"configurationRequired", true}});
             else if (host == QLatin1String("films.test"))
                 m.insert("resources", QJsonArray{QJsonObject{{"name", "subtitles"}, {"types", QJsonArray{"movie"}}}});
             else
                 m.insert("resources", QJsonArray{"subtitles"});
             json(m);
+            return r;
+        }
+        if (path.startsWith(QLatin1String("/catalog/"))) {
+            const auto id = path.section(QLatin1Char('/'), 3, 3).section(QLatin1Char('.'), 0, 0);
+            json({{"metas", QJsonArray{QJsonObject{{"id", "tt" + QString::number(id.size())}, {"type", path.section(QLatin1Char('/'), 2, 2)}, {"name", id}}}}});
+            return r;
+        }
+        if (path.startsWith(QLatin1String("/meta/"))) {
+            json({{"meta", QJsonObject{{"id", path.section(QLatin1Char('/'), 3).section(QLatin1String(".json"), 0, 0)}, {"type", "movie"}, {"name", "A film"}}}});
             return r;
         }
         if (path.startsWith(QLatin1String("/stream/"))) {
@@ -188,6 +209,73 @@ private slots:
         QCOMPARE(small.value("size").toDouble(), 700000000.0);
         QCOMPARE(big.value("headers").toMap().value("Referer").toString(), QStringLiteral("https://site.test/"));
         QCOMPARE(big.value("subtitles").toList().size(), 1);
+    }
+
+    // What the Add-ons page says of each.
+    void about() {
+        const auto of = [](const servers::Server &s) { return addons::about(s, addons::manifest(s, true)); };
+        const auto lists = of(addon("l", "lists.test"));
+        QCOMPARE(lists.value("version").toString(), QStringLiteral("1.2.3"));
+        QCOMPARE(lists.value("logo").toString(), QStringLiteral("https://lists.test/logo.png"));
+        QVERIFY(lists.value("streams").toBool() && lists.value("details").toBool() && !lists.value("subtitles").toBool() && lists.value("usable").toBool());
+        QStringList keys;
+        for (const auto &c : lists.value("catalogues").toList())
+            keys << c.toMap().value("key").toString();
+        // (One that needs what SCANCORE cannot give is not offered.)
+        QCOMPARE(keys, (QStringList{"movie/top", "series/new", "series/found"}));
+        const auto peers = of(addon("p", "peers.test"));
+        QVERIFY(peers.value("peerToPeer").toBool() && !peers.value("streams").toBool() && !peers.value("usable").toBool());
+        const auto setup = of(addon("c", "setup.test"));
+        QVERIFY(setup.value("needsSetup").toBool() && !setup.value("usable").toBool());
+        QCOMPARE(setup.value("setup").toString(), QStringLiteral("https://setup.test/configure"));
+        QVERIFY(of(addon("1", "one.test")).value("subtitles").toBool());
+        // Nothing heard of it yet.
+        QVERIFY(!addons::about(addon("x", "never.test"), addons::keptManifest(addon("x", "never.test"))).value("known").toBool());
+    }
+
+    // A catalogue left out is not listed, searched or offered as a filter.
+    void catalogues() {
+        auto server = addon("l", "lists.test");
+        const auto titles = [&](const char *listing, const QString &query = {}) {
+            QStringList out;
+            for (const auto &item : source("l")->browse(QString::fromLatin1(listing), 1, query).items)
+                out << item.title;
+            return out;
+        };
+        use({server});
+        QCOMPARE(titles("popular"), QStringList{"top"});
+        QCOMPARE(titles("latest"), QStringList{"new"});
+        QCOMPARE(titles("search", "x"), (QStringList{"top", "found"}));
+        server.hiddenCatalogues = {QStringLiteral("movie/top")};
+        use({server});
+        QCOMPARE(servers::byId("l")->hiddenCatalogues, server.hiddenCatalogues);
+        QCOMPARE(titles("popular"), QStringList{"new"});
+        QCOMPARE(titles("search", "x"), QStringList{"found"});
+        // A filter kept from before finds its catalogue by name, also one
+        // that is left out now.
+        const auto of = [&](int state) {
+            const QJsonArray filter{QJsonObject{{"type", "select"}, {"name", "Catalogue"}, {"state", state}, {"values", QJsonArray{"Top films", "New shows"}}}};
+            return source("l")->browse(QStringLiteral("search"), 1, {}, filter).items.value(0).title;
+        };
+        QCOMPARE(of(0), QStringLiteral("top"));
+        QCOMPARE(of(1), QStringLiteral("new"));
+    }
+
+    // The test asks an add-on only for what it offers.
+    void tested() {
+        const auto run = [](const QString &id) {
+            QStringList out;
+            for (const auto &row : sourcetest::run(QStringLiteral("aniyomi:server-") + id))
+                out << row.toMap().value("step").toString() + QLatin1Char(' ') + row.toMap().value("state").toString();
+            return out;
+        };
+        m_subtitles["one.test"] = {QJsonObject{{"url", "https://x.test/a.srt"}, {"lang", "eng"}}};
+        use({addon("l", "lists.test"), addon("s", "streams.test"), addon("1", "one.test"), addon("p", "peers.test"), addon("c", "setup.test")});
+        QCOMPARE(run("l"), (QStringList{"popular ok", "search ok", "details ok", "episodes ok", "videos ok"}));
+        QCOMPARE(run("s"), (QStringList{"episodes ok", "videos ok"}));
+        QCOMPARE(run("1"), QStringList{"subtitles ok"});
+        QVERIFY_THROWS_EXCEPTION(Error, run("p"));
+        QVERIFY_THROWS_EXCEPTION(Error, run("c"));
     }
 
     void onlyPeers() {

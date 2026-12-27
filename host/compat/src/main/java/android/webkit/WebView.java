@@ -1067,8 +1067,8 @@ public class WebView extends AbsoluteLayout
     // page as real ones, and display metrics come from the default screen.
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
-        if (mProvider instanceof xyz.nulldev.androidcompat.webkit.KcefWebViewProvider)
-            return ((xyz.nulldev.androidcompat.webkit.KcefWebViewProvider) mProvider).dispatchTouch(event);
+        if (mProvider instanceof xyz.nulldev.androidcompat.webkit.PageExtras)
+            return ((xyz.nulldev.androidcompat.webkit.PageExtras) mProvider).dispatchTouch(event);
         return false;
     }
 

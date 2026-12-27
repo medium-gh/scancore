@@ -29,6 +29,10 @@ Item {
     property real fill: 1
 
     property var found: ({})
+    // The same, and what came too late for the name: its pictures ({wide, tall}).
+    property var about: ({})
+    // Still being looked for.
+    readonly property bool looking: later.running || !!(task && !task.done)
     property bool waiting: false
     property bool named: false
     property Task task: null
@@ -88,6 +92,7 @@ Item {
         if (now !== ids) named = false
         if (now !== ids || known.url || known.none) found = known
         ids = now
+        about = known
         // (A known one is only read from the disk.)
         waiting = key.length > 0 && !named && !found.none && !ready && (patience > 0 || !!found.url)
         enough.interval = found.url ? Math.max(400, patience) : patience
@@ -101,6 +106,7 @@ Item {
     Connections {
         target: logo.task
         function onFinished(result) {
+            if (result) logo.about = result
             if (logo.named || logo.ready) return
             logo.found = result || ({})
             if (!logo.found.url) logo.giveUp()

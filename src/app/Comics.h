@@ -114,11 +114,18 @@ public:
     // apiKey}; an empty password or key keeps the saved one). Returns its id.
     Q_INVOKABLE QString saveServer(const QVariantMap &server);
     Q_INVOKABLE void removeServer(const QString &id);
+    // The add-ons among them, as addons::about has them, from what was last
+    // heard of each.
+    Q_INVOKABLE QVariantList addons() const;
+    // The same of one that is asked now, by its id, or by its address before
+    // it is added. Fails with why it cannot be reached.
+    Q_INVOKABLE sc::Task *askAddon(const QString &idOrAddress);
     // Lets an add-on hear what is played and added to the library (or not).
     Q_INVOKABLE void setServerEvents(const QString &id, bool allowed);
+    // Shows one of an add-on's catalogues, or leaves it out.
+    Q_INVOKABLE void setAddonCatalogue(const QString &id, const QString &catalogue, bool on);
     // Logs in and searches once: {ok, count} or fails with why; Jellyfin
-    // also {video: true, more} (its first page of shows and films); an
-    // add-on {addon: true, name, hooks, configurable} (addons::test).
+    // also {video: true, more} (its first page of shows and films).
     Q_INVOKABLE sc::Task *testServer(const QString &id);
     // The series' page on its site, for "Open on the website".
     Q_INVOKABLE sc::Task *webUrl(const QString &url);

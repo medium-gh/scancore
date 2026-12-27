@@ -1,0 +1,16 @@
+[
+  {"file": "testext.jar", "pkg": "com.mediumdev.scancore.testext.jar", "signer": "testext.signer", "calls": [
+    ["popular", {"page": 1}, "Fixture Two"], ["latest", {"page": 1}, "Fixture One"], ["search", {"page": 1, "query": "One"}, "Fixture One"],
+    ["chapters", {"url": "/series/1"}, "Chapter 2"], ["pages", {"url": "/chapter/2"}, "/page/2"], ["preferences", {}, "Image quality"],
+    ["details", {"url": "/series/1"}, "js-42"], ["pages", {"url": "/chapter/web"}, "/web-good"]]},
+  {"file": "testext.apk", "pkg": "com.mediumdev.scancore.testext", "signer": "testext.signer", "calls": [
+    ["popular", {"page": 1}, "Fixture Two"], ["chapters", {"url": "/series/1"}, "Chapter 2"], ["details", {"url": "/series/1"}, "js-42"]]},
+  {"file": "testanime.apk", "pkg": "com.mediumdev.scancore.testanime", "signer": "testanime.signer", "calls": [
+    ["popular", {"page": 1}, "/anime/1"], ["episodes", {"url": "/anime/1"}, "/episode/2"], ["hosters", {"url": "/episode/1", "name": "Episode 1"}, "Alpha"]]},
+  {"file": "testcs.cs3", "pkg": "TestCloudStream", "calls": [
+    ["popular", {"page": 1}, "First Show"], ["search", {"page": 1, "query": "found"}, "Found Show"],
+    ["details", {"url": "{base}/cs/title-1.json"}, "A test show."], ["episodes", {"url": "{base}/cs/title-1.json"}, "Pilot"],
+    ["hosters", {"url": "s1e1", "name": "Pilot"}, "s1e1-1080.m3u8"], ["fetchImage", {"page": {"imageUrl": "{base}/cs/poster.png"}, "target": "{target}"}, "image/png"]]},
+  {"file": "testecho.eapk", "pkg": "testecho", "calls": [
+    ["searchSongs", {"query": "test", "page": 1}, "Song 3"], ["streamOf", {"song": "{first}"}, "/audio/high-1.mp3"], ["musicHome", {}, "Song 11"]]}
+]

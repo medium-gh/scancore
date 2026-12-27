@@ -2,7 +2,8 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Scancore
 
-// Extensions → Diagnostics: for when an extension misbehaves. Whether the
+// Extensions → Diagnostics: for when an extension misbehaves. How the
+// sources used lately have done (SourceHealth.qml), whether the
 // runtime is there and answers, a test of one source step by step, the
 // sites each extension contacted this session, and the end of the host's
 // log, with Copy report for an issue.
@@ -63,6 +64,8 @@ Item {
         lines.push("Installed: " + installedList.map(e => e.name + " " + (e.version || "")).join(", "))
         if (testSteps.length) lines.push("Test of " + testKey + ": " + testSteps.map(s => s.step + " " + s.state + (s.count !== undefined ? " (" + s.count + ")" : "")
                                           + (s.ms !== undefined ? " " + s.ms + " ms" : "") + (s.error ? ": " + s.error : "")).join("; "))
+        for (const s of Extensions.sourceHealth())
+            lines.push(s.name + ": " + s.state + ", " + s.worked + " of " + s.recent.length + (s.state !== "good" && s.error ? " · " + s.step + ": " + s.error : ""))
         lines.push("Database " + (r.database || "?") + " · schema " + (r.schema || "?"))
         lines.push("Cache writable " + !!r.cacheWritable + " · free MiB " + (r.cacheFreeMiB ?? "?"))
         for (const row of networkRows) lines.push(row.name + ": " + row.hosts.map(h => h.host + " ×" + h.requests).join(", "))
@@ -102,15 +105,20 @@ Item {
                 }
             }
 
+            SourceHealth {
+                x: Theme.gutter
+                width: parent.width - 2 * Theme.gutter
+            }
+
             SettingsGroup {
                 x: Theme.gutter
                 width: parent.width - 2 * Theme.gutter
                 title: qsTr("Runtime")
                 SettingRow {
                     iconName: "package"
-                    title: page.report.runtimeInstalled ? qsTr("Extensions runtime installed")
+                    title: page.report.runtimeInstalled === undefined ? qsTr("Runtime") : page.report.runtimeInstalled ? qsTr("Extensions runtime installed")
                         : page.report.runtimeAvailable ? qsTr("Extensions runtime not installed") : qsTr("No runtime for this system")
-                    description: page.task && page.task.loading ? qsTr("Asking the host…")
+                    description: page.task && page.task.loading ? qsTr("Checking…")
                         : page.report.hostError ? page.report.hostError
                         : page.report.host ? qsTr("Host %1 answered in %2 ms").arg(page.report.host.version).arg(page.report.hostAnswerMs)
                         : ""
@@ -126,7 +134,7 @@ Item {
                 SettingRow {
                     iconName: "monitor"
                     title: qsTr("This device")
-                    description: (page.report.system || "") + " · SCANCORE " + App.version
+                    description: (page.report.system ? page.report.system + " · " : "") + "SCANCORE " + App.version
                 }
                 SettingRow {
                     visible: !!page.report.database

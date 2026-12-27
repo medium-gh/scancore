@@ -40,7 +40,7 @@ object AnimeCodec {
             put("mediaKind", anime.kind)
             put("provider", anime.provider)
             put("language", anime.language)
-            if (anime.single) put("single", true)
+            put("single", anime.single)
             anime.year?.let { put("year", it) }
             if (anime.externalIds.isNotEmpty())
                 put("externalIds", buildJsonObject { anime.externalIds.forEach { (service, id) -> put(service, id) } })

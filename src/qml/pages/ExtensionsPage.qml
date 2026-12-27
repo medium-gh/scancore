@@ -496,7 +496,8 @@ Item {
                 detail: Extensions.checkedAt > 0 ? Router.ago(Extensions.checkedAt) : "", run: () => page.check() },
             !Profiles.restricted && { text: qsTr("18+"), icon: "eye", checked: App.settings.showNsfwSources === true, run: () => App.setSetting("showNsfwSources", App.settings.showNsfwSources !== true) },
             page.installedCount > 0 && { text: qsTr("Share this setup"), icon: "share-2", run: () => page.shareSetup() },
-            { text: qsTr("Add-ons and servers"), icon: "server", run: () => Router.openSettings("sources") },
+            { text: qsTranslate("AddonsPage", "Add-ons"), icon: "puzzle", run: () => Router.openAddons("") },
+            { text: qsTranslate("SourcesSettings", "Your servers"), icon: "server", run: () => Router.openSettings("sources") },
             { text: qsTr("Diagnostics"), icon: "gauge", run: () => Router.openExtensionsDiagnostics() }].filter(Boolean)
         Component.onCompleted: field.text = page.query
         Connections {

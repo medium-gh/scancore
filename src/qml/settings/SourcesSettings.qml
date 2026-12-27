@@ -154,21 +154,19 @@ SettingsPane {
         }
     }
 
-    // The reader's own Komga, Kavita, Suwayomi, OPDS and Jellyfin servers,
-    // and add-ons.
+    // The reader's own Komga, Kavita, Suwayomi, OPDS and Jellyfin servers.
     ServerDialog { id: serverDialog; onClosed: pane.serversChanged() }
     signal serversChanged()
     SettingsGroup {
         title: qsTr("Your servers")
         Repeater {
             // A handful, as many as the reader runs.
-            model: { App.dependOn(pane.serversChanged); return Comics.servers() }
+            model: { App.dependOn(pane.serversChanged); return Comics.servers().filter(s => s.kind !== "addon") }
             SettingRow {
                 required property var modelData
                 iconName: "server"
                 title: modelData.label
-                description: (modelData.kind === "opds" ? "OPDS" : modelData.kind === "addon" ? qsTr("Add-on")
-                              : modelData.kind.charAt(0).toUpperCase() + modelData.kind.slice(1)) + " · " + modelData.url
+                description: (modelData.kind === "opds" ? "OPDS" : modelData.kind.charAt(0).toUpperCase() + modelData.kind.slice(1)) + " · " + modelData.url
                 Row {
                     spacing: 4
                     IconButton { iconName: "pencil"; tip: qsTr("Change"); onClicked: serverDialog.start(modelData) }
@@ -188,6 +186,14 @@ SettingsPane {
             iconName: "plus"
             title: qsTr("Add your server")
             ScButton { text: qsTr("Add"); onClicked: serverDialog.start(null) }
+        }
+        SettingRow {
+            readonly property var addons: { App.dependOn(Extensions.revision); App.dependOn(pane.visible); return Comics.addons() }
+            iconName: "puzzle"
+            title: qsTranslate("AddonsPage", "Add-ons")
+            description: addons.map(a => a.name).join(", ")
+            clickable: true
+            onClicked: Router.openAddons("")
         }
     }
 
@@ -211,8 +217,10 @@ SettingsPane {
             ScButton { text: qsTr("Add"); onClicked: Router.addRepository("") }
         }
         SettingRow {
+            readonly property int failing: { App.dependOn(Extensions.healthRevision); return Extensions.sourceHealth().filter(s => s.state === "failing").length }
             iconName: "gauge"
             title: qsTr("Diagnostics")
+            description: failing === 0 ? "" : failing === 1 ? qsTranslate("SourceHealth", "1 source fails") : qsTranslate("SourceHealth", "%1 sources fail").arg(failing)
             ScButton { text: qsTr("Open"); variant: "ghost"; onClicked: Router.openExtensionsDiagnostics() }
         }
         // For bug reports: what extensions reported (computers).

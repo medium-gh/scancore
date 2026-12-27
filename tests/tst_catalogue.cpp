@@ -881,6 +881,77 @@ private slots:
         QVERIFY2(timer.elapsed() < 1200, qPrintable(QStringLiteral("took %1 ms").arg(timer.elapsed())));
     }
 
+    // Film and series sites write the whole release into the title.
+    void listingsAreReadAsReleases() {
+        const auto is = [](const char *listing, const char *title, int season, int year = 0) {
+            return anime::listedAs(QString::fromUtf8(listing), {QString::fromUtf8(title)}, season, year);
+        };
+        QVERIFY(is("Stranger Things (Season 4) WEB-DL [Hindi (DD5.1) & English] 1080p 720p 480p | Full Series", "Stranger Things Season 4", 4));
+        QVERIFY(is("Stranger Things (Season 1) Dual Audio 720p", "Stranger Things", 1));
+        QVERIFY(!is("Stranger Things (Season 2) Dual Audio 720p", "Stranger Things", 1));
+        QVERIFY(is("Breaking Bad (Season 1 – 5) Complete 1080p BluRay", "Breaking Bad Season 3", 3));
+        QVERIFY(!is("Breaking Bad (Season 1-2) 1080p", "Breaking Bad Season 3", 3));
+        QVERIFY(is("Severance S02 2160p WEB-DL", "Severance Season 2", 2));
+        QVERIFY(is("Severance.S02E03.1080p.WEB-DL", "Severance", 2));
+        QVERIFY(is("Mirzapur Hindi Dubbed", "Mirzapur", 1));
+        QVERIFY(is("Dune: Part Two (2024) Hindi + English 1080p", "Dune: Part Two", 0, 2024));
+        QVERIFY(!is("Dune (1984) 1080p BluRay", "Dune", 0, 2021));
+        QVERIFY(is("Dune 2021 1080p BluRay", "Dune", 0, 2021));
+        QVERIFY(!is("Wonder Woman 1984 1080p", "Wonder Woman", 0, 2017));
+        QVERIFY(is("Wonder Woman 1984 1080p", "Wonder Woman 1984", 0, 2020));
+        QVERIFY(is("1917 (2019) 720p", "1917", 0, 2019));
+        // A film may be called like a season, and a show is no film of its name.
+        QVERIFY(is("Open Season 2 (2008) 720p", "Open Season 2", 0, 2008));
+        QVERIFY(!is("Fargo (Season 1) 720p", "Fargo", 0, 1996));
+        QVERIFY(!is("Fargo (1996) 720p", "Fargo", 1, 2014));
+        // Nothing around the name: the plain comparison is for that.
+        QVERIFY(!is("The English Patient", "The English Patient", 0));
+        QVERIFY(!is("A Complete Unknown", "A", 0));
+    }
+
+    // Some extensions call everything a film in a search; the title's own
+    // page is asked then, and only about listings of that name.
+    void aShowCalledAFilmIsFound() {
+        struct Item {
+            QString title, url, cover, mediaKind;
+        };
+        struct Config {
+            QString language;
+            QString base;
+        };
+        struct Site {
+            QList<Item> items;
+            Config cfg{QStringLiteral("en"), QStringLiteral("https://a.test")};
+            QString key() const { return QStringLiteral("a"); }
+            QString label() const { return QStringLiteral("A"); }
+            const Config &config() const { return cfg; }
+            QList<Item> search(const QString &) const { return items; }
+        };
+        using Ptr = std::shared_ptr<Site>;
+        const auto site = std::make_shared<Site>(Site{{{"Fargo (1996) 1080p", "film", {}, "movie"},
+                                                       {"Another Show (Season 1) 720p", "other", {}, "movie"},
+                                                       {"Fargo (Season 1) 720p", "one", {}, "movie"},
+                                                       {"Fargo (Season 2) 720p", "two", {}, "movie"}}});
+        QStringList asked;
+        const auto find = [&](const QStringList &titles, int season, const QStringList &kinds) {
+            asked.clear();
+            const auto found = resolveAcross<Ptr>(
+                {site}, titles, {}, {}, {}, kinds,
+                [&](const Ptr &, const QString &url, const QString &) {
+                    asked.append(url);
+                    return url == QLatin1String("film") ? QStringLiteral("movie") : QStringLiteral("series");
+                },
+                [=](const QString &listing) { return anime::listedAs(listing, titles, season, 0); });
+            return found.isEmpty() ? QString() : found.first().toMap().value("url").toString();
+        };
+        const QStringList series{QStringLiteral("series"), QStringLiteral("tv"), QStringLiteral("anime")};
+        QCOMPARE(find({QStringLiteral("Fargo")}, 1, series), QStringLiteral("one"));
+        QCOMPARE(asked, (QStringList{QStringLiteral("film"), QStringLiteral("one")}));
+        QCOMPARE(find({QStringLiteral("Fargo Season 2"), QStringLiteral("Fargo")}, 2, series), QStringLiteral("two"));
+        QCOMPARE(find({QStringLiteral("Fargo")}, 0, {QStringLiteral("movie"), QStringLiteral("anime")}), QStringLiteral("film"));
+        QCOMPARE(find({QStringLiteral("Fargo Season 3"), QStringLiteral("Fargo")}, 3, series), QString());
+    }
+
     // One show however a source writes it, and its seasons told apart.
     void showTitlesAreRead() {
         const auto same = [](const char *a, const char *b) {

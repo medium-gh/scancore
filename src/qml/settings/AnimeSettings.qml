@@ -287,9 +287,9 @@ SettingsPane {
             title: qsTr("Video decoding")
             description: qsTr("From the next video")
             Select {
-                model: [{ value: "copy", label: qsTr("Hardware (steady)") }, { value: "direct", label: qsTr("Hardware, direct") },
+                model: [{ value: "auto", label: qsTr("Automatic") }, { value: "copy", label: qsTr("Hardware (steady)") }, { value: "direct", label: qsTr("Hardware, direct") },
                         { value: "off", label: qsTr("Software") }]
-                value: App.settings.playerHwdec || "copy"
+                value: App.settings.playerHwdec || "auto"
                 onPicked: (v) => App.setSetting("playerHwdec", v)
             }
         }

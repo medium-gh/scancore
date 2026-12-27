@@ -232,6 +232,56 @@ QJsonObject sameShow(const QJsonArray &found, const QStringList &titles, int las
     return best;
 }
 
+bool listedAs(const QString &listing, const QStringList &titles, int season, int year) {
+    static const QRegularExpression bracketYear(QStringLiteral(R"([\(\[]\s*((?:19|20)\d\d)\s*(?:[-–]\s*(?:(?:19|20)\d\d)?\s*)?[\)\]])"));
+    static const QList<QRegularExpression> seasonMarks{
+        QRegularExpression(QString::fromUtf8(R"([\(\[]?\s*\bseasons?\s*(\d{1,2})(?:\s*(?:-|–|&|to)\s*(?:season\s*)?(\d{1,2}))?\b)"), kAnyCase),
+        QRegularExpression(QString::fromUtf8(R"((?<=[\s\(\[])S(\d{1,2})(?:\s*[-–]\s*S?(\d{1,2}))?(?=\s*E\d|\b))")),
+    };
+    static const QList<QRegularExpression> marks{
+        bracketYear,
+        QRegularExpression(QStringLiteral(R"(\b(?:2160p|1440p|1080p|720p|576p|540p|480p|360p|4K|UHD|WEB[ .\-]?DL|WEB[ .\-]?Rip|Blu[ .\-]?Ray|BR[ .\-]?Rip|BD[ .\-]?Rip|HD[ .\-]?Rip|DVD[ .\-]?Rip|DVD[ .\-]?Scr|HDTV|HDTC|HDTS|HD[ .\-]?CAM|CAM[ .\-]?Rip|Pre[ .\-]?DVD|HEVC|x26[45]|10bit)\b)"), kAnyCase),
+        QRegularExpression(QStringLiteral(R"(\b(?:Dual|Multi)[ .\-]?Audio\b|\bESubs?\b|\b(?:(?:Hindi|English|Tamil|Telugu|Malayalam|Kannada|Bengali|Marathi|Punjabi|Urdu|Korean|Japanese|Chinese|Spanish|French|Italian|German|Portuguese|Russian|Turkish|Arabic)[\s,&+/\-]+)+(?:Dubbed|Dub|Audio|Subbed|Subs?|ORG)\b)"), kAnyCase),
+        QRegularExpression(QString::fromUtf8(R"(\s[\[【|])")),
+    };
+    auto text = listing.trimmed();
+    if (!text.contains(QLatin1Char(' ')) && text.count(QLatin1Char('.')) > 1)
+        text.replace(QLatin1Char('.'), QLatin1Char(' '));
+    qsizetype cut = text.size();
+    for (const auto &mark : marks)
+        if (const auto m = mark.match(text, 1); m.hasMatch())
+            cut = std::min(cut, m.capturedStart());
+    int first = 0, last = 0;
+    // (A film may well be called "Open Season 2".)
+    if (season > 0)
+        for (const auto &mark : seasonMarks)
+            if (const auto m = mark.match(text, 1); m.hasMatch()) {
+                first = m.captured(1).toInt();
+                last = std::max(first, m.captured(2).toInt());
+                cut = std::min(cut, m.capturedStart());
+                break;
+            }
+    if (cut == text.size() || (first > 0 && (season < first || season > last)))
+        return false;
+    const auto inBrackets = bracketYear.match(text, 1);
+    const int listed = inBrackets.hasMatch() ? inBrackets.captured(1).toInt() : 0;
+    // (A later season's year is not the show's.)
+    if (first == 0 && year && listed && std::abs(year - listed) > 1)
+        return false;
+    QStringList names{normalizedTitle(text.left(cut))};
+    // "Show 2023 1080p", which can be a name of its own ("1917").
+    static const QRegularExpression bareYear(QStringLiteral(R"(^(.*\S) ((?:19|20)\d\d)$)"));
+    if (const auto m = bareYear.match(names.first()); m.hasMatch() && year && std::abs(year - m.captured(2).toInt()) <= 1)
+        names.append(m.captured(1));
+    static const QRegularExpression ownSeason(QStringLiteral(R"( season \d{1,2}$)"));
+    return std::any_of(titles.begin(), titles.end(), [&](const QString &title) {
+        auto wanted = normalizedTitle(title);
+        if (season > 0)
+            wanted.remove(ownSeason);
+        return !wanted.isEmpty() && names.contains(wanted);
+    });
+}
+
 bool plainEpisodeName(const QString &name) {
     static const QRegularExpression pattern(
         QString::fromUtf8(R"(^\s*(?:(?:episode|episodio|episódio|épisode|folge|ep|e|серия|эпизод|bölüm|tập|第)\s*[.:#\-]?\s*)?\d{1,4}(?:[.,]\d+)?\s*(?:話|话|集|화|серия|\. ?bölüm)?\s*$)"),

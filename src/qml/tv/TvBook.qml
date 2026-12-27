@@ -1,9 +1,9 @@
 import QtQuick
 import Scancore
 
-// A comic or a novel on the TV: what it is and Continue at the top, as a
-// show's page, with its chapters under it. Down into them, the page rises
-// so the list has the screen.
+// A comic or a novel on the TV: its cover at the left, and beside it what it
+// is, Continue and its chapters. Down into them the words make way, and the
+// list has the room beside the cover.
 TvStage {
     id: page
 
@@ -48,6 +48,7 @@ TvStage {
     function loadRelated() {
         if (relatedTask || local || !(series.title || (series.extra && series.extra.anilist))) return
         relatedTask = Comics.related(series, media === "novel" ? "novel" : "comic")
+        peopleTask = Comics.characters(series, media === "novel" ? "novel" : "comic")
         relatedTask.finished.connect(() => findOrder())
     }
     Timer { id: relatedWait; interval: 3000; onTriggered: page.loadRelated() }
@@ -62,9 +63,12 @@ TvStage {
     }
     function findOrder() { if (!local) family.find(seriesId, series) }
     property bool orderSeen: false
-    onTabChanged: if (tab === "order") {
-        orderSeen = true
-        if (family.error) family.ask()
+    onTabChanged: {
+        if (tab === "people" && Social.who) Social.needStars()
+        if (tab === "order") {
+            orderSeen = true
+            if (family.error) family.ask()
+        }
     }
 
     // ------------------------------------------------- order and filters
@@ -151,7 +155,7 @@ TvStage {
         if (seriesId) Library.markSeen(seriesId)
         findOrder()
         if (task && task.done) loadRelated(); else relatedWait.start()
-        if (sourceless) tab = "more"
+        if (sourceless) tab = "info"
         enter(0)
         if (autoResume && stored.length > 0) { autoResume = false; Qt.callLater(openResume) }
     }
@@ -241,29 +245,34 @@ TvStage {
     }
 
     // ------------------------------------------------------------ focus
-    // "about", "buttons", "tabs" (with the ranges beside them), "list" or
-    // "more" (titles: its reading order, or those like it).
+    // "about", "buttons", "tabs" (with a place to jump to and the filters
+    // beside them), "list" (chapters), "more" (titles or characters) or
+    // "info" (the whole description, longer than its room).
     property string zone: "buttons"
+    // "chapters", "order", "people", "more" or "info".
     property string tab: "chapters"
     property int buttonAt: 0
     property int tabAt: 0
     readonly property var buttonItems: [findButton, playButton, saveButton, moreButton, retryButton].filter(b => b.visible)
-    readonly property var lists: [sourceless ? "" : "chapters", family.there ? "order" : "", moreCards.length > 0 ? "more" : ""].filter(Boolean)
-    onListsChanged: if (lists.length && lists.indexOf(tab) < 0) tab = lists[0]
-    function listName(key) { return key === "chapters" ? qsTr("Chapters") : key === "order" ? family.name : qsTr("More like this") }
-    // (One alone is only a heading.)
-    readonly property var tabs: lists.length > 1 ? lists : []
+    readonly property var tabs: [sourceless ? "" : "chapters", family.there ? "order" : "", peopleCards.length > 0 ? "people" : "", moreCards.length > 0 ? "more" : "", loading ? "" : "info"].filter(Boolean)
+    function listName(key) {
+        return key === "chapters" ? qsTr("Chapters") : key === "order" ? family.name : key === "more" ? qsTr("More like this")
+            : key === "people" ? qsTranslate("CharacterShelf", "Characters") : qsTranslate("TvShell", "Details")
+    }
     // One more of them: the remote stays on the one it was on.
-    property var tabsWere: []
+    property string tabHeld
     onTabsChanged: {
         if (zone === "tabs") {
-            tabAt = tabAt < tabsWere.length ? Math.max(0, tabs.indexOf(tabsWere[tabAt])) : tabAt + tabs.length - tabsWere.length
+            const at = tabs.indexOf(tabHeld)
+            if (at >= 0) tabAt = at
             Qt.callLater(focusIn)
         }
-        tabsWere = tabs
+        // Until the remote has been on them: the first there is, also when it
+        // comes after the others.
+        if (tabs.length && (tabs.indexOf(tab) < 0 || zone === "buttons" && !tabHeld)) tab = tabs[0]
     }
     // Places to jump to in a long list.
-    readonly property int rangeSize: [50, 100, 200, 250, 500, 1000, 2000].find(n => rows.length / n <= 8) || 5000
+    readonly property int rangeSize: [50, 100, 200, 250, 500, 1000, 2000].find(n => rows.length / n <= 12) || 5000
     readonly property var ranges: {
         if (tab !== "chapters" || rows.length <= 60) return []
         const out = [], n = Math.max(1, Math.round(rows.length / rangeSize))
@@ -276,40 +285,48 @@ TvStage {
     // Those, or the two ways through its reading order.
     readonly property var chips: tab === "order" ? (family.choice ? family.ways : []) : ranges
     readonly property int chipAt: tab === "order" ? (family.told ? 1 : 0) : Math.min(ranges.length - 1, Math.floor(list.current / rangeSize))
-    readonly property int stopCount: tabs.length + chips.length + (tab === "chapters" ? 1 : 0)
-    readonly property bool raised: zone === "tabs" || zone === "list" || zone === "more"
-    readonly property var cards: tab === "order" ? orderCards : moreCards
-    readonly property bool listed: tab === "chapters" ? rows.length > 0 : cards.length > 0
+    readonly property var stops: [choice, filterButton].filter(b => b.visible)
+    readonly property int stopCount: tabs.length + stops.length
+    readonly property bool raised: zone === "tabs" || zone === "list" || zone === "more" || zone === "info"
+    property real p: raised ? 1 : 0
+    Behavior on p { NumberAnimation { duration: Tv.ms(480); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
+    readonly property var cards: tab === "order" ? orderCards : tab === "people" ? peopleCards : moreCards
+    readonly property bool listed: tab === "chapters" ? rows.length > 0 : tab !== "info" && cards.length > 0
 
-    function tabStop(i) { return i < tabs.length ? tabStops.itemAt(i) : i < tabs.length + chips.length ? rangeStops.itemAt(i - tabs.length) : filterButton }
     function focusIn() {
+        const tabStop = zone !== "tabs" ? null : tabAt < tabs.length ? tabBar.stop(tabAt) : stops[Math.min(tabAt - tabs.length, stops.length - 1)]
         if (zone === "list" && rows.length) list.forceActiveFocus()
         else if (zone === "more" && cards.length) moreGrid.forceActiveFocus()
-        else if (zone === "tabs") (tabStop(Math.min(tabAt, stopCount - 1)) || filterButton).forceActiveFocus()
+        else if (zone === "info" && tab === "info" && info.stop) info.words.forceActiveFocus()
         else if (zone === "about" && about.stop) about.forceActiveFocus()
+        else if (tabStop) tabStop.forceActiveFocus()
         else { zone = "buttons"; (buttonItems[Math.max(0, Math.min(buttonAt, buttonItems.length - 1))] || playButton).forceActiveFocus() }
     }
     function to(z) { zone = z; focusIn() }
-    function toBody() { to(tab === "chapters" ? "list" : "more") }
+    function toTabs() { tabAt = Math.max(0, tabs.indexOf(tab)); to("tabs") }
+    function toBody() {
+        if (listed) to(tab === "chapters" ? "list" : "more")
+        else if (tab === "info" && info.stop && zone === "tabs") to("info")
+        else if (zone === "buttons" && tabs.length) toTabs()
+    }
     function shownAgain() { focusIn() }
     function back() {
         if (raised) { to("buttons"); return true }
         return false
     }
     Keys.onPressed: (event) => {
-        const horizontal = event.key === Qt.Key_Left ? -1 : event.key === Qt.Key_Right ? 1 : 0
-        if (horizontal && zone === "buttons") { buttonAt = Math.max(0, Math.min(buttonItems.length - 1, buttonAt + horizontal)); focusIn() }
-        else if (horizontal && zone === "tabs") { tabAt = Math.max(0, Math.min(stopCount - 1, tabAt + horizontal)); focusIn() }
+        const step = event.key === Qt.Key_Left ? -1 : event.key === Qt.Key_Right ? 1 : 0
+        if (step && zone === "buttons") { buttonAt = Math.max(0, Math.min(buttonItems.length - 1, buttonAt + step)); focusIn() }
+        else if (step && zone === "tabs") { tabAt = Math.max(0, Math.min(stopCount - 1, tabAt + step)); focusIn() }
         else if (event.key === Qt.Key_Up) {
             if (zone === "buttons" && about.stop) to("about")
             else if (zone === "tabs") to("buttons")
+            else if (zone === "info") toTabs()
         } else if (event.key === Qt.Key_Down) {
+            // Straight into the chapters; the tabs are above them.
             if (zone === "about") to("buttons")
-            // Straight into the chapters; the ranges are above them.
-            else if (zone === "buttons" && listed) toBody()
-            else if (zone === "buttons" && tab === "order" && tabs.length) to("tabs")
-            else if (zone === "tabs" && listed) toBody()
-        } else if (!horizontal) return
+            else if (zone === "buttons" || zone === "tabs") toBody()
+        } else if (!step) return
         event.accepted = true
     }
 
@@ -318,251 +335,324 @@ TvStage {
     readonly property string poster: shown.cover || series.cover || summary.cover || ""
     readonly property string referer: media === "comic" ? Comics.imageReferer(url) : ""
     readonly property string words: String(shown.description || series.description || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
-    readonly property var tags: {
-        const genres = Array.isArray(series.genres) ? series.genres : series.genres ? String(series.genres).split(",") : []
-        return [shown.author || series.author || "", series.status || "", chapters.length === 1 ? qsTr("1 chapter") : chapters.length ? qsTr("%1 chapters").arg(chapters.length) : ""]
-            .concat(genres.slice(0, 3).map(g => Router.word(String(g).trim()))).filter(Boolean)
-    }
+    readonly property string source: local || sourceless ? "" : series.sourceLabel || summary.sourceLabel || (series.source ? Comics.sourceLabel(series.source) : "")
+    readonly property string rated: series.rating ? String(series.rating) : ""
+    readonly property var genres: (Array.isArray(series.genres) ? series.genres : series.genres ? String(series.genres).split(",") : []).map(g => Router.word(String(g).trim())).filter(Boolean)
+    readonly property string count: chapters.length === 1 ? qsTr("1 chapter") : chapters.length ? qsTr("%1 chapters").arg(chapters.length) : ""
+    readonly property var line: [shown.author || series.author || "", series.year ? String(series.year) : "", Router.word(shown.status || series.status), count, genres.slice(0, 3).join(", ")]
+    // The words the phone's page has for these.
+    function said(text) { return qsTranslate("SeriesPage", text) }
+    readonly property int read: chapters.filter(isRead).length
+    readonly property var facts: [
+        { label: said("Author"), value: shown.author || series.author || "" },
+        { label: said("Year"), value: series.year ? String(series.year) : "" },
+        { label: said("Status"), value: Router.word(shown.status || series.status) },
+        { label: said("Type"), value: Router.word(series.type) },
+        { label: said("Rating"), value: rated ? "★ " + rated : "" },
+        { label: qsTr("Chapters"), value: chapters.length ? String(chapters.length) : "" },
+        { label: qsTranslate("CatalogueFilters", "Genres"), value: genres.slice(0, 6).join(", ") },
+        { label: said("Source"), value: source }
+    ]
     readonly property var moreCards: relatedTask && relatedTask.ok ? Array.from(relatedTask.result || []).filter(m => m.cover)
         .map(m => ({ key: String(m.id || m.title), title: m.title, poster: m.cover, sub: m.year ? String(m.year) : "", item: m })) : []
     readonly property var orderCards: tab !== "order" ? [] : family.rows.map(r => ({
         key: "o" + r.anilistId, title: r.title, poster: r.coverSmall || r.cover, ep: String(r.place), watched: r.done, here: r.open,
         progress: r.at > 0 && !r.done && r.all > 0 ? r.at / r.all : -1,
         sub: (r.next ? [qsTranslate("NowPlayingPage", "Up next")] : []).concat(family.facts(r)).join(" · "), part: r }))
-
-    TvBackdrop {
-        anchors.right: parent.right
-        width: 1500
-        height: 844
-        wide: page.extra.banner || ""
-        poster: wide ? "" : page.poster
-        referer: page.referer
-        settleDelay: 0
-        // Steps back as the list takes the screen.
-        come: Tv.phase(page.enterT, 0, 1600, [0.2, 0.6, 0.2, 1]) * page.front
+    // Who is in it.
+    property var peopleTask: null
+    readonly property var peopleCards: (peopleTask && peopleTask.ok ? Array.from(peopleTask.result || []) : []).filter(c => c.cover).map((c, i) => ({
+        key: "p" + (c.id || i), title: c.title, poster: c.cover, person: c,
+        sub: c.role === "main" ? qsTranslate("CharacterShelf", "Main") : c.role === "supporting" ? qsTranslate("CharacterShelf", "Supporting") : "" }))
+    function openPerson(card) {
+        const c = card.person, mine = Social.stars !== null, on = mine && Social.starred(c)
+        if (!mine) { if (c.link) tv.link(card.title, c.link); return }
+        tv.ask({ kicker: card.sub, title: card.title, options: [
+            { value: "star", label: on ? qsTranslate("CharacterShelf", "Remove from profile") : qsTranslate("CharacterShelf", "Add to profile"), icon: on ? "x" : "heart" },
+            c.link ? { value: "link", label: qsTr("Open on the website"), icon: "external-link" } : null
+        ].filter(Boolean), onPick: (v) => { if (v === "star") Social.star(c, shown.title || ""); else tv.link(card.title, c.link) } })
     }
-    property real front: raised ? 0 : 1
-    Behavior on front { NumberAnimation { duration: Tv.ms(300); easing.type: Easing.OutCubic } }
+
+    // Its own colours over the whole screen, and its cover beside the name,
+    // which stays there while the chapters go by.
+    TvScene {
+        anchors.fill: parent
+        banner: page.extra.banner || ""
+        cover: page.poster
+        referer: page.referer
+        come: Tv.phase(page.enterT, 0, 1400, [0.2, 0.6, 0.2, 1])
+        down: page.p
+        sideShade: 0.55
+        footShade: 0.8
+    }
+
+    // A mouse's way back (the remote has its own).
+    HoverHandler { id: mouse }
+    TvButton {
+        x: 96
+        y: 56
+        z: 2
+        kind: "glassy"
+        icon: "arrow-left"
+        visible: mouse.hovered && page.p < 1
+        activeFocusOnTab: false
+        onActivated: if (page.tv) page.tv.back()
+        opacity: page.rise(0) * (1 - page.p)
+    }
+
+    // Where the tabs stand: over the first two lines of chapters, or low,
+    // with the titles under them still to come.
+    readonly property real lowerAt: tab === "chapters" && !sourceless ? 736 : 912
+    // (Larger where no chapters need the room.)
+    readonly property real side: sourceless ? 440 : 360
+    readonly property real textAt: 120 + side + 64
 
     Item {
-        width: parent.width
-        height: 2000
-        y: page.raised ? -628 : 0
-        Behavior on y { NumberAnimation { duration: Tv.ms(450); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
-
-        TvButton {
-            x: 96
-            y: 64
-            kind: "glassy"
-            icon: "arrow-left"
-            activeFocusOnTab: false
-            onActivated: if (page.tv) page.tv.back()
-            opacity: page.rise(0) * page.front
+        x: 120
+        y: Tv.mix(page.lowerAt - 48 - cover.height, 72, page.p)
+        width: page.side
+        opacity: page.rise(0)
+        transform: Translate { y: page.lift(0) }
+        Cover {
+            id: cover
+            width: parent.width
+            height: Math.round(width * 1.5)
+            radius: 22
+            source: page.poster
+            referer: page.referer
+            title: page.shown.title || ""
+            titleSize: 30
+            titleMargin: 26
+            pixelScale: Tv.unit
+            tint: Tv.surface2
         }
-
         Column {
-            x: 120
-            y: 188
-            width: 1120
-            opacity: page.front
-
-            Text {
-                text: (page.series.sourceLabel || page.summary.sourceLabel || (page.media === "novel" ? qsTr("Novel") : qsTr("Comic"))).toUpperCase()
-                color: Tv.textSoft
-                font.family: Tv.sans
-                font.pixelSize: 18
-                font.weight: Font.DemiBold
-                font.variableAxes: ({ "wght": 600 })
-                font.letterSpacing: 18 * 0.14
-                opacity: page.rise(0)
-                transform: Translate { y: page.lift(0) }
-            }
-            Item { width: 1; height: 16 }
+            y: cover.height + 24
+            width: parent.width
+            spacing: 14
+            // (The name is beside it until the chapters have the room.)
             Text {
                 width: parent.width
+                visible: page.p > 0
+                height: implicitHeight * page.p
+                opacity: Math.max(0, page.p * 2 - 1)
                 text: page.shown.title || page.series.title || ""
+                textFormat: Text.PlainText
                 color: Tv.text
-                font.family: Tv.display
-                // One line, or two smaller ones for a long name.
-                readonly property bool twoLines: text.length > 28
-                font.pixelSize: twoLines ? 60 : 84
-                wrapMode: twoLines ? Text.Wrap : Text.NoWrap
-                maximumLineCount: twoLines ? 2 : 1
-                lineHeight: twoLines ? 0.94 : 1
-                font.weight: Font.DemiBold
-                font.variableAxes: ({ "wght": 600 })
-                font.letterSpacing: -84 * 0.025
-                elide: Text.ElideRight
-                opacity: page.rise(60)
-                transform: Translate { y: page.lift(60) }
-            }
-            Item { width: 1; height: 24 }
-            TvTags {
-                width: parent.width
-                tags: page.tags
-                opacity: page.rise(120)
-                transform: Translate { y: page.lift(120) }
-            }
-            Item { width: 1; height: 26 }
-            TvAbout {
-                id: about
-                width: 860
-                text: page.words
-                title: page.shown.title || ""
-                tv: page.tv
-                onActiveFocusChanged: if (activeFocus) page.zone = "about"
-                opacity: page.rise(180)
-                transform: Translate { y: page.lift(180) }
-            }
-            Item { width: 1; height: 28 }
-            Row {
-                spacing: 16
-                opacity: page.rise(240)
-                transform: Translate { y: page.lift(240) }
-                TvButton {
-                    id: playButton
-                    kind: "primary"
-                    icon: "book-open"
-                    text: page.resumeInfo.label + (page.resumeInfo.at ? "  " + page.resumeInfo.at : "")
-                    enabled: page.chapters.length > 0
-                    visible: enabled || page.loading
-                    onActiveFocusChanged: if (activeFocus) { page.zone = "buttons"; page.buttonAt = page.buttonItems.indexOf(playButton) }
-                    onActivated: page.openResume()
-                }
-                TvButton {
-                    id: findButton
-                    visible: page.sourceless
-                    kind: "primary"
-                    icon: "search"
-                    text: qsTr("Find a source")
-                    onActiveFocusChanged: if (activeFocus) { page.zone = "buttons"; page.buttonAt = page.buttonItems.indexOf(findButton) }
-                    onActivated: readFrom.get().start(Object.assign({}, page.series, { extra: undefined }), false, true)
-                }
-                TvButton {
-                    id: retryButton
-                    visible: !page.sourceless && !!page.task && page.task.done && !page.chapters.length
-                    kind: "primary"
-                    icon: "refresh-cw"
-                    text: qsTr("Try again")
-                    onActiveFocusChanged: if (activeFocus) { page.zone = "buttons"; page.buttonAt = page.buttonItems.indexOf(retryButton) }
-                    // (Then to the button that comes in its place.)
-                    onActivated: { page.task = page.load(); page.buttonAt = 0; page.focusIn() }
-                }
-                TvButton {
-                    id: saveButton
-                    visible: !page.sourceless
-                    kind: "glassy"
-                    icon: page.saved ? "bookmark-check" : "bookmark"
-                    text: page.saved ? qsTr("In library") : qsTr("Add to library")
-                    onActiveFocusChanged: if (activeFocus) { page.zone = "buttons"; page.buttonAt = page.buttonItems.indexOf(saveButton) }
-                    onActivated: {
-                        if (page.saved) Router.unsave(page.item)
-                        else Library.save(page.series)
-                        page.libraryRevision = Library.revision
-                    }
-                }
-                TvButton {
-                    id: moreButton
-                    visible: !page.sourceless || !!page.summary.catalogUrl
-                    kind: "glassy"
-                    icon: page.sourceless ? "external-link" : "ellipsis"
-                    onActiveFocusChanged: if (activeFocus) { page.zone = "buttons"; page.buttonAt = page.buttonItems.indexOf(moreButton) }
-                    onActivated: page.more()
-                }
-            }
-            Item { width: 1; height: 24 }
-            Text {
-                width: 860
-                visible: retryButton.visible || page.note.length > 0
-                text: page.note || (page.task && page.task.error ? page.task.error : qsTr("No chapters available"))
-                color: Tv.textMuted
-                font.family: Tv.sans
-                font.pixelSize: 24
                 wrapMode: Text.Wrap
-            }
-        }
-
-        // -------------------------------------------------------- lower
-        Row {
-            id: tabRow
-            x: 120
-            y: 700
-            height: 60
-            spacing: 12
-            visible: page.listed || page.tab === "order"
-            opacity: page.rise(300)
-            transform: Translate { y: page.lift(300) }
-            Text {
-                visible: page.tabs.length === 0
-                anchors.verticalCenter: parent.verticalCenter
-                rightPadding: 16
-                text: page.listName(page.tab)
-                color: Tv.text
+                maximumLineCount: 3
+                elide: Text.ElideRight
                 font.family: Tv.display
                 font.pixelSize: 32
                 font.weight: Font.DemiBold
                 font.variableAxes: ({ "wght": 600 })
             }
-            Repeater {
-                id: tabStops
-                model: page.tabs
-                TvPill {
-                    required property string modelData
-                    required property int index
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: page.listName(modelData)
-                    on: page.tab === modelData
-                    onActiveFocusChanged: if (activeFocus) { page.zone = "tabs"; page.tabAt = index }
-                    onActivated: page.tab = modelData
-                }
-            }
+            // How far through it.
             Rectangle {
-                visible: page.tabs.length > 0 && page.chips.length > 0
-                anchors.verticalCenter: parent.verticalCenter
-                width: 1.5
-                height: 32
-                color: Tv.borderStrong
+                visible: page.read > 0
+                width: parent.width
+                height: 6
+                radius: 3
+                color: Qt.rgba(242 / 255, 242 / 255, 243 / 255, 0.2)
+                Rectangle { width: parent.width * page.read / Math.max(1, page.chapters.length); height: parent.height; radius: 3; color: Tv.text }
             }
-            Repeater {
-                id: rangeStops
-                model: page.chips
-                TvPill {
-                    required property var modelData
-                    required property int index
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: modelData.label
-                    on: page.chipAt === index
-                    onActiveFocusChanged: if (activeFocus) { page.zone = "tabs"; page.tabAt = page.tabs.length + index }
-                    onActivated: {
-                        if (page.tab === "order") { family.choose(modelData.value); return }
-                        list.jump(modelData.at)
-                        page.to("list")
-                    }
-                }
+            Text {
+                visible: page.read > 0
+                text: qsTranslate("StoryPanel", "%1 of %2 read").arg(page.read).arg(page.chapters.length)
+                color: Tv.textSoft
+                font.family: Tv.sans
+                font.pixelSize: 22
             }
         }
-        TvButton {
-            id: filterButton
-            visible: page.listed && page.tab === "chapters"
-            x: Math.min(parent.width - 120 - width, tabRow.x + tabRow.width + 12)
-            y: 702
-            size: 56
-            iconSize: 26
-            kind: "plain"
-            on: page.filtersOn > 0
-            icon: "sliders-horizontal"
-            Accessible.name: qsTr("Chapters")
-            onActiveFocusChanged: if (activeFocus) { page.zone = "tabs"; page.tabAt = page.stopCount - 1 }
-            onActivated: page.filterMenu()
-            opacity: page.rise(300)
+    }
+
+    Column {
+        id: head
+        x: page.textAt
+        y: page.lowerAt - 48 - height - 120 * page.p
+        width: parent.width - x - 120
+        opacity: Math.max(0, 1 - page.p * 1.8)
+        visible: opacity > 0
+        Text {
+            text: page.source.toUpperCase()
+            visible: text.length > 0
+            bottomPadding: 14
+            color: Tv.textSoft
+            font.family: Tv.sans
+            font.pixelSize: 18
+            font.weight: Font.DemiBold
+            font.variableAxes: ({ "wght": 600 })
+            font.letterSpacing: 18 * 0.14
+            opacity: page.rise(0)
+            transform: Translate { y: page.lift(0) }
+        }
+        Text {
+            width: parent.width
+            text: page.shown.title || page.series.title || ""
+            textFormat: Text.PlainText
+            color: Tv.text
+            font.family: Tv.display
+            readonly property int size: text.length > 44 ? 54 : text.length > 24 ? 64 : 80
+            font.pixelSize: size
+            wrapMode: Text.Wrap
+            maximumLineCount: 2
+            lineHeight: 0.96
+            font.weight: Font.DemiBold
+            font.variableAxes: ({ "wght": 600 })
+            font.letterSpacing: -size * 0.02
+            elide: Text.ElideRight
+            opacity: page.rise(60)
+            transform: Translate { y: page.lift(60) }
+        }
+        Item { width: 1; height: 20 }
+        TvFacts {
+            width: parent.width
+            score: page.rated
+            facts: page.line
+            opacity: page.rise(120)
+            transform: Translate { y: page.lift(120) }
+        }
+        Item { width: 1; height: 24; visible: about.visible }
+        TvAbout {
+            id: about
+            width: Math.min(parent.width, 1080)
+            lines: 4
+            text: page.words
+            title: page.shown.title || ""
+            tv: page.tv
+            onActiveFocusChanged: if (activeFocus) page.zone = "about"
+            opacity: page.rise(180)
+            transform: Translate { y: page.lift(180) }
+        }
+        Text {
+            width: 860
+            topPadding: 24
+            visible: retryButton.visible || page.note.length > 0
+            text: page.note || (page.task && page.task.error ? page.task.error : qsTr("No chapters available"))
+            color: Tv.textMuted
+            font.family: Tv.sans
+            font.pixelSize: 24
+            wrapMode: Text.Wrap
+        }
+        Item { width: 1; height: 30 }
+        Row {
+            spacing: 16
+            opacity: page.rise(240)
+            transform: Translate { y: page.lift(240) }
+            TvButton {
+                id: playButton
+                kind: "primary"
+                icon: "book-open"
+                text: page.resumeInfo.label + (page.resumeInfo.at ? "  " + page.resumeInfo.at : "")
+                enabled: page.chapters.length > 0
+                visible: enabled || page.loading
+                onActiveFocusChanged: if (activeFocus) { page.zone = "buttons"; page.buttonAt = page.buttonItems.indexOf(playButton) }
+                onActivated: page.openResume()
+            }
+            TvButton {
+                id: findButton
+                visible: page.sourceless
+                kind: "primary"
+                icon: "search"
+                text: qsTr("Find a source")
+                onActiveFocusChanged: if (activeFocus) { page.zone = "buttons"; page.buttonAt = page.buttonItems.indexOf(findButton) }
+                onActivated: readFrom.get().start(Object.assign({}, page.series, { extra: undefined }), false, true)
+            }
+            TvButton {
+                id: retryButton
+                visible: !page.sourceless && !!page.task && page.task.done && !page.chapters.length
+                kind: "primary"
+                icon: "refresh-cw"
+                text: qsTr("Try again")
+                onActiveFocusChanged: if (activeFocus) { page.zone = "buttons"; page.buttonAt = page.buttonItems.indexOf(retryButton) }
+                // (Then to the button that comes in its place.)
+                onActivated: { page.task = page.load(); page.buttonAt = 0; page.focusIn() }
+            }
+            TvButton {
+                id: saveButton
+                visible: !page.sourceless
+                kind: "glassy"
+                icon: page.saved ? "bookmark-check" : "bookmark"
+                hint: page.saved ? qsTr("In library") : qsTr("Add to library")
+                onActiveFocusChanged: if (activeFocus) { page.zone = "buttons"; page.buttonAt = page.buttonItems.indexOf(saveButton) }
+                onActivated: {
+                    if (page.saved) Router.unsave(page.item)
+                    else Library.save(page.series)
+                    page.libraryRevision = Library.revision
+                }
+            }
+            TvButton {
+                id: moreButton
+                visible: !page.sourceless || !!page.summary.catalogUrl
+                kind: "glassy"
+                icon: page.sourceless ? "external-link" : "ellipsis"
+                hint: page.sourceless ? qsTr("Open on the website") : ""
+                onActiveFocusChanged: if (activeFocus) { page.zone = "buttons"; page.buttonAt = page.buttonItems.indexOf(moreButton) }
+                onActivated: page.more()
+            }
+            Spinner { anchors.verticalCenter: parent.verticalCenter; visible: page.loading; size: 40 }
+        }
+    }
+
+    // ------------------------------------------------------------ lower
+    Item {
+        id: lower
+        x: page.textAt
+        y: Tv.mix(page.lowerAt, 72, page.p)
+        width: parent.width - x - 120
+        height: 1080 - 72
+        visible: page.tabs.length > 0 && !(page.tab === "chapters" && !page.chapters.length)
+        opacity: page.rise(300)
+        transform: Translate { y: page.lift(300) }
+        TvTabs {
+            id: tabBar
+            width: parent.width - (tools.width > 0 ? tools.width + 40 : 0)
+            names: page.tabs.map(key => ({ key: key, label: page.listName(key) }))
+            open: page.tab
+            // The remote on one opens it.
+            onArrived: (index) => { page.zone = "tabs"; page.tabAt = index; page.tabHeld = page.tabs[index]; page.tab = page.tabs[index] }
+            onPicked: (key) => { page.tab = key; page.toBody() }
+        }
+        Row {
+            id: tools
+            anchors.right: parent.right
+            y: 2
+            spacing: 12
+            TvPill {
+                id: choice
+                visible: page.chips.length > 1
+                more: true
+                most: 420
+                text: page.chips[page.chipAt]?.label || ""
+                onActiveFocusChanged: if (activeFocus) { page.zone = "tabs"; page.tabAt = page.tabs.length }
+                onActivated: page.tv.ask({ kicker: page.shown.title || "", title: page.listName(page.tab), selected: page.chipAt,
+                    options: page.chips.map((c, i) => ({ value: i, label: c.label })), onPick: (i) => {
+                        const chip = page.chips[i]
+                        if (page.tab === "order") { family.choose(chip.value); return }
+                        list.jump(chip.at)
+                        page.to("list")
+                    } })
+            }
+            TvButton {
+                id: filterButton
+                visible: page.tab === "chapters" && page.chapters.length > 1
+                size: 56
+                iconSize: 26
+                kind: "plain"
+                on: page.filtersOn > 0
+                icon: "sliders-horizontal"
+                Accessible.name: qsTr("Chapters")
+                onActiveFocusChanged: if (activeFocus) { page.zone = "tabs"; page.tabAt = page.tabs.length + page.stops.indexOf(filterButton) }
+                onActivated: page.filterMenu()
+            }
         }
 
         TvChapters {
             id: list
-            x: 120
-            y: 786
-            width: parent.width - 240
-            height: 1080 + 628 - 786
+            y: 82
+            width: parent.width
+            // Two whole lines of them until they have the screen.
+            height: Tv.mix(pitch * 2 - 8, 1080 - 72 - 82, page.p)
             visible: page.tab === "chapters"
             rows: page.rows
             progress: page.progress
@@ -571,13 +661,10 @@ TvStage {
             onActiveFocusChanged: if (activeFocus) page.zone = "list"
             onOpened: (row) => page.openAt(row.index)
             onMenu: (row) => page.chapterMenu(row)
-            onLeaving: page.to("tabs")
-            opacity: page.rise(340)
-            transform: Translate { y: page.lift(340) }
+            onLeaving: page.toTabs()
         }
         Text {
-            x: 120
-            y: 800
+            y: 100
             visible: page.tab === "chapters" && page.chapters.length > 0 && page.rows.length === 0
             text: qsTr("No chapters match")
             color: Tv.textMuted
@@ -585,9 +672,8 @@ TvStage {
             font.pixelSize: 26
         }
         Text {
-            x: 120
-            y: 800
-            width: parent.width - 240
+            y: 100
+            width: parent.width
             visible: page.tab === "order" && family.error.length > 0
             text: family.error
             color: Tv.textMuted
@@ -596,19 +682,19 @@ TvStage {
             wrapMode: Text.Wrap
         }
         Spinner {
-            x: 120
-            y: 800
+            y: 100
             visible: page.tab === "order" && !page.orderCards.length && !family.error
             size: 44
         }
         Item {
             // (Room for the frame around the one in focus.)
-            x: 120 - 20
-            y: 786 - 20
-            width: parent.width - 240 + 40
-            height: 1080 + 628 - 786 + 20
+            x: -20
+            y: 100 - 20
+            width: parent.width + 40
+            height: parent.height - y
             clip: true
-            visible: page.tab !== "chapters"
+            visible: page.tab !== "chapters" && page.tab !== "info" && opacity > 0
+            opacity: page.p
             TvGrid {
                 id: moreGrid
                 x: 20
@@ -622,18 +708,26 @@ TvStage {
                 onListedChanged: current = Math.max(0, page.tab === "order" ? items.findIndex(c => c.here) : 0)
                 Behavior on y { NumberAnimation { duration: Tv.ms(420); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
                 onActiveFocusChanged: if (activeFocus) page.zone = "more"
-                onLeaving: (d) => { if (d === "up") page.to(page.stopCount ? "tabs" : "buttons") }
+                onLeaving: (d) => { if (d === "up") page.toTabs() }
                 onOpened: (card) => {
-                    if (!card.part) readFrom.get().start(card.item)
+                    if (card.person) page.openPerson(card)
+                    else if (!card.part) readFrom.get().start(card.item)
                     else if (!card.part.open) family.open(card.part, null)
                 }
             }
         }
-        Spinner {
-            x: 120
-            y: 720
-            visible: page.loading
-            size: 44
+        TvInfo {
+            id: info
+            y: 100
+            width: parent.width
+            visible: page.tab === "info" && opacity > 0
+            opacity: page.p
+            text: page.words
+            title: page.shown.title || ""
+            facts: page.facts
+            tv: page.tv
+            lines: 20
+            words.onActiveFocusChanged: if (words.activeFocus) page.zone = "info"
         }
     }
     LazyPanel { id: readFrom; ReadFromDialog {} }

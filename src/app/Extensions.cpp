@@ -3,10 +3,12 @@
 #include "App.h"
 #include "CrashLog.h"
 #include "core/Http.h"
+#include "extensions/AppleHost.h"
 #include "extensions/ExtensionSource.h"
 #ifdef SCANCORE_HAVE_ANDROID_HOST
 #include "extensions/JniHost.h"
 #endif
+#include "extensions/Health.h"
 #include "extensions/Manager.h"
 #include "extensions/ProcessHost.h"
 #include "core/Database.h"
@@ -18,6 +20,7 @@
 #include "sources/anime/Registry.h"
 #include "sources/comics/Registry.h"
 #include "sources/novels/Registry.h"
+#include "sources/servers/Servers.h"
 
 #include <QObject>
 #include <QThreadPool>
@@ -73,6 +76,18 @@ Extensions::Extensions(QObject *parent) : QObject(parent) {
     const QString pack = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/extensions/lncrawl");
     if (QDir(pack).exists())
         QThreadPool::globalInstance()->start([pack] { QDir(pack).removeRecursively(); });
+    // Many sources may answer at once: told once a second.
+    m_healthTimer.setSingleShot(true);
+    m_healthTimer.setInterval(1000);
+    connect(&m_healthTimer, &QTimer::timeout, this, [this] {
+        m_healthPending = false;
+        ++m_healthRevision;
+        emit healthChanged();
+    });
+    ext::health::onChange([this] {
+        if (!m_healthPending.exchange(true))
+            QMetaObject::invokeMethod(this, [this] { m_healthTimer.start(); });
+    });
 }
 
 Extensions *Extensions::instance() {
@@ -91,6 +106,20 @@ void Extensions::startHost() {
     const std::shared_ptr<ext::Host> host =
         ext::JniHost::create({QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/extensions/host"),
                               QString::fromUtf8(Http::userAgent()), QCoreApplication::applicationVersion()});
+    ext::setHost(ext::Kind::Mihon, host);
+    ext::setHost(ext::Kind::Aniyomi, host);
+    ext::setHost(ext::Kind::CloudStream, host);
+    ext::setHost(ext::Kind::Echo, host);
+    ext::ExtensionSource::installImageWriter();
+#elif defined(Q_OS_IOS)
+    // Its Java is in the package (tools/ios/extensions). A copy built without
+    // it says of the extensions that need it that they cannot run.
+    std::shared_ptr<ext::Host> host = ext::AppleHost::create({QCoreApplication::applicationDirPath(),
+        QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/extensions/host"),
+        QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/extensions/java.log"),
+        QString::fromUtf8(Http::userAgent()), QCoreApplication::applicationVersion()});
+    if (!host)
+        host = std::make_shared<ext::ProcessHost>(ext::ProcessHost::Launch{});
     ext::setHost(ext::Kind::Mihon, host);
     ext::setHost(ext::Kind::Aniyomi, host);
     ext::setHost(ext::Kind::CloudStream, host);
@@ -345,6 +374,40 @@ Task *Extensions::diagnostics() {
 
 Task *Extensions::testSource(const QString &key) {
     return Task::run([key]() -> QVariant { return sourcetest::run(key, [](const QVariantList &steps) { Task::report(steps); }); });
+}
+
+QVariantList Extensions::sourceHealth() const {
+    const auto records = ext::health::all();
+    if (records.isEmpty())
+        return {};
+    const bool grown = profiles::maturity() == profiles::All;
+    QHash<QString, QVariantMap> known;
+    for (const auto &s : ext::Manager::sources())
+        if (s.enabled && (grown || !s.nsfw))
+            known.insert(s.key, {{"name", s.name}, {"language", extensionLanguage(s.lang)}, {"media", ext::kindMedia(s.kind)}});
+    for (const auto &s : servers::load())
+        if (servers::isVideoServer(s.kind) || s.kind == QLatin1String("addon"))
+            known.insert(QStringLiteral("aniyomi:server-") + s.id, {{"name", s.label}, {"language", QString()}, {"media", QStringLiteral("anime")}});
+    QVariantList out;
+    for (const auto &h : records) {
+        auto row = known.value(h.key);
+        if (row.isEmpty())
+            continue;
+        const auto state = h.state();
+        QVariantList recent;
+        for (const auto c : h.recent)
+            recent.append(c == QLatin1Char('+'));
+        row.insert("key", h.key);
+        row.insert("state", state == ext::health::State::Good ? "good" : state == ext::health::State::Failing ? "failing" : "unsteady");
+        row.insert("recent", recent);
+        row.insert("worked", h.worked());
+        row.insert("okAt", h.okAt);
+        row.insert("errorAt", h.errorAt);
+        row.insert("error", ext::extensionErrorText(h.error));
+        row.insert("step", h.step);
+        out.append(row);
+    }
+    return out;
 }
 
 QStringList Extensions::installing() const { return QStringList(m_installing.begin(), m_installing.end()); }
@@ -873,7 +936,7 @@ QVariantMap Extensions::offering(const QString &sourceKey) const {
     const auto &package = found->package;
     bool ready = libProblemText(package).isEmpty();
 #ifdef Q_OS_IOS
-    ready = ready && ext::isPluginKind(package.kind);
+    ready = ready && (ext::isPluginKind(package.kind) || runtimeInstalled());
 #endif
     return {{"kind", ext::kindName(package.kind)}, {"pkg", package.pkg}, {"name", package.name}, {"source", found->source.name},
             {"installed", ext::Manager::installedPackage(package.kind, package.pkg).has_value()}, {"ready", ready}};

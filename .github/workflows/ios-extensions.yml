@@ -1,0 +1,308 @@
+name: iOS extensions
+
+# What lets SCANCORE run its extensions on iPhone and iPad: a Java inside the
+# app, tried in the simulator (tools/ios/extensions/README.md). The artifact
+# ios-extension-parts is what ios.yml puts into the IPA.
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Branch, tag or commit to build
+        type: string
+        default: ""
+      # As in ios.yml: a release goes on without it.
+      optional:
+        description: Let the run pass when something fails
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      patch:
+        description: A change to try before it is committed (git diff, gzip, base64)
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  PATCH: ${{ inputs.patch }}
+  DIR: tools/ios/extensions
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # What the app needs beside Java, for the simulator and for real devices:
+  # the framework that runs it, the JavaScript engine and the database.
+  app:
+    name: Libraries
+    runs-on: macos-26
+    timeout-minutes: 40
+    continue-on-error: ${{ inputs.optional == true }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - name: Change to try
+        if: env.PATCH != ''
+        run: echo "$PATCH" | base64 -d | gunzip | git apply --verbose
+      - name: Build
+        run: |
+          export JAVA_HOME=$JAVA_HOME_21_arm64
+          for TARGET in simulator device; do
+            bash $DIR/runner.sh $TARGET out/$TARGET
+            bash $DIR/quickjs.sh $TARGET out/$TARGET/QuickJS
+            bash $DIR/sqlite.sh $TARGET out/$TARGET/SQLite
+          done
+      - run: tar -czf ios-ext-libraries.tar.gz -C out .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-ext-libraries
+          path: ios-ext-libraries.tar.gz
+          retention-days: 3
+
+  # The extension host as the phone gets it and the test extensions, checked
+  # in a Java as small as the phone's.
+  host:
+    name: Extension host
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    continue-on-error: ${{ inputs.optional == true }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - name: Change to try
+        if: env.PATCH != ''
+        run: echo "$PATCH" | base64 -d | gunzip | git apply --verbose
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          # The last one builds; the newer one is close to the phone's.
+          java-version: |
+            27
+            21
+      - name: Build
+        working-directory: host
+        run: ./gradlew --no-daemon :ios:hostJars :testext:apk :testext:cs3 :testext:eapk
+      - name: Check
+        run: |
+          mkdir -p out && cp -R host/ios/build/host out/host
+          bash $DIR/check/extensions.sh host/testext/build out/extensions
+          . $DIR/java/source.sh
+          "$JAVA_HOME_27_X64/bin/jlink" --add-modules "${JAVA_MODULES// /,}" --output small-java
+          # The engine the computers' jar has; the phone gets its own (quickjs.sh).
+          ENGINE=$(find ~/.gradle -name 'quickjs-*jvm*.jar' ! -name '*sources*' | head -1)
+          unzip -qj "$ENGINE" 'jni/linux_x64/*' -d engine
+          node $DIR/host/check.js small-java/bin/java out/host out/extensions 8123 -Xint -Xss2m -Xmx192m -XX:+UseSerialGC \
+            --sun-misc-unsafe-memory-access=allow -Dcom.dokar.quickjs.library.path="$PWD/engine" -Dcom.dokar.quickjs.library.name="$(ls engine)"
+      - run: tar -czf ios-ext-host.tar.gz -C out .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-ext-host
+          path: ios-ext-host.tar.gz
+          retention-days: 3
+
+  java:
+    name: Java (${{ matrix.target }})
+    runs-on: macos-26
+    timeout-minutes: 120
+    continue-on-error: ${{ inputs.optional == true }}
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [simulator, device]
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 300M
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - name: Change to try
+        if: env.PATCH != ''
+        run: echo "$PATCH" | base64 -d | gunzip | git apply --verbose
+      - id: built
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: out/parts
+          key: ios-java-${{ matrix.target }}-${{ hashFiles('tools/ios/extensions/java/source.sh', 'tools/ios/extensions/java/build.sh', 'tools/ios/extensions/target.sh') }}
+      # Only there after a build that failed, to go on faster.
+      - if: steps.built.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .ccache
+          key: ios-java-ccache-${{ matrix.target }}-${{ github.run_id }}
+          restore-keys: ios-java-ccache-${{ matrix.target }}-
+      - if: steps.built.outputs.cache-hit != 'true'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 27
+      - name: Compile
+        id: compile
+        if: steps.built.outputs.cache-hit != 'true'
+        run: |
+          brew install autoconf ccache
+          bash $DIR/java/build.sh ${{ matrix.target }} out/parts
+      - if: steps.compile.outcome == 'success'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: out/parts
+          key: ${{ steps.built.outputs.cache-primary-key }}
+      - if: ${{ !cancelled() && steps.compile.outcome == 'failure' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .ccache
+          key: ios-java-ccache-${{ matrix.target }}-${{ github.run_id }}
+      - name: Link
+        run: bash $DIR/java/link.sh ${{ matrix.target }} out/parts out/Java
+      - run: tar -czf ios-java-${{ matrix.target }}.tar.gz -C out Java parts/modules parts/conf parts/libs parts/legal
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-java-${{ matrix.target }}
+          path: ios-java-${{ matrix.target }}.tar.gz
+          retention-days: 3
+
+  # The Java that packs the modules has to be of the same source.
+  tools:
+    name: Java's packing tools
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    continue-on-error: ${{ inputs.optional == true }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - name: Change to try
+        if: env.PATCH != ''
+        run: echo "$PATCH" | base64 -d | gunzip | git apply --verbose
+      - id: built
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: out/tools
+          key: ios-java-tools-${{ hashFiles('tools/ios/extensions/java/source.sh', 'tools/ios/extensions/java/tools.sh') }}
+      - if: steps.built.outputs.cache-hit != 'true'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 27
+      - name: Compile
+        if: steps.built.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq autoconf libasound2-dev libcups2-dev libfontconfig1-dev libx11-dev libxext-dev libxrender-dev libxrandr-dev libxtst-dev libxt-dev
+          bash $DIR/java/tools.sh out/tools
+      - if: steps.built.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: out/tools
+          key: ${{ steps.built.outputs.cache-primary-key }}
+      - run: tar -czf ios-java-tools.tar.gz -C out tools
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-java-tools
+          path: ios-java-tools.tar.gz
+          retention-days: 3
+
+  image:
+    name: Java's modules
+    needs: [java, tools]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    continue-on-error: ${{ inputs.optional == true }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - name: Change to try
+        if: env.PATCH != ''
+        run: echo "$PATCH" | base64 -d | gunzip | git apply --verbose
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ios-java-*
+          path: in
+      - name: Pack the modules
+        run: |
+          tar -xzf in/ios-java-tools/ios-java-tools.tar.gz
+          for TARGET in simulator device; do
+            mkdir -p in/$TARGET out/$TARGET
+            tar -xzf in/ios-java-$TARGET/ios-java-$TARGET.tar.gz -C in/$TARGET
+            bash $DIR/java/image.sh in/$TARGET/parts tools out/$TARGET/home
+            cp -R in/$TARGET/parts/legal out/$TARGET/home/legal
+            cp in/$TARGET/Java out/$TARGET/Java
+          done
+          tar -czf ios-java.tar.gz -C out .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-java
+          path: ios-java.tar.gz
+          retention-days: 3
+
+  check:
+    name: Extensions in the simulator
+    needs: [app, host, image]
+    # It compiles next to nothing, and these are free more often than the
+    # newest. They have its Xcode and simulators too.
+    runs-on: macos-15
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
+    timeout-minutes: 60
+    continue-on-error: ${{ inputs.optional == true }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - name: Change to try
+        if: env.PATCH != ''
+        run: echo "$PATCH" | base64 -d | gunzip | git apply --verbose
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ios-*
+          path: in
+      - name: Unpack
+        run: |
+          mkdir -p libraries host-parts java
+          tar -xzf in/ios-ext-libraries/ios-ext-libraries.tar.gz -C libraries
+          tar -xzf in/ios-ext-host/ios-ext-host.tar.gz -C host-parts
+          tar -xzf in/ios-java/ios-java.tar.gz -C java
+      - name: Pictures and text, on the Mac
+        run: JAVA_HOME=$JAVA_HOME_21_arm64 bash $DIR/host/pictures.sh host-parts/host out/pictures
+      - name: Put together
+        run: |
+          for TARGET in simulator device; do
+            bash $DIR/assemble.sh $TARGET libraries/$TARGET java/$TARGET host-parts/host out/$TARGET
+          done
+          bash $DIR/sizes.sh out/device
+          # The app that checks it, with the test extensions.
+          APP=libraries/simulator/Check.app
+          cp -R out/simulator/Frameworks out/simulator/ExtensionHost "$APP/"
+          cp -R host-parts/extensions "$APP/extensions"
+          cp out/pictures/check.jar "$APP/ExtensionHost/jars/zz-check.jar"
+          for PART in "$APP"/Frameworks/*.framework "$APP"; do codesign --force --sign - "$PART"; done
+      - name: In the simulator
+        run: |
+          bash $DIR/check/simulator.sh
+          # A runner's simulator is slow at times: once more before it counts.
+          bash $DIR/check/try.sh libraries/simulator/Check.app out/logs/first || bash $DIR/check/try.sh libraries/simulator/Check.app out/logs/second
+      # The logs, and the picture and note the checks drew.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ios-extensions-logs
+          path: |
+            out/logs
+            out/pictures/*.png
+          retention-days: 14
+      - name: Parts for the app
+        if: ${{ !cancelled() }}
+        run: tar -czf ios-extension-parts.tar.gz -C out/device .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: ios-extension-parts
+          path: ios-extension-parts.tar.gz
+          retention-days: 14

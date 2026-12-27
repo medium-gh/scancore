@@ -7,12 +7,15 @@ import Scancore
 TvControl {
     id: button
     property string text
+    // Said only while the remote is on it (an icon until then).
+    property string hint
+    readonly property string said: text || (focused ? hint : "")
     property string icon
     // The icon after the label (Skip intro, Next episode).
     property bool iconAfter: false
     // "primary", "secondary", "glassy", "plain" (an icon on nothing) or "danger".
     property string kind: "secondary"
-    property bool round: text.length === 0
+    property bool round: said.length === 0
     property int size: 72
     property int iconSize: round ? 30 : 26
     // A filled icon (the player's Play and Pause).
@@ -29,11 +32,14 @@ TvControl {
     implicitHeight: size
     implicitWidth: round ? size : row.implicitWidth + 72
     opacity: enabled ? 1 : 0.4
+    Accessible.name: text || hint
+    Behavior on implicitWidth { enabled: button.hint.length > 0; NumberAnimation { duration: Tv.quick; easing.type: Easing.OutCubic } }
 
     Rectangle {
         id: body
         anchors.fill: parent
         radius: height / 2
+        clip: button.hint.length > 0
         color: button.fill
         scale: button.pressedNow ? 0.95 : 1
         Behavior on scale { NumberAnimation { duration: Tv.ms(140); easing.type: Easing.OutCubic } }
@@ -59,7 +65,7 @@ TvControl {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: text.length > 0
-                text: button.text
+                text: button.said
                 color: button.ink
                 font.family: Tv.sans
                 font.pixelSize: 25

@@ -915,8 +915,8 @@ jobs:
           | Android 9+ | \`android-arm64.apk\` (32-bit phones: \`android-armv7.apk\`) |
           | Android TV and Google TV | \`android-armv7.apk\` for most TVs or \`android-arm64.apk\` for newer 64-bit TVs |
           EOF
-          if ls artifacts/*.ipa > /dev/null 2>&1; then
-            echo '| iPhone and iPad | `ios-unsigned.ipa`: sign and install it with AltStore, SideStore or Sideloadly (Kotlin extensions do not run there) |' >> notes.md
+          if ls artifacts/*-ios-unsigned.ipa > /dev/null 2>&1; then
+            echo '| iPhone and iPad (beta) | `ios-unsigned.ipa`: sign and install it with AltStore, SideStore or Sideloadly |' >> notes.md
           fi
           cat notes.md
       # Each package gets an Ed25519 signature (<file>.sig, base64), which

@@ -1,7 +1,7 @@
 import QtQuick
 import Scancore
 
-// Google's sign-in in the system's browser engine (Windows, macOS), with
+// Google's sign-in in the system's browser engine (Windows, macOS, iOS), with
 // cookies of its own.
 Item {
     id: view

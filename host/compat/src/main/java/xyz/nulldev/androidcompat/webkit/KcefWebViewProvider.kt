@@ -109,7 +109,8 @@ import kotlin.reflect.jvm.javaMethod
 
 class KcefWebViewProvider(
     private val view: WebView,
-) : WebViewProvider {
+) : WebViewProvider,
+    PageExtras {
     private val settings = KcefWebSettings()
     private var viewClient = WebViewClient()
     private var chromeClient = WebChromeClient()
@@ -189,19 +190,11 @@ class KcefWebViewProvider(
         return "(() => {\n$body\n})();"
     }
 
-    // A script run before the page's own in every document whose origin a
-    // rule allows ("*", "https://example.com", "https://*.example.com"):
-    // androidx.webkit's addDocumentStartJavaScript, which Keiyoushi's
-    // runWebView uses. Returns what removes it.
-    fun addDocumentStartScript(
+    override fun addDocumentStartScript(
         script: String,
         rules: Array<String>,
     ): () -> Unit {
-        val check = Json.encodeToString(rules.toList())
-        val wrapped =
-            "(() => { const rules = $check; const o = location.origin;\n" +
-                "if (!rules.some(r => r === '*' || r === o || (r.includes('://*.') && o.startsWith(r.split('*.')[0]) && " +
-                "o.endsWith('.' + r.split('*.')[1])))) return;\n$script\n})();"
+        val wrapped = PageExtras.onlyWhere(script, rules)
         val entry = StartScript(wrapped)
         startScripts += entry
         browser?.let { b -> registerStartScript(b, wrapped).thenAccept { entry.cdpId = it } }
@@ -867,9 +860,8 @@ class KcefWebViewProvider(
         handler.postDelayed({ callback.onComplete(requestId) }, 32)
     }
 
-    // SCANCORE: an extension's touch (MotionEvent, in pixels of the default
-    // screen) as a real touch on the page, in CSS pixels.
-    fun dispatchTouch(event: MotionEvent): Boolean {
+    // SCANCORE: as a real touch on the page, in CSS pixels.
+    override fun dispatchTouch(event: MotionEvent): Boolean {
         val b = browser ?: return false
         val density =
             android.content.res.Resources

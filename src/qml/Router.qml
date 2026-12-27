@@ -328,13 +328,19 @@ QtObject {
         go("settings")
     }
     property string settingsJump: ""
+    // Settings → Sources → Add-ons, with one to add (its address) or none.
+    property string addonLink: ""
+    function openAddons(link) {
+        if (App.tv) { addonLink = link || ""; openSettings("sources/addons") }
+        else push("pages/AddonsPage.qml", { link: link || "" })
+    }
     // The link the TV's "Add a repository" reads.
     property string repositoryLink: ""
     // The "Add repository" sheet, for a link or (empty) to paste one.
     function addRepository(link) {
         if (!shell) return
         // An add-on's address, pasted where repositories are.
-        if (!App.tv && /^stremio:\/\/|\/manifest\.json(\?|$)/i.test(String(link || "").trim())) return shell.addAddon(String(link).trim())
+        if (/^stremio:\/\/|\/manifest\.json(\?|$)/i.test(String(link || "").trim())) return openAddons(String(link).trim())
         // A shared setup (several repositories and extensions) has its own sheet.
         const setup = link ? Extensions.readSetupLink(link) : null
         if (setup && (setup.repos || setup.packages)) shell.openExtensionSetup(setup, "link")
@@ -435,7 +441,12 @@ QtObject {
     function testStep(step) {
         return ({ popular: qsTranslate("ComicsPage", "Popular"), search: qsTranslate("MusicPage", "Search"), details: qsTranslate("SeriesMenu", "Details"),
                   chapters: qsTranslate("ComicReader", "Chapters"), episodes: qsTranslate("AnimeDetails", "Episodes"), pages: qsTranslate("ComicReader", "Pages"),
-                  picture: qsTranslate("AnimeSettings", "Picture"), text: qsTranslate("ExtensionsDiagnostics", "Text"), videos: qsTranslate("WatchPage", "Video") })[step] || step
+                  picture: qsTranslate("AnimeSettings", "Picture"), text: qsTranslate("ExtensionsDiagnostics", "Text"), videos: qsTranslate("WatchPage", "Video"), song: qsTranslate("NowPlayingPage", "Song"), subtitles: qsTranslate("WatchPage", "Subtitles") })[step] || step
+    }
+    // When a source last worked (Extensions.sourceHealth), and how often lately when that is not always.
+    function workedText(health) {
+        const when = health.okAt > 0 ? qsTr("Worked %1").arg(ago(health.okAt)) : qsTr("Has not worked yet")
+        return health.state === "unsteady" ? when + " · " + qsTranslate("HealthBars", "%1 of the last %2 worked").arg(health.worked).arg(health.recent.length) : when
     }
     function testOutcome(row) {
         if (row.state === "left" || row.state === "busy") return ""

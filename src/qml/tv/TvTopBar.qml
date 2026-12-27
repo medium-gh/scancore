@@ -163,7 +163,8 @@ FocusScope {
     TvControl {
         id: avatarStop
         x: bar.width - 96 - 56
-        y: 62
+        // In line with the bar beside it.
+        y: 56
         width: 56
         height: 56
         onActiveFocusChanged: if (activeFocus) bar.focusIndex = bar.count - 1

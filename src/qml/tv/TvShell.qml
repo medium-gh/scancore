@@ -95,6 +95,12 @@ FocusScope {
             tv.playerComponent = Qt.createComponent(Qt.resolvedUrl("../pages/WatchPage.qml"), Component.Asynchronous, tv)
         }
     }
+    // What the next start opens on (TvOpening), once this one has settled.
+    Timer {
+        interval: 20000
+        running: tv.phase === "app"
+        onTriggered: { const home = tv.sectionPages.home; if (home && home.covers) App.paintCovers(home.covers()) }
+    }
     // A page opened from anywhere (Router): the TV's own where there is one.
     function push(path, props) {
         props = props || {}

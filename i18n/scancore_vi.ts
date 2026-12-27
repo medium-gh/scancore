@@ -1693,6 +1693,10 @@
             <source>Software</source>
             <translation>Phần mềm</translation>
         </message>
+        <message>
+            <source>Automatic</source>
+            <translation>Tự động</translation>
+        </message>
     </context>
     <context>
         <name>AuthForm</name>
@@ -4945,6 +4949,10 @@
         <message>
             <source>Text</source>
             <translation>Văn bản</translation>
+        </message>
+        <message>
+            <source>Checking…</source>
+            <translation>Đang kiểm tra…</translation>
         </message>
     </context>
     <context>
@@ -8802,6 +8810,10 @@
         <message>
             <source>Sharpen (Anime4K)</source>
             <translation>Làm nét (Anime4K)</translation>
+        </message>
+        <message>
+            <source>Match the TV to the video</source>
+            <translation>Khớp TV với video</translation>
         </message>
     </context>
     <context>
@@ -12808,6 +12820,50 @@
             <source>%1 is locked with a password.</source>
             <translation>%1 bị khóa bằng mật khẩu.</translation>
         </message>
+        <message>
+            <source>The video is gone from its server (%1).</source>
+            <translation>Video không còn trên máy chủ (%1).</translation>
+        </message>
+        <message>
+            <source>The video's server does not answer.</source>
+            <translation>Máy chủ của video không trả lời.</translation>
+        </message>
+        <message>
+            <source>The video's server had too many requests (%1).</source>
+            <translation>Máy chủ của video nhận quá nhiều yêu cầu (%1).</translation>
+        </message>
+        <message>
+            <source>The video's server has a problem (%1).</source>
+            <translation>Máy chủ của video gặp sự cố (%1).</translation>
+        </message>
+        <message>
+            <source>The video's server refused it (%1).</source>
+            <translation>Máy chủ của video đã từ chối (%1).</translation>
+        </message>
+        <message>
+            <source>The video's server stopped sending.</source>
+            <translation>Máy chủ của video ngừng gửi.</translation>
+        </message>
+        <message>
+            <source>This add-on has nothing SCANCORE can use.</source>
+            <translation>Add-on này không có gì SCANCORE dùng được.</translation>
+        </message>
+        <message>
+            <source>This device cannot decode this video (%1).</source>
+            <translation>Thiết bị này không giải mã được video (%1).</translation>
+        </message>
+        <message>
+            <source>This device could not play the sound.</source>
+            <translation>Thiết bị này không phát được âm thanh.</translation>
+        </message>
+        <message>
+            <source>This device could not show the picture.</source>
+            <translation>Thiết bị này không hiển thị được hình.</translation>
+        </message>
+        <message>
+            <source>What the video's server sent is not a video.</source>
+            <translation>Thứ máy chủ gửi không phải là video.</translation>
+        </message>
     </context>
     <context>
         <name>ReadAloudBar</name>
@@ -14923,6 +14979,14 @@
         <message>
             <source>Trending</source>
             <translation>Thịnh hành</translation>
+        </message>
+        <message>
+            <source>Worked %1</source>
+            <translation>Hoạt động %1</translation>
+        </message>
+        <message>
+            <source>Has not worked yet</source>
+            <translation>Chưa hoạt động lần nào</translation>
         </message>
     </context>
     <context>
@@ -17717,6 +17781,10 @@
             <source>Default source</source>
             <translation>Nguồn mặc định</translation>
         </message>
+        <message>
+            <source>Catalogues</source>
+            <translation>Danh mục</translation>
+        </message>
     </context>
     <context>
         <name>SplitPicker</name>
@@ -19838,6 +19906,14 @@
         <message>
             <source>More like this</source>
             <translation>Tương tự</translation>
+        </message>
+        <message>
+            <source>Open on the website</source>
+            <translation>Mở trên trang web</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Thêm</translation>
         </message>
     </context>
     <context>
@@ -22097,6 +22173,10 @@
             <source>First button</source>
             <translation>Nút đầu tiên</translation>
         </message>
+        <message>
+            <source>Automatic</source>
+            <translation>Tự động</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
@@ -23719,6 +23799,62 @@
             <source>Extensions</source>
             <translation>Tiện ích</translation>
         </message>
+        <message>
+            <source>Subtitles</source>
+            <translation>Phụ đề</translation>
+        </message>
+        <message>
+            <source>Asking the server for its videos…</source>
+            <translation>Đang hỏi máy chủ về video…</translation>
+        </message>
+        <message>
+            <source>Getting the video's address…</source>
+            <translation>Đang lấy địa chỉ video…</translation>
+        </message>
+        <message>
+            <source>Asking %1 for the video…</source>
+            <translation>Đang hỏi %1 về video…</translation>
+        </message>
+        <message>
+            <source>the source</source>
+            <translation>nguồn</translation>
+        </message>
+        <message>
+            <source>%1 of %2 servers answered</source>
+            <translation>%1 trên %2 máy chủ đã trả lời</translation>
+        </message>
+        <message>
+            <source>Connecting to the video's server…</source>
+            <translation>Đang kết nối máy chủ của video…</translation>
+        </message>
+        <message>
+            <source>The connection to the video's server was lost. Connecting again…</source>
+            <translation>Mất kết nối với máy chủ của video. Đang kết nối lại…</translation>
+        </message>
+        <message>
+            <source>No picture came. Decoding it another way…</source>
+            <translation>Không có hình. Đang giải mã theo cách khác…</translation>
+        </message>
+        <message>
+            <source>Loading, %1 a second</source>
+            <translation>Đang tải, %1 mỗi giây</translation>
+        </message>
+        <message>
+            <source>Nothing comes from the video's server right now</source>
+            <translation>Hiện không có gì đến từ máy chủ của video</translation>
+        </message>
+        <message>
+            <source>The video's server does not answer.</source>
+            <translation>Máy chủ của video không trả lời.</translation>
+        </message>
+        <message>
+            <source>There is no internet connection. The video goes on once there is.</source>
+            <translation>Không có kết nối internet. Video sẽ tiếp tục khi có lại.</translation>
+        </message>
+        <message>
+            <source>None of its servers played it:</source>
+            <translation>Không máy chủ nào phát được:</translation>
+        </message>
     </context>
     <context>
         <name>WebNovel</name>
@@ -25265,6 +25401,164 @@
         <message>
             <source>Save</source>
             <translation>Lưu</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvTracks</name>
+        <message>
+            <source>Adjust</source>
+            <translation>Điều chỉnh</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonCard</name>
+        <message>
+            <source>Tell this add-on what you watch and save</source>
+            <translation>Cho add-on này biết bạn xem và lưu gì</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>Địa chỉ</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>Lưu</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Gỡ</translation>
+        </message>
+        <message>
+            <source>Streams</source>
+            <translation>Luồng phát</translation>
+        </message>
+        <message>
+            <source>1 catalogue</source>
+            <translation>1 danh mục</translation>
+        </message>
+        <message>
+            <source>%1 catalogues</source>
+            <translation>%1 danh mục</translation>
+        </message>
+        <message>
+            <source>Has to be set up first</source>
+            <translation>Cần thiết lập trước</translation>
+        </message>
+        <message>
+            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
+            <translation>Luồng phát là ngang hàng, SCANCORE không phát được</translation>
+        </message>
+        <message>
+            <source>Nothing in it that SCANCORE can use</source>
+            <translation>Không có gì SCANCORE dùng được</translation>
+        </message>
+        <message>
+            <source>Version %1</source>
+            <translation>Phiên bản %1</translation>
+        </message>
+        <message>
+            <source>Set it up on its own page</source>
+            <translation>Thiết lập trên trang của nó</translation>
+        </message>
+        <message>
+            <source>Then paste the address it gives you here.</source>
+            <translation>Sau đó dán địa chỉ nhận được vào đây.</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceHealth</name>
+        <message>
+            <source>Show all %1</source>
+            <translation>Hiện tất cả %1</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>Nguồn</translation>
+        </message>
+        <message>
+            <source>Your sources work</source>
+            <translation>Các nguồn của bạn hoạt động</translation>
+        </message>
+        <message>
+            <source>1 source fails</source>
+            <translation>1 nguồn bị lỗi</translation>
+        </message>
+        <message>
+            <source>%1 sources fail</source>
+            <translation>%1 nguồn bị lỗi</translation>
+        </message>
+        <message>
+            <source>Testing %1 of %2</source>
+            <translation>Đang thử %1 trên %2</translation>
+        </message>
+        <message>
+            <source>Test all</source>
+            <translation>Thử tất cả</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonsPage</name>
+        <message>
+            <source>%1 added</source>
+            <translation>Đã thêm %1</translation>
+        </message>
+        <message>
+            <source>Remove %1?</source>
+            <translation>Gỡ %1?</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Gỡ</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>Thêm</translation>
+        </message>
+        <message>
+            <source>Set it up</source>
+            <translation>Thiết lập</translation>
+        </message>
+        <message>
+            <source>You have this one already.</source>
+            <translation>Bạn đã có cái này rồi.</translation>
+        </message>
+        <message>
+            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
+            <translation>Hãy thiết lập %1 trên trang của nó trước, rồi dán địa chỉ nhận được.</translation>
+        </message>
+        <message>
+            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>%1 chỉ có luồng phát ngang hàng, SCANCORE không phát được.</translation>
+        </message>
+        <message>
+            <source>%1 has nothing SCANCORE can use.</source>
+            <translation>%1 không có gì SCANCORE dùng được.</translation>
+        </message>
+        <message>
+            <source>Titles you saved from it stay in your library.</source>
+            <translation>Các tựa đã lưu từ đó vẫn ở trong thư viện của bạn.</translation>
+        </message>
+        <message>
+            <source>Add-ons</source>
+            <translation>Add-on</translation>
+        </message>
+        <message>
+            <source>Paste an add-on's address</source>
+            <translation>Dán địa chỉ của một add-on</translation>
+        </message>
+    </context>
+    <context>
+        <name>HealthBars</name>
+        <message>
+            <source>%1 of the last %2 worked</source>
+            <translation>%1 trong %2 lần gần nhất thành công</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceTester</name>
+        <message>
+            <source>Tested: works</source>
+            <translation>Đã thử: hoạt động</translation>
         </message>
     </context>
 </TS>

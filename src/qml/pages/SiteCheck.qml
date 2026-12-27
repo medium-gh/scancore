@@ -12,10 +12,11 @@ Rectangle {
     readonly property string signingInTo: Trackers.signsInTo(url)
     readonly property bool signingIn: signingInTo !== ""
     readonly property bool systemView: browsing && Qt.platform.os === "ios"
+    readonly property bool nativeView: App.nativeBrowser && !systemView
     function back() {
         if (browsing && loader.item) {
-            if (App.nativeBrowser && loader.item.back()) return
-            if (!App.nativeBrowser && loader.item.canGoBack) {
+            if (nativeView && loader.item.back()) return
+            if (!nativeView && loader.item.canGoBack) {
                 loader.item.goBack()
                 return
             }
@@ -102,9 +103,9 @@ Rectangle {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         active: App.embeddedBrowser || page.systemView
-        source: page.systemView ? "../components/BookWebView.qml" : App.nativeBrowser ? "../components/NativeWebView.qml" : "../components/WebCheckView.qml"
+        source: page.systemView ? "../components/BookWebView.qml" : page.nativeView ? "../components/NativeWebView.qml" : "../components/WebCheckView.qml"
         onLoaded: {
-            if (App.nativeBrowser) item.check = true
+            if (page.nativeView) item.check = true
             item.startUrl = page.url
         }
     }

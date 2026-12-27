@@ -66,12 +66,12 @@ QJsonValue PluginSource::call(const QString &method, const QJsonArray &args) {
     Runtime::takeRefused(key());
     try {
         const auto result = Runtime::call(m_plugin, method, args);
-        ext::Manager::recordSourceResult(key(), {});
+        ext::Manager::recordSourceResult(key(), {}, method);
         return result;
     } catch (const Error &e) {
         const auto message = e.message();
         if (e.status() != 499)
-            ext::Manager::recordSourceResult(key(), message);
+            ext::Manager::recordSourceResult(key(), message, method);
         const QUrl site(m_entry.baseUrl);
         // The page the site asked for a check on, when it is the source's
         // own: its front page often opens without one, and a pass for it

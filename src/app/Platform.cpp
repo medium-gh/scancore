@@ -179,6 +179,14 @@ QString javaString(JNIEnv *env, jstring s) {
     return out;
 }
 
+constexpr auto kDiscordClass = "com/mediumdev/scancore/DiscordLink";
+std::function<void(const QByteArray &)> g_discordSaid;
+
+void jniDiscordSaid(JNIEnv *env, jclass, jstring message) {
+    QMetaObject::invokeMethod(
+        QCoreApplication::instance(), [said = javaString(env, message).toUtf8()] { if (g_discordSaid) g_discordSaid(said); }, Qt::QueuedConnection);
+}
+
 // "a=1; b=2" from Android's cookie store, for the site's host.
 void jniSiteCheckDone(JNIEnv *env, jclass, jstring jurl, jstring jcookies) {
     const auto url = javaString(env, jurl);
@@ -436,6 +444,49 @@ void setPipHeard(std::function<void(bool)> shown, std::function<void(int)> press
 #else
     Q_UNUSED(shown)
     Q_UNUSED(pressed)
+#endif
+}
+
+bool discordInstalled() {
+#ifdef Q_OS_ANDROID
+    return QJniObject::callStaticMethod<jboolean>(kDiscordClass, "installed", "(Landroid/content/Context;)Z",
+                                                  QNativeInterface::QAndroidApplication::context().object());
+#else
+    return false;
+#endif
+}
+
+void openDiscord(qint64 application, std::function<void(const QByteArray &)> said) {
+#ifdef Q_OS_ANDROID
+    g_discordSaid = std::move(said);
+    static const bool registered = [] {
+        const JNINativeMethod methods[] = {
+            {"nativeSaid", "(Ljava/lang/String;)V", reinterpret_cast<void *>(jniDiscordSaid)},
+        };
+        QJniEnvironment env;
+        return env.registerNativeMethods(kDiscordClass, methods, 1);
+    }();
+    if (registered)
+        QJniObject::callStaticMethod<void>(kDiscordClass, "open", "(Landroid/content/Context;J)V",
+                                           QNativeInterface::QAndroidApplication::context().object(), jlong(application));
+#else
+    Q_UNUSED(application)
+    Q_UNUSED(said)
+#endif
+}
+
+void sendDiscord(const QByteArray &message) {
+#ifdef Q_OS_ANDROID
+    QJniObject::callStaticMethod<void>(kDiscordClass, "send", "(Ljava/lang/String;)V",
+                                       QJniObject::fromString(QString::fromUtf8(message)).object<jstring>());
+#else
+    Q_UNUSED(message)
+#endif
+}
+
+void closeDiscord() {
+#ifdef Q_OS_ANDROID
+    QJniObject::callStaticMethod<void>(kDiscordClass, "close", "()V");
 #endif
 }
 
@@ -935,6 +986,16 @@ void setFastestRefresh(bool on) {
                                        QNativeInterface::QAndroidApplication::context().object(), jboolean(on));
 #else
     Q_UNUSED(on)
+#endif
+}
+
+bool screenHasRates() {
+#ifdef Q_OS_ANDROID
+    static const bool has = QJniObject::callStaticMethod<jboolean>(kScreenClass, "hasRates", "(Landroid/app/Activity;)Z",
+                                                                   QNativeInterface::QAndroidApplication::context().object());
+    return has;
+#else
+    return false;
 #endif
 }
 

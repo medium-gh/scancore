@@ -6,6 +6,7 @@
 #include <QObject>
 #include <QQmlEngine>
 #include <QSet>
+#include <QTimer>
 
 #include <atomic>
 
@@ -46,6 +47,8 @@ class Extensions : public QObject {
     // how many in all and how many are done; both 0 when none are.
     Q_PROPERTY(int queueTotal READ queueTotal NOTIFY queueChanged)
     Q_PROPERTY(int queueDone READ queueDone NOTIFY queueChanged)
+    // Bumped when a source answered or failed (at most once a second).
+    Q_PROPERTY(int healthRevision READ healthRevision NOTIFY healthChanged)
 
 public:
     static Extensions *instance();
@@ -72,6 +75,14 @@ public:
     // One source asked for everything a reader would, step after step
     // (sources/SourceTest.h); each change comes as the task's partial result.
     Q_INVOKABLE sc::Task *testSource(const QString &key);
+
+    // How the sources asked for something lately have done, those that fail
+    // first: [{key, name, language, media ("comic", "novel", "anime",
+    // "music"), state ("good", "unsteady", "failing"), recent (a list of
+    // bools, oldest first), worked, okAt, errorAt (seconds, or 0), error,
+    // step}] (extensions/Health.h).
+    Q_INVOKABLE QVariantList sourceHealth() const;
+    int healthRevision() const { return m_healthRevision; }
 
     int revision() const { return m_revision; }
     QStringList installing() const;
@@ -193,6 +204,7 @@ signals:
     void extensionsChanged();
     // An install started or ended (the lists themselves follow extensionsChanged).
     void installingChanged();
+    void healthChanged();
     void statusChanged(const QString &status);
     void queueChanged();
     // The background installs are done (or stopped).
@@ -215,6 +227,9 @@ private:
     void queueProgress();
     std::atomic<int> m_queueTotal{0};
     std::atomic<int> m_queueDone{0};
+    QTimer m_healthTimer;
+    std::atomic_bool m_healthPending = false;
+    int m_healthRevision = 0;
     std::atomic<int> m_queueBatches{0};
     std::atomic<bool> m_stopQueue{false};
     std::atomic<bool> m_progressPending{false};

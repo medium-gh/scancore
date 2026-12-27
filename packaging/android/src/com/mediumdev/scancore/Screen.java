@@ -109,6 +109,18 @@ public final class Screen {
         return changes;
     }
 
+    // More than one rate at this size, for the setting to be of any use.
+    public static boolean hasRates(final Activity activity) {
+        if (Build.VERSION.SDK_INT < 23) return false;
+        Display display = Build.VERSION.SDK_INT >= 30 ? activity.getDisplay() : activity.getWindowManager().getDefaultDisplay();
+        if (display == null) return false;
+        Display.Mode current = display.getMode();
+        for (Display.Mode mode : display.getSupportedModes())
+            if (mode.getPhysicalWidth() == current.getPhysicalWidth() && mode.getPhysicalHeight() == current.getPhysicalHeight()
+                    && Math.abs(mode.getRefreshRate() - current.getRefreshRate()) > 0.01f) return true;
+        return false;
+    }
+
     // The mode of the same size whose rate shows each frame equally long:
     // the fastest of those that fit exactly (23.976 on 23.976 or 119.88), or
     // the closest within a frame every several seconds (23.976 on 24).

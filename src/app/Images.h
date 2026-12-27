@@ -15,6 +15,10 @@ namespace sc {
 // Throws when it cannot be read.
 QImage decodeImage(const QByteArray &data);
 
+// Covers in tilted columns filling `size`: `files` over and over, those that
+// cannot be read left out. Null with too few of them (worker threads).
+QImage coverWall(const QStringList &files, const QSize &size);
+
 // image://remote/<url>~<referer> — covers and thumbnails, decoded at the
 // requested size on a background thread through the disk cache.
 class RemoteImageProvider : public QQuickAsyncImageProvider {

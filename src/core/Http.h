@@ -115,6 +115,10 @@ public:
     // link-local, carrier-grade NAT, unique-local, multicast, unspecified,
     // or IPv4 inside IPv6), rather than somewhere on the internet.
     static bool isLocalAddress(const QHostAddress &address);
+    // Of a site's addresses the one to go to: null for the usual way (its
+    // first one answers, or none does), else the first that takes a
+    // connection within `patienceMs`.
+    static QHostAddress answering(const QList<QHostAddress> &addresses, quint16 port, int patienceMs = 1500);
     // A response's Retry-After (seconds or an HTTP date) as milliseconds
     // from `now`, or -1 when absent, unreadable or over a day.
     static qint64 retryAfterMs(const Response &response, const QDateTime &now);
