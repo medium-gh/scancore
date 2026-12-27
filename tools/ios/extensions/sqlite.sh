@@ -25,14 +25,15 @@ SOURCE=sqlite-amalgamation-$NUMBER
 perl -pe 's/sqlite3_api;/sqlite3_api = 0;/g' "$SOURCE/sqlite3ext.h" > built/sqlite3ext.h
 perl -pe 's/^opendb_out:/  if(!db->mallocFailed && rc==SQLITE_OK){ rc = RegisterExtensionFunctions(db); }\nopendb_out:/' "$SOURCE/sqlite3.c" > built/sqlite3.c
 grep -q RegisterExtensionFunctions built/sqlite3.c
-cat src/main/ext/*.c >> built/sqlite3.c
+# (Named before it is used: C has asked for that since 1999, and Xcode's compiler does.)
+printf 'struct sqlite3;\nint RegisterExtensionFunctions(struct sqlite3 *);\n' | cat - built/sqlite3.c src/main/ext/*.c > built/all.c
 FLAGS=()
 # Its own options, as they stand in the Makefile.
 while read -r FLAG; do FLAGS+=("$FLAG"); done < <(grep -oE '^[[:space:]]+-D[A-Z0-9_]+(=[0-9]+)?' Makefile | tr -d '[:blank:]' | sort -u)
 [ "${#FLAGS[@]}" -gt 15 ] || { echo "sqlite-jdbc's Makefile has changed, look at sqlite.sh" >&2; exit 1; }
 xcrun --sdk "$SDK" clang -target "$TRIPLE" -isysroot "$SDK_PATH" -dynamiclib -O2 -w -std=gnu11 "${FLAGS[@]}" -DSQLITE_ENABLE_LOCKING_STYLE=0 \
   -Ibuilt -I"$SOURCE" -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/darwin" \
-  -install_name @rpath/SQLite.framework/SQLite built/sqlite3.c src/main/java/org/sqlite/core/NativeDB.c -o "$OUT"
+  -install_name @rpath/SQLite.framework/SQLite built/all.c src/main/java/org/sqlite/core/NativeDB.c -o "$OUT"
 strip -x "$OUT"
 echo "$(nm -gU "$OUT" | grep -c ' _Java_') functions for Java, $(wc -c < "$OUT") bytes"
 rm -rf "$WORK"
