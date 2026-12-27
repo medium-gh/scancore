@@ -12,15 +12,17 @@ on:
         description: Branch, tag or commit to build
         type: string
         default: ""
+      # As in ios.yml: a release goes on without it.
+      optional:
+        description: Let the run pass when something fails
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       patch:
         description: A change to try before it is committed (git diff, gzip, base64)
         type: string
         default: ""
-  push:
-    branches: [feature/ios-extensions]
-    paths: [.github/workflows/ios-extensions.yml]
 
 permissions:
   contents: read
@@ -40,6 +42,7 @@ jobs:
     name: Helper
     runs-on: macos-26
     timeout-minutes: 40
+    continue-on-error: ${{ inputs.optional == true }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -57,11 +60,11 @@ jobs:
             bash $DIR/app.sh $SDK out/$TARGET
             bash $DIR/quickjs.sh $TARGET out/$TARGET/QuickJS
           done
-      - run: tar -czf app.tar.gz -C out simulator/Carrier.app simulator/QuickJS device/Carrier.app device/QuickJS
+      - run: tar -czf ios-helper-app.tar.gz -C out simulator/Carrier.app simulator/QuickJS device/Carrier.app device/QuickJS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-helper-app
-          path: app.tar.gz
+          path: ios-helper-app.tar.gz
           retention-days: 3
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
@@ -76,6 +79,7 @@ jobs:
     name: Extension host
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    continue-on-error: ${{ inputs.optional == true }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -99,21 +103,22 @@ jobs:
           bash $DIR/check/extensions.sh host/testext/build out/extensions
           "$JAVA_HOME_27_X64/bin/jlink" --add-modules java.base,java.logging,java.xml,jdk.unsupported,jdk.zipfs --output small-java
           # The engine the computers' jar has; the phone gets its own (quickjs.sh).
-          ENGINE=$(find ~/.gradle -name 'quickjs-kt-jvm-*.jar' ! -name '*sources*' | head -1)
+          ENGINE=$(find ~/.gradle -name 'quickjs-*jvm*.jar' ! -name '*sources*' | head -1)
           unzip -qj "$ENGINE" 'jni/linux_x64/*' -d engine
           node $DIR/host/check.js small-java/bin/java out/host out/extensions 8123 -Xint -Xss2m -Xmx192m -XX:+UseSerialGC \
             --sun-misc-unsafe-memory-access=allow -Dcom.dokar.quickjs.library.path="$PWD/engine" -Dcom.dokar.quickjs.library.name="$(ls engine)"
-      - run: tar -czf host.tar.gz -C out .
+      - run: tar -czf ios-helper-host.tar.gz -C out .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-helper-host
-          path: host.tar.gz
+          path: ios-helper-host.tar.gz
           retention-days: 3
 
   java:
     name: Java (${{ matrix.target }})
     runs-on: macos-26
     timeout-minutes: 120
+    continue-on-error: ${{ inputs.optional == true }}
     strategy:
       fail-fast: false
       matrix:
@@ -163,11 +168,11 @@ jobs:
           key: ios-java-ccache-${{ matrix.target }}-${{ github.run_id }}
       - name: Link
         run: bash $DIR/java/link.sh ${{ matrix.target }} out/parts out/Java
-      - run: tar -czf java.tar.gz -C out Java parts/modules parts/conf parts/libs parts/legal
+      - run: tar -czf ios-java-${{ matrix.target }}.tar.gz -C out Java parts/modules parts/conf parts/libs parts/legal
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-java-${{ matrix.target }}
-          path: java.tar.gz
+          path: ios-java-${{ matrix.target }}.tar.gz
           retention-days: 3
 
   # The Java that packs the modules has to be of the same source.
@@ -175,6 +180,7 @@ jobs:
     name: Java's packing tools
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    continue-on-error: ${{ inputs.optional == true }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -203,11 +209,11 @@ jobs:
         with:
           path: out/tools
           key: ${{ steps.built.outputs.cache-primary-key }}
-      - run: tar -czf tools.tar.gz -C out tools
+      - run: tar -czf ios-java-tools.tar.gz -C out tools
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-java-tools
-          path: tools.tar.gz
+          path: ios-java-tools.tar.gz
           retention-days: 3
 
   image:
@@ -215,6 +221,7 @@ jobs:
     needs: [java, tools]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    continue-on-error: ${{ inputs.optional == true }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -228,19 +235,19 @@ jobs:
           path: in
       - name: Pack the modules
         run: |
-          tar -xzf in/ios-java-tools/tools.tar.gz
+          tar -xzf in/ios-java-tools/ios-java-tools.tar.gz
           for TARGET in simulator device; do
             mkdir -p in/$TARGET out/$TARGET
-            tar -xzf in/ios-java-$TARGET/java.tar.gz -C in/$TARGET
+            tar -xzf in/ios-java-$TARGET/ios-java-$TARGET.tar.gz -C in/$TARGET
             bash $DIR/java/image.sh in/$TARGET/parts tools out/$TARGET/home
             cp -R in/$TARGET/parts/legal out/$TARGET/home/legal
             cp in/$TARGET/Java out/$TARGET/Java
           done
-          tar -czf java.tar.gz -C out .
+          tar -czf ios-java.tar.gz -C out .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-java
-          path: java.tar.gz
+          path: ios-java.tar.gz
           retention-days: 3
 
   check:
@@ -248,6 +255,7 @@ jobs:
     needs: [app, host, image]
     runs-on: macos-26
     timeout-minutes: 60
+    continue-on-error: ${{ inputs.optional == true }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -262,9 +270,9 @@ jobs:
       - name: Unpack
         run: |
           mkdir -p app host-parts java
-          tar -xzf in/ios-helper-app/app.tar.gz -C app
-          tar -xzf in/ios-helper-host/host.tar.gz -C host-parts
-          tar -xzf in/ios-java/java.tar.gz -C java
+          tar -xzf in/ios-helper-app/ios-helper-app.tar.gz -C app
+          tar -xzf in/ios-helper-host/ios-helper-host.tar.gz -C host-parts
+          tar -xzf in/ios-java/ios-java.tar.gz -C java
       - name: Pictures and text, on the Mac
         run: JAVA_HOME=$JAVA_HOME_21_arm64 bash $DIR/host/pictures.sh host-parts/host out/pictures
       - name: Put together
@@ -291,9 +299,9 @@ jobs:
           mkdir -p parts
           cp -R out/device/Carrier.app/Frameworks/ExtensionLink.framework out/device/Carrier.app/Extensions parts/
           find parts -maxdepth 3
-          tar -czf parts.tar.gz -C parts .
+          tar -czf ios-extension-helper.tar.gz -C parts .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-extension-helper
-          path: parts.tar.gz
+          path: ios-extension-helper.tar.gz
           retention-days: 14

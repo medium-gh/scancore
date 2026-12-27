@@ -19,7 +19,7 @@ namespace sc {
 class NativeBrowser;
 
 // One page in the system's browser engine: WebView2 on Windows
-// (NativeBrowser_win.cpp), WKWebView on macOS (NativeBrowser_mac.mm). What
+// (NativeBrowser_win.cpp), WKWebView on macOS and iOS (NativeBrowser_mac.mm). What
 // each platform does; NativeBrowser holds what they share.
 class BrowserBackend {
 public:

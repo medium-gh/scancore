@@ -1,4 +1,4 @@
-// NativeBrowser on macOS: a WKWebView, shown through a foreign QWindow (that
+// NativeBrowser on macOS, iPhone and iPad: a WKWebView, shown through a foreign QWindow (that
 // QML puts in a WindowContainer) or in a window nobody sees. Its cookie store
 // hands over every cookie with its value, HttpOnly ones too, which Qt's own
 // web view cannot.
@@ -7,7 +7,11 @@
 
 #include <QDateTime>
 
+#ifdef Q_OS_IOS
+#import <UIKit/UIKit.h>
+#else
 #import <AppKit/AppKit.h>
+#endif
 #import <WebKit/WebKit.h>
 
 namespace sc {
@@ -26,6 +30,21 @@ namespace {
 NSString *const kPrelude = @"window.__scancorePost = (t) => { try { window.webkit.messageHandlers.scancore.postMessage(String(t)); } catch (e) {} };";
 
 NSString *ns(const QString &s) { return s.toNSString(); }
+
+// How large a page is until it is shown: as a window or a phone would be.
+#ifdef Q_OS_IOS
+constexpr CGSize kSize{390, 760};
+
+UIWindow *mainWindow() {
+    for (UIScene *scene in UIApplication.sharedApplication.connectedScenes)
+        if ([scene isKindOfClass:[UIWindowScene class]])
+            if (UIWindow *window = static_cast<UIWindowScene *>(scene).windows.firstObject)
+                return window;
+    return nil;
+}
+#else
+constexpr CGSize kSize{1280, 800};
+#endif
 
 // Ad networks, as WebKit's content rules: one rule per host.
 NSString *adRules() {
@@ -61,13 +80,18 @@ public:
         [content addUserScript:[[WKUserScript alloc] initWithSource:kPrelude injectionTime:WKUserScriptInjectionTimeAtDocumentStart forMainFrameOnly:YES]];
         for (const auto &script : options.startScripts)
             [content addUserScript:[[WKUserScript alloc] initWithSource:ns(script) injectionTime:WKUserScriptInjectionTimeAtDocumentStart forMainFrameOnly:YES]];
-        m_view = [[WKWebView alloc] initWithFrame:NSMakeRect(0, 0, 1280, 800) configuration:config];
+        m_view = [[WKWebView alloc] initWithFrame:CGRectMake(0, 0, kSize.width, kSize.height) configuration:config];
         m_view.navigationDelegate = m_delegate;
         m_view.UIDelegate = m_delegate;
         [m_view addObserver:m_delegate forKeyPath:@"URL" options:NSKeyValueObservingOptionNew context:nil];
         [m_view addObserver:m_delegate forKeyPath:@"title" options:NSKeyValueObservingOptionNew context:nil];
         [m_view addObserver:m_delegate forKeyPath:@"loading" options:NSKeyValueObservingOptionNew context:nil];
         if (options.hidden) {
+#ifdef Q_OS_IOS
+            // Behind the app's own view, which covers it: a page in no window
+            // would stand still.
+            [mainWindow() insertSubview:m_view atIndex:0];
+#else
             // A window off every screen and never shown: the page still runs.
             m_hiddenWindow = [[NSWindow alloc] initWithContentRect:NSMakeRect(-20000, -20000, 1280, 800)
                                                          styleMask:NSWindowStyleMaskBorderless
@@ -75,6 +99,7 @@ public:
                                                              defer:NO];
             m_hiddenWindow.releasedWhenClosed = NO;
             m_hiddenWindow.contentView = m_view;
+#endif
         } else {
             m_window = QWindow::fromWinId(reinterpret_cast<WId>((__bridge void *)m_view));
         }
@@ -93,10 +118,15 @@ public:
         [m_view.configuration.userContentController removeScriptMessageHandlerForName:@"scancore"];
         if (m_window)
             m_window->deleteLater();
+#ifdef Q_OS_IOS
+        if (m_options.hidden)
+            [m_view removeFromSuperview];
+#else
         if (m_hiddenWindow) {
             m_hiddenWindow.contentView = nil;
             [m_hiddenWindow close];
         }
+#endif
     }
 
     QWindow *window() const override { return m_window; }
@@ -188,7 +218,9 @@ private:
     BrowserOptions m_options;
     SCBrowserDelegate *m_delegate = nil;
     WKWebView *m_view = nil;
+#ifndef Q_OS_IOS
     NSWindow *m_hiddenWindow = nil;
+#endif
     QPointer<QWindow> m_window;
     bool m_blocking = false;
 };

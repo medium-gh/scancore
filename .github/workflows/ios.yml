@@ -4,8 +4,10 @@ name: iOS
 # scancore-iOS): Apple only lets signed apps run, so the reader signs it
 # with their own Apple ID through a sideloading tool (AltStore, SideStore,
 # Sideloadly) and installs it that way. What a phone there cannot have is
-# left out by CMakeLists.txt's iOS branch: extensions (they need Java) and
-# libmpv; anime plays in the system's web view.
+# left out by CMakeLists.txt's iOS branch (libmpv; anime plays in the
+# system's web view). A second IPA (scancore-iOS-extensions) is the same app
+# with the helper that runs its extensions, for iOS 26 and later
+# (ios-extensions.yml, tools/ios/extensions).
 # The release workflow calls it; a push that changes the iOS packaging runs
 # it too, and it can be run by hand.
 
@@ -32,6 +34,7 @@ on:
       - packaging/ios/**
       - tools/ios/**
       - .github/workflows/ios.yml
+      - .github/workflows/ios-extensions.yml
 
 env:
   # Keys for TV and movies and for Simkl (repository secrets); empty hides them.
@@ -114,5 +117,41 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: scancore-iOS
+          path: dist/*.ipa
+          if-no-files-found: error
+
+  extensions:
+    name: Extensions
+    uses: ./.github/workflows/ios-extensions.yml
+    with:
+      ref: ${{ inputs.ref || github.ref }}
+      optional: ${{ inputs.optional == true }}
+
+  with-extensions:
+    name: iOS with extensions (unsigned IPA)
+    needs: [ios, extensions]
+    runs-on: ubuntu-24.04
+    continue-on-error: ${{ inputs.optional == true }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: scancore-iOS
+          path: in
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ios-extension-helper
+          path: in
+      - name: Unsigned IPA
+        run: |
+          IPA=$(ls in/SCANCORE-*-ios-unsigned.ipa)
+          mkdir -p parts
+          tar -xzf in/ios-extension-helper.tar.gz -C parts
+          bash tools/ios/extensions/pack.sh "$IPA" parts "dist/$(basename "$IPA" -unsigned.ipa)-extensions-unsigned.ipa"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scancore-iOS-extensions
           path: dist/*.ipa
           if-no-files-found: error

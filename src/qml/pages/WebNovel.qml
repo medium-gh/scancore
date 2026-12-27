@@ -92,8 +92,8 @@ Rectangle {
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        source: App.nativeBrowser ? "../components/NativeWebView.qml"
-            : App.mobile ? "../components/BookWebView.qml" : "../components/SignInWebView.qml"
+        source: App.mobile ? "../components/BookWebView.qml"
+            : App.nativeBrowser ? "../components/NativeWebView.qml" : "../components/SignInWebView.qml"
         onLoaded: {
             item.visited.connect(page.visited)
             item.startUrl = page.address

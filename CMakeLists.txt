@@ -27,7 +27,7 @@ option(SCANCORE_WITH_WEBENGINE "Embedded web players (ReAnime) and site verifica
 # Windows and macOS: site checks and sign-ins open in the system's own browser
 # engine (WebView2, WKWebView), as the anime player does, so the packages
 # carry no Chromium of their own (Qt WebEngine is about 200 MB).
-option(SCANCORE_WITH_NATIVE_BROWSER "Site checks and sign-ins in the system's browser engine on Windows and macOS instead of Qt WebEngine" ON)
+option(SCANCORE_WITH_NATIVE_BROWSER "Site checks and sign-ins in the system's browser engine on Windows, macOS and iOS instead of Qt WebEngine" ON)
 option(SCANCORE_WITH_SYSTEM_WEBVIEW "Play anime in the system web view (WebView2 on Windows, WKWebView on macOS)" ON)
 option(SCANCORE_WITH_MPV "Native video playback through libmpv (anime extensions; off: web players only)" ON)
 option(SCANCORE_WITH_AVIF "AVIF covers and pages through libavif when it is found (Android uses the system's decoder)" ON)
@@ -123,7 +123,7 @@ endif()
 # Translations (i18n/); without Qt's Linguist tools the app is English only.
 find_package(Qt6 6.9 QUIET COMPONENTS LinguistTools)
 
-if(SCANCORE_WITH_NATIVE_BROWSER AND (WIN32 OR (APPLE AND NOT IOS)))
+if(SCANCORE_WITH_NATIVE_BROWSER AND (WIN32 OR APPLE))
     set(SCANCORE_WITH_WEBENGINE OFF)
     if(WIN32)
         include(cmake/WebView2.cmake)

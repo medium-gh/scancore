@@ -45,7 +45,7 @@ class App : public QObject {
     Q_PROPERTY(bool webEngine READ webEngine CONSTANT)
     // Browser checks and sign-ins open in a page inside SCANCORE: Qt
     // WebEngine's (Linux), or the system's browser engine (nativeBrowser:
-    // Windows and macOS, NativeWebView.qml).
+    // Windows, macOS and iOS, NativeWebView.qml).
     Q_PROPERTY(bool embeddedBrowser READ embeddedBrowser CONSTANT)
     Q_PROPERTY(bool nativeBrowser READ nativeBrowser CONSTANT)
     // Android: battery optimisation is on for SCANCORE, so the system stops
