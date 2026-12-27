@@ -136,9 +136,17 @@ end
 """
 
 
-def winget(version, setup_sha):
+def winget(version, setup_sha, arm_sha=None):
     head = f"PackageIdentifier: MediumDev.Scancore\nPackageVersion: {version}\n"
     schema = lambda kind: f"# yaml-language-server: $schema=https://aka.ms/winget-manifest.{kind}.1.28.0.schema.json\n\n" + head
+    # winget picks the installer for the computer's processor.
+    installers = "".join(f"""  - Architecture: {arch}
+    InstallerUrl: https://github.com/{REPO}/releases/download/v{version}/SCANCORE-{version}-windows-{arch}-setup.exe
+    InstallerSha256: {sha.upper()}
+    InstallerSwitches:
+      Silent: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
+      SilentWithProgress: /SILENT /SUPPRESSMSGBOXES /NORESTART /SP-
+""" for arch, sha in (("x64", setup_sha), ("arm64", arm_sha)) if sha)
     return {
         "MediumDev.Scancore.yaml": schema("version") + "DefaultLocale: en-US\nManifestType: version\nManifestVersion: 1.28.0\n",
         "MediumDev.Scancore.installer.yaml": schema("installer") + f"""InstallerLocale: en-US
@@ -151,13 +159,7 @@ UpgradeBehavior: install
 FileExtensions:
   - sct
 Installers:
-  - Architecture: x64
-    InstallerUrl: https://github.com/{REPO}/releases/download/v{version}/SCANCORE-{version}-windows-x64-setup.exe
-    InstallerSha256: {setup_sha.upper()}
-    InstallerSwitches:
-      Silent: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
-      SilentWithProgress: /SILENT /SUPPRESSMSGBOXES /NORESTART /SP-
-ManifestType: installer
+{installers}ManifestType: installer
 ManifestVersion: 1.28.0
 """,
         "MediumDev.Scancore.locale.en-US.yaml": schema("defaultLocale") + f"""PackageLocale: en-US
@@ -182,17 +184,20 @@ ManifestVersion: 1.28.0
     }
 
 
-def scoop(version, zip_sha):
+def scoop(version, zip_sha, arm_sha=None):
+    zip_url = lambda v, arch: f"https://github.com/{REPO}/releases/download/v{v}/SCANCORE-{v}-windows-{arch}-portable.zip"
+    shas = {"64bit": ("x64", zip_sha), "arm64": ("arm64", arm_sha)}
+    # Releases before the ARM packages have the x64 one only.
+    shas = {name: (arch, sha) for name, (arch, sha) in shas.items() if sha}
     return json.dumps({
         "version": version,
         "description": "Read comics and novels and watch anime in a native app",
         "homepage": f"https://github.com/{REPO}",
         "license": "MIT",
-        "url": f"https://github.com/{REPO}/releases/download/v{version}/SCANCORE-{version}-windows-x64-portable.zip",
-        "hash": zip_sha,
+        "architecture": {name: {"url": zip_url(version, arch), "hash": sha} for name, (arch, sha) in shas.items()},
         "shortcuts": [["scancore.exe", "SCANCORE"]],
         "checkver": {"github": f"https://github.com/{REPO}"},
-        "autoupdate": {"url": f"https://github.com/{REPO}/releases/download/v$version/SCANCORE-$version-windows-x64-portable.zip"},
+        "autoupdate": {"architecture": {name: {"url": zip_url("$version", arch)} for name, (arch, _) in shas.items()}},
     }, indent=4) + "\n"
 
 
@@ -228,10 +233,12 @@ def main():
             if old.is_dir() and old.name != version:
                 shutil.rmtree(old)
     (winget_root / version).mkdir(parents=True, exist_ok=True)
-    for name, text in winget(version, digests[f"SCANCORE-{version}-windows-x64-setup.exe"]).items():
+    for name, text in winget(version, digests[f"SCANCORE-{version}-windows-x64-setup.exe"],
+                             digests.get(f"SCANCORE-{version}-windows-arm64-setup.exe")).items():
         (winget_root / version / name).write_text(text)
     bucket.mkdir(parents=True, exist_ok=True)
-    (bucket / "scancore.json").write_text(scoop(version, digests[f"SCANCORE-{version}-windows-x64-portable.zip"]))
+    (bucket / "scancore.json").write_text(scoop(version, digests[f"SCANCORE-{version}-windows-x64-portable.zip"],
+                                                digests.get(f"SCANCORE-{version}-windows-arm64-portable.zip")))
     print(f"Manifests for {version} written to {args.out or root}")
 
 

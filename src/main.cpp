@@ -393,13 +393,18 @@ void openStorage() {
 // The video player (libmpv's render API) draws with OpenGL, so the
 // interface does too: Linux and Android do already; Windows and macOS would
 // pick Direct3D and Metal, so OpenGL is asked for where it works. Without
-// it, or with another graphics API chosen (QSG_RHI_BACKEND, the software
-// renderer), anime from extensions cannot play and the web players remain.
+// it (Windows on ARM, until Microsoft's OpenGL pack is installed), or with
+// another graphics API chosen (QSG_RHI_BACKEND), the player draws with the
+// processor. With Qt's software renderer anime from extensions cannot play
+// and the web players remain.
 void chooseGraphicsApi() {
     const auto backend = qEnvironmentVariable("QSG_RHI_BACKEND");
-    if (QQuickWindow::sceneGraphBackend() == QLatin1String("software") || QGuiApplication::platformName() == QLatin1String("offscreen") ||
-        (!backend.isEmpty() && backend != QLatin1String("opengl"))) {
+    if (QQuickWindow::sceneGraphBackend() == QLatin1String("software") || QGuiApplication::platformName() == QLatin1String("offscreen")) {
         MpvPlayer::setSceneSupported(false);
+        return;
+    }
+    if (!backend.isEmpty() && backend != QLatin1String("opengl")) {
+        MpvPlayer::setSceneOpenGL(false);
         return;
     }
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
@@ -415,8 +420,8 @@ void chooseGraphicsApi() {
 #if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
     QOpenGLContext probe;
     if (!probe.create()) {
-        qWarning("No OpenGL: videos from anime extensions cannot play here.");
-        MpvPlayer::setSceneSupported(false);
+        qInfo("No OpenGL: the player draws videos with the processor.");
+        MpvPlayer::setSceneOpenGL(false);
         return;
     }
     QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);

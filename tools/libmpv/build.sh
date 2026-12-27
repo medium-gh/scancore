@@ -9,6 +9,7 @@
 #   tools/libmpv/build.sh android-x86_64    the emulator
 #   tools/libmpv/build.sh linux-x86_64      the AppImage (on its build system)
 #   tools/libmpv/build.sh windows-x64       cross-built with mingw-w64
+#   tools/libmpv/build.sh windows-arm64     cross-built with llvm-mingw
 #   tools/libmpv/build.sh macos-universal   arm64 + x86_64 (on a Mac)
 #
 # The result goes to build/libmpv/<target>/ (SCANCORE_LIBMPV_DIR to change
@@ -29,7 +30,9 @@
 #
 # Needs meson, ninja, pkg-config, make, Python 3 with jinja2, curl or wget,
 # git; the Android NDK (ANDROID_NDK_ROOT, else the newest in
-# ~/Android/Sdk/ndk), mingw-w64 (Windows) or Xcode (macOS). gperf is built
+# ~/Android/Sdk/ndk), mingw-w64 (Windows; for ARM64, which GCC does not
+# build for there, llvm-mingw in PATH:
+# https://github.com/mstorsjo/llvm-mingw) or Xcode (macOS). gperf is built
 # here when missing. Without nasm, x86 builds go without assembly. Linux
 # builds use the system's fontconfig, FreeType, HarfBuzz, FriBidi, libass,
 # libva and EGL (shared, as the AppImage expects of the system).
@@ -70,10 +73,11 @@ android-armv7) os=android cpu=arm triple=armv7a-linux-androideabi ffarch=arm ffc
 android-x86_64) os=android cpu=x86_64 triple=x86_64-linux-android ffarch=x86_64 ffcpu=generic ;;
 linux-x86_64) os=linux cpu=x86_64 triple= ffarch=x86_64 ffcpu=generic ;;
 windows-x64) os=windows cpu=x86_64 triple=x86_64-w64-mingw32 ffarch=x86_64 ffcpu=generic ;;
+windows-arm64) os=windows cpu=aarch64 triple=aarch64-w64-mingw32 ffarch=aarch64 ffcpu=armv8-a ;;
 macos-arm64) os=macos cpu=aarch64 triple= ffarch=aarch64 ffcpu=armv8-a ;;
 macos-x86_64) os=macos cpu=x86_64 triple= ffarch=x86_64 ffcpu=generic ;;
 *)
-    echo "usage: $0 android-arm64|android-armv7|android-x86_64|linux-x86_64|windows-x64|macos-universal" >&2
+    echo "usage: $0 android-arm64|android-armv7|android-x86_64|linux-x86_64|windows-x64|windows-arm64|macos-universal" >&2
     exit 2
     ;;
 esac
@@ -166,6 +170,10 @@ export PATH="$tools/bin:$PATH"
 # wanted too (fontconfig, libva, EGL, …).
 export PKG_CONFIG_LIBDIR=$prefix/lib/pkgconfig
 cxxlib=stdc++
+# Keeps the static libraries' symbols inside the shared ones. LLVM's linker
+# for Windows has no such option: what leaves a DLL is what its own list or
+# marks name, checked at the end.
+hide=-Wl,--exclude-libs,ALL
 host=$triple        # autotools --host
 meson_system=$os
 case $os in
@@ -189,6 +197,12 @@ windows)
     export CC=$triple-gcc CXX=$triple-g++ AR=$triple-ar RANLIB=$triple-ranlib NM=$triple-nm STRIP=$triple-strip WINDRES=$triple-windres
     # The DLL carries its own C, C++ and thread runtimes.
     export LDFLAGS="-static -static-libgcc -static-libstdc++"
+    if [ $cpu = aarch64 ]; then
+        command -v $triple-clang >/dev/null || { echo "No llvm-mingw ($triple-clang) in PATH" >&2; exit 1; }
+        export CC=$triple-clang CXX=$triple-clang++ LDFLAGS="-static"
+        cxxlib=c++
+        hide=
+    fi
     ;;
 macos)
     carch=$([ $cpu = aarch64 ] && echo arm64 || echo x86_64)
@@ -332,7 +346,7 @@ if [ $os != linux ] && ! done_mark libavif; then
         [ $cpu = arm ] && abi=armeabi-v7a
         case $os in
         windows) platform=(-DCMAKE_SYSTEM_NAME=Windows -DCMAKE_RC_COMPILER="$WINDRES"
-            -DCMAKE_SHARED_LINKER_FLAGS="$LDFLAGS -Wl,--exclude-libs,ALL") ;;
+            -DCMAKE_SHARED_LINKER_FLAGS="$LDFLAGS $hide") ;;
         macos) platform=(-DCMAKE_OSX_ARCHITECTURES=$carch -DCMAKE_OSX_DEPLOYMENT_TARGET=$macos_min
             -DCMAKE_INSTALL_NAME_DIR=@rpath -DCMAKE_SHARED_LINKER_FLAGS="$LDFLAGS") ;;
         # The NDK's own CMake setup; an APK only carries lib*.so names, so
@@ -341,7 +355,7 @@ if [ $os != linux ] && ! done_mark libavif; then
             -DANDROID_ABI=$abi
             -DCMAKE_PLATFORM_NO_VERSIONED_SONAME=ON -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=BOTH
             -DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=BOTH -DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=BOTH
-            -DCMAKE_SHARED_LINKER_FLAGS="$LDFLAGS -Wl,--exclude-libs,ALL") ;;
+            -DCMAKE_SHARED_LINKER_FLAGS="$LDFLAGS $hide") ;;
         esac
         compiler=()
         [ $os = android ] || compiler=(-DCMAKE_C_COMPILER="$cc" -DCMAKE_C_FLAGS="$cflags")
@@ -496,7 +510,7 @@ PY
     # player does not use stay off, so no system FFmpeg or other extras get
     # linked in beside ours.
     case $os in
-    android | linux | windows) export LDFLAGS="${LDFLAGS:-} -Wl,--exclude-libs,ALL" ;;
+    android | linux | windows) export LDFLAGS="${LDFLAGS:-} $hide" ;;
     macos) export LDFLAGS="$LDFLAGS -Wl,-exported_symbol,_mpv_*" ;;
     esac
     options=(-Dlibmpv=true -Dcplayer=false -Dgpl=false -Dlua=disabled -Djavascript=disabled -Dmanpage-build=disabled
@@ -545,10 +559,16 @@ linux)
     echo "exported: $(nm -D --defined-only lib/libmpv.so | awk '{print $3}' | grep -vc '^mpv_') besides mpv_*" >&2
     ;;
 windows)
+    # The names a DLL gives out, as GNU's objdump lists them or LLVM's.
+    exported() {
+        $triple-objdump -p "$1" | awk '/\[Ordinal\/Name Pointer\] Table/ { gnu = 1; next } /^Export Table:/ { llvm = 1; next }
+            /^$/ { gnu = llvm = 0 } gnu && /^\t\[/ { print $NF } llvm && $2 ~ /^0x/ { print $3 }'
+    }
     "$STRIP" --strip-unneeded bin/libmpv-2.dll
     # Only mpv's API leaves the DLL; lib/mpv.def lets MSVC make an import
-    # library (lib /def:mpv.def /machine:x64 /out:mpv.lib).
-    exports=$($triple-objdump -p bin/libmpv-2.dll | sed -n '/\[Ordinal\/Name Pointer\] Table/,/^$/p' | awk '/^\t\[/ { print $NF }')
+    # library (lib /def:mpv.def /machine:x64 /out:mpv.lib; ARM64 the same way).
+    exports=$(exported bin/libmpv-2.dll)
+    [ -n "$exports" ] || { echo "libmpv-2.dll exports nothing" >&2; exit 1; }
     if echo "$exports" | grep -v '^mpv_'; then
         echo "libmpv-2.dll exports more than mpv_* (above)" >&2
         exit 1
@@ -559,7 +579,8 @@ windows)
     avif=$(cd bin && ls libavif*.dll | head -1)
     [ -n "$avif" ] || { echo "libavif was not built" >&2; exit 1; }
     "$STRIP" --strip-unneeded "bin/$avif"
-    exports=$($triple-objdump -p "bin/$avif" | sed -n '/\[Ordinal\/Name Pointer\] Table/,/^$/p' | awk '/^\t\[/ { print $NF }')
+    exports=$(exported "bin/$avif")
+    [ -n "$exports" ] || { echo "$avif exports nothing" >&2; exit 1; }
     if echo "$exports" | grep -v '^avif'; then
         echo "$avif exports more than avif* (above)" >&2
         exit 1

@@ -1,11 +1,16 @@
 ; Inno Setup script for the Windows installer. The release workflow passes
-; /DAppVersion=x.y.z and /DSourceDir=<windeployqt output>.
+; /DAppVersion=x.y.z, /DSourceDir=<windeployqt output> and /DArch=x64 or
+; arm64. Both are one app to Windows (the same AppId), so either installer
+; takes the place of the other.
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\..\dist\windows"
+#endif
+#ifndef Arch
+  #define Arch "x64"
 #endif
 
 [Setup]
@@ -18,13 +23,21 @@ AppSupportURL=https://github.com/medium-gh/scancore/issues
 DefaultDirName={autopf}\SCANCORE
 DefaultGroupName=SCANCORE
 DisableProgramGroupPage=yes
-OutputBaseFilename=SCANCORE-{#AppVersion}-windows-x64-setup
+OutputBaseFilename=SCANCORE-{#AppVersion}-windows-{#Arch}-setup
 SetupIconFile=scancore.ico
 UninstallDisplayIcon={app}\scancore.exe
 Compression=lzma2/max
 SolidCompression=yes
+#if Arch == "arm64"
+; Windows 11: extensions run in an x64 Java, which Windows 10 on ARM does
+; not start.
+ArchitecturesAllowed=arm64
+ArchitecturesInstallIn64BitMode=arm64
+MinVersion=10.0.22000
+#else
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
+#endif
 PrivilegesRequiredOverridesAllowed=dialog
 WizardStyle=modern
 ChangesAssociations=yes
@@ -191,7 +204,7 @@ begin
   end;
   // The libraries SCANCORE ships, by name.
   Names := 'Qt6*.dll,av*.dll,sw*.dll,lib*.dll,icu*.dll,d3dcompiler*.dll,dx*.dll,opengl32sw.dll,msvcp*.dll,'
-    + 'vcruntime*.dll,concrt*.dll,';
+    + 'vcruntime*.dll,concrt*.dll,vc_redist*.exe,';
   while Names <> '' do begin
     Comma := Pos(',', Names);
     Name := Copy(Names, 1, Comma - 1);

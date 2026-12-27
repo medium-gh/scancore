@@ -139,7 +139,13 @@ QString Updater::assetSuffix() const {
     return QStringLiteral("-android-x86_64.apk");
 #endif
 #elif defined(Q_OS_WIN)
+    // The processor this copy was built for, not the computer's: an x64
+    // copy on an ARM computer keeps taking the x64 installer.
+#if defined(Q_PROCESSOR_ARM_64)
+    return QStringLiteral("-windows-arm64-setup.exe");
+#else
     return QStringLiteral("-windows-x64-setup.exe");
+#endif
 #elif defined(Q_OS_MACOS)
     return QStringLiteral("-macos-universal.dmg");
 #elif defined(Q_OS_IOS)

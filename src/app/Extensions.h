@@ -23,7 +23,7 @@ class Extensions : public QObject {
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
-    // A runtime exists for this computer (desktop, x64 or Apple arm64).
+    // A runtime exists for this computer (desktop; on Linux x64 only).
     Q_PROPERTY(bool runtimeAvailable READ runtimeAvailable CONSTANT)
     // It came with the app (desktop packages): nothing to download or remove.
     Q_PROPERTY(bool runtimeBundled READ runtimeBundled CONSTANT)

@@ -27,21 +27,26 @@
 #include <QLocale>
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <QImage>
 #include <QMutex>
 #include <QOpenGLContext>
 #include <QOpenGLExtraFunctions>
 #include <QOpenGLFramebufferObject>
 #include <QSaveFile>
 #include <QQuickOpenGLUtils>
+#include <QQuickWindow>
+#include <QSGSimpleTextureNode>
 #include <QSet>
 #include <QTimer>
 #include <QUrl>
+#include <QWaitCondition>
 #include <QtGui/qguiapplication_platform.h>
 
 #include <algorithm>
 #include <atomic>
 #include <clocale>
 #include <cmath>
+#include <thread>
 #include <tuple>
 #include <utility>
 
@@ -66,7 +71,69 @@ namespace sc {
 
 namespace {
 std::atomic_bool g_sceneSupported{true};
+std::atomic_bool g_sceneOpenGL{true};
 } // namespace
+
+struct MpvCore;
+
+#ifdef SCANCORE_HAVE_MPV
+// Where the scene has no OpenGL (many Windows PCs with an ARM processor):
+// mpv's software renderer draws each picture on a thread of its own and the
+// scene shows it as a texture. Slower, and without sharpening. mpv scales
+// the picture itself; larger windows than kPixels get theirs enlarged.
+class PlainPictures {
+public:
+    explicit PlainPictures(MpvCore *core) : m_core(core), m_thread([this] { run(); }) {}
+    ~PlainPictures() {
+        {
+            QMutexLocker lock(&m_mutex);
+            m_stop = true;
+        }
+        m_wake.wakeOne();
+        m_thread.join();
+    }
+
+    // The newest picture and its number, for an area of this many pixels.
+    // On the scene's thread while the interface waits: a swap is the longest
+    // the lock is held. The next picture is drawn once this one was taken,
+    // so none are while nothing shows them.
+    QImage picture(QSizeF area, quint64 *number) {
+        const double pixels = area.width() * area.height();
+        if (pixels > kPixels)
+            area *= std::sqrt(kPixels / pixels);
+        QMutexLocker lock(&m_mutex);
+        m_size = area.toSize();
+        m_wanted = true;
+        m_wake.wakeOne();
+        *number = m_number;
+        return m_front;
+    }
+
+private:
+    static constexpr double kPixels = 1920.0 * 1200.0;
+
+    // Rows and start on 64 bytes, as mpv's fast paths want them.
+    static QImage blank(QSize size) {
+        const qsizetype stride = (qsizetype(size.width()) * 4 + 63) / 64 * 64;
+        auto *data = static_cast<uchar *>(qMallocAligned(size_t(stride) * size_t(size.height()), 64));
+        return data ? QImage(data, size.width(), size.height(), stride, QImage::Format_RGB32, qFreeAligned, data) : QImage();
+    }
+
+    void run();
+
+    MpvCore *m_core;
+    QMutex m_mutex;
+    QWaitCondition m_wake;
+    QImage m_front;
+    quint64 m_number = 0;
+    QSize m_size;
+    bool m_fresh = false;
+    bool m_wanted = false;
+    bool m_stop = false;
+    // Last: it starts using the others at once.
+    std::thread m_thread;
+};
+#endif
 
 // The mpv instance, shared by the item and its renderer (which lives on the
 // scene graph's thread and may outlast the item for a moment), and the way
@@ -88,6 +155,7 @@ struct MpvCore {
     std::atomic<int> slowestDraw{0};
     // mpv 0.38+ names subtitle borders "sub-outline-*" (older: "sub-border-*").
     bool outlineNames = true;
+    std::unique_ptr<PlainPictures> plain;
 #endif
     // The scene draws with OpenGL ES (phones; some computers): mpv's
     // renderer there garbles Anime4K's largest networks.
@@ -105,6 +173,8 @@ struct MpvCore {
 
     ~MpvCore() {
 #ifdef SCANCORE_HAVE_MPV
+        // Its render context has to go before mpv.
+        plain.reset();
         if (mpv)
             mpv_terminate_destroy(mpv);
 #endif
@@ -417,6 +487,93 @@ private:
 
 } // namespace
 
+void PlainPictures::run() {
+    mpv_render_context *context = nullptr;
+    mpv_render_param software[]{{MPV_RENDER_PARAM_API_TYPE, const_cast<char *>(MPV_RENDER_API_TYPE_SW)}, {MPV_RENDER_PARAM_INVALID, nullptr}};
+    if (mpv_render_context_create(&context, m_core->mpv, software) < 0) {
+        qWarning("mpv: no software render context");
+        m_core->post(&MpvPlayer::rendererFailed);
+        return;
+    }
+    mpv_render_context_set_update_callback(
+        context,
+        [](void *self) {
+            auto *pictures = static_cast<PlainPictures *>(self);
+            QMutexLocker lock(&pictures->m_mutex);
+            pictures->m_fresh = true;
+            pictures->m_wake.wakeOne();
+        },
+        this);
+    m_core->post(&MpvPlayer::rendererReady);
+
+    QImage back;
+    QSize drawn;
+    bool failed = false;
+    for (;;) {
+        QSize size;
+        {
+            QMutexLocker lock(&m_mutex);
+            while (!m_stop && (!m_wanted || m_size.isEmpty() || (!m_fresh && m_size == drawn)))
+                m_wake.wait(&m_mutex);
+            if (m_stop)
+                break;
+            size = m_size;
+            m_fresh = false;
+        }
+        const bool news = mpv_render_context_update(context) & MPV_RENDER_UPDATE_FRAME;
+        if (!news && size == drawn)
+            continue;
+        // The scene may still hold the picture before the last.
+        if (!back.isDetached() || back.size() != size)
+            back = blank(size);
+        if (back.isNull()) {
+            drawn = size;
+            continue;
+        }
+        mpv_render_frame_info frame{};
+        mpv_render_context_get_info(context, {MPV_RENDER_PARAM_NEXT_FRAME_INFO, &frame});
+        int area[]{size.width(), size.height()};
+        size_t stride = size_t(back.bytesPerLine());
+        mpv_render_param params[]{{MPV_RENDER_PARAM_SW_SIZE, area},
+                                  {MPV_RENDER_PARAM_SW_FORMAT, const_cast<char *>("bgr0")},
+                                  {MPV_RENDER_PARAM_SW_STRIDE, &stride},
+                                  {MPV_RENDER_PARAM_SW_POINTER, back.bits()},
+                                  {MPV_RENDER_PARAM_INVALID, nullptr}};
+        if (mpv_render_context_render(context, params) < 0) {
+            if (!failed)
+                m_core->post(&MpvPlayer::rendererFailed);
+            failed = true;
+            drawn = size;
+            continue;
+        }
+        // The fourth byte is mpv's leftovers; Qt takes it for opacity.
+        for (int y = 0; y < size.height(); ++y) {
+            auto *line = reinterpret_cast<quint32 *>(back.scanLine(y));
+            for (int x = 0; x < size.width(); ++x)
+                line[x] |= 0xff000000u;
+        }
+        if ((frame.flags & MPV_RENDER_FRAME_INFO_PRESENT) && !(frame.flags & MPV_RENDER_FRAME_INFO_REDRAW))
+            m_core->drewPicture = true;
+        drawn = size;
+        {
+            QMutexLocker lock(&m_mutex);
+            std::swap(m_front, back);
+            ++m_number;
+            m_wanted = false;
+        }
+        m_core->post(&MpvPlayer::update);
+    }
+    mpv_render_context_free(context);
+}
+
+namespace {
+// The picture shown, and which one it is.
+class PlainNode : public QSGSimpleTextureNode {
+public:
+    quint64 number = 0;
+};
+} // namespace
+
 #else
 
 namespace {
@@ -439,6 +596,7 @@ bool MpvPlayer::supported() {
 }
 
 void MpvPlayer::setSceneSupported(bool supported) { g_sceneSupported = supported; }
+void MpvPlayer::setSceneOpenGL(bool openGL) { g_sceneOpenGL = openGL; }
 
 QString MpvPlayer::prepareAndroid() {
 #if defined(SCANCORE_HAVE_MPV) && defined(Q_OS_ANDROID)
@@ -591,6 +749,8 @@ MpvPlayer::MpvPlayer(QQuickItem *parent) : QQuickFramebufferObject(parent), m_co
         mpv_observe_property(mpv, FrameRate, "container-fps", MPV_FORMAT_DOUBLE);
     mpv_set_wakeup_callback(
         mpv, [](void *core) { static_cast<MpvCore *>(core)->post(&MpvPlayer::drainEvents); }, m_core.get());
+    if (!g_sceneOpenGL)
+        m_core->plain = std::make_unique<PlainPictures>(m_core.get());
     for (const auto signal : {&MpvPlayer::pausedChanged, &MpvPlayer::loadedChanged, &MpvPlayer::endedChanged,
                               &MpvPlayer::mutedChanged, &MpvPlayer::volumeChanged})
         connect(this, signal, this, &MpvPlayer::tellFocus);
@@ -625,6 +785,32 @@ MpvPlayer::~MpvPlayer() {
 }
 
 QQuickFramebufferObject::Renderer *MpvPlayer::createRenderer() const { return new MpvRenderer(m_core); }
+
+QSGNode *MpvPlayer::updatePaintNode(QSGNode *old, UpdatePaintNodeData *data) {
+#ifdef SCANCORE_HAVE_MPV
+    if (m_core->plain) {
+        quint64 number = 0;
+        const auto picture = m_core->plain->picture(size() * window()->effectiveDevicePixelRatio(), &number);
+        auto *node = static_cast<PlainNode *>(old);
+        if (picture.isNull()) {
+            delete node;
+            return nullptr;
+        }
+        if (!node) {
+            node = new PlainNode;
+            node->setOwnsTexture(true);
+            node->setFiltering(QSGTexture::Linear);
+        }
+        if (node->number != number) {
+            node->setTexture(window()->createTextureFromImage(picture, QQuickWindow::TextureIsOpaque));
+            node->number = number;
+        }
+        node->setRect(boundingRect());
+        return node;
+    }
+#endif
+    return QQuickFramebufferObject::updatePaintNode(old, data);
+}
 
 void MpvPlayer::setSource(const QString &source) {
     if (source == m_source)
@@ -1569,7 +1755,7 @@ void MpvPlayer::applySharpen(bool fresh) {
 #ifdef SCANCORE_HAVE_MPV
     if (!m_core->mpv)
         return;
-    auto mode = m_tv && m_software ? QStringLiteral("off") : m_look.value(QStringLiteral("sharpen")).toString();
+    auto mode = (m_tv && m_software) || m_core->plain ? QStringLiteral("off") : m_look.value(QStringLiteral("sharpen")).toString();
     // Best's networks come out tinted and checkered in mpv's OpenGL ES
     // renderer (desktop OpenGL draws them right): Fast there.
     if (mode == QLatin1String("hq") && m_core->gles)

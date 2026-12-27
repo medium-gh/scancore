@@ -485,6 +485,24 @@ void putThreadStack(Handle fd, DWORD threadId) {
                 }
             }
         }
+#elif defined(_M_ARM64)
+        if (GetThreadContext(thread, &context)) {
+            while (count < 64 && context.Pc) {
+                frames[count++] = context.Pc;
+                DWORD64 imageBase = 0;
+                if (auto *entry = RtlLookupFunctionEntry(context.Pc, &imageBase, nullptr)) {
+                    void *handlerData = nullptr;
+                    DWORD64 establisher = 0;
+                    RtlVirtualUnwind(UNW_FLAG_NHANDLER, imageBase, context.Pc, entry, &context, &handlerData, &establisher, nullptr);
+                } else {
+                    // A leaf function: the return address is in the link
+                    // register (the same one again: nowhere left to go).
+                    if (context.Pc == context.Lr)
+                        break;
+                    context.Pc = context.Lr;
+                }
+            }
+        }
 #endif
         ResumeThread(thread);
     }

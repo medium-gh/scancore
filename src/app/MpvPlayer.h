@@ -20,11 +20,12 @@ struct MpvCore;
 // with hardware decoding where the system has it. It plays one address
 // with the headers its source needs, adds external subtitle and audio
 // tracks, and reports where it is for resume, skips and auto-next.
+// Without OpenGL mpv draws with the processor instead (PlainPictures).
 // Builds without libmpv have the type but no player (available is false).
 class MpvPlayer : public QQuickFramebufferObject {
     Q_OBJECT
     QML_ELEMENT
-    // Built with libmpv and able to draw here (an OpenGL scene).
+    // Built with libmpv and able to draw here.
     Q_PROPERTY(bool available READ available CONSTANT)
     // What to play: an http(s) address, the headers to send with it
     // ({name: value}; User-Agent and Referer included), and options the
@@ -93,11 +94,12 @@ public:
     explicit MpvPlayer(QQuickItem *parent = nullptr);
     ~MpvPlayer() override;
 
-    // Whether this build plays through libmpv, and the scene draws with
-    // OpenGL. main() calls setSceneSupported() once it knows the graphics
-    // API.
+    // Whether this build plays through libmpv, and the scene can show it.
+    // main() says so once it knows the graphics API, and whether that is
+    // OpenGL: without it mpv draws the pictures with the processor.
     static bool supported();
     static void setSceneSupported(bool supported);
+    static void setSceneOpenGL(bool openGL);
     // Android: FFmpeg and mpv reach Java through the VM, once per process
     // (also for AudioPlayer). Returns mpv's config folder; "" elsewhere.
     static QString prepareAndroid();
@@ -181,6 +183,9 @@ public:
     // From the renderer: it has its mpv render context, so videos can open.
     void rendererReady();
     void rendererFailed();
+
+protected:
+    QSGNode *updatePaintNode(QSGNode *old, UpdatePaintNodeData *data) override;
 
 signals:
     void sourceChanged();

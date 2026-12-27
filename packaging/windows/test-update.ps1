@@ -3,7 +3,9 @@
 # copy, updated, and removes the other; with one copy, it updates that one
 # where it is. Installs and uninstalls SCANCORE (a stand-in payload), so it
 # runs only on a throwaway Windows machine: the release workflow's runner.
-param([Parameter(Mandatory)][string]$Version)
+# -Arch arm64: the ARM installer, updating x64 copies (one mechanism does
+# both, and changing over is the harder half).
+param([Parameter(Mandatory)][string]$Version, [ValidateSet('x64', 'arm64')][string]$Arch = 'x64')
 $ErrorActionPreference = 'Stop'
 
 $root = Resolve-Path "$PSScriptRoot\..\.."
@@ -19,7 +21,7 @@ $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
 # removes the other copy (OldInstaller).
 & $iscc /Q '/DAppVersion=1.0.0' '/DOldInstaller' "/DSourceDir=$work\payload" "/O$work" '/Fsetup-1.0.0' "$root\packaging\windows\scancore.iss"
 if ($LASTEXITCODE) { throw 'ISCC failed for the old installer' }
-& $iscc /Q "/DAppVersion=$Version" "/DSourceDir=$work\payload" "/O$work" "/Fsetup-$Version" "$root\packaging\windows\scancore.iss"
+& $iscc /Q "/DAppVersion=$Version" "/DArch=$Arch" "/DSourceDir=$work\payload" "/O$work" "/Fsetup-$Version" "$root\packaging\windows\scancore.iss"
 if ($LASTEXITCODE) { throw "ISCC failed for $Version" }
 $old = "$work\setup-1.0.0.exe"
 $new = "$work\setup-$Version.exe"

@@ -41,7 +41,9 @@ struct Build {
 
 Build build() {
 #if defined(Q_OS_WIN)
-    if (QSysInfo::currentCpuArchitecture() == QLatin1String("x86_64"))
+    // Windows 11 runs the x64 program on ARM computers, which have no
+    // Piper of their own.
+    if (QSysInfo::currentCpuArchitecture() == QLatin1String("x86_64") || QSysInfo::currentCpuArchitecture() == QLatin1String("arm64"))
         return {"piper_windows_amd64.zip", "f3c58906402b24f3a96d92145f58acba6d86c9b5db896d207f78dc80811efcea"};
 #elif defined(Q_OS_MACOS)
     if (QSysInfo::currentCpuArchitecture() == QLatin1String("arm64"))

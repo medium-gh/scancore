@@ -20,8 +20,8 @@ public:
     // Where it is installed (<app data>/extensions/runtime).
     static void setDir(const QString &dir);
     static QString dir();
-    // This system as the zips name it ("linux-x64"); empty where there is
-    // no runtime (Android, other CPUs).
+    // This system as the zips name it ("linux-x64"; Windows on ARM takes
+    // Windows' x64 one); empty where there is no runtime (Android, other CPUs).
     static QString platform();
     static bool installed();
     // The runtime the desktop packages carry (beside the program, in the

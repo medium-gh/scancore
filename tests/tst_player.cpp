@@ -3,7 +3,8 @@
 // last one has loaded, or as the picture's fit changes). Each new video
 // must play and be drawn, and the interface must never wait on mpv (2.12.x:
 // after Next the picture froze with the app while the sound played on).
-// Needs libmpv and an OpenGL scene; skipped without them.
+// Needs libmpv and an OpenGL scene; skipped without them. Run again with
+// SCANCORE_PLAYER_SCENE=direct3d (Windows): the same without OpenGL.
 #include "app/MpvPlayer.h"
 
 #include <QElapsedTimer>
@@ -24,10 +25,60 @@
 
 using namespace sc;
 
+namespace {
+bool withoutOpenGL() { return qEnvironmentVariable("SCANCORE_PLAYER_SCENE") == QLatin1String("direct3d"); }
+
+bool drawsHere(QQuickWindow &window) {
+    return window.rendererInterface()->graphicsApi() ==
+           (withoutOpenGL() ? QSGRendererInterface::Direct3D11 : QSGRendererInterface::OpenGL);
+}
+} // namespace
+
 class PlayerTests : public QObject {
     Q_OBJECT
 
 private slots:
+    // The video itself reaches the window, in its colours, and again at
+    // another size while paused.
+    void pictureReachesWindow() {
+        if (!MpvPlayer::supported())
+            QSKIP("built without libmpv");
+        // No colour of the video.
+        constexpr QRgb kBehind = 0xff123456;
+        QQuickWindow window;
+        window.setColor(QColor(kBehind));
+        window.resize(320, 180);
+        window.show();
+        if (!QTest::qWaitForWindowExposed(&window) || !drawsHere(window))
+            QSKIP("no scene to draw in here");
+        auto *player = new MpvPlayer(window.contentItem());
+        player->setSize(QSizeF(320, 180));
+        player->setMuted(true);
+        player->setSource(QUrl::fromLocalFile(QStringLiteral(SCANCORE_SOURCE_DIR "/tests/fixtures/video/a.mp4")).toString());
+        QTRY_VERIFY2_WITH_TIMEOUT(player->position() > 0.3, qPrintable(player->error()), 10000);
+        // The test card fills the whole window, its blue bar blue.
+        const auto shown = [&window] {
+            const auto shot = window.grabWindow().convertToFormat(QImage::Format_RGB32);
+            if (qAbs(shot.width() - window.width() * window.effectiveDevicePixelRatio()) > 1)
+                return false;
+            for (int y = 1; y < 18; ++y)
+                for (int x = 1; x < 32; ++x)
+                    if (shot.pixel(x * shot.width() / 32, y * shot.height() / 18) == kBehind)
+                        return false;
+            const QColor bar(shot.pixel(shot.width() * 7 / 16, shot.height() / 4));
+            return bar.blue() > 200 && bar.red() < 60 && bar.green() < 60;
+        };
+        QTRY_VERIFY_WITH_TIMEOUT(shown(), 5000);
+        player->setPaused(true);
+        QTest::qWait(200);
+        window.resize(480, 270);
+        player->setSize(QSizeF(480, 270));
+        QTRY_VERIFY_WITH_TIMEOUT(shown(), 5000);
+        if (qEnvironmentVariableIsSet("SCANCORE_PLAYER_SHOT"))
+            window.grabWindow().save(qEnvironmentVariable("SCANCORE_PLAYER_SHOT"));
+        delete player;
+    }
+
     void generatedHlsAndEmbeddedAudio() {
         const auto fixture = qEnvironmentVariable("SCANCORE_PLAYER_HLS_FIXTURE");
         if (fixture.isEmpty())
@@ -37,8 +88,8 @@ private slots:
         QQuickWindow window;
         window.resize(320, 180);
         window.show();
-        if (!QTest::qWaitForWindowExposed(&window) || window.rendererInterface()->graphicsApi() != QSGRendererInterface::OpenGL)
-            QSKIP("no OpenGL scene here");
+        if (!QTest::qWaitForWindowExposed(&window) || !drawsHere(window))
+            QSKIP("no scene to draw in here");
 
         auto *player = new MpvPlayer(window.contentItem());
         player->setSize(QSizeF(320, 180));
@@ -72,8 +123,8 @@ private slots:
         QQuickWindow window;
         window.resize(320, 180);
         window.show();
-        if (!QTest::qWaitForWindowExposed(&window) || window.rendererInterface()->graphicsApi() != QSGRendererInterface::OpenGL)
-            QSKIP("no OpenGL scene here");
+        if (!QTest::qWaitForWindowExposed(&window) || !drawsHere(window))
+            QSKIP("no scene to draw in here");
 
         QTemporaryDir media;
         QVERIFY(media.isValid());
@@ -139,8 +190,8 @@ private slots:
         window.resize(320, 180);
         window.show();
         if (!MpvPlayer::supported() || !QTest::qWaitForWindowExposed(&window)
-            || window.rendererInterface()->graphicsApi() != QSGRendererInterface::OpenGL)
-            QSKIP("no OpenGL scene here");
+            || !drawsHere(window))
+            QSKIP("no scene to draw in here");
         const auto old = qgetenv("SCANCORE_TV");
         qputenv("SCANCORE_TV", "1");
         const auto restore = qScopeGuard([old] {
@@ -197,8 +248,8 @@ private slots:
         QQuickWindow window;
         window.resize(320, 180);
         window.show();
-        if (!QTest::qWaitForWindowExposed(&window) || window.rendererInterface()->graphicsApi() != QSGRendererInterface::OpenGL)
-            QSKIP("no OpenGL scene here");
+        if (!QTest::qWaitForWindowExposed(&window) || !drawsHere(window))
+            QSKIP("no scene to draw in here");
 
         auto *player = new MpvPlayer(window.contentItem());
         player->setSize(QSizeF(320, 180));
@@ -254,7 +305,8 @@ private slots:
 int main(int argc, char **argv) {
     if (!qEnvironmentVariableIsSet("SCANCORE_MPV_OPTIONS"))
         qputenv("SCANCORE_MPV_OPTIONS", "ao=null");
-    QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
+    QQuickWindow::setGraphicsApi(withoutOpenGL() ? QSGRendererInterface::Direct3D11 : QSGRendererInterface::OpenGL);
+    MpvPlayer::setSceneOpenGL(!withoutOpenGL());
     QGuiApplication app(argc, argv);
     QStandardPaths::setTestModeEnabled(true);
     PlayerTests tests;

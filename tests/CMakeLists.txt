@@ -268,6 +268,11 @@ if(SCANCORE_HAVE_MPV AND NOT ANDROID)
     target_link_libraries(scancore_player_tests PRIVATE scancore_core scancore_mpv Qt6::Quick Qt6::OpenGL Qt6::Test)
     target_compile_definitions(scancore_player_tests PRIVATE SCANCORE_HAVE_MPV SCANCORE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
     add_test(NAME player COMMAND scancore_player_tests)
+    if(WIN32)
+        # The same where there is no OpenGL (Windows on ARM).
+        add_test(NAME player_direct3d COMMAND scancore_player_tests)
+        set_tests_properties(player_direct3d PROPERTIES ENVIRONMENT "SCANCORE_PLAYER_SCENE=direct3d")
+    endif()
 endif()
 
 # The translator's languages, and what Google and DeepL are asked.

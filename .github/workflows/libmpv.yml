@@ -7,6 +7,7 @@ name: libmpv
 #                    libraries
 #   windows-x64      cross-built with mingw-w64 in an Arch Linux container
 #                    (the toolchain the script is tested with)
+#   windows-arm64    there too, with llvm-mingw (GCC has no Windows on ARM)
 #   macos-universal  arm64 + x86_64
 # The release workflow calls it; a push that changes the script runs it too,
 # so a broken build shows before a release tag.
@@ -48,31 +49,47 @@ jobs:
           if-no-files-found: error
 
   windows:
-    name: Windows
+    name: Windows ${{ matrix.arch }}
     runs-on: ubuntu-24.04
     container: archlinux:base-devel
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
+    env:
+      # llvm-mingw's release and its checksum, as GitHub lists it.
+      LLVM_MINGW: 20261215
+      LLVM_MINGW_SHA256: 7f4e94c4c3a22644d55d161c15c3c0cb4aae2373a83af87e460bb8c0af7058be
     steps:
       - name: Tools
-        run: pacman -Syu --noconfirm --needed git mingw-w64-gcc meson ninja cmake nasm python-jinja pkgconf
+        run: pacman -Syu --noconfirm --needed git ${{ matrix.arch == 'x64' && 'mingw-w64-gcc' || '' }} meson ninja cmake nasm python-jinja pkgconf
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: cache
         with:
-          path: build/libmpv/windows-x64
-          key: libmpv-windows-x64-${{ hashFiles('tools/libmpv/build.sh') }}
+          path: build/libmpv/windows-${{ matrix.arch }}
+          key: libmpv-windows-${{ matrix.arch }}-${{ hashFiles('tools/libmpv/build.sh') }}
+      - name: llvm-mingw
+        if: matrix.arch == 'arm64' && steps.cache.outputs.cache-hit != 'true'
+        run: |
+          name="llvm-mingw-$LLVM_MINGW-ucrt-ubuntu-22.04-x86_64"
+          curl -fsSL --retry 3 -o /tmp/llvm-mingw.tar.xz "https://github.com/mstorsjo/llvm-mingw/releases/download/$LLVM_MINGW/$name.tar.xz"
+          echo "$LLVM_MINGW_SHA256  /tmp/llvm-mingw.tar.xz" | sha256sum -c -
+          tar -xf /tmp/llvm-mingw.tar.xz -C /opt
+          echo "/opt/$name/bin" >> "$GITHUB_PATH"
       - name: Build
         if: steps.cache.outputs.cache-hit != 'true'
-        run: tools/libmpv/build.sh windows-x64
+        run: tools/libmpv/build.sh windows-${{ matrix.arch }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: libmpv-windows-x64
+          name: libmpv-windows-${{ matrix.arch }}
           path: |
-            build/libmpv/windows-x64/include
-            build/libmpv/windows-x64/licenses
-            build/libmpv/windows-x64/bin/libmpv-2.dll
-            build/libmpv/windows-x64/lib/mpv.def
-            build/libmpv/windows-x64/bin/libavif*.dll
-            build/libmpv/windows-x64/lib/avif.def
+            build/libmpv/windows-${{ matrix.arch }}/include
+            build/libmpv/windows-${{ matrix.arch }}/licenses
+            build/libmpv/windows-${{ matrix.arch }}/bin/libmpv-2.dll
+            build/libmpv/windows-${{ matrix.arch }}/lib/mpv.def
+            build/libmpv/windows-${{ matrix.arch }}/bin/libavif*.dll
+            build/libmpv/windows-${{ matrix.arch }}/lib/avif.def
           if-no-files-found: error
 
   macos:

@@ -69,7 +69,10 @@ QString Runtime::platform() {
     if (arch.isEmpty())
         return {};
 #if defined(Q_OS_WIN)
-    return arch == QLatin1String("x64") ? QStringLiteral("windows-x64") : QString();
+    // ARM computers use the x64 one as well, a program of its own that
+    // Windows 11 runs there: QuickJS and WebP, which sources need, come
+    // with no library for Windows on ARM.
+    return QStringLiteral("windows-x64");
 #elif defined(Q_OS_MACOS)
     return QStringLiteral("macos-") + arch;
 #else

@@ -87,7 +87,7 @@ Every file is on the [releases page](https://github.com/medium-gh/scancore/relea
 
 * **Android:** open the `android-arm64` APK and allow installs from your browser when asked. Older 32-bit phones take `android-armv7`. Updates are offered inside the app.
 * **Android TV and Google TV:** most TVs take `android-armv7`, newer 64-bit ones `android-arm64`. Get the APK with Downloader, or send it over with Send Files to TV.
-* **Windows:** the installer or the portable zip. If SmartScreen warns about an unknown app, choose *More info*, then *Run anyway*.
+* **Windows:** the installer or the portable zip, `windows-x64` for most computers, `windows-arm64` for Windows 11 on ARM. If SmartScreen warns about an unknown app, choose *More info*, then *Run anyway*.
 * **macOS:** Intel and Apple silicon. The app is not notarised yet, so the first time, right-click it and choose *Open*.
 * **Linux (x86_64):** make the AppImage executable (it needs FUSE 2), or install the `.flatpak` with `flatpak install --user`.
 * **iPhone and iPad:** the IPA is unsigned, so sign and sideload it yourself. Kotlin extensions do not run there, JavaScript ones and add-ons do.
