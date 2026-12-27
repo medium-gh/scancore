@@ -28,6 +28,7 @@ object Embedded {
             System.setErr(log)
         }
         val server = serverFor(File(options.getValue("root")).apply { mkdirs() }, options).first
+        android.webkit.WebView.setProviderFactory { view -> AppPage.providerFor(view, server) }
         val answer = { text: String -> reply(text.toByteArray()) }
         var idle = false
         while (true) {

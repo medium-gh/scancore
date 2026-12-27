@@ -28,6 +28,7 @@ plist() { # <name> <FMWK|APPL>
 <key>CFBundleVersion</key><string>1</string>
 <key>CFBundleSupportedPlatforms</key><array><string>$PLATFORM</string></array>
 <key>MinimumOSVersion</key><string>$IOS</string>
+<key>NSAppTransportSecurity</key><dict><key>NSAllowsArbitraryLoadsInWebContent</key><true/></dict>
 <key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>
 </dict></plist>
 PLIST

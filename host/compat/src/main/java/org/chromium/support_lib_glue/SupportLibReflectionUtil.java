@@ -5,13 +5,13 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import kotlin.Unit;
 import kotlin.jvm.functions.Function0;
-import xyz.nulldev.androidcompat.webkit.KcefWebViewProvider;
+import xyz.nulldev.androidcompat.webkit.PageExtras;
 
 // SCANCORE: the entry point androidx.webkit (and Keiyoushi's WebViewGlueBridge,
 // which extensions bundle) looks up in the web view's class loader for
 // features beyond android.webkit. Answered by method name, since callers
 // wrap these handlers in their own copies of the boundary interfaces:
-//   DOCUMENT_START_SCRIPT:1  addDocumentStartJavaScript (KcefWebViewProvider)
+//   DOCUMENT_START_SCRIPT:1  addDocumentStartJavaScript (PageExtras)
 //   MUTE_AUDIO               setAudioMuted (the browser never plays sound)
 // Anything else is reported unsupported, and callers fall back.
 public final class SupportLibReflectionUtil {
@@ -91,9 +91,9 @@ public final class SupportLibReflectionUtil {
         public Object invoke(Object self, Method method, Object[] args) {
             switch (method.getName()) {
                 case "addDocumentStartJavaScript": {
-                    if (!(view.getWebViewProvider() instanceof KcefWebViewProvider))
+                    if (!(view.getWebViewProvider() instanceof PageExtras))
                         throw new UnsupportedOperationException("This web view cannot run scripts");
-                    KcefWebViewProvider provider = (KcefWebViewProvider) view.getWebViewProvider();
+                    PageExtras provider = (PageExtras) view.getWebViewProvider();
                     Function0<Unit> remove = provider.addDocumentStartScript((String) args[0], (String[]) args[1]);
                     return new ScriptHandler(remove);
                 }

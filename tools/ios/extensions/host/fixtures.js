@@ -10,7 +10,25 @@ const files = {
   "/cs/poster.png": "image.png",
 };
 for (const name of fs.readdirSync(path.join(root, "cs"))) files[`/cs/${name}`] = `cs/${name}`;
+// What the web view of check/calls.json opens.
+const web = {
+  "/web": `<!doctype html><title>Web</title><script>
+    const sum = bridge.add(4, 3);
+    document.cookie = "seen=1; path=/";
+    window.early = typeof bridge === "object" ? "early" : "late";
+    fetch("/web/data.txt").then((r) => r.text()).then((text) => bridge.say([sum, early, text, navigator.userAgent].join("|")));
+  </script><iframe src="/web/frame"></iframe><video muted autoplay></video>
+  <script>document.querySelector("video").src = "/web/film.m3u8";</script>`,
+  "/web/frame": "<!doctype html><title>Frame</title>",
+  "/web/data.txt": "from the site",
+};
 http.createServer((request, response) => {
+  const page = web[request.url];
+  if (page) {
+    console.log(request.method, request.url, "web");
+    response.writeHead(200, { "Content-Type": request.url.endsWith(".txt") ? "text/plain" : "text/html" });
+    return response.end(page);
+  }
   const file = files[new URL(request.url, "http://fixture.test").pathname];
   console.log(request.method, request.url, file || 404);
   const send = () => {

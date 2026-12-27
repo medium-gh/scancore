@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "Run.h"
+#include "Pages.h"
 #include "Pictures.h"
 
 #include <dlfcn.h>
@@ -86,7 +87,8 @@ static void replyLine(JNIEnv *env, jclass type, jbyteArray line)
     if (!text) return;
     (*env)->GetByteArrayRegion(env, line, 0, length, (jbyte *)text);
     text[length] = 0;
-    said(text, saidTo);
+    // Pages are this framework's own matter.
+    if (!scancore_pages_take(text)) said(text, saidTo);
     free(text);
 }
 

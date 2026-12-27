@@ -2,7 +2,8 @@
 // host from one of the phone. Makes the calls of check/calls.json.
 //   node check.js <java> <host/ios/build/host> <folder of check/extensions.sh> <port> [java options…]
 // Without -Dcom.dokar.quickjs.library.path=… the JavaScript engine is left
-// out: the calls that need it must then fail alone.
+// out: the calls that need it must then fail alone. A web view is only tried
+// in the simulator.
 const { spawn } = require("child_process"), fs = require("fs"), os = require("os"), path = require("path"), readline = require("readline");
 const [, , java, jars, extensions, port, ...options] = process.argv;
 const engine = options.some(option => option.includes("quickjs")), base = `http://fixture.test:${port}`;
@@ -45,6 +46,8 @@ host.on("exit", code => {
     params.source = (await call("load", params)).result?.[0]?.id;
     let last = null;
     for (const [method, given, expected] of calls) {
+      // The phone's own browser, which is not here.
+      if (expected.startsWith("/web-")) continue;
       const more = JSON.parse(JSON.stringify(given), (_, value) => (value === "{first}" ? last?.[0] : typeof value === "string" ? value.replace("{base}", base).replace("{target}", path.join(root, "picture")) : value));
       last = (await call(method, { ...params, ...more }, expected)).result;
     }

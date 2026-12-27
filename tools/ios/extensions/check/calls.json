@@ -2,7 +2,7 @@
   {"file": "testext.jar", "pkg": "com.mediumdev.scancore.testext.jar", "signer": "testext.signer", "calls": [
     ["popular", {"page": 1}, "Fixture Two"], ["latest", {"page": 1}, "Fixture One"], ["search", {"page": 1, "query": "One"}, "Fixture One"],
     ["chapters", {"url": "/series/1"}, "Chapter 2"], ["pages", {"url": "/chapter/2"}, "/page/2"], ["preferences", {}, "Image quality"],
-    ["details", {"url": "/series/1"}, "js-42"]]},
+    ["details", {"url": "/series/1"}, "js-42"], ["pages", {"url": "/chapter/web"}, "/web-good"]]},
   {"file": "testext.apk", "pkg": "com.mediumdev.scancore.testext", "signer": "testext.signer", "calls": [
     ["popular", {"page": 1}, "Fixture Two"], ["chapters", {"url": "/series/1"}, "Chapter 2"], ["details", {"url": "/series/1"}, "js-42"]]},
   {"file": "testanime.apk", "pkg": "com.mediumdev.scancore.testanime", "signer": "testanime.signer", "calls": [
