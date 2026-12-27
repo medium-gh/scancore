@@ -462,6 +462,7 @@ SettingsPane {
             }
         }
         Item {
+            id: contrastItem
             width: parent.width
             height: contrastRow.height + 16
             readonly property real ratio: contrastRatio(Theme.accentInk, Theme.accent)
@@ -477,14 +478,14 @@ SettingsPane {
                     width: badgeLabel.implicitWidth + 12
                     height: 20
                     radius: Theme.pill(20)
-                    color: Theme.alpha(parent.parent.badgeColor, 0.16)
+                    color: Theme.alpha(contrastItem.badgeColor, 0.16)
                     border.width: 1
-                    border.color: Theme.alpha(parent.parent.badgeColor, 0.35)
+                    border.color: Theme.alpha(contrastItem.badgeColor, 0.35)
                     Text {
                         id: badgeLabel
                         anchors.centerIn: parent
-                        text: parent.parent.parent.grade + " · " + parent.parent.parent.ratio.toFixed(1) + ":1"
-                        color: parent.parent.parent.badgeColor
+                        text: contrastItem.grade + " · " + contrastItem.ratio.toFixed(1) + ":1"
+                        color: contrastItem.badgeColor
                         font.family: Theme.fontMono
                         font.pixelSize: 10
                         font.weight: Font.DemiBold

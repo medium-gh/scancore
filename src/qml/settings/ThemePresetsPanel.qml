@@ -114,16 +114,19 @@ SettingsGroup {
                 if (typeof v === "string" && enums[k].indexOf(v) >= 0) out[k] = v
             } else if (clamps[k]) {
                 const n = Number(v)
-                if (typeof v !== "boolean" && v !== "" && isFinite(n))
+                if (typeof v !== "boolean" && !(typeof v === "string" && v.trim() === "") && isFinite(n))
                     out[k] = Math.max(clamps[k][0], Math.min(clamps[k][1], n))
             } else if (k === "materialYou") {
                 if (typeof v === "boolean") out[k] = v
             } else if (k === "customAccent") {
-                if (typeof v === "string" && /^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(v.trim()))
+                if (typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v.trim()))
                     out[k] = Theme.hexOr(v.trim(), "#7c9cff")
             } else if (k === "accent") {
-                if (typeof v === "string" && v.trim().length > 0 && v.trim().length <= 24)
-                    out[k] = v.trim()
+                if (typeof v === "string") {
+                    const cleaned = v.replace(/[\x00-\x1f\x7f]/g, "").trim()
+                    if (cleaned.length > 0 && cleaned.length <= 24)
+                        out[k] = cleaned
+                }
             }
         }
         return Object.keys(out).length > 0 ? out : null
