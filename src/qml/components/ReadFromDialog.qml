@@ -55,6 +55,11 @@ Item {
             return []
         }
     }
+    // The installed extensions with comics, or with novels.
+    function installedHere() {
+        const media = novel ? "novel" : "comic"
+        return Extensions.installed(novel ? "lnreader" : "mihon").concat(Extensions.installed("mana").filter(e => e.media === media))
+    }
     // Installed, enabled extension sources for this media: recently picked
     // first, then the content language, then by name.
     readonly property var extensionList: {
@@ -62,7 +67,7 @@ Item {
         App.dependOn(Extensions.revision)
         const recentKeys = recent()
         const out = []
-        for (const ext of Extensions.installed(novel ? "lnreader" : "mihon"))
+        for (const ext of installedHere())
             for (const s of ext.sources || [])
                 if (s.enabled && !s.blocked)
                     out.push({ key: s.key, name: s.name || ext.name, languageName: s.languageName || "", icon: ext.icon || "",
@@ -87,7 +92,7 @@ Item {
     function helperScope() {
         const recentKeys = recent()
         const rows = []
-        for (const ext of Extensions.installed(novel ? "lnreader" : "mihon"))
+        for (const ext of installedHere())
             for (const s of ext.sources || [])
                 if (s.enabled && !s.blocked && !s.error)
                     rows.push({ key: s.key, recent: recentKeys.indexOf(s.key),

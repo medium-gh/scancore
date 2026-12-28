@@ -237,7 +237,12 @@ class ExtensionHost(
     // becomes a browser check of the page that failed (a series' page holds
     // a check of its own that the home page does not), with the extension's
     // user agent, so the clearance the reader earns is the one its web view
-    // sends.
+    // sends. The same goes for a captcha such an extension would lay over
+    // Android's screen (its getTurnstileToken), which a process without one
+    // cannot show: the site asks it again in the window, and its pass is a
+    // cookie like any other.
+    private val asksForReader = listOf("in WebView", "Captcha needs interaction")
+
     private suspend fun <T> checkInWebView(
         source: Source,
         page: (Source) -> String,
@@ -249,7 +254,7 @@ class ExtensionHost(
             val asks =
                 generateSequence<Throwable>(e) { it.cause }.any { cause ->
                     cause !is eu.kanade.tachiyomi.network.BrowserCheckException &&
-                        cause.message?.contains("in WebView", ignoreCase = true) == true
+                        asksForReader.any { cause.message?.contains(it, ignoreCase = true) == true }
                 }
             val http = source as? HttpSource
             val url = if (asks && http != null) runCatching { page(source) }.getOrNull() else null

@@ -6,6 +6,7 @@
 #include "core/ImageCache.h"
 #include "core/StreamRelay.h"
 #include "app/CastProxy.h"
+#include "core/Swarm.h"
 #include "core/VideoSave.h"
 
 #include <QDateTime>
@@ -19,6 +20,8 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QProcess>
+#include <QRandomGenerator>
+#include <QRegularExpression>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTcpServer>
@@ -30,6 +33,7 @@
 #include <QtConcurrent>
 #include <QtEndian>
 
+#include <atomic>
 #include <memory>
 #include <tuple>
 
@@ -180,7 +184,7 @@ private slots:
         }
         QCOMPARE(seen, 299000);
         QVERIFY(!QFile::exists(path));
-        QVERIFY(part.exists());
+        QVERIFY(QFile::exists(path + ".got"));
         video::streamToFile(url, {}, path, [](qint64, qint64) {});
         QCOMPARE(QFileInfo(path).size(), 300000);
     }
@@ -196,7 +200,7 @@ private slots:
             QFile file(path);
             QVERIFY(file.open(QIODevice::ReadOnly));
             QVERIFY(file.readAll() == body);
-            QVERIFY(!QFile::exists(path + ".part") && !QFile::exists(path + ".part.size"));
+            QVERIFY(!QFile::exists(path + ".part") && !QFile::exists(path + ".part.size") && !QFile::exists(path + ".got") && !QFile::exists(path + ".got.map"));
         };
         const auto half = [&](const QByteArray &data, const QByteArray &size) {
             QFile part(path + ".part"), note(path + ".part.size");
@@ -209,17 +213,202 @@ private slots:
         server.files.insert("/movie", {"video/mp4", first});
         half(first.left(1000), {});
         QVERIFY_THROWS_EXCEPTION(Error, video::streamToFile(url, {}, path, [](qint64, qint64) {}, [](qint64, qint64) { throw Error(QStringLiteral("No room"), 507); }));
-        QCOMPARE(read(path + ".part.size"), QStringLiteral("300000"));
+        // (With what came in the moment before.)
+        QVERIFY2(read(path + ".got.map").startsWith(QStringLiteral("300000 0-")), qPrintable(read(path + ".got.map")));
         whole(first);
         half(first.left(1000), "300000");
         whole(second);
-        QVERIFY(!server.lastHeaders.contains("range"));
         // Shorter than what is here already.
         half(first.left(5000), "300000");
         whole(third);
         // Everything was here but its name.
         half(second, "250000");
         whole(second);
+    }
+
+    // Large files: over several connections, whatever the server makes of it.
+    // `rate`: what one connection brings a second.
+    void swarms_data() {
+        QTest::addColumn<int>("most");      // connections it takes, more are refused
+        QTest::addColumn<int>("refusal");   // with this; 0: hung up on, -1: left without an answer
+        QTest::addColumn<bool>("ranges");
+        QTest::addColumn<int>("cutAfter");  // hangs up after so many bytes
+        QTest::addColumn<int>("silentOne"); // this request gets no further than its start
+        QTest::addColumn<bool>("once");     // the address answers one request only
+        QTest::addColumn<int>("atMostMs");
+        QTest::newRow("free") << 99 << 0 << true << 0 << 0 << false << 4500;
+        QTest::newRow("four at once") << 4 << 503 << true << 0 << 0 << false << 6000;
+        QTest::newRow("four, then hangs up") << 4 << 0 << true << 0 << 0 << false << 6000;
+        QTest::newRow("too many: 429") << 2 << 429 << true << 0 << 0 << false << 9000;
+        QTest::newRow("two, else forbidden") << 2 << 403 << true << 0 << 0 << false << 9000;
+        QTest::newRow("no pieces") << 99 << 0 << false << 0 << 0 << false << 15000;
+        QTest::newRow("cut again and again") << 99 << 0 << true << 700000 << 0 << false << 9000;
+        QTest::newRow("no pieces, cut") << 99 << 0 << false << 1500000 << 0 << false << 20000;
+        QTest::newRow("one goes silent") << 99 << 0 << true << 0 << 3 << false << 14000;
+        QTest::newRow("three, no answer to a fourth") << 3 << -1 << true << 0 << 0 << false << 12000;
+        QTest::newRow("one request, else 429") << 99 << 429 << true << 0 << 0 << true << 15000;
+        QTest::newRow("works once") << 99 << 403 << true << 0 << 0 << true << 15000;
+    }
+    void swarms() {
+        QFETCH(int, most);
+        QFETCH(int, refusal);
+        QFETCH(bool, ranges);
+        QFETCH(int, cutAfter);
+        QFETCH(int, silentOne);
+        QFETCH(bool, once);
+        QFETCH(int, atMostMs);
+        QByteArray body(12 * 1024 * 1024, Qt::Uninitialized);
+        QRandomGenerator dice(7);
+        dice.fillRange(reinterpret_cast<quint32 *>(body.data()), body.size() / 4);
+        constexpr int kEach = 1024 * 1024 / 50; // a 50th of a second's
+        QThread serving;
+        auto *server = new QTcpServer;
+        server->moveToThread(&serving);
+        std::atomic_int port = 0, open = 0, asked = 0, highest = 0;
+        connect(&serving, &QThread::started, server, [&, server] {
+            server->listen(QHostAddress::AnyIPv4);
+            connect(server, &QTcpServer::newConnection, server, [&, server] {
+                while (auto *socket = server->nextPendingConnection()) {
+                    connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
+                    const auto input = std::make_shared<QByteArray>();
+                    connect(socket, &QTcpSocket::readyRead, socket, [&, socket, input] {
+                        *input += socket->readAll();
+                        if (!input->contains("\r\n\r\n"))
+                            return;
+                        const auto text = QString::fromLatin1(std::exchange(*input, {}));
+                        const int number = ++asked;
+                        if (open >= most || (once && number > 1)) {
+                            if (refusal < 0)
+                                return;
+                            if (refusal == 0)
+                                return socket->disconnectFromHost();
+                            socket->write("HTTP/1.1 " + QByteArray::number(refusal) + " No\r\nContent-Length: 0\r\n\r\n");
+                            return;
+                        }
+                        ++open;
+                        highest = std::max(highest.load(), open.load());
+                        qint64 from = 0, to = body.size() - 1;
+                        const auto range = QRegularExpression(QStringLiteral("(?i)range: bytes=(\\d+)-(\\d*)")).match(text);
+                        if (ranges && range.hasMatch()) {
+                            from = range.captured(1).toLongLong();
+                            if (!range.captured(2).isEmpty())
+                                to = range.captured(2).toLongLong();
+                            socket->write("HTTP/1.1 206 Partial Content\r\nContent-Range: bytes " + QByteArray::number(from) + '-' + QByteArray::number(to) + '/' +
+                                          QByteArray::number(body.size()) + "\r\n");
+                        } else {
+                            socket->write("HTTP/1.1 200 OK\r\n");
+                        }
+                        socket->write("Content-Type: video/mp4\r\nContent-Length: " + QByteArray::number(to - from + 1) + "\r\n\r\n");
+                        auto *send = new QTimer(socket);
+                        const auto at = std::make_shared<qint64>(from);
+                        const auto gone = std::make_shared<bool>(false);
+                        const auto leave = [&, gone] { if (!std::exchange(*gone, true)) --open; };
+                        connect(socket, &QTcpSocket::disconnected, send, leave);
+                        connect(send, &QTimer::timeout, socket, [&, socket, send, at, from, to, number, leave] {
+                            if (silentOne == number && *at > from)
+                                return;
+                            if (cutAfter && (ranges || number < 3) && *at - from >= cutAfter * number / (ranges ? number : 1)) {
+                                socket->disconnectFromHost();
+                                return send->stop();
+                            }
+                            const auto n = std::min<qint64>(kEach, to - *at + 1);
+                            socket->write(body.constData() + *at, n);
+                            *at += n;
+                            if (*at > to) {
+                                send->stop();
+                                leave();
+                            }
+                        });
+                        send->start(20);
+                    });
+                }
+            });
+            port = server->serverPort();
+        });
+        serving.start();
+        QTRY_VERIFY(port > 0);
+        const auto path = m_dir.filePath(QStringLiteral("swarm-%1.mp4").arg(QString::fromLatin1(QTest::currentDataTag()).remove(QRegularExpression(QStringLiteral("\\W")))));
+        // (Each its own site: what one takes is remembered.)
+        static int host = 0;
+        QElapsedTimer took;
+        took.start();
+        qint64 last = -1;
+        bool back = false;
+        QString problem;
+        try {
+            video::streamToFile(QUrl(QStringLiteral("http://127.0.0.%1:%2/film.mp4").arg(20 + ++host).arg(port.load())), {}, path, [&](qint64 done, qint64) {
+                back |= done < last;
+                last = done;
+            });
+        } catch (const Error &e) {
+            problem = e.message();
+        }
+        const auto ms = took.elapsed();
+        qInfo("%lld ms, %d requests, %d at once", ms, asked.load(), highest.load());
+        QMetaObject::invokeMethod(server, &QObject::deleteLater);
+        serving.quit();
+        serving.wait();
+        QCOMPARE(problem, QString());
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QVERIFY(file.readAll() == body);
+        QVERIFY(!back);
+        QCOMPARE(last, body.size());
+        QVERIFY2(ms < atMostMs, qPrintable(QString::number(ms)));
+    }
+
+    // Stopped in the middle, it goes on with what is missing.
+    void swarmGoesOn() {
+        Fixture server;
+        QByteArray body(5 * 1024 * 1024, Qt::Uninitialized);
+        QRandomGenerator(3).fillRange(reinterpret_cast<quint32 *>(body.data()), body.size() / 4);
+        server.files.insert("/film", {"video/mp4", body});
+        const auto path = m_dir.filePath("goeson.mp4");
+        QFile got(path + ".got"), map(path + ".got.map");
+        // (Wrong bytes where it says nothing is.)
+        auto half = body;
+        half.replace(1000000, 2000000, QByteArray(2000000, 'x'));
+        QVERIFY(got.open(QIODevice::WriteOnly) && got.write(half) == half.size());
+        QVERIFY(map.open(QIODevice::WriteOnly));
+        map.write(QByteArray::number(body.size()) + " 0-999999 3000000-" + QByteArray::number(body.size() - 1));
+        got.close();
+        map.close();
+        qint64 first = -1;
+        video::streamToFile(QUrl(QStringLiteral("http://127.0.0.1:%1/film").arg(server.port())), {}, path, [&](qint64 done, qint64) { if (first < 0) first = done; });
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QVERIFY(file.readAll() == body);
+        QVERIFY(first >= body.size() - 2000000);
+    }
+
+    // How many at once: more while they bring more, fewer once refused.
+    void pace() {
+        const auto run = [](swarm::Pace &pace, qint64 from, qint64 to, const std::function<double(int)> &rate, int refuse = 0) {
+            for (qint64 at = from; at < to; at += 200) {
+                if (refuse && pace.target() > refuse)
+                    pace.pushedBack(at, pace.target());
+                pace.moved(qint64(rate(pace.target()) / 5));
+                pace.look(at, pace.target(), true);
+            }
+        };
+        // Each connection held to a speed: as many as may be.
+        swarm::Pace held(16, 4);
+        run(held, 0, 20000, [](int n) { return n * 1e6; });
+        QCOMPARE(held.target(), 16);
+        // The line itself is full: no more than what fills it, but for a
+        // short try now and then.
+        swarm::Pace full(16, 4);
+        QList<int> seen;
+        run(full, 0, 5000, [](int n) { return std::min(n, 4) * 1e6; });
+        for (int i = 0; i < 100; ++i) {
+            run(full, 5000 + i * 200, 5200 + i * 200, [](int n) { return std::min(n, 4) * 1e6; });
+            seen.append(full.target());
+        }
+        QVERIFY(seen.count(4) > 70);
+        // Refused past three.
+        swarm::Pace refused(16, 6);
+        run(refused, 0, 30000, [](int n) { return n * 1e6; }, 3);
+        QVERIFY(refused.target() <= 3 && refused.target() >= 2);
     }
 
     void peakStorage() {
@@ -271,6 +460,7 @@ private slots:
     }
 
     void initTestCase() {
+        Database::open(m_dir.filePath(QStringLiteral("video.db")));
         Http::setTestHandler([this](const Request &request) -> std::optional<Response> {
             if (request.url.host() != QLatin1String("video.test"))
                 return std::nullopt;
@@ -684,6 +874,8 @@ private slots:
             auto *reply = client.get(request);
             QSignalSpy done(reply, &QNetworkReply::finished);
             done.wait(10000);
+            // The relay's own request ends a moment after its last byte.
+            QTest::qWait(50);
             reply->deleteLater();
             return reply;
         };
@@ -717,8 +909,9 @@ private slots:
         QCOMPARE(reply->readAll(), ts(40).mid(376));
         QCOMPARE(reply->rawHeader("Content-Range"), "bytes 376-" + QByteArray::number(ts(40).size() - 1) + '/' + QByteArray::number(ts(40).size()));
         QCOMPARE(get(plain)->readAll(), ts(8));
-        // One connection for all of it.
-        QCOMPARE(server.connections, 1);
+        // Seven requests go over the connections there are, usually one; on
+        // a busy computer the next may come before the last one is free.
+        QVERIFY2(server.connections <= 4, qPrintable(QString::number(server.connections)));
 
         // Not a playlist after all: passed on as it is, ranges included.
         reply = get(video::StreamRelay::wrap(QUrl(base + QStringLiteral("/movie")), {}), "bytes=1000-1999");

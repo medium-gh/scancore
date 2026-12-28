@@ -357,51 +357,54 @@ Item {
         Rectangle { width: parent.width * touch.seekTo / Math.max(1, player.duration); height: parent.height; color: PlayerLook.accent }
     }
 
-    // Brightness at the left, volume at the right.
+    // Brightness and volume: at the top, where neither hand is in the way.
     Rectangle {
-        anchors.verticalCenter: parent.verticalCenter
-        x: touch.gesture === "brightness" ? 32 : parent.width - width - 32
-        visible: touch.gesture === "brightness" || touch.gesture === "volume"
-        width: 48
-        height: Math.min(210, parent.height * 0.72)
-        radius: PlayerLook.pill(width)
+        id: levelSign
+        readonly property bool bright: touch.gesture === "brightness"
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: np.topLift + (np.height < 300 ? 12 : 24)
+        visible: bright || touch.gesture === "volume"
+        width: Math.min(260, parent.width - 48)
+        height: 44
+        radius: PlayerLook.pill(height)
         color: PlayerLook.sign
+        Icon {
+            id: levelIcon
+            x: 16
+            anchors.verticalCenter: parent.verticalCenter
+            name: levelSign.bright ? "sun" : touch.level === 0 ? "volume-x" : "volume-2"
+            size: 18
+            color: "white"
+        }
+        Rectangle {
+            anchors.left: levelIcon.right
+            anchors.leftMargin: 12
+            anchors.right: levelText.left
+            anchors.rightMargin: 10
+            anchors.verticalCenter: parent.verticalCenter
+            height: 4
+            radius: 2
+            color: Qt.rgba(1, 1, 1, 0.25)
+            Rectangle {
+                width: parent.width * Math.min(1, touch.level)
+                height: parent.height
+                radius: 2
+                color: touch.level > 1 ? "#fbbf24" : "white"
+            }
+        }
         Text {
             id: levelText
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: 12
+            anchors.right: parent.right
+            anchors.rightMargin: 16
+            anchors.verticalCenter: parent.verticalCenter
+            width: 28
+            horizontalAlignment: Text.AlignRight
             text: Math.round(touch.level * 100)
             color: "white"
             font.family: Theme.fontSans
             font.pixelSize: Theme.textSm
             font.weight: Font.DemiBold
             font.features: { "tnum": 1 }
-        }
-        Rectangle {
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: levelText.bottom
-            anchors.topMargin: 8
-            anchors.bottom: levelIcon.top
-            anchors.bottomMargin: 10
-            width: 4
-            radius: 2
-            color: Qt.rgba(1, 1, 1, 0.25)
-            Rectangle {
-                anchors.bottom: parent.bottom
-                width: parent.width
-                height: parent.height * Math.min(1, touch.level)
-                radius: 2
-                color: touch.level > 1 ? "#fbbf24" : "white"
-            }
-        }
-        Icon {
-            id: levelIcon
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 13
-            name: touch.gesture === "brightness" ? "sun" : touch.level === 0 ? "volume-x" : "volume-2"
-            size: 18
-            color: "white"
         }
     }
 

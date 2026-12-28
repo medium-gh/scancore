@@ -228,6 +228,18 @@
   "file": "Classpath-exception-2.0.txt"
  },
  {
+  "name": "QuickJS-ng",
+  "use": "The engine Mana sources run in",
+  "licence": "MIT",
+  "file": "MIT.txt"
+ },
+ {
+  "name": "Mana types",
+  "use": "The network half of Mana's source API",
+  "licence": "MIT",
+  "file": "MIT.txt"
+ },
+ {
   "name": "Novel plugin libraries",
   "use": "Libraries LNReader plugins use (cheerio, dayjs and others)",
   "licence": "MIT and others",

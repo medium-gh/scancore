@@ -29,6 +29,7 @@ add_library(scancore_core STATIC
     core/translation/Onnx.cpp
     core/translation/LocalMt.cpp
     core/StreamRelay.cpp
+    core/Swarm.cpp
     core/VideoSave.cpp
     core/UpdateRules.cpp
     core/ThemeLook.cpp
@@ -46,8 +47,12 @@ add_library(scancore_core STATIC
     extensions/Package.cpp
     extensions/ProcessHost.cpp
     extensions/Runtime.cpp
+    mana/Cipher.cpp
+    mana/ManaHost.cpp
+    mana/Script.cpp
     plugins/Engine.h
     plugins/PluginSource.cpp
+    plugins/Reach.cpp
     plugins/Runtime.cpp
     sources/Manifest.cpp
     sources/SourceTest.cpp
@@ -84,15 +89,17 @@ endif()
 target_include_directories(scancore_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 # ONNX Runtime's C API, for the optional on-device translation pack.
 target_include_directories(scancore_core SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/third_party/onnxruntime)
-# LNReader plugins: SCANCORE's shims, and the bundled libraries when present.
-set(SCANCORE_PLUGIN_FILES ${PROJECT_SOURCE_DIR}/resources/plugins/prelude.js ${PROJECT_SOURCE_DIR}/resources/plugins/runtime.js)
+# LNReader plugins and Mana sources: SCANCORE's shims, and the bundled
+# libraries when present.
+set(SCANCORE_PLUGIN_FILES ${PROJECT_SOURCE_DIR}/resources/plugins/prelude.js ${PROJECT_SOURCE_DIR}/resources/plugins/runtime.js
+    ${PROJECT_SOURCE_DIR}/resources/plugins/mana-http.js ${PROJECT_SOURCE_DIR}/resources/plugins/mana.js)
 if(EXISTS ${PROJECT_SOURCE_DIR}/resources/plugins/vendor.js)
     list(APPEND SCANCORE_PLUGIN_FILES ${PROJECT_SOURCE_DIR}/resources/plugins/vendor.js)
 endif()
 qt_add_resources(scancore_core plugin_runtime
     PREFIX /
     BASE ${PROJECT_SOURCE_DIR}/resources
-    FILES ${SCANCORE_PLUGIN_FILES})
+    FILES ${SCANCORE_PLUGIN_FILES} ${PROJECT_SOURCE_DIR}/resources/languages.json)
 # Manifest entries can ask for a minimum app version.
 target_compile_definitions(scancore_core PRIVATE SCANCORE_VERSION="${SCANCORE_VERSION_FULL}")
 # What a ZIP file holds is unpacked up to a limit (Local.cpp): with the zlib
@@ -114,7 +121,7 @@ endif()
 target_link_libraries(scancore_core
     PUBLIC Qt6::Core Qt6::Network Qt6::Sql Qt6::Concurrent Qt6::Qml
     # QZipReader, for CBZ and EPUB files.
-    PRIVATE scancore_lexbor scancore_archive Qt6::CorePrivate)
+    PRIVATE scancore_lexbor scancore_archive scancore_quickjs Qt6::CorePrivate)
 # This device's own key (core/DeviceKey.cpp).
 if(WIN32)
     target_link_libraries(scancore_core PRIVATE bcrypt)
@@ -286,6 +293,8 @@ qt_add_qml_module(scancore
         app/WebBridge.cpp app/WebBridge.h
         ${SCANCORE_NATIVE_BROWSER_SOURCES}
         core/Task.cpp core/Task.h
+        # Their texts are translated too: the translation tool only looks into listed files.
+        app/LibraryUpload.h app/SourceFeed.h core/Parallel.h
 )
 
 # The interface in other languages. `cmake --build <dir> --target

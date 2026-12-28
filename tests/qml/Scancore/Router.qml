@@ -6,6 +6,7 @@ QtObject {
     property var animeStatus: ({})
     property var wordPlaces: ({})
     function dayText(day, shape) { return Qt.formatDate(day, "d MMMM") }
+    function birthdayText(born) { return born ? "Birthday " + born : "" }
     function sectionShown(section) { return true }
     function shelfWord(key) { return key }
     function keepTask(old, task) { return task.result }

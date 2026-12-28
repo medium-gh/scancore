@@ -62,6 +62,38 @@ class LibraryTests : public QObject {
     }
 
 private slots:
+    // A source changed its chapters' links: what was read stays read.
+    void keepsMarksWhenLinksChange() {
+        const auto id = QStringLiteral("comic:s:links");
+        const auto unit = [](const QString &key, const QString &number, const QString &group = {}) {
+            return QVariantMap{{"key", key}, {"number", number}, {"title", QStringLiteral("Chapter ") + number}, {"url", key}, {"scanlator", group}};
+        };
+        const auto key = [&](const QString &number) {
+            return Database::scalar(QStringLiteral("SELECT unit_key FROM progress WHERE series_id = ? AND unit_number = ?"), {id, number}).toString();
+        };
+        addUnits(id, {QStringLiteral("1"), QStringLiteral("2"), QStringLiteral("3"), QStringLiteral("4")});
+        read(id, QStringLiteral("1"), 1, 100);
+        read(id, QStringLiteral("2"), 1, 200);
+        read(id, QStringLiteral("3"), 0.4, 300);
+        // The same list, and one with a chapter more: nothing moves.
+        QVariantList same;
+        for (int n = 1; n <= 5; n++)
+            same.append(unit(id + QLatin1Char('/') + QString::number(n), QString::number(n)));
+        migration::followLinks(id, same);
+        QCOMPARE(key(QStringLiteral("1")), id + QStringLiteral("/1"));
+        // New links for all but the first; the second is there from two groups.
+        migration::followLinks(id, {unit(id + QStringLiteral("/1"), QStringLiteral("1")), unit(QStringLiteral("n2b"), QStringLiteral("2"), QStringLiteral("B")),
+                                    unit(QStringLiteral("n2"), QStringLiteral("2")), unit(QStringLiteral("n3"), QStringLiteral("3")),
+                                    unit(QStringLiteral("n4"), QStringLiteral("4")), unit(QStringLiteral("n5"), QStringLiteral("5"))});
+        QCOMPARE(key(QStringLiteral("1")), id + QStringLiteral("/1"));
+        QCOMPARE(key(QStringLiteral("2")), QStringLiteral("n2"));
+        QCOMPARE(key(QStringLiteral("3")), QStringLiteral("n3"));
+        const auto third = progress(id, QStringLiteral("3"));
+        QCOMPARE(third.value("percent").toDouble(), 0.4);
+        QCOMPARE(third.value("updated_at").toLongLong(), 300);
+        QCOMPARE(Database::scalar(QStringLiteral("SELECT COUNT(*) FROM progress WHERE series_id = ?"), {id}).toInt(), 3);
+    }
+
     // A page made a piece at a time can start listening after the answer.
     void lateListener() {
         QScopedPointer<Task> task(Task::run([] { return QVariant(7); }));

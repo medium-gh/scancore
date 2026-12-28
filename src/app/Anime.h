@@ -91,6 +91,8 @@ public:
     // The pictures of these episodes ([{id, anilistId, episode}]): {id:
     // address or ""}. Those known here come first (progressed).
     Q_INVOKABLE sc::Task *stills(const QVariantList &rows);
+    // One of them, on this thread; empty when there is none.
+    static QString stillOf(int anilistId, int episode);
     Q_INVOKABLE sc::Task *recommendations(int anilistId);
     Q_INVOKABLE sc::Task *schedule(qint64 start, qint64 end);
     Q_INVOKABLE sc::Task *skipTimes(int anilistId, int episode, int duration);
@@ -158,8 +160,17 @@ public:
     // numbered `number` of the anime at `animeUrl` (Watch from). A video is
     // as the host gives it (AnimeSource.h); `skips` holds its chapters in
     // AniSkip's form.
+    // (`audio`: the one meant of an episode the source has subbed and dubbed.)
     Q_INVOKABLE sc::Task *videos(const QString &source, const QString &episodeUrl, const QString &animeUrl = QString(),
-                                 double number = -1);
+                                 double number = -1, const QString &audio = QString());
+    // anime::audioFit: how a video's name fits the audio asked for.
+    Q_INVOKABLE int audioFit(const QString &text, const QString &audio, const QString &from = QString()) const;
+    // Episode `number` of a show with other voices ("ja" the original, "en",
+    // "hi", …), on any source that has it: where it plays now first, then the
+    // sources in that language, then the rest. {source, sourceLabel, url,
+    // title, dub} (the show's page there), or an empty map. `media` as for
+    // watchFrom, with `now` {source, url, title}.
+    Q_INVOKABLE sc::Task *dubFrom(const QVariantMap &media, const QString &audio, double number);
     // "start", "pause" or "stop" for an add-on the reader lets hear it
     // (addons::playerEvent); in the background, nothing for other sources.
     Q_INVOKABLE void playerEvent(const QString &source, const QString &episodeUrl, const QString &action, double seconds,
@@ -195,7 +206,9 @@ public:
     // For a download (blocking, on a worker): the episode's video as the
     // player would pick it (the server used last, else the source's best),
     // with its final address. Throws when there is none.
-    static QVariantMap videoForDownload(const QString &source, const QString &episodeUrl, const QString &animeUrl, double number);
+    // `audio`: the voices asked for, where the servers' names tell them.
+    static QVariantMap videoForDownload(const QString &source, const QString &episodeUrl, const QString &animeUrl, double number,
+                                        const QString &audio = {});
 };
 
 } // namespace sc

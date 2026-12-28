@@ -115,8 +115,7 @@ QtObject {
     }
     // How a title begins, without its markup, cut near `most` letters.
     function plainWords(text, most) {
-        const plain = String(text || "").slice(0, most * 3).replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
-            .replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/[*_~#>]{1,3}/g, "").replace(/\s+/g, " ").trim()
+        const plain = App.plain(String(text || "").slice(0, most * 3)).replace(/\s+/g, " ").trim()
         return plain.length > most ? plain.slice(0, most) + "…" : plain
     }
     // What is left of it: in minutes where they can be told (a video, a
@@ -308,17 +307,36 @@ QtObject {
         return { visible: list.length > 0, icon: "users", label: qsTr("Friends"), value: Social.readersText(list),
                  run: () => list.length === 1 ? openProfile(list[0].user.username) : showPeople("readers", list) }
     }
+    // A character: more of them, and onto the reader's profile. `from`: the
+    // title they are from, where they do not say it.
+    function showCharacter(who, from) { if (shell && who) shell.showCharacter(who, from || "") }
+    // Their birthday ("07-07") in words.
+    function birthdayText(born) {
+        const day = /^(\d\d)-(\d\d)$/.exec(born || "")
+        // (Of this year, or its year would be said.)
+        return day ? qsTranslate("CharacterCard", "Birthday: %1").arg(dayText(new Date(new Date().getFullYear(), Number(day[1]) - 1, Number(day[2]), 12))) : ""
+    }
     // A title of another app or person, looked for on the sources here.
     function readFrom(item) { if (shell) shell.readFrom(item) }
     // A section's own search, for a title.
     function searchFor(section, title) {
         go(section)
-        Qt.callLater(() => {
-            const stack = shell ? shell.stackFor(section) : null
-            if (stack && stack.depth > 1) stack.pop(null)
-            const first = stack ? stack.get(0) : null
-            if (first && first.search) first.search(title)
-        })
+        toSearch = { section: section, text: title, until: Date.now() + 15000 }
+        Qt.callLater(searchThere)
+    }
+    // A section opened for the first time takes a moment to be there: the
+    // search waits for its page, unless another one was opened meanwhile.
+    property var toSearch: null
+    readonly property Timer searchWait: Timer { interval: 50; repeat: true; running: !!toSearch; onTriggered: searchThere() }
+    function searchThere() {
+        const it = toSearch
+        if (!it) return
+        if (!shell || shell.section !== it.section || Date.now() > it.until) { toSearch = null; return }
+        const stack = shell.stackFor(it.section), first = stack ? stack.get(0) : null
+        if (!first) return
+        toSearch = null
+        if (stack.depth > 1) stack.pop(null)
+        if (first.search) first.search(it.text)
     }
     // Settings, at one category.
     function openSettings(category) {
@@ -353,8 +371,8 @@ QtObject {
     function takeRepositoryLink(text) {
         if (takeProfileLink(text)) return true
         const t = String(text).trim()
-        if (!/^(scancore|tachiyomi|mihon|aniyomi|lnreader|cloudstreamrepo):\/\//i.test(t) && !/^https?:\/\/\S+\/setup\/?#/i.test(t)
-                && !/^https?:\/\/\S+\/(index\.min\.json|index\.pb|repo\.json|plugins\.min\.json|plugins\.json)$/i.test(t))
+        if (!/^(scancore|tachiyomi|mihon|aniyomi|lnreader|cloudstreamrepo|mana):\/\//i.test(t) && !/^https?:\/\/\S+\/setup\/?#/i.test(t)
+                && !/^https?:\/\/\S+\/(index\.min\.json|index\.pb|repo\.json|plugins\.min\.json|plugins\.json|sources\.json)$/i.test(t))
             return false
         addRepository(t)
         return true

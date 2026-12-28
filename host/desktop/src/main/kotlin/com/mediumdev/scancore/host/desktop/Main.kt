@@ -31,7 +31,7 @@ import java.io.PrintStream
 import java.util.concurrent.CountDownLatch
 import kotlin.system.exitProcess
 
-const val HOST_VERSION = "20"
+const val HOST_VERSION = "21"
 
 fun main(args: Array<String>) {
     val options = optionsOf(args)

@@ -4,7 +4,10 @@
 
 #include <cmath>
 
+#include <QFile>
 #include <QHash>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QList>
 #include <QLocale>
 #include <QRegularExpression>
@@ -43,6 +46,25 @@ QString languageName(const QString &code) {
     if (code.isEmpty())
         return names.value(QStringLiteral("en"));
     return names.value(code.section(QLatin1Char('-'), 0, 0).toLower(), code);
+}
+
+QString languageNameIn(const QString &code, const QString &in) {
+    static const QJsonObject all = [] {
+        QFile file(QStringLiteral(":/languages.json"));
+        return file.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(file.readAll()).object() : QJsonObject();
+    }();
+    const auto key = QString(code).replace(QLatin1Char('_'), QLatin1Char('-')).trimmed().toLower();
+    const auto language = QLocale::codeToLanguage(baseLanguage(key), QLocale::AnyLanguageCode);
+    if (language == QLocale::AnyLanguage || language == QLocale::C)
+        return {};
+    auto locale = in.isEmpty() ? QLocale().name() : in;
+    if (!all.contains(locale))
+        locale = locale.section(QLatin1Char('_'), 0, 0);
+    const auto names = all.value(all.contains(locale) ? locale : QStringLiteral("en")).toObject();
+    if (const auto whole = names.value(key).toString(); !whole.isEmpty())
+        return whole;
+    const auto name = names.value(QLocale::languageToCode(language, QLocale::ISO639Part1)).toString();
+    return name.isEmpty() ? QLocale::languageToString(language) : name;
 }
 
 QString languageCode(const QString &name) {
@@ -177,6 +199,140 @@ QList<QPair<int, int>> sentenceSpans(const QString &text) {
     if (start < text.size())
         add(start, int(text.size()));
     return out;
+}
+
+namespace {
+
+// A character Markdown was told to leave alone ("\\*", "\\["), kept out of
+// its way in a block nothing else uses.
+constexpr char16_t kLiteral = 0xE000;
+
+// Bold, italics and struck-through words in a stretch without tags.
+QString withEmphasis(QString s) {
+    if (!s.contains(QLatin1Char('*')) && !s.contains(QLatin1Char('_')) && !s.contains(QLatin1Char('~')))
+        return s;
+    static const QRegularExpression both(QStringLiteral(R"((?<![\w*])(\*\*\*|___)(?=\S)(.*?\S)\1(?![\w*]))"), QRegularExpression::DotMatchesEverythingOption);
+    static const QRegularExpression bold(QStringLiteral(R"((\*\*|__)(?=\S)(.*?\S)\1)"), QRegularExpression::DotMatchesEverythingOption);
+    static const QRegularExpression italic(QStringLiteral(R"((?<![\w*])([*_])(?=[^\s*_])([^*_\n]*?[^\s*_])\1(?![\w*]))"));
+    static const QRegularExpression struck(QStringLiteral(R"(~~(?=\S)(.*?\S)~~)"));
+    s.replace(both, QStringLiteral("<b><i>\\2</i></b>"));
+    s.replace(bold, QStringLiteral("<b>\\2</b>"));
+    s.replace(italic, QStringLiteral("<i>\\2</i>"));
+    s.replace(struck, QStringLiteral("\\1"));
+    return s;
+}
+
+} // namespace
+
+QString styledSummary(const QString &text) {
+    static const QRegularExpression tag(QStringLiteral(R"(</?(?:br|p|div|i|em|b|strong|u|s|a|span|font|small|center|blockquote|ul|ol|li|hr|h[1-6]|table|tr|td|tbody|img|pre|code|sup|sub)(?:\s[^<>]*)?/?>)"),
+                                        QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression ends(QStringLiteral(R"(^<(?:/(?:p|div|h[1-6]|blockquote|li|tr|ul|ol)|br|hr)\b)"), QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression kept(QStringLiteral(R"(^<(/?)(b|strong|i|em)\b)"), QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression escaped(QStringLiteral(R"(\\([!-/:-@\[-`{-~]))"));
+    static const QRegularExpression loose(QStringLiteral(R"(&(?!#\d+;|#x[\da-fA-F]+;|[a-zA-Z][a-zA-Z0-9]*;))"));
+    static const QRegularExpression picture(QStringLiteral(R"(!\[[^\]\n]*\]\([^()\s]*\))"));
+    static const QRegularExpression link(QStringLiteral(R"(\[([^\[\]\n]+)\]\((?:[^()\s]|\([^()\s]*\))+(?:\s+"[^"\n]*")?\))"));
+    static const QRegularExpression rule(QStringLiteral(R"(^[ \t]*(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,}|={3,})$)"), QRegularExpression::MultilineOption);
+    static const QRegularExpression heading(QStringLiteral(R"(^[ \t]*#{1,6}[ \t]+(.+?)[ \t]*#*$)"), QRegularExpression::MultilineOption);
+    static const QRegularExpression bullet(QStringLiteral(R"(^([ \t]*)[*+-][ \t]+(?=\S))"), QRegularExpression::MultilineOption);
+    static const QRegularExpression quote(QStringLiteral(R"(^[ \t]*>[ \t]?)"), QRegularExpression::MultilineOption);
+    static const QRegularExpression code(QStringLiteral(R"(`+([^`\n]+)`+)"));
+    static const QRegularExpression lines(QStringLiteral(R"(\n[ \t]*(?:\n[ \t]*)+)"));
+
+    auto s = text;
+    s.replace(QLatin1String("\r\n"), QLatin1String("\n")).replace(QLatin1Char('\r'), QLatin1Char('\n'));
+    s.replace(QLatin1String("\\\n"), QLatin1String("\n"));
+    if (s.contains(QLatin1Char('\\'))) {
+        QString out;
+        qsizetype from = 0;
+        for (auto it = escaped.globalMatch(s); it.hasNext();) {
+            const auto m = it.next();
+            out += s.mid(from, m.capturedStart() - from) + QChar(kLiteral + m.capturedView(1).front().unicode());
+            from = m.capturedEnd();
+        }
+        s = out + s.mid(from);
+    }
+
+    // Tags out first, so that what is left of < and > is only text. In HTML
+    // with its own line breaks, those of the source are just spaces.
+    const bool html = s.contains(tag);
+    if (html) {
+        if (s.contains(QLatin1String("<br"), Qt::CaseInsensitive) || s.contains(QLatin1String("<p"), Qt::CaseInsensitive))
+            s.replace(QLatin1Char('\n'), QLatin1Char(' '));
+        QString out;
+        qsizetype from = 0;
+        for (auto it = tag.globalMatch(s); it.hasNext();) {
+            const auto m = it.next();
+            out += s.mid(from, m.capturedStart() - from);
+            from = m.capturedEnd();
+            if (ends.matchView(m.capturedView()).hasMatch())
+                out += QLatin1Char('\n');
+            else if (const auto k = kept.matchView(m.capturedView()); k.hasMatch())
+                out += QChar(kLiteral + (k.capturedView(2).front().toLower() == QLatin1Char('b') || k.capturedView(2).front().toLower() == QLatin1Char('s') ? 1 : 3)
+                             + (k.capturedLength(1) ? 1 : 0));
+        }
+        s = out + s.mid(from);
+    }
+    s.replace(loose, QStringLiteral("&amp;"));
+    s.replace(picture, QString());
+    s.replace(link, QStringLiteral("\\1"));
+    s.replace(rule, QString());
+    s.replace(quote, QString());
+    s.replace(heading, QStringLiteral("**\\1**"));
+    s.replace(bullet, QStringLiteral("\\1• "));
+    s.replace(code, QStringLiteral("\\1"));
+    s.replace(QLatin1Char('<'), QLatin1String("&lt;")).replace(QLatin1Char('>'), QLatin1String("&gt;"));
+    s = withEmphasis(s);
+    s = s.trimmed();
+    s.replace(lines, QStringLiteral("\n\n"));
+
+    QString out;
+    out.reserve(s.size() + 64);
+    for (const QChar c : std::as_const(s)) {
+        const auto at = c.unicode() - kLiteral;
+        if (c == QLatin1Char('\n'))
+            out += QLatin1String("<br>");
+        else if (at == 1 || at == 2)
+            out += at == 1 ? QLatin1String("<b>") : QLatin1String("</b>");
+        else if (at == 3 || at == 4)
+            out += at == 3 ? QLatin1String("<i>") : QLatin1String("</i>");
+        else if (at > 4 && at < 0x80)
+            out += QString(QChar(at)).toHtmlEscaped();
+        else
+            out += c;
+    }
+    return out;
+}
+
+QString plainSummary(const QString &text) {
+    static const QRegularExpression entity(QStringLiteral(R"(&(#\d+|#x[\da-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);)"));
+    static const QHash<QString, QString> named{
+        {"amp", "&"}, {"lt", "<"}, {"gt", ">"}, {"quot", "\""}, {"apos", "'"}, {"nbsp", " "}, {"mdash", "—"}, {"ndash", "–"},
+        {"hellip", "…"}, {"lsquo", "‘"}, {"rsquo", "’"}, {"ldquo", "“"}, {"rdquo", "”"}};
+    auto s = styledSummary(text);
+    s.replace(QLatin1String("<br>"), QLatin1String("\n"));
+    for (const auto *mark : {"<b>", "</b>", "<i>", "</i>"})
+        s.remove(QLatin1String(mark));
+    if (!s.contains(QLatin1Char('&')))
+        return s;
+    QString out;
+    qsizetype from = 0;
+    for (auto it = entity.globalMatch(s); it.hasNext();) {
+        const auto m = it.next();
+        const auto name = m.captured(1);
+        QString sign;
+        if (name.startsWith(QLatin1Char('#'))) {
+            const bool hex = name.startsWith(QLatin1String("#x"));
+            const auto number = name.mid(hex ? 2 : 1).toUInt(nullptr, hex ? 16 : 10);
+            if (number > 0 && number <= 0x10FFFF)
+                sign = QString::fromUcs4(reinterpret_cast<const char32_t *>(&number), 1);
+        } else
+            sign = named.value(name);
+        out += s.mid(from, m.capturedStart() - from) + (sign.isEmpty() ? m.captured() : sign);
+        from = m.capturedEnd();
+    }
+    return out + s.mid(from);
 }
 
 QString sizeText(qint64 bytes) {

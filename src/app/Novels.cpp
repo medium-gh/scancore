@@ -12,6 +12,7 @@
 #include "core/Parallel.h"
 #include "core/Text.h"
 #include "extensions/Host.h"
+#include "mana/ManaHost.h"
 #include "plugins/PluginSource.h"
 #include "sources/novels/WtrLab.h"
 #include "sources/novels/Registry.h"
@@ -127,6 +128,8 @@ Task *Novels::webUrl(const QString &url) {
             return url;
         if (auto plugin = std::dynamic_pointer_cast<plugins::PluginSource>(Registry::forUrl(url)))
             return plugin->webUrl(url);
+        if (auto book = std::dynamic_pointer_cast<mana::NovelSource>(Registry::forUrl(url)))
+            return book->webUrl(url);
         throw Error(QStringLiteral("This book has no page on the web."));
     });
 }
@@ -182,7 +185,7 @@ Task *Novels::catalogList(const QString &key, int page, const QString &period) {
 bool Novels::hasExtensions() const {
     const SourceFilter filter;
     for (const auto &s : Registry::all())
-        if (filter.allows(s->key(), s->config().language) && s->config().enabled && s->config().engine == QLatin1String("lnreader"))
+        if (filter.allows(s->key(), s->config().language) && s->config().enabled && s->isExtension())
             return true;
     return false;
 }
@@ -190,7 +193,7 @@ bool Novels::hasExtensions() const {
 bool Novels::isExtension(const QString &sourceKey) const {
     for (const auto &s : Registry::all())
         if (s->key() == sourceKey)
-            return s->config().engine == QLatin1String("lnreader");
+            return s->isExtension();
     return false;
 }
 
@@ -200,7 +203,7 @@ Task *Novels::resolve(const QVariantMap &item, const QString &scope) {
         QList<std::shared_ptr<Source>> sources;
         const SourceFilter filter;
         for (const auto &s : Registry::all())
-            if (filter.allows(s->key(), s->config().language) && resolveAsks(scope, s->key(), s->config().enabled, s->config().engine == QLatin1String("lnreader"),
+            if (filter.allows(s->key(), s->config().language) && resolveAsks(scope, s->key(), s->config().enabled, s->isExtension(),
                             s->config().enabled && s->config().searchable && s->key() != QLatin1String("local")))
                 sources.append(s);
         if (sources.isEmpty() && !scope.isEmpty() && scope != QLatin1String("extensions") && !scope.startsWith(QLatin1String("with:")))

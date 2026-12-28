@@ -57,6 +57,8 @@ class WebViewTest {
         @JvmStatic
         fun start() {
             if (archive == null) return
+            // What earlier runs left, as their browser still held its files.
+            File(System.getProperty("java.io.tmpdir")).listFiles { f -> f.name.startsWith("scancore-webview-") }?.forEach { it.deleteRecursively() }
             if (System.getProperty("scancore.host.root") == null) {
                 setUp(Files.createTempDirectory("scancore-webview-test").toFile().also { made += it }, null, "test")
             }
@@ -181,5 +183,106 @@ class WebViewTest {
         assertTrue(messages.toString(), "early:object:loading" in messages)
         assertTrue(messages.toString(), "touch:true:100" in messages)
         assertEquals(1, intercepted.size)
+    }
+
+    // What an extension is told about a page's requests: which one is the
+    // page, where the page wants to go, and what failed.
+    @Test
+    fun describesRequestsAsAndroidDoes() {
+        assumeTrue("SCANCORE_TEST_JCEF is not set", archive != null)
+        val base = "http://127.0.0.1:${server.address.port}"
+        val asked = CopyOnWriteArrayList<String>()
+        val wanted = CopyOnWriteArrayList<String>()
+        val failed = CopyOnWriteArrayList<String>()
+        val read = CopyOnWriteArrayList<String>()
+        val done = CountDownLatch(2)
+        var view: WebView? = null
+        Handler(Looper.getMainLooper()).post {
+            view =
+                WebView(Application()).apply {
+                    settings.javaScriptEnabled = true
+                    webViewClient =
+                        object : WebViewClient() {
+                            override fun shouldInterceptRequest(
+                                view: WebView,
+                                request: WebResourceRequest,
+                            ): WebResourceResponse? {
+                                val path = request.url.path.orEmpty()
+                                asked += "$path ${request.isForMainFrame}"
+                                return when (path) {
+                                    // Its text is UTF-8 only by the encoding given here.
+                                    "/first" ->
+                                        WebResourceResponse(
+                                            "text/html",
+                                            "utf-8",
+                                            """
+                                            <title>→ é</title><script src="/part.js"></script>
+                                            <script src="/none.js" onerror="window.none = 'failed'"></script>
+                                            <script>
+                                            window.drawn = 0;
+                                            const draw = () => { window.drawn++; requestAnimationFrame(draw) };
+                                            draw();
+                                            </script>
+                                            """.trimIndent().byteInputStream(),
+                                        )
+                                    "/part.js" -> WebResourceResponse("text/javascript", "utf-8", "window.part = 'here'".byteInputStream())
+                                    "/none.js" -> WebResourceResponse(null, null, null)
+                                    else -> null
+                                }
+                            }
+
+                            override fun shouldOverrideUrlLoading(
+                                view: WebView,
+                                request: WebResourceRequest,
+                            ): Boolean {
+                                wanted += request.url.path.orEmpty()
+                                return true
+                            }
+
+                            override fun onPageFinished(
+                                view: WebView,
+                                url: String,
+                            ) {
+                                if (!url.endsWith("/first")) return
+                                val script =
+                                    """
+                                    const parts = [document.title, window.part, window.none];
+                                    parts.join("|")
+                                    """.trimIndent()
+                                view.evaluateJavascript(script) {
+                                    read += it
+                                    view.evaluateJavascript("location.href = '/second'") {
+                                        Handler(Looper.getMainLooper()).postDelayed({
+                                            view.evaluateJavascript("window.drawn > 10 ? document.visibilityState : 'drawn ' + window.drawn") {
+                                                read += it
+                                                done.countDown()
+                                                // Nothing listens there.
+                                                view.loadUrl("http://127.0.0.1:1/gone")
+                                            }
+                                        }, 1500)
+                                    }
+                                }
+                            }
+
+                            override fun onReceivedError(
+                                view: WebView,
+                                request: WebResourceRequest,
+                                error: android.webkit.WebResourceError,
+                            ) {
+                                failed += "${request.url.path} ${request.isForMainFrame} ${error.description.isNotEmpty()}"
+                                if (request.url.path == "/gone") done.countDown()
+                            }
+                        }
+                    loadUrl("$base/first")
+                }
+        }
+        val finished = done.await(60, TimeUnit.SECONDS)
+        Handler(Looper.getMainLooper()).post { view?.destroy() }
+        val seen = "asked $asked, wanted $wanted, failed $failed, read $read"
+        assertTrue("timed out: $seen", finished)
+        assertEquals(seen, listOf("\"→ é|here|failed\"", "\"visible\""), read)
+        assertTrue(seen, "/first true" in asked && "/part.js false" in asked && "/none.js false" in asked)
+        assertEquals(seen, listOf("/second"), wanted)
+        assertTrue(seen, "/gone true true" in failed)
     }
 }

@@ -173,8 +173,33 @@ Item {
         player.setTrack("second", track ? track.id : 0)
         App.setSetting("subtitleSecond", track ? track.lang || track.title || "" : "")
     }
+    // Voices to play in: those other videos of this episode here have, and
+    // all that can be looked for on the sources (VideoPrefs.voices' codes).
+    property var voicesHere: []
+    property var voicesElsewhere: []
+    // What the video's own name says it is in, and whether it is an anime
+    // (whose first language is the original).
+    property string voiceNow: ""
+    property bool anime: false
+    signal voicePicked(string voice)
+    // The next video of this title plays that track.
+    function wantVoice(voice) {
+        trackPrefs = Object.assign({}, trackPrefs, { audioLanguage: VideoPrefs.voices[voice] || "", voice: voice })
+        if (!seriesId || App.settings.incognito) return
+        Library.setSeriesSetting(seriesId, "audioLanguage", trackPrefs.audioLanguage)
+        Library.setSeriesSetting(seriesId, "voice", voice)
+    }
+    function audioName(track, all) {
+        const voice = VideoPrefs.voiceOf(track.lang) || (all.length === 1 && !track.title ? voiceNow : "")
+        const said = voice && !track.lang && !track.title ? App.trackName({ lang: voice }) : App.trackName(track)
+        const first = all.map(t => VideoPrefs.voiceOf(t.lang))
+        const original = !anime ? "" : first.includes("ja") || voiceNow === "ja" ? "ja" : first.find(v => v === "zh" || v === "ko") || ""
+        return voice && voice === original && !track.title ? qsTr("%1 (original)").arg(said) : said
+    }
     function selectLanguage(type, track) {
         if (type === "sub" && subtitleOffset) setOffset(0)
+        // Another voice than the one picked before is no longer looked for.
+        if (type === "audio" && trackPrefs.voice && VideoPrefs.voiceOf(track ? track.lang : "") !== trackPrefs.voice) rememberForTitle("voice", "")
         player.setTrack(type, track ? track.id : 0)
         const key = type === "audio" ? "audioLanguage" : "subtitleLanguage"
         const choice = track ? (track.lang || (type === "sub" ? track.title : "") || "")
@@ -318,7 +343,7 @@ Item {
         if (now) lastSubtitle = now.id
         const next = now ? null : subs.find(t => t.id === lastSubtitle) || subs[0]
         player.setTrack("sub", next ? next.id : 0)
-        hands.say(next ? next.title || App.languageName(next.lang || "") || qsTr("Subtitles") : qsTr("Subtitles off"))
+        hands.say(next ? App.trackName(next) : qsTr("Subtitles off"))
         stirred()
     }
     property int audioOffset: 0
@@ -375,11 +400,17 @@ Item {
         }
         const audio = player.tracks.filter(t => t.type === "audio")
         if (audio.length > 0) {
-            const name = (t) => t.title || App.languageName(t.lang || "") || qsTr("Track ") + t.id
+            const name = (t) => root.audioName(t, audio)
             const now = audio.find(t => t.selected)
+            const have = audio.map(t => VideoPrefs.voiceOf(t.lang)).concat(audio.length === 1 ? [root.voiceNow] : [])
+            const other = (v) => ({ label: App.trackName({ lang: v }), selected: false, pick: () => root.voicePicked(v) })
+            const here = root.voicesHere.filter(v => !have.includes(v))
             out.push({ key: "audio", icon: "languages", label: qsTr("Audio"), value: now ? name(now) : "",
                        choices: [{ label: qsTr("Off"), selected: !now, pick: () => root.selectLanguage("audio", null) }]
-                           .concat(audio.map(t => ({ label: name(t), selected: t.selected, pick: () => root.selectLanguage("audio", t) }))) })
+                           .concat(audio.map(t => ({ label: name(t), selected: t.selected, pick: () => root.selectLanguage("audio", t) })), here.map(other)) })
+            const more = root.voicesElsewhere.filter(v => !have.includes(v) && !here.includes(v))
+            if (more.length)
+                out.push({ key: "voices", under: "audio", icon: "search", label: qsTr("Another language"), value: "", choices: more.map(other) })
             const even = App.settings.playerEvenVolume === true
             out.push({ key: "evenVolume", under: "audio", look: "switch", icon: "volume-2", label: qsTr("Even volume"), value: even ? qsTr("On") : qsTr("Off"),
                        choices: [false, true].map(on => ({ label: on ? qsTr("On") : qsTr("Off"), detail: on ? qsTr("Quiet voices louder") : "", selected: on === even,
@@ -392,7 +423,7 @@ Item {
         if (!subs.length && fromFile.length)
             out.push({ key: "subtitles", icon: "captions", label: qsTr("Subtitles"), value: qsTr("None"), choices: fromFile })
         if (subs.length > 0) {
-            const name = (t) => t.title || App.languageName(t.lang || "") || qsTr("Track ") + t.id
+            const name = (t) => App.trackName(t)
             const now = subs.find(t => t.selected)
             out.push({ key: "subtitles", icon: "captions", label: qsTr("Subtitles"), value: now ? name(now) : qsTr("Off"),
                        choices: [{ label: qsTr("Off"), selected: !now, pick: () => root.selectLanguage("sub", null) }]

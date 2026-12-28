@@ -48,4 +48,8 @@ bool noteBrowserCookies(const QUrl &url, const QList<QNetworkCookie> &cookies, b
 // neither `done` gets nothing at once.
 void solveBrowserCheck(const QUrl &url, const QString &userAgent, const QJsonObject &headers, std::function<void(const QJsonArray &cookies)> done);
 
+// Pages nobody sees for sources that ask for one (mana::Script::setPages).
+// Does nothing without the system's browser engine (NativeBrowser).
+void serveSourcePages();
+
 } // namespace sc

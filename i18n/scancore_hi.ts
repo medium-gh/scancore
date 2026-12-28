@@ -760,6 +760,112 @@
         </message>
     </context>
     <context>
+        <name>AddonCard</name>
+        <message>
+            <source>Tell this add-on what you watch and save</source>
+            <translation>इस ऐड-ऑन को बताएं कि आप क्या देखते और सेव करते हैं</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>पता</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>सहेजें</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>हटाएं</translation>
+        </message>
+        <message>
+            <source>Streams</source>
+            <translation>स्ट्रीम</translation>
+        </message>
+        <message>
+            <source>1 catalogue</source>
+            <translation>1 कैटलॉग</translation>
+        </message>
+        <message>
+            <source>%1 catalogues</source>
+            <translation>%1 कैटलॉग</translation>
+        </message>
+        <message>
+            <source>Has to be set up first</source>
+            <translation>पहले सेट अप करना होगा</translation>
+        </message>
+        <message>
+            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
+            <translation>इसकी स्ट्रीम पीयर-टू-पीयर हैं, जिन्हें SCANCORE नहीं चलाता</translation>
+        </message>
+        <message>
+            <source>Nothing in it that SCANCORE can use</source>
+            <translation>इसमें SCANCORE के काम का कुछ नहीं है</translation>
+        </message>
+        <message>
+            <source>Version %1</source>
+            <translation>संस्करण %1</translation>
+        </message>
+        <message>
+            <source>Set it up on its own page</source>
+            <translation>इसके अपने पेज पर सेट अप करें</translation>
+        </message>
+        <message>
+            <source>Then paste the address it gives you here.</source>
+            <translation>फिर वहाँ मिला पता यहाँ चिपकाएँ।</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonsPage</name>
+        <message>
+            <source>%1 added</source>
+            <translation>%1 जोड़ी गई</translation>
+        </message>
+        <message>
+            <source>Remove %1?</source>
+            <translation>%1 हटाएं?</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>हटाएं</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>जोड़ें</translation>
+        </message>
+        <message>
+            <source>Set it up</source>
+            <translation>इसे सेट अप करें</translation>
+        </message>
+        <message>
+            <source>You have this one already.</source>
+            <translation>यह आपके पास पहले से है।</translation>
+        </message>
+        <message>
+            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
+            <translation>पहले %1 को इसके अपने पेज पर सेट अप करें, फिर वहाँ मिला पता चिपकाएँ।</translation>
+        </message>
+        <message>
+            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>%1 में सिर्फ़ पीयर-टू-पीयर स्ट्रीम हैं, जिन्हें SCANCORE नहीं चलाता।</translation>
+        </message>
+        <message>
+            <source>%1 has nothing SCANCORE can use.</source>
+            <translation>%1 में SCANCORE के काम का कुछ नहीं है।</translation>
+        </message>
+        <message>
+            <source>Titles you saved from it stay in your library.</source>
+            <translation>इससे सहेजे गए शीर्षक आपकी लाइब्रेरी में रहेंगे।</translation>
+        </message>
+        <message>
+            <source>Add-ons</source>
+            <translation>ऐड-ऑन</translation>
+        </message>
+        <message>
+            <source>Paste an add-on's address</source>
+            <translation>किसी ऐड-ऑन का पता चिपकाएँ</translation>
+        </message>
+    </context>
+    <context>
         <name>AniListSignIn</name>
         <message>
             <source>Connected to %1 as %2</source>
@@ -1699,6 +1805,20 @@
         </message>
     </context>
     <context>
+        <name>ArtistPicker</name>
+        <message>
+            <source>Pick artists</source>
+            <translation>कलाकार चुनें</translation>
+        </message>
+    </context>
+    <context>
+        <name>AudiobooksPage</name>
+        <message>
+            <source>Audiobooks</source>
+            <translation>ऑडियोबुक</translation>
+        </message>
+    </context>
+    <context>
         <name>AuthForm</name>
         <message>
             <source>Sign in</source>
@@ -2003,6 +2123,17 @@
         <message>
             <source>More</source>
             <translation>और</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookFind</name>
+        <message>
+            <source>Find in this book</source>
+            <translation>इस किताब में खोजें</translation>
+        </message>
+        <message>
+            <source>%1 of %2 chapters are here</source>
+            <translation>%2 में से %1 अध्याय यहाँ हैं</translation>
         </message>
     </context>
     <context>
@@ -2560,6 +2691,71 @@
         <message>
             <source>Clear filters</source>
             <translation>फ़िल्टर साफ़ करें</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterCard</name>
+        <message>
+            <source>Birthday: %1</source>
+            <translation>जन्मदिन: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterShelf</name>
+        <message>
+            <source>Characters</source>
+            <translation>पात्र</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>मुख्य</translation>
+        </message>
+        <message>
+            <source>Supporting</source>
+            <translation>सहायक</translation>
+        </message>
+        <message>
+            <source>Add to profile</source>
+            <translation>प्रोफ़ाइल में जोड़ें</translation>
+        </message>
+        <message>
+            <source>Remove from profile</source>
+            <translation>प्रोफ़ाइल से हटाएँ</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharactersSheet</name>
+        <message>
+            <source>Favourite characters</source>
+            <translation>पसंदीदा पात्र</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>ज़्यादा से ज़्यादा %1</translation>
+        </message>
+        <message>
+            <source>A line about %1</source>
+            <translation>%1 के बारे में एक पंक्ति</translation>
+        </message>
+        <message>
+            <source>Show first</source>
+            <translation>सबसे पहले दिखाएँ</translation>
+        </message>
+        <message>
+            <source>Search characters</source>
+            <translation>पात्र खोजें</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>हटाएं</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>इस नाम से कुछ नहीं</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>सहेजें</translation>
         </message>
     </context>
     <context>
@@ -4309,6 +4505,10 @@
             <translation>सभी %1 दिखाएँ</translation>
         </message>
         <message>
+            <source>Play</source>
+            <translation>चलाएं</translation>
+        </message>
+        <message>
             <source>Clear failed</source>
             <translation>विफल हटाएं</translation>
         </message>
@@ -4607,6 +4807,10 @@
             <translation>डाउनलोड हुआ · डाउनलोड प्रबंधित करें</translation>
         </message>
         <message>
+            <source>Delete</source>
+            <translation>हटाएँ</translation>
+        </message>
+        <message>
             <source>Download failed: try again</source>
             <translation>डाउनलोड विफल: फिर कोशिश करें</translation>
         </message>
@@ -4815,14 +5019,6 @@
     <context>
         <name>ExtensionsDiagnostics</name>
         <message>
-            <source>Answered in %1 s with %2 titles.</source>
-            <translation>%1 सेकंड में %2 शीर्षकों के साथ जवाब दिया।</translation>
-        </message>
-        <message>
-            <source>Failed after %1 s: %2</source>
-            <translation>%1 सेकंड बाद विफल: %2</translation>
-        </message>
-        <message>
             <source>Diagnostics</source>
             <translation>जाँच</translation>
         </message>
@@ -4849,10 +5045,6 @@
         <message>
             <source>No runtime for this system</source>
             <translation>इस सिस्टम के लिए कोई रनटाइम नहीं</translation>
-        </message>
-        <message>
-            <source>Asking the host…</source>
-            <translation>होस्ट से पूछ रहे हैं…</translation>
         </message>
         <message>
             <source>Host %1 answered in %2 ms</source>
@@ -4903,16 +5095,8 @@
             <translation>किसी स्रोत को आज़माएँ</translation>
         </message>
         <message>
-            <source>Loads the source's popular titles once and times it.</source>
-            <translation>स्रोत के लोकप्रिय शीर्षक एक बार लोड करके समय मापता है।</translation>
-        </message>
-        <message>
             <source>Source</source>
             <translation>स्रोत</translation>
-        </message>
-        <message>
-            <source>Testing…</source>
-            <translation>आज़मा रहे हैं…</translation>
         </message>
         <message>
             <source>Test</source>
@@ -4980,10 +5164,6 @@
         <message>
             <source>Share this setup</source>
             <translation>यह सेटअप साझा करें</translation>
-        </message>
-        <message>
-            <source>Add-ons and servers</source>
-            <translation>ऐड-ऑन और सर्वर</translation>
         </message>
         <message>
             <source>Add repository</source>
@@ -5482,6 +5662,13 @@
         <message>
             <source>from %1</source>
             <translation>%1 की ओर से</translation>
+        </message>
+    </context>
+    <context>
+        <name>HealthBars</name>
+        <message>
+            <source>%1 of the last %2 worked</source>
+            <translation>पिछले %2 में से %1 ने काम किया</translation>
         </message>
     </context>
     <context>
@@ -6166,6 +6353,17 @@
         <message>
             <source>Font</source>
             <translation>फ़ॉन्ट</translation>
+        </message>
+    </context>
+    <context>
+        <name>JumpButton</name>
+        <message>
+            <source>Forward 20 seconds</source>
+            <translation>20 सेकंड आगे</translation>
+        </message>
+        <message>
+            <source>Back 20 seconds</source>
+            <translation>20 सेकंड पीछे</translation>
         </message>
     </context>
     <context>
@@ -7425,6 +7623,13 @@
         </message>
     </context>
     <context>
+        <name>ListPicture</name>
+        <message>
+            <source>List as a picture</source>
+            <translation>सूची चित्र के रूप में</translation>
+        </message>
+    </context>
+    <context>
         <name>ListTile</name>
         <message>
             <source>1 title</source>
@@ -8557,10 +8762,6 @@
             <translation>बंद</translation>
         </message>
         <message>
-            <source>Track </source>
-            <translation>ट्रैक </translation>
-        </message>
-        <message>
             <source>Audio</source>
             <translation>ऑडियो</translation>
         </message>
@@ -8575,6 +8776,10 @@
         <message>
             <source>Normal</source>
             <translation>सामान्य</translation>
+        </message>
+        <message>
+            <source>Another language</source>
+            <translation>दूसरी भाषा</translation>
         </message>
         <message>
             <source>Chapters</source>
@@ -8659,6 +8864,10 @@
         <message>
             <source>That is not a subtitle file.</source>
             <translation>यह सबटाइटल फ़ाइल नहीं है।</translation>
+        </message>
+        <message>
+            <source>%1 (original)</source>
+            <translation>%1 (मूल)</translation>
         </message>
         <message>
             <source>Volume %1%</source>
@@ -10472,6 +10681,13 @@
         </message>
     </context>
     <context>
+        <name>PlayerButtonsSheet</name>
+        <message>
+            <source>Player buttons</source>
+            <translation>प्लेयर के बटन</translation>
+        </message>
+    </context>
+    <context>
         <name>PlayerGestures</name>
         <message>
             <source>%1 seconds</source>
@@ -10881,6 +11097,29 @@
         <message>
             <source>Your profile name will be public.</source>
             <translation>आपका प्रोफ़ाइल नाम सबको दिखेगा।</translation>
+        </message>
+    </context>
+    <context>
+        <name>PresetPicker</name>
+        <message>
+            <source>Preset</source>
+            <translation>प्रीसेट</translation>
+        </message>
+        <message>
+            <source>New preset…</source>
+            <translation>नया प्रीसेट…</translation>
+        </message>
+        <message>
+            <source>New preset</source>
+            <translation>नया प्रीसेट</translation>
+        </message>
+        <message>
+            <source>For every webtoon</source>
+            <translation>हर वेबटून के लिए</translation>
+        </message>
+        <message>
+            <source>For every manga</source>
+            <translation>हर मंगा के लिए</translation>
         </message>
     </context>
     <context>
@@ -11711,8 +11950,8 @@
             <translation>हटाएं</translation>
         </message>
         <message>
-            <source>Favourite characters</source>
-            <translation>पसंदीदा पात्र</translation>
+            <source>Titles</source>
+            <translation>शीर्षक</translation>
         </message>
         <message>
             <source>See all</source>
@@ -12382,10 +12621,6 @@
             <translation>AniList ने जवाब नहीं दिया।</translation>
         </message>
         <message>
-            <source>Your session ended. Sign in again.</source>
-            <translation>आपका सेशन खत्म हो गया। फिर से साइन इन करें।</translation>
-        </message>
-        <message>
             <source>Kitsu did not accept that email and password.</source>
             <translation>Kitsu ने वह ईमेल और पासवर्ड स्वीकार नहीं किया।</translation>
         </message>
@@ -12504,10 +12739,6 @@
         <message>
             <source>No songs in that file.</source>
             <translation>उस फ़ाइल में कोई गाना नहीं है।</translation>
-        </message>
-        <message>
-            <source>The sources did not respond. Try again.</source>
-            <translation>सोर्स ने जवाब नहीं दिया। फिर कोशिश करें।</translation>
         </message>
         <message>
             <source>Could not use the folder %1.</source>
@@ -12652,10 +12883,6 @@
         <message>
             <source>The new source lists no chapters for this series.</source>
             <translation>नए स्रोत में इस सीरीज़ के कोई चैप्टर नहीं हैं।</translation>
-        </message>
-        <message>
-            <source>It took too long to answer.</source>
-            <translation>जवाब आने में बहुत देर लगी।</translation>
         </message>
         <message>
             <source>The video server answered %1.</source>
@@ -12864,6 +13091,22 @@
         <message>
             <source>What the video's server sent is not a video.</source>
             <translation>सर्वर ने जो भेजा वह वीडियो नहीं है।</translation>
+        </message>
+        <message>
+            <source>The extension failed.</source>
+            <translation>एक्सटेंशन विफल रहा।</translation>
+        </message>
+        <message>
+            <source>Your session ended. Sign in again.</source>
+            <translation>आपका सेशन खत्म हो गया। फिर से साइन इन करें।</translation>
+        </message>
+        <message>
+            <source>The sources did not respond. Try again.</source>
+            <translation>सोर्स ने जवाब नहीं दिया। फिर कोशिश करें।</translation>
+        </message>
+        <message>
+            <source>It took too long to answer.</source>
+            <translation>जवाब आने में बहुत देर लगी।</translation>
         </message>
     </context>
     <context>
@@ -15675,10 +15918,6 @@
             <translation>आज़मा रहे हैं…</translation>
         </message>
         <message>
-            <source>Connected: %1.</source>
-            <translation>कनेक्ट हुआ: %1।</translation>
-        </message>
-        <message>
             <source>Connected: 1 series found.</source>
             <translation>जुड़ गया: 1 सीरीज़ मिली।</translation>
         </message>
@@ -15699,20 +15938,12 @@
             <translation>OPDS पता पेस्ट करें।</translation>
         </message>
         <message>
-            <source>Paste an add-on address (manifest.json).</source>
-            <translation>ऐड-ऑन का पता पेस्ट करें (manifest.json)।</translation>
-        </message>
-        <message>
             <source>Your Jellyfin shows and films.</source>
             <translation>आपके Jellyfin शो और फ़िल्में।</translation>
         </message>
         <message>
             <source>Your Komga, Kavita or Suwayomi comics.</source>
             <translation>आपकी Komga, Kavita या Suwayomi कॉमिक्स।</translation>
-        </message>
-        <message>
-            <source>Add-on</source>
-            <translation>ऐड-ऑन</translation>
         </message>
         <message>
             <source>Name (optional)</source>
@@ -15745,14 +15976,6 @@
         <message>
             <source>Or an API key, instead of the login</source>
             <translation>या लॉगिन की जगह API कुंजी</translation>
-        </message>
-        <message>
-            <source>Set it up</source>
-            <translation>इसे सेट अप करें</translation>
-        </message>
-        <message>
-            <source>Tell this add-on what you watch and save</source>
-            <translation>इस ऐड-ऑन को बताएं कि आप क्या देखते और सेव करते हैं</translation>
         </message>
         <message>
             <source>Close</source>
@@ -17326,6 +17549,37 @@
         </message>
     </context>
     <context>
+        <name>SourceHealth</name>
+        <message>
+            <source>Show all %1</source>
+            <translation>सभी %1 दिखाएँ</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>स्रोत</translation>
+        </message>
+        <message>
+            <source>Your sources work</source>
+            <translation>आपके स्रोत काम कर रहे हैं</translation>
+        </message>
+        <message>
+            <source>1 source fails</source>
+            <translation>1 स्रोत विफल है</translation>
+        </message>
+        <message>
+            <source>%1 sources fail</source>
+            <translation>%1 स्रोत विफल हैं</translation>
+        </message>
+        <message>
+            <source>Testing %1 of %2</source>
+            <translation>%2 में से %1 की जाँच हो रही है</translation>
+        </message>
+        <message>
+            <source>Test all</source>
+            <translation>सभी जाँचें</translation>
+        </message>
+    </context>
+    <context>
         <name>SourcePage</name>
         <message>
             <source>Source settings</source>
@@ -17553,6 +17807,13 @@
         </message>
     </context>
     <context>
+        <name>SourceTester</name>
+        <message>
+            <source>Tested: works</source>
+            <translation>जाँचा गया: काम करता है</translation>
+        </message>
+    </context>
+    <context>
         <name>SourcesSettings</name>
         <message>
             <source>Sources</source>
@@ -17601,10 +17862,6 @@
         <message>
             <source>English only</source>
             <translation>सिर्फ़ अंग्रेज़ी</translation>
-        </message>
-        <message>
-            <source>Add-on</source>
-            <translation>ऐड-ऑन</translation>
         </message>
         <message>
             <source>Update extensions automatically</source>
@@ -19533,14 +19790,6 @@
             <translation>%1 चैप्टर</translation>
         </message>
         <message>
-            <source>Novel</source>
-            <translation>उपन्यास</translation>
-        </message>
-        <message>
-            <source>Comic</source>
-            <translation>कॉमिक</translation>
-        </message>
-        <message>
             <source>Find a source</source>
             <translation>स्रोत ढूँढें</translation>
         </message>
@@ -19909,10 +20158,6 @@
             <translation>इसी तरह के और</translation>
         </message>
         <message>
-            <source>Open on the website</source>
-            <translation>वेबसाइट पर खोलें</translation>
-        </message>
-        <message>
             <source>More</source>
             <translation>और</translation>
         </message>
@@ -19922,14 +20167,6 @@
         <message>
             <source>Diagnostics</source>
             <translation>जाँच</translation>
-        </message>
-        <message>
-            <source>Answered in %1 s with %2 titles.</source>
-            <translation>%1 सेकंड में %2 शीर्षकों के साथ जवाब दिया।</translation>
-        </message>
-        <message>
-            <source>Failed after %1 s: %2</source>
-            <translation>%1 सेकंड बाद विफल: %2</translation>
         </message>
         <message>
             <source>Extensions runtime</source>
@@ -21311,10 +21548,6 @@
             <translation>%1 पर खत्म</translation>
         </message>
         <message>
-            <source>Play next</source>
-            <translation>इसके बाद चलाएँ</translation>
-        </message>
-        <message>
             <source>Next episode</source>
             <translation>अगला एपिसोड</translation>
         </message>
@@ -21620,6 +21853,29 @@
         <message>
             <source>Look in another language</source>
             <translation>दूसरी भाषा में खोजें</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvRemoteSheet</name>
+        <message>
+            <source>TV remote</source>
+            <translation>टीवी रिमोट</translation>
+        </message>
+        <message>
+            <source>Enter the code shown on the TV</source>
+            <translation>टीवी पर दिख रहा कोड डालें</translation>
+        </message>
+        <message>
+            <source>The TV does not answer</source>
+            <translation>टीवी जवाब नहीं दे रहा</translation>
+        </message>
+        <message>
+            <source>Power</source>
+            <translation>पावर</translation>
+        </message>
+        <message>
+            <source>Open on the TV</source>
+            <translation>टीवी पर खोलें</translation>
         </message>
     </context>
     <context>
@@ -22378,10 +22634,6 @@
             <translation>सभी भाषाएं</translation>
         </message>
         <message>
-            <source>Add-on</source>
-            <translation>ऐड-ऑन</translation>
-        </message>
-        <message>
             <source>English only</source>
             <translation>सिर्फ़ अंग्रेज़ी</translation>
         </message>
@@ -22452,10 +22704,6 @@
         <message>
             <source>Trying it…</source>
             <translation>आज़मा रहे हैं…</translation>
-        </message>
-        <message>
-            <source>Connected: %1.</source>
-            <translation>कनेक्ट हुआ: %1।</translation>
         </message>
         <message>
             <source>Connected: %1 shows and films found.</source>
@@ -22729,6 +22977,13 @@
         <message>
             <source>Library</source>
             <translation>लाइब्रेरी</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvTracks</name>
+        <message>
+            <source>Adjust</source>
+            <translation>समायोजित करें</translation>
         </message>
     </context>
     <context>
@@ -23471,6 +23726,25 @@
         </message>
     </context>
     <context>
+        <name>WatchOrder</name>
+        <message>
+            <source>Watch Order</source>
+            <translation>देखने का क्रम</translation>
+        </message>
+        <message>
+            <source>Release order</source>
+            <translation>रिलीज़ के क्रम में</translation>
+        </message>
+        <message>
+            <source>Story order</source>
+            <translation>कहानी के क्रम में</translation>
+        </message>
+        <message>
+            <source>Reading Order</source>
+            <translation>पढ़ने का क्रम</translation>
+        </message>
+    </context>
+    <context>
         <name>WatchPage</name>
         <message>
             <source>Video</source>
@@ -23515,6 +23789,14 @@
         <message>
             <source> · Incognito</source>
             <translation> · इनकॉग्निटो</translation>
+        </message>
+        <message>
+            <source>Looking for this episode in %1…</source>
+            <translation>%1 में यह एपिसोड खोजा जा रहा है…</translation>
+        </message>
+        <message>
+            <source>None of your sources has this episode in %1.</source>
+            <translation>आपके किसी भी स्रोत में यह एपिसोड %1 में नहीं है।</translation>
         </message>
         <message>
             <source>Empty video address</source>
@@ -24832,6 +25114,10 @@
             <translation>%1 अपडेट हुआ</translation>
         </message>
         <message>
+            <source>Track %1</source>
+            <translation>ट्रैक %1</translation>
+        </message>
+        <message>
             <source>Could not open the selected book. Choose it again.</source>
             <translation>चुनी गई किताब नहीं खुली। उसे फिर चुनें।</translation>
         </message>
@@ -24858,6 +25144,13 @@
         <message>
             <source>The page could not be saved for copying.</source>
             <translation>कॉपी करने के लिए पेज सेव नहीं हो सका।</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Audiobooks</name>
+        <message>
+            <source>%1 could not be played.</source>
+            <translation>%1 चलाया नहीं जा सका।</translation>
         </message>
     </context>
     <context>
@@ -25215,351 +25508,6 @@
         <message>
             <source>YouTube Music didn't accept the sign-in. Try again.</source>
             <translation>YouTube Music ने साइन इन स्वीकार नहीं किया। फिर से कोशिश करें।</translation>
-        </message>
-    </context>
-    <context>
-        <name>WatchOrder</name>
-        <message>
-            <source>Watch Order</source>
-            <translation>देखने का क्रम</translation>
-        </message>
-        <message>
-            <source>Release order</source>
-            <translation>रिलीज़ के क्रम में</translation>
-        </message>
-        <message>
-            <source>Story order</source>
-            <translation>कहानी के क्रम में</translation>
-        </message>
-        <message>
-            <source>Reading Order</source>
-            <translation>पढ़ने का क्रम</translation>
-        </message>
-    </context>
-    <context>
-        <name>PresetPicker</name>
-        <message>
-            <source>Preset</source>
-            <translation>प्रीसेट</translation>
-        </message>
-        <message>
-            <source>New preset…</source>
-            <translation>नया प्रीसेट…</translation>
-        </message>
-        <message>
-            <source>New preset</source>
-            <translation>नया प्रीसेट</translation>
-        </message>
-        <message>
-            <source>For every webtoon</source>
-            <translation>हर वेबटून के लिए</translation>
-        </message>
-        <message>
-            <source>For every manga</source>
-            <translation>हर मंगा के लिए</translation>
-        </message>
-    </context>
-    <context>
-        <name>PlayerButtonsSheet</name>
-        <message>
-            <source>Player buttons</source>
-            <translation>प्लेयर के बटन</translation>
-        </message>
-    </context>
-    <context>
-        <name>ArtistPicker</name>
-        <message>
-            <source>Pick artists</source>
-            <translation>कलाकार चुनें</translation>
-        </message>
-    </context>
-    <context>
-        <name>BookFind</name>
-        <message>
-            <source>Find in this book</source>
-            <translation>इस किताब में खोजें</translation>
-        </message>
-        <message>
-            <source>%1 of %2 chapters are here</source>
-            <translation>%2 में से %1 अध्याय यहाँ हैं</translation>
-        </message>
-    </context>
-    <context>
-        <name>ListPicture</name>
-        <message>
-            <source>List as a picture</source>
-            <translation>सूची चित्र के रूप में</translation>
-        </message>
-    </context>
-    <context>
-        <name>JumpButton</name>
-        <message>
-            <source>Forward 20 seconds</source>
-            <translation>20 सेकंड आगे</translation>
-        </message>
-        <message>
-            <source>Back 20 seconds</source>
-            <translation>20 सेकंड पीछे</translation>
-        </message>
-    </context>
-    <context>
-        <name>AudiobooksPage</name>
-        <message>
-            <source>Audiobooks</source>
-            <translation>ऑडियोबुक</translation>
-        </message>
-    </context>
-    <context>
-        <name>sc::Audiobooks</name>
-        <message>
-            <source>%1 could not be played.</source>
-            <translation>%1 चलाया नहीं जा सका।</translation>
-        </message>
-    </context>
-    <context>
-        <name>TvRemoteSheet</name>
-        <message>
-            <source>TV remote</source>
-            <translation>टीवी रिमोट</translation>
-        </message>
-        <message>
-            <source>Enter the code shown on the TV</source>
-            <translation>टीवी पर दिख रहा कोड डालें</translation>
-        </message>
-        <message>
-            <source>The TV does not answer</source>
-            <translation>टीवी जवाब नहीं दे रहा</translation>
-        </message>
-        <message>
-            <source>Power</source>
-            <translation>पावर</translation>
-        </message>
-        <message>
-            <source>Open on the TV</source>
-            <translation>टीवी पर खोलें</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharacterShelf</name>
-        <message>
-            <source>Characters</source>
-            <translation>पात्र</translation>
-        </message>
-        <message>
-            <source>Main</source>
-            <translation>मुख्य</translation>
-        </message>
-        <message>
-            <source>Supporting</source>
-            <translation>सहायक</translation>
-        </message>
-        <message>
-            <source>Add to profile</source>
-            <translation>प्रोफ़ाइल में जोड़ें</translation>
-        </message>
-        <message>
-            <source>Remove from profile</source>
-            <translation>प्रोफ़ाइल से हटाएँ</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharacterCard</name>
-        <message>
-            <source>Birthday: %1</source>
-            <translation>जन्मदिन: %1</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharactersSheet</name>
-        <message>
-            <source>Favourite characters</source>
-            <translation>पसंदीदा पात्र</translation>
-        </message>
-        <message>
-            <source>%1 at most</source>
-            <translation>ज़्यादा से ज़्यादा %1</translation>
-        </message>
-        <message>
-            <source>A line about %1</source>
-            <translation>%1 के बारे में एक पंक्ति</translation>
-        </message>
-        <message>
-            <source>Show first</source>
-            <translation>सबसे पहले दिखाएँ</translation>
-        </message>
-        <message>
-            <source>Search characters</source>
-            <translation>पात्र खोजें</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>हटाएं</translation>
-        </message>
-        <message>
-            <source>Nothing by that name</source>
-            <translation>इस नाम से कुछ नहीं</translation>
-        </message>
-        <message>
-            <source>Save</source>
-            <translation>सहेजें</translation>
-        </message>
-    </context>
-    <context>
-        <name>TvTracks</name>
-        <message>
-            <source>Adjust</source>
-            <translation>समायोजित करें</translation>
-        </message>
-    </context>
-    <context>
-        <name>AddonCard</name>
-        <message>
-            <source>Tell this add-on what you watch and save</source>
-            <translation>इस ऐड-ऑन को बताएं कि आप क्या देखते और सेव करते हैं</translation>
-        </message>
-        <message>
-            <source>Address</source>
-            <translation>पता</translation>
-        </message>
-        <message>
-            <source>Save</source>
-            <translation>सहेजें</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>हटाएं</translation>
-        </message>
-        <message>
-            <source>Streams</source>
-            <translation>स्ट्रीम</translation>
-        </message>
-        <message>
-            <source>1 catalogue</source>
-            <translation>1 कैटलॉग</translation>
-        </message>
-        <message>
-            <source>%1 catalogues</source>
-            <translation>%1 कैटलॉग</translation>
-        </message>
-        <message>
-            <source>Has to be set up first</source>
-            <translation>पहले सेट अप करना होगा</translation>
-        </message>
-        <message>
-            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
-            <translation>इसकी स्ट्रीम पीयर-टू-पीयर हैं, जिन्हें SCANCORE नहीं चलाता</translation>
-        </message>
-        <message>
-            <source>Nothing in it that SCANCORE can use</source>
-            <translation>इसमें SCANCORE के काम का कुछ नहीं है</translation>
-        </message>
-        <message>
-            <source>Version %1</source>
-            <translation>संस्करण %1</translation>
-        </message>
-        <message>
-            <source>Set it up on its own page</source>
-            <translation>इसके अपने पेज पर सेट अप करें</translation>
-        </message>
-        <message>
-            <source>Then paste the address it gives you here.</source>
-            <translation>फिर वहाँ मिला पता यहाँ चिपकाएँ।</translation>
-        </message>
-    </context>
-    <context>
-        <name>SourceHealth</name>
-        <message>
-            <source>Show all %1</source>
-            <translation>सभी %1 दिखाएँ</translation>
-        </message>
-        <message>
-            <source>Sources</source>
-            <translation>स्रोत</translation>
-        </message>
-        <message>
-            <source>Your sources work</source>
-            <translation>आपके स्रोत काम कर रहे हैं</translation>
-        </message>
-        <message>
-            <source>1 source fails</source>
-            <translation>1 स्रोत विफल है</translation>
-        </message>
-        <message>
-            <source>%1 sources fail</source>
-            <translation>%1 स्रोत विफल हैं</translation>
-        </message>
-        <message>
-            <source>Testing %1 of %2</source>
-            <translation>%2 में से %1 की जाँच हो रही है</translation>
-        </message>
-        <message>
-            <source>Test all</source>
-            <translation>सभी जाँचें</translation>
-        </message>
-    </context>
-    <context>
-        <name>AddonsPage</name>
-        <message>
-            <source>%1 added</source>
-            <translation>%1 जोड़ी गई</translation>
-        </message>
-        <message>
-            <source>Remove %1?</source>
-            <translation>%1 हटाएं?</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>हटाएं</translation>
-        </message>
-        <message>
-            <source>Add</source>
-            <translation>जोड़ें</translation>
-        </message>
-        <message>
-            <source>Set it up</source>
-            <translation>इसे सेट अप करें</translation>
-        </message>
-        <message>
-            <source>You have this one already.</source>
-            <translation>यह आपके पास पहले से है।</translation>
-        </message>
-        <message>
-            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
-            <translation>पहले %1 को इसके अपने पेज पर सेट अप करें, फिर वहाँ मिला पता चिपकाएँ।</translation>
-        </message>
-        <message>
-            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
-            <translation>%1 में सिर्फ़ पीयर-टू-पीयर स्ट्रीम हैं, जिन्हें SCANCORE नहीं चलाता।</translation>
-        </message>
-        <message>
-            <source>%1 has nothing SCANCORE can use.</source>
-            <translation>%1 में SCANCORE के काम का कुछ नहीं है।</translation>
-        </message>
-        <message>
-            <source>Titles you saved from it stay in your library.</source>
-            <translation>इससे सहेजे गए शीर्षक आपकी लाइब्रेरी में रहेंगे।</translation>
-        </message>
-        <message>
-            <source>Add-ons</source>
-            <translation>ऐड-ऑन</translation>
-        </message>
-        <message>
-            <source>Paste an add-on's address</source>
-            <translation>किसी ऐड-ऑन का पता चिपकाएँ</translation>
-        </message>
-    </context>
-    <context>
-        <name>HealthBars</name>
-        <message>
-            <source>%1 of the last %2 worked</source>
-            <translation>पिछले %2 में से %1 ने काम किया</translation>
-        </message>
-    </context>
-    <context>
-        <name>SourceTester</name>
-        <message>
-            <source>Tested: works</source>
-            <translation>जाँचा गया: काम करता है</translation>
         </message>
     </context>
 </TS>

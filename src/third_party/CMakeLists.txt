@@ -22,3 +22,21 @@ endif()
 if(WIN32)
     target_link_libraries(scancore_archive PRIVATE bcrypt)
 endif()
+
+# QuickJS-ng 0.19.0 (MIT), its release's one-file form: the engine Mana's
+# sources run in (mana/Script.cpp).
+add_library(scancore_quickjs STATIC ${CMAKE_CURRENT_SOURCE_DIR}/quickjs/quickjs-amalgam.c)
+set_target_properties(scancore_quickjs PROPERTIES
+    C_STANDARD 11 C_VISIBILITY_PRESET hidden AUTOMOC OFF AUTOUIC OFF AUTORCC OFF UNITY_BUILD OFF POSITION_INDEPENDENT_CODE ON)
+target_include_directories(scancore_quickjs SYSTEM INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/quickjs)
+target_compile_definitions(scancore_quickjs PRIVATE _GNU_SOURCE)
+if(MSVC)
+    target_compile_definitions(scancore_quickjs PRIVATE _CRT_SECURE_NO_WARNINGS _CRT_NONSTDC_NO_WARNINGS WIN32_LEAN_AND_MEAN)
+    target_compile_options(scancore_quickjs PRIVATE /w /experimental:c11atomics)
+else()
+    target_compile_options(scancore_quickjs PRIVATE -w -funsigned-char -fwrapv)
+    find_library(SCANCORE_MATH m)
+    if(SCANCORE_MATH AND NOT APPLE)
+        target_link_libraries(scancore_quickjs PUBLIC m)
+    endif()
+endif()

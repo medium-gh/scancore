@@ -278,10 +278,12 @@ bool allowedRedirect(const QUrl &start, const QUrl &target) {
 // The files a repository folder may hold, most likely first: Mihon and
 // Aniyomi indexes (and the repo.json beside them, or a store's index.pb,
 // a tenth of its index.json),
-// and LNReader plugin lists (published under .dist/ on their own branch).
+// LNReader plugin lists (published under .dist/ on their own branch) and
+// Mana's.
 const QStringList kIndexFiles{QStringLiteral("index.min.json"), QStringLiteral("repo.json"), QStringLiteral("index.pb"),
                               QStringLiteral("index.json"),     QStringLiteral(".dist/plugins.min.json"),
-                              QStringLiteral("plugins.min.json"), QStringLiteral("plugins.json")};
+                              QStringLiteral("plugins.min.json"), QStringLiteral("plugins.json"),
+                              QStringLiteral("sources.json")};
 
 // A file (its name has an extension: index.min.json, index.pb, a page)
 // rather than a folder.
@@ -728,8 +730,8 @@ RepoState read(const QUrl &start, std::optional<Kind> hint) {
     if (!isUnsignedKind(repo->kind) && repo->signingKey.isEmpty())
         throw Error(QObject::tr("The repository has no signing key, so its extensions cannot be checked."));
     // One kind per repository: the hint, else what most extensions are.
-    // CloudStream's files say what they are, whatever link led there.
-    Kind kind = repo->kind == Kind::CloudStream || repo->kind == Kind::Echo ? repo->kind : hint.value_or(repo->kind);
+    // These files say what they are, whatever link led there.
+    Kind kind = repo->kind == Kind::CloudStream || repo->kind == Kind::Echo || repo->kind == Kind::Mana ? repo->kind : hint.value_or(repo->kind);
     if (!hint && !isUnsignedKind(repo->kind)) {
         int anime = 0;
         for (const auto &p : *packages)
@@ -1009,7 +1011,14 @@ std::optional<RepositoryLink> Manager::parseLink(const QString &link) {
     else if (scheme == QLatin1String("cloudstreamrepo"))
         // The whole link is the repository's address.
         return RepositoryLink{link.trimmed(), Kind::CloudStream};
-    else if (scheme != QLatin1String("scancore"))
+    else if (scheme == QLatin1String("mana")) {
+        // mana://add-repo?url=…, and mana://install-source?repo=…&id=….
+        const QUrlQuery query(url);
+        const auto repo = query.queryItemValue(action == QLatin1String("install-source") ? QStringLiteral("repo") : QStringLiteral("url"), QUrl::FullyDecoded).trimmed();
+        if (repo.isEmpty())
+            return std::nullopt;
+        return RepositoryLink{repo, Kind::Mana};
+    } else if (scheme != QLatin1String("scancore"))
         return std::nullopt;
     const bool adds = action == QLatin1String("add-repo") || action == QLatin1String("addrepo") ||
                       action == QLatin1String("reposadd") || action == QLatin1String("repoadd") ||
@@ -1191,7 +1200,8 @@ QList<Package> Manager::autoInstallSelection(const QList<Package> &packages, con
         bool wanted = base == language;
         // Multi-language extensions when one of their sources is in it.
         if (!wanted && (base == QLatin1String("all") || base == QLatin1String("multi") || base.isEmpty()))
-            wanted = std::any_of(p.sources.begin(), p.sources.end(),
+            // (Mana's are one source for all of them.)
+            wanted = p.kind == Kind::Mana || std::any_of(p.sources.begin(), p.sources.end(),
                                  [&](const SourceInfo &s) { return contentBase(s.lang) == language; });
         if (wanted)
             out.append(p);

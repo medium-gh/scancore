@@ -760,6 +760,112 @@
         </message>
     </context>
     <context>
+        <name>AddonCard</name>
+        <message>
+            <source>Tell this add-on what you watch and save</source>
+            <translation>Сообщать этому дополнению, что вы смотрите и сохраняете</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>Адрес</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>Сохранить</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Удалить</translation>
+        </message>
+        <message>
+            <source>Streams</source>
+            <translation>Потоки</translation>
+        </message>
+        <message>
+            <source>1 catalogue</source>
+            <translation>1 каталог</translation>
+        </message>
+        <message>
+            <source>%1 catalogues</source>
+            <translation>Каталогов: %1</translation>
+        </message>
+        <message>
+            <source>Has to be set up first</source>
+            <translation>Сначала нужно настроить</translation>
+        </message>
+        <message>
+            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
+            <translation>Его потоки одноранговые, SCANCORE их не воспроизводит</translation>
+        </message>
+        <message>
+            <source>Nothing in it that SCANCORE can use</source>
+            <translation>В нём нет ничего для SCANCORE</translation>
+        </message>
+        <message>
+            <source>Version %1</source>
+            <translation>Версия %1</translation>
+        </message>
+        <message>
+            <source>Set it up on its own page</source>
+            <translation>Настроить на его странице</translation>
+        </message>
+        <message>
+            <source>Then paste the address it gives you here.</source>
+            <translation>Затем вставьте сюда адрес, который она даст.</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonsPage</name>
+        <message>
+            <source>%1 added</source>
+            <translation>%1: добавлено</translation>
+        </message>
+        <message>
+            <source>Remove %1?</source>
+            <translation>Удалить %1?</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Удалить</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>Добавить</translation>
+        </message>
+        <message>
+            <source>Set it up</source>
+            <translation>Настроить</translation>
+        </message>
+        <message>
+            <source>You have this one already.</source>
+            <translation>Он у вас уже есть.</translation>
+        </message>
+        <message>
+            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
+            <translation>Сначала настройте %1 на его странице, затем вставьте полученный адрес.</translation>
+        </message>
+        <message>
+            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>У %1 только одноранговые потоки, SCANCORE их не воспроизводит.</translation>
+        </message>
+        <message>
+            <source>%1 has nothing SCANCORE can use.</source>
+            <translation>В %1 нет ничего для SCANCORE.</translation>
+        </message>
+        <message>
+            <source>Titles you saved from it stay in your library.</source>
+            <translation>Сохранённое из него останется в вашей библиотеке.</translation>
+        </message>
+        <message>
+            <source>Add-ons</source>
+            <translation>Дополнения</translation>
+        </message>
+        <message>
+            <source>Paste an add-on's address</source>
+            <translation>Вставьте адрес дополнения</translation>
+        </message>
+    </context>
+    <context>
         <name>AniListSignIn</name>
         <message>
             <source>Connected to %1 as %2</source>
@@ -1699,6 +1805,20 @@
         </message>
     </context>
     <context>
+        <name>ArtistPicker</name>
+        <message>
+            <source>Pick artists</source>
+            <translation>Выбрать исполнителей</translation>
+        </message>
+    </context>
+    <context>
+        <name>AudiobooksPage</name>
+        <message>
+            <source>Audiobooks</source>
+            <translation>Аудиокниги</translation>
+        </message>
+    </context>
+    <context>
         <name>AuthForm</name>
         <message>
             <source>Sign in</source>
@@ -2003,6 +2123,17 @@
         <message>
             <source>More</source>
             <translation>Ещё</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookFind</name>
+        <message>
+            <source>Find in this book</source>
+            <translation>Найти в этой книге</translation>
+        </message>
+        <message>
+            <source>%1 of %2 chapters are here</source>
+            <translation>Здесь %1 из %2 глав</translation>
         </message>
     </context>
     <context>
@@ -2560,6 +2691,71 @@
         <message>
             <source>Clear filters</source>
             <translation>Сбросить фильтры</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterCard</name>
+        <message>
+            <source>Birthday: %1</source>
+            <translation>День рождения: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterShelf</name>
+        <message>
+            <source>Characters</source>
+            <translation>Персонажи</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>Главный</translation>
+        </message>
+        <message>
+            <source>Supporting</source>
+            <translation>Второстепенный</translation>
+        </message>
+        <message>
+            <source>Add to profile</source>
+            <translation>Добавить в профиль</translation>
+        </message>
+        <message>
+            <source>Remove from profile</source>
+            <translation>Убрать из профиля</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharactersSheet</name>
+        <message>
+            <source>Favourite characters</source>
+            <translation>Любимые персонажи</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>Не больше %1</translation>
+        </message>
+        <message>
+            <source>A line about %1</source>
+            <translation>Пара слов о: %1</translation>
+        </message>
+        <message>
+            <source>Show first</source>
+            <translation>Показывать первым</translation>
+        </message>
+        <message>
+            <source>Search characters</source>
+            <translation>Поиск персонажей</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Удалить</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>Ничего с таким названием</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>Сохранить</translation>
         </message>
     </context>
     <context>
@@ -4309,6 +4505,10 @@
             <translation>Показать все (%1)</translation>
         </message>
         <message>
+            <source>Play</source>
+            <translation>Воспроизвести</translation>
+        </message>
+        <message>
             <source>Clear failed</source>
             <translation>Убрать неудачные</translation>
         </message>
@@ -4607,6 +4807,10 @@
             <translation>Загружено · управлять загрузкой</translation>
         </message>
         <message>
+            <source>Delete</source>
+            <translation>Удалить</translation>
+        </message>
+        <message>
             <source>Download failed: try again</source>
             <translation>Не удалось скачать: повторить</translation>
         </message>
@@ -4815,14 +5019,6 @@
     <context>
         <name>ExtensionsDiagnostics</name>
         <message>
-            <source>Answered in %1 s with %2 titles.</source>
-            <translation>Ответ за %1 с, тайтлов: %2.</translation>
-        </message>
-        <message>
-            <source>Failed after %1 s: %2</source>
-            <translation>Ошибка через %1 с: %2</translation>
-        </message>
-        <message>
             <source>Diagnostics</source>
             <translation>Диагностика</translation>
         </message>
@@ -4849,10 +5045,6 @@
         <message>
             <source>No runtime for this system</source>
             <translation>Нет среды для этой системы</translation>
-        </message>
-        <message>
-            <source>Asking the host…</source>
-            <translation>Спрашиваем ведущего…</translation>
         </message>
         <message>
             <source>Host %1 answered in %2 ms</source>
@@ -4903,16 +5095,8 @@
             <translation>Проверить источник</translation>
         </message>
         <message>
-            <source>Loads the source's popular titles once and times it.</source>
-            <translation>Один раз загружает популярные тайтлы источника и замеряет время.</translation>
-        </message>
-        <message>
             <source>Source</source>
             <translation>Источник</translation>
-        </message>
-        <message>
-            <source>Testing…</source>
-            <translation>Проверка…</translation>
         </message>
         <message>
             <source>Test</source>
@@ -4980,10 +5164,6 @@
         <message>
             <source>Share this setup</source>
             <translation>Поделиться этим набором</translation>
-        </message>
-        <message>
-            <source>Add-ons and servers</source>
-            <translation>Дополнения и серверы</translation>
         </message>
         <message>
             <source>Add repository</source>
@@ -5483,6 +5663,13 @@
         <message>
             <source>from %1</source>
             <translation>от %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>HealthBars</name>
+        <message>
+            <source>%1 of the last %2 worked</source>
+            <translation>Успешно: %1 из последних %2</translation>
         </message>
     </context>
     <context>
@@ -6167,6 +6354,17 @@
         <message>
             <source>Font</source>
             <translation>Шрифт</translation>
+        </message>
+    </context>
+    <context>
+        <name>JumpButton</name>
+        <message>
+            <source>Forward 20 seconds</source>
+            <translation>Вперёд на 20 секунд</translation>
+        </message>
+        <message>
+            <source>Back 20 seconds</source>
+            <translation>Назад на 20 секунд</translation>
         </message>
     </context>
     <context>
@@ -7426,6 +7624,13 @@
         </message>
     </context>
     <context>
+        <name>ListPicture</name>
+        <message>
+            <source>List as a picture</source>
+            <translation>Список картинкой</translation>
+        </message>
+    </context>
+    <context>
         <name>ListTile</name>
         <message>
             <source>1 title</source>
@@ -8558,10 +8763,6 @@
             <translation>Выкл.</translation>
         </message>
         <message>
-            <source>Track </source>
-            <translation>Дорожка </translation>
-        </message>
-        <message>
             <source>Audio</source>
             <translation>Аудио</translation>
         </message>
@@ -8576,6 +8777,10 @@
         <message>
             <source>Normal</source>
             <translation>Обычная</translation>
+        </message>
+        <message>
+            <source>Another language</source>
+            <translation>Другой язык</translation>
         </message>
         <message>
             <source>Chapters</source>
@@ -8660,6 +8865,10 @@
         <message>
             <source>That is not a subtitle file.</source>
             <translation>Это не файл субтитров.</translation>
+        </message>
+        <message>
+            <source>%1 (original)</source>
+            <translation>%1 (оригинал)</translation>
         </message>
         <message>
             <source>Volume %1%</source>
@@ -10473,6 +10682,13 @@
         </message>
     </context>
     <context>
+        <name>PlayerButtonsSheet</name>
+        <message>
+            <source>Player buttons</source>
+            <translation>Кнопки плеера</translation>
+        </message>
+    </context>
+    <context>
         <name>PlayerGestures</name>
         <message>
             <source>%1 seconds</source>
@@ -10882,6 +11098,29 @@
         <message>
             <source>Your profile name will be public.</source>
             <translation>Имя вашего профиля будет видно всем.</translation>
+        </message>
+    </context>
+    <context>
+        <name>PresetPicker</name>
+        <message>
+            <source>Preset</source>
+            <translation>Набор настроек</translation>
+        </message>
+        <message>
+            <source>New preset…</source>
+            <translation>Новый набор…</translation>
+        </message>
+        <message>
+            <source>New preset</source>
+            <translation>Новый набор</translation>
+        </message>
+        <message>
+            <source>For every webtoon</source>
+            <translation>Для всех вебтунов</translation>
+        </message>
+        <message>
+            <source>For every manga</source>
+            <translation>Для всей манги</translation>
         </message>
     </context>
     <context>
@@ -11712,8 +11951,8 @@
             <translation>Удалить</translation>
         </message>
         <message>
-            <source>Favourite characters</source>
-            <translation>Любимые персонажи</translation>
+            <source>Titles</source>
+            <translation>Тайтлы</translation>
         </message>
         <message>
             <source>See all</source>
@@ -12383,10 +12622,6 @@
             <translation>AniList не ответил.</translation>
         </message>
         <message>
-            <source>Your session ended. Sign in again.</source>
-            <translation>Сеанс завершён. Войдите снова.</translation>
-        </message>
-        <message>
             <source>Kitsu did not accept that email and password.</source>
             <translation>Kitsu не принял эту почту и пароль.</translation>
         </message>
@@ -12505,10 +12740,6 @@
         <message>
             <source>No songs in that file.</source>
             <translation>В этом файле нет песен.</translation>
-        </message>
-        <message>
-            <source>The sources did not respond. Try again.</source>
-            <translation>Источники не ответили. Попробуйте снова.</translation>
         </message>
         <message>
             <source>Could not use the folder %1.</source>
@@ -12653,10 +12884,6 @@
         <message>
             <source>The new source lists no chapters for this series.</source>
             <translation>В новом источнике у этой серии нет глав.</translation>
-        </message>
-        <message>
-            <source>It took too long to answer.</source>
-            <translation>Ответ занял слишком много времени.</translation>
         </message>
         <message>
             <source>The video server answered %1.</source>
@@ -12865,6 +13092,22 @@
         <message>
             <source>What the video's server sent is not a video.</source>
             <translation>Сервер прислал не видео.</translation>
+        </message>
+        <message>
+            <source>The extension failed.</source>
+            <translation>Ошибка в расширении.</translation>
+        </message>
+        <message>
+            <source>Your session ended. Sign in again.</source>
+            <translation>Сеанс завершён. Войдите снова.</translation>
+        </message>
+        <message>
+            <source>The sources did not respond. Try again.</source>
+            <translation>Источники не ответили. Попробуйте снова.</translation>
+        </message>
+        <message>
+            <source>It took too long to answer.</source>
+            <translation>Ответ занял слишком много времени.</translation>
         </message>
     </context>
     <context>
@@ -15676,10 +15919,6 @@
             <translation>Проверяем…</translation>
         </message>
         <message>
-            <source>Connected: %1.</source>
-            <translation>Подключено: %1.</translation>
-        </message>
-        <message>
             <source>Connected: 1 series found.</source>
             <translation>Подключено: найдена 1 серия.</translation>
         </message>
@@ -15700,20 +15939,12 @@
             <translation>Вставьте адрес OPDS.</translation>
         </message>
         <message>
-            <source>Paste an add-on address (manifest.json).</source>
-            <translation>Вставьте адрес дополнения (manifest.json).</translation>
-        </message>
-        <message>
             <source>Your Jellyfin shows and films.</source>
             <translation>Ваши сериалы и фильмы из Jellyfin.</translation>
         </message>
         <message>
             <source>Your Komga, Kavita or Suwayomi comics.</source>
             <translation>Ваши комиксы из Komga, Kavita или Suwayomi.</translation>
-        </message>
-        <message>
-            <source>Add-on</source>
-            <translation>Дополнение</translation>
         </message>
         <message>
             <source>Name (optional)</source>
@@ -15746,14 +15977,6 @@
         <message>
             <source>Or an API key, instead of the login</source>
             <translation>Или ключ API вместо входа</translation>
-        </message>
-        <message>
-            <source>Set it up</source>
-            <translation>Настроить</translation>
-        </message>
-        <message>
-            <source>Tell this add-on what you watch and save</source>
-            <translation>Сообщать этому дополнению, что вы смотрите и сохраняете</translation>
         </message>
         <message>
             <source>Close</source>
@@ -17327,6 +17550,37 @@
         </message>
     </context>
     <context>
+        <name>SourceHealth</name>
+        <message>
+            <source>Show all %1</source>
+            <translation>Показать все (%1)</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>Источники</translation>
+        </message>
+        <message>
+            <source>Your sources work</source>
+            <translation>Ваши источники работают</translation>
+        </message>
+        <message>
+            <source>1 source fails</source>
+            <translation>1 источник не работает</translation>
+        </message>
+        <message>
+            <source>%1 sources fail</source>
+            <translation>Не работают источники: %1</translation>
+        </message>
+        <message>
+            <source>Testing %1 of %2</source>
+            <translation>Проверка %1 из %2</translation>
+        </message>
+        <message>
+            <source>Test all</source>
+            <translation>Проверить все</translation>
+        </message>
+    </context>
+    <context>
         <name>SourcePage</name>
         <message>
             <source>Source settings</source>
@@ -17554,6 +17808,13 @@
         </message>
     </context>
     <context>
+        <name>SourceTester</name>
+        <message>
+            <source>Tested: works</source>
+            <translation>Проверено: работает</translation>
+        </message>
+    </context>
+    <context>
         <name>SourcesSettings</name>
         <message>
             <source>Sources</source>
@@ -17602,10 +17863,6 @@
         <message>
             <source>English only</source>
             <translation>Только английский</translation>
-        </message>
-        <message>
-            <source>Add-on</source>
-            <translation>Дополнение</translation>
         </message>
         <message>
             <source>Update extensions automatically</source>
@@ -19534,14 +19791,6 @@
             <translation>Глав: %1</translation>
         </message>
         <message>
-            <source>Novel</source>
-            <translation>Новелла</translation>
-        </message>
-        <message>
-            <source>Comic</source>
-            <translation>Комикс</translation>
-        </message>
-        <message>
             <source>Find a source</source>
             <translation>Найти источник</translation>
         </message>
@@ -19910,10 +20159,6 @@
             <translation>Похожее</translation>
         </message>
         <message>
-            <source>Open on the website</source>
-            <translation>Открыть на сайте</translation>
-        </message>
-        <message>
             <source>More</source>
             <translation>Ещё</translation>
         </message>
@@ -19923,14 +20168,6 @@
         <message>
             <source>Diagnostics</source>
             <translation>Диагностика</translation>
-        </message>
-        <message>
-            <source>Answered in %1 s with %2 titles.</source>
-            <translation>Ответ за %1 с, тайтлов: %2.</translation>
-        </message>
-        <message>
-            <source>Failed after %1 s: %2</source>
-            <translation>Ошибка через %1 с: %2</translation>
         </message>
         <message>
             <source>Extensions runtime</source>
@@ -21312,10 +21549,6 @@
             <translation>Закончится в %1</translation>
         </message>
         <message>
-            <source>Play next</source>
-            <translation>Играть следующим</translation>
-        </message>
-        <message>
             <source>Next episode</source>
             <translation>Следующий эпизод</translation>
         </message>
@@ -21621,6 +21854,29 @@
         <message>
             <source>Look in another language</source>
             <translation>Искать на другом языке</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvRemoteSheet</name>
+        <message>
+            <source>TV remote</source>
+            <translation>Пульт для ТВ</translation>
+        </message>
+        <message>
+            <source>Enter the code shown on the TV</source>
+            <translation>Введите код с экрана телевизора</translation>
+        </message>
+        <message>
+            <source>The TV does not answer</source>
+            <translation>Телевизор не отвечает</translation>
+        </message>
+        <message>
+            <source>Power</source>
+            <translation>Питание</translation>
+        </message>
+        <message>
+            <source>Open on the TV</source>
+            <translation>Открыть на телевизоре</translation>
         </message>
     </context>
     <context>
@@ -22379,10 +22635,6 @@
             <translation>Все языки</translation>
         </message>
         <message>
-            <source>Add-on</source>
-            <translation>Дополнение</translation>
-        </message>
-        <message>
             <source>English only</source>
             <translation>Только английский</translation>
         </message>
@@ -22453,10 +22705,6 @@
         <message>
             <source>Trying it…</source>
             <translation>Проверяем…</translation>
-        </message>
-        <message>
-            <source>Connected: %1.</source>
-            <translation>Подключено: %1.</translation>
         </message>
         <message>
             <source>Connected: %1 shows and films found.</source>
@@ -22730,6 +22978,13 @@
         <message>
             <source>Library</source>
             <translation>Библиотека</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvTracks</name>
+        <message>
+            <source>Adjust</source>
+            <translation>Настройка</translation>
         </message>
     </context>
     <context>
@@ -23472,6 +23727,25 @@
         </message>
     </context>
     <context>
+        <name>WatchOrder</name>
+        <message>
+            <source>Watch Order</source>
+            <translation>Порядок просмотра</translation>
+        </message>
+        <message>
+            <source>Release order</source>
+            <translation>По дате выхода</translation>
+        </message>
+        <message>
+            <source>Story order</source>
+            <translation>По сюжету</translation>
+        </message>
+        <message>
+            <source>Reading Order</source>
+            <translation>Порядок чтения</translation>
+        </message>
+    </context>
+    <context>
         <name>WatchPage</name>
         <message>
             <source>Video</source>
@@ -23512,6 +23786,14 @@
         <message>
             <source> · Incognito</source>
             <translation> · Инкогнито</translation>
+        </message>
+        <message>
+            <source>Looking for this episode in %1…</source>
+            <translation>Поиск этой серии на языке: %1…</translation>
+        </message>
+        <message>
+            <source>None of your sources has this episode in %1.</source>
+            <translation>Ни в одном из ваших источников нет этой серии на языке: %1.</translation>
         </message>
         <message>
             <source>Empty video address</source>
@@ -24833,6 +25115,10 @@
             <translation>%1 обновлено</translation>
         </message>
         <message>
+            <source>Track %1</source>
+            <translation>Дорожка %1</translation>
+        </message>
+        <message>
             <source>Could not open the selected book. Choose it again.</source>
             <translation>Не удалось открыть выбранную книгу. Выберите её снова.</translation>
         </message>
@@ -24859,6 +25145,13 @@
         <message>
             <source>The page could not be saved for copying.</source>
             <translation>Не удалось сохранить страницу для копирования.</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Audiobooks</name>
+        <message>
+            <source>%1 could not be played.</source>
+            <translation>Не удалось воспроизвести %1.</translation>
         </message>
     </context>
     <context>
@@ -25216,351 +25509,6 @@
         <message>
             <source>YouTube Music didn't accept the sign-in. Try again.</source>
             <translation>YouTube Music не принял вход. Попробуйте ещё раз.</translation>
-        </message>
-    </context>
-    <context>
-        <name>WatchOrder</name>
-        <message>
-            <source>Watch Order</source>
-            <translation>Порядок просмотра</translation>
-        </message>
-        <message>
-            <source>Release order</source>
-            <translation>По дате выхода</translation>
-        </message>
-        <message>
-            <source>Story order</source>
-            <translation>По сюжету</translation>
-        </message>
-        <message>
-            <source>Reading Order</source>
-            <translation>Порядок чтения</translation>
-        </message>
-    </context>
-    <context>
-        <name>PresetPicker</name>
-        <message>
-            <source>Preset</source>
-            <translation>Набор настроек</translation>
-        </message>
-        <message>
-            <source>New preset…</source>
-            <translation>Новый набор…</translation>
-        </message>
-        <message>
-            <source>New preset</source>
-            <translation>Новый набор</translation>
-        </message>
-        <message>
-            <source>For every webtoon</source>
-            <translation>Для всех вебтунов</translation>
-        </message>
-        <message>
-            <source>For every manga</source>
-            <translation>Для всей манги</translation>
-        </message>
-    </context>
-    <context>
-        <name>PlayerButtonsSheet</name>
-        <message>
-            <source>Player buttons</source>
-            <translation>Кнопки плеера</translation>
-        </message>
-    </context>
-    <context>
-        <name>ArtistPicker</name>
-        <message>
-            <source>Pick artists</source>
-            <translation>Выбрать исполнителей</translation>
-        </message>
-    </context>
-    <context>
-        <name>BookFind</name>
-        <message>
-            <source>Find in this book</source>
-            <translation>Найти в этой книге</translation>
-        </message>
-        <message>
-            <source>%1 of %2 chapters are here</source>
-            <translation>Здесь %1 из %2 глав</translation>
-        </message>
-    </context>
-    <context>
-        <name>ListPicture</name>
-        <message>
-            <source>List as a picture</source>
-            <translation>Список картинкой</translation>
-        </message>
-    </context>
-    <context>
-        <name>JumpButton</name>
-        <message>
-            <source>Forward 20 seconds</source>
-            <translation>Вперёд на 20 секунд</translation>
-        </message>
-        <message>
-            <source>Back 20 seconds</source>
-            <translation>Назад на 20 секунд</translation>
-        </message>
-    </context>
-    <context>
-        <name>AudiobooksPage</name>
-        <message>
-            <source>Audiobooks</source>
-            <translation>Аудиокниги</translation>
-        </message>
-    </context>
-    <context>
-        <name>sc::Audiobooks</name>
-        <message>
-            <source>%1 could not be played.</source>
-            <translation>Не удалось воспроизвести %1.</translation>
-        </message>
-    </context>
-    <context>
-        <name>TvRemoteSheet</name>
-        <message>
-            <source>TV remote</source>
-            <translation>Пульт для ТВ</translation>
-        </message>
-        <message>
-            <source>Enter the code shown on the TV</source>
-            <translation>Введите код с экрана телевизора</translation>
-        </message>
-        <message>
-            <source>The TV does not answer</source>
-            <translation>Телевизор не отвечает</translation>
-        </message>
-        <message>
-            <source>Power</source>
-            <translation>Питание</translation>
-        </message>
-        <message>
-            <source>Open on the TV</source>
-            <translation>Открыть на телевизоре</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharacterShelf</name>
-        <message>
-            <source>Characters</source>
-            <translation>Персонажи</translation>
-        </message>
-        <message>
-            <source>Main</source>
-            <translation>Главный</translation>
-        </message>
-        <message>
-            <source>Supporting</source>
-            <translation>Второстепенный</translation>
-        </message>
-        <message>
-            <source>Add to profile</source>
-            <translation>Добавить в профиль</translation>
-        </message>
-        <message>
-            <source>Remove from profile</source>
-            <translation>Убрать из профиля</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharacterCard</name>
-        <message>
-            <source>Birthday: %1</source>
-            <translation>День рождения: %1</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharactersSheet</name>
-        <message>
-            <source>Favourite characters</source>
-            <translation>Любимые персонажи</translation>
-        </message>
-        <message>
-            <source>%1 at most</source>
-            <translation>Не больше %1</translation>
-        </message>
-        <message>
-            <source>A line about %1</source>
-            <translation>Пара слов о: %1</translation>
-        </message>
-        <message>
-            <source>Show first</source>
-            <translation>Показывать первым</translation>
-        </message>
-        <message>
-            <source>Search characters</source>
-            <translation>Поиск персонажей</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>Удалить</translation>
-        </message>
-        <message>
-            <source>Nothing by that name</source>
-            <translation>Ничего с таким названием</translation>
-        </message>
-        <message>
-            <source>Save</source>
-            <translation>Сохранить</translation>
-        </message>
-    </context>
-    <context>
-        <name>TvTracks</name>
-        <message>
-            <source>Adjust</source>
-            <translation>Настройка</translation>
-        </message>
-    </context>
-    <context>
-        <name>AddonCard</name>
-        <message>
-            <source>Tell this add-on what you watch and save</source>
-            <translation>Сообщать этому дополнению, что вы смотрите и сохраняете</translation>
-        </message>
-        <message>
-            <source>Address</source>
-            <translation>Адрес</translation>
-        </message>
-        <message>
-            <source>Save</source>
-            <translation>Сохранить</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>Удалить</translation>
-        </message>
-        <message>
-            <source>Streams</source>
-            <translation>Потоки</translation>
-        </message>
-        <message>
-            <source>1 catalogue</source>
-            <translation>1 каталог</translation>
-        </message>
-        <message>
-            <source>%1 catalogues</source>
-            <translation>Каталогов: %1</translation>
-        </message>
-        <message>
-            <source>Has to be set up first</source>
-            <translation>Сначала нужно настроить</translation>
-        </message>
-        <message>
-            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
-            <translation>Его потоки одноранговые, SCANCORE их не воспроизводит</translation>
-        </message>
-        <message>
-            <source>Nothing in it that SCANCORE can use</source>
-            <translation>В нём нет ничего для SCANCORE</translation>
-        </message>
-        <message>
-            <source>Version %1</source>
-            <translation>Версия %1</translation>
-        </message>
-        <message>
-            <source>Set it up on its own page</source>
-            <translation>Настроить на его странице</translation>
-        </message>
-        <message>
-            <source>Then paste the address it gives you here.</source>
-            <translation>Затем вставьте сюда адрес, который она даст.</translation>
-        </message>
-    </context>
-    <context>
-        <name>SourceHealth</name>
-        <message>
-            <source>Show all %1</source>
-            <translation>Показать все (%1)</translation>
-        </message>
-        <message>
-            <source>Sources</source>
-            <translation>Источники</translation>
-        </message>
-        <message>
-            <source>Your sources work</source>
-            <translation>Ваши источники работают</translation>
-        </message>
-        <message>
-            <source>1 source fails</source>
-            <translation>1 источник не работает</translation>
-        </message>
-        <message>
-            <source>%1 sources fail</source>
-            <translation>Не работают источники: %1</translation>
-        </message>
-        <message>
-            <source>Testing %1 of %2</source>
-            <translation>Проверка %1 из %2</translation>
-        </message>
-        <message>
-            <source>Test all</source>
-            <translation>Проверить все</translation>
-        </message>
-    </context>
-    <context>
-        <name>AddonsPage</name>
-        <message>
-            <source>%1 added</source>
-            <translation>%1: добавлено</translation>
-        </message>
-        <message>
-            <source>Remove %1?</source>
-            <translation>Удалить %1?</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>Удалить</translation>
-        </message>
-        <message>
-            <source>Add</source>
-            <translation>Добавить</translation>
-        </message>
-        <message>
-            <source>Set it up</source>
-            <translation>Настроить</translation>
-        </message>
-        <message>
-            <source>You have this one already.</source>
-            <translation>Он у вас уже есть.</translation>
-        </message>
-        <message>
-            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
-            <translation>Сначала настройте %1 на его странице, затем вставьте полученный адрес.</translation>
-        </message>
-        <message>
-            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
-            <translation>У %1 только одноранговые потоки, SCANCORE их не воспроизводит.</translation>
-        </message>
-        <message>
-            <source>%1 has nothing SCANCORE can use.</source>
-            <translation>В %1 нет ничего для SCANCORE.</translation>
-        </message>
-        <message>
-            <source>Titles you saved from it stay in your library.</source>
-            <translation>Сохранённое из него останется в вашей библиотеке.</translation>
-        </message>
-        <message>
-            <source>Add-ons</source>
-            <translation>Дополнения</translation>
-        </message>
-        <message>
-            <source>Paste an add-on's address</source>
-            <translation>Вставьте адрес дополнения</translation>
-        </message>
-    </context>
-    <context>
-        <name>HealthBars</name>
-        <message>
-            <source>%1 of the last %2 worked</source>
-            <translation>Успешно: %1 из последних %2</translation>
-        </message>
-    </context>
-    <context>
-        <name>SourceTester</name>
-        <message>
-            <source>Tested: works</source>
-            <translation>Проверено: работает</translation>
         </message>
     </context>
 </TS>

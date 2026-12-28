@@ -194,4 +194,53 @@ int applyMoves(const QVariantMap &incoming) {
     return added;
 }
 
+void followLinks(const QString &seriesId, const QVariantList &merged) {
+    const auto before = Database::query(QStringLiteral("SELECT u.unit_key, u.number, u.title, u.scanlator, p.unit_key IS NOT NULL AS marked FROM units u "
+                                                       "LEFT JOIN progress p ON p.series_id = u.series_id AND p.unit_key = u.unit_key "
+                                                       "WHERE u.series_id = ? ORDER BY u.idx"),
+                                        {seriesId});
+    QSet<QString> known, listed;
+    bool marked = false;
+    for (const auto &value : merged)
+        listed.insert(value.toMap().value(QStringLiteral("key")).toString());
+    for (const auto &value : before) {
+        const auto u = value.toMap();
+        const auto key = u.value(QStringLiteral("unit_key")).toString();
+        known.insert(key);
+        marked = marked || (u.value(QStringLiteral("marked")).toBool() && !listed.contains(key));
+    }
+    if (!marked)
+        return;
+    QList<QVariantMap> fresh;
+    for (const auto &value : merged)
+        if (const auto u = value.toMap(); !known.contains(u.value(QStringLiteral("key")).toString()))
+            fresh.append(u);
+    for (const auto &value : before) {
+        const auto old = value.toMap();
+        const auto key = old.value(QStringLiteral("unit_key")).toString(), number = old.value(QStringLiteral("number")).toString();
+        if (listed.contains(key) || number.isEmpty())
+            continue;
+        qsizetype best = -1;
+        int likeness = -1;
+        for (qsizetype i = 0; i < fresh.size(); i++) {
+            const auto &u = fresh.at(i);
+            if (u.value(QStringLiteral("number")).toString() != number)
+                continue;
+            const auto same = [&](const char *field) { return u.value(QLatin1String(field)).toString() == old.value(QLatin1String(field)).toString(); };
+            if (const int like = (same("title") ? 2 : 0) + (same("scanlator") ? 1 : 0); like > likeness) {
+                likeness = like;
+                best = i;
+            }
+        }
+        if (best < 0)
+            continue;
+        // Taken also by one without a mark: a number there twice has two.
+        const auto now = fresh.takeAt(best);
+        if (!old.value(QStringLiteral("marked")).toBool())
+            continue;
+        Database::query(QStringLiteral("UPDATE OR IGNORE progress SET unit_key = ?, unit_url = ? WHERE series_id = ? AND unit_key = ?"),
+                        {now.value(QStringLiteral("key")).toString(), now.value(QStringLiteral("url")).toString(), seriesId, key});
+    }
+}
+
 } // namespace sc::migration

@@ -335,6 +335,9 @@ private:
     double m_reportedPosition = -1;
     double m_duration = 0;
     double m_buffered = 0;
+    // Little of a video from the internet is here yet: downloads slow down.
+    bool m_needsRoom = false;
+    void leaveRoom(bool gone = false);
     bool m_paused = false;
     bool m_buffering = false;
     bool m_cachePause = false;

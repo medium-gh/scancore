@@ -6,9 +6,15 @@ package android.content.res;
 public class Resources {
     private static final Resources SYSTEM = new Resources(null, new android.util.DisplayMetrics(), null);
     private final android.util.DisplayMetrics metrics;
+    private final Configuration configuration;
     public static final int ID_NULL = 0;
     public Resources(android.content.res.AssetManager p0, android.util.DisplayMetrics p1, android.content.res.Configuration p2) {
         metrics = p1 != null ? p1 : new android.util.DisplayMetrics();
+        configuration = p2 != null ? p2 : new Configuration();
+        if (p2 == null) {
+            configuration.uiMode = Configuration.UI_MODE_TYPE_NORMAL | Configuration.UI_MODE_NIGHT_YES;
+            configuration.orientation = Configuration.ORIENTATION_PORTRAIT;
+        }
     }
     public static android.content.res.Resources getSystem() {
         return SYSTEM;
@@ -140,7 +146,7 @@ public class Resources {
         return metrics;
     }
     public android.content.res.Configuration getConfiguration() {
-        throw new RuntimeException("Stub!");
+        return configuration;
     }
     public int getIdentifier(java.lang.String p0, java.lang.String p1, java.lang.String p2) {
         throw new RuntimeException("Stub!");

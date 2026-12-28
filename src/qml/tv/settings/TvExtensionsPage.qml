@@ -17,7 +17,9 @@ TvPage {
     readonly property var offer: { App.dependOn(Extensions.revision, page.offerRevision); return Extensions.setupOffer() }
     readonly property int offered: (offer.packages || []).length
     readonly property string share: { App.dependOn(Extensions.revision); return count > 0 ? Extensions.setupLink() : "" }
+    // (Novel plugins and Mana's sources run in SCANCORE itself.)
     readonly property bool needsRuntime: !App.mobile && Extensions.runtimeAvailable && !Extensions.runtimeInstalled
+        && (repositories.length === 0 || repositories.some(r => !["lnreader", "music", "mana"].includes(r.kind)))
     readonly property bool checking: !!refreshTask && refreshTask.loading
     readonly property bool updating: !!updateTask && updateTask.loading
     property Connections offers: Connections { target: Extensions; function onSetupOfferChanged() { page.offerRevision++ } }

@@ -128,15 +128,7 @@ Popup {
         function onFailed(error) { Router.toast(error, "error") }
     }
 
-    function searchIn(section, q) {
-        Router.go(section)
-        Qt.callLater(() => {
-            const stack = Router.shell.stackFor(section)
-            if (stack && stack.depth > 1) stack.pop(null)
-            const page = stack ? stack.get(0) : null
-            if (page && page.search) page.search(q)
-        })
-    }
+    function searchIn(section, q) { Router.searchFor(section, q) }
 
     // On a touch screen the keyboard comes once the palette has grown: asked
     // for while it is still the orb at the bottom, Android moved the window

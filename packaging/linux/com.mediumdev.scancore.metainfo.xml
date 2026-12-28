@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="4.4.1" date="2026-12-28">
+      <description>
+        <p>Mana’s sources of comics and novels run on every device, characters open in SCANCORE and can be added to your profile from there, downloads are faster and show each episode with its picture, the audio menu finds the dub you want in your other sources, volume and brightness show at the top in the middle, and the page of a comic no longer jumps when you go from one tab to another.</p>
+      </description>
+    </release>
     <release version="4.4.0" date="2026-12-28">
       <description>
         <p>Extensions run on iPhones and iPads, SCANCORE runs on Windows computers with an ARM processor, comics, novels and anime show who is in them, profiles have favourite characters, speech bubbles without an outline or joined to each other can be lifted too, Discord can show what you read, watch and play on Android, Android TV has new pages, a new opening and a new player, videos run smoothly on TVs with a MediaTek chip and pause when you leave SCANCORE, the player says what it waits for and goes on by itself after a lost connection, add-ons have a page of their own, SCANCORE shows which of your sources work, and the keyboard shows again on Android 12.</p>

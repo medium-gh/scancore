@@ -360,6 +360,56 @@ QList<Package> echoList(const QJsonArray &array, const QUrl &from) {
     return out;
 }
 
+// A Mana repository's sources: [{id, name, version, path, website, rating,
+// supportedLanguages, thumbnail, environment, description}], each a file
+// under sources/ and a picture under assets/. Its trackers are left out:
+// SCANCORE has its own.
+QList<Package> manaList(const QJsonArray &rows, const QUrl &from) {
+    static const QRegularExpression named(QStringLiteral(R"(^[A-Za-z0-9_-][A-Za-z0-9_. -]{0,127}\z)"));
+    static const QRegularExpression comics(QStringLiteral("manga|manhwa|manhua|comic|toon|doujin|scan"), QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression novels(QStringLiteral("\\bnovels?\\b"), QRegularExpression::CaseInsensitiveOption);
+    QList<Package> out;
+    for (const auto &value : rows) {
+        const auto o = value.toObject();
+        Package p;
+        p.kind = Kind::Mana;
+        p.pkg = o.value("id").toString();
+        p.name = o.value("name").toString(p.pkg);
+        const auto path = o.value("path").toString();
+        if (!named.match(p.pkg).hasMatch() || path.isEmpty() || o.value("environment").toString() == QLatin1String("tracker"))
+            continue;
+        p.versionName = o.value("version").toString();
+        const auto version = QVersionNumber::fromString(p.versionName);
+        p.versionCode = qint64(version.majorVersion()) * 1000000 + version.minorVersion() * 1000 + version.microVersion();
+        const auto file = path.endsWith(QLatin1String(".mana")) ? path : path + QStringLiteral(".mana");
+        p.fileUrl = resolved(from, QStringLiteral("sources/") + QString::fromLatin1(QUrl::toPercentEncoding(file, "/()")));
+        if (const auto picture = o.value("thumbnail").toString(); !picture.isEmpty())
+            p.iconUrl = resolved(from, picture.contains(QLatin1String("://")) ? picture
+                                                                              : QStringLiteral("assets/") + QString::fromLatin1(QUrl::toPercentEncoding(picture, "/()")));
+        p.site = o.value("website").toString();
+        const int rating = o.value("rating").toInt();
+        p.warning = rating >= 2 ? ContentWarning::Nsfw : rating == 1 ? ContentWarning::Mixed : ContentWarning::Safe;
+        // "en_US" is English; Brazil's Portuguese is one of its own.
+        const auto languages = o.value("supportedLanguages").toArray();
+        p.lang = QStringLiteral("all");
+        if (languages.size() == 1) {
+            const auto code = languages.first().toString().replace(QLatin1Char('_'), QLatin1Char('-'));
+            const auto base = code.section(QLatin1Char('-'), 0, 0).toLower();
+            const bool apart = base == QLatin1String("pt") || base == QLatin1String("zh") || code == QLatin1String("es-419");
+            if (base.size() == 2)
+                p.lang = apart ? code : base;
+        }
+        const auto about = o.value("description").toString();
+        if (novels.match(about).hasMatch())
+            p.mediaTypes.append(QStringLiteral("novel"));
+        if (p.mediaTypes.isEmpty() || comics.match(about).hasMatch())
+            p.mediaTypes.prepend(QStringLiteral("comic"));
+        p.sources.append({p.pkg, p.name, p.lang, p.site});
+        out.append(p);
+    }
+    return out;
+}
+
 } // namespace
 
 Kind kindForLib(const QString &lib) {
@@ -445,6 +495,21 @@ IndexDocument parseIndex(QByteArray body, const QUrl &from, std::optional<Kind> 
                 if (!o.value("name").toString().isEmpty())
                     doc.repo->name = doc.repo->badge = o.value("name").toString();
             }
+            return doc;
+        }
+        // Mana's sources.json.
+        if (const auto rows = o.value("sources").toArray(); o.contains("repositoryName") ||
+            (!rows.isEmpty() && rows.first().toObject().contains("path") && rows.first().toObject().contains("environment"))) {
+            doc.type = IndexDocument::Type::PluginList;
+            doc.packages = manaList(rows, from);
+            doc.hasPackages = true;
+            Repository r;
+            r.kind = Kind::Mana;
+            r.url = from.toString();
+            r.name = o.value("repositoryName").toString(from.host());
+            r.badge = r.name;
+            r.listUrl = r.url;
+            doc.repo = r;
             return doc;
         }
         // CloudStream's repo.json: its name and the plugin lists it has.

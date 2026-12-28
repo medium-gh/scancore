@@ -35,6 +35,12 @@ Result move(const QString &fromId, const QString &toId, const Options &options =
 // nothing changed, when `toId` was read or saved by itself already.
 bool readdress(const QString &fromId, const QString &toId, const QString &from, const QString &to, const QString &title = {});
 
+// A source that gives its chapters new links: what was read of them goes on
+// under the new ones, by number (and by title or group where a number is
+// there more than once). Chapters `units` still lists keep their own. To be
+// called before `units` takes the place of the stored list.
+void followLinks(const QString &seriesId, const QVariantList &units);
+
 // Series moved away from (not kept): {fromId: [toId, when]}. Progress for
 // such a series from before the move is not taken back in from other
 // devices, the website's history or live sync: deleting it here is not

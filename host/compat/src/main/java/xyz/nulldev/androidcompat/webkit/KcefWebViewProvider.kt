@@ -47,6 +47,7 @@ import android.webkit.WebBackForwardList
 import android.webkit.WebChromeClient
 import android.webkit.WebMessage
 import android.webkit.WebMessagePort
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -126,6 +127,7 @@ class KcefWebViewProvider(
 
     companion object {
         const val TAG = "KcefWebViewProvider"
+        private const val MARK = "\uFEFF"
         const val QUERY_FN = "__\$_suwayomiQuery"
         const val QUERY_CANCEL_FN = "__\$_suwayomiQueryCancel"
 
@@ -305,7 +307,10 @@ class KcefWebViewProvider(
     ) : WebResourceRequest {
         override fun getUrl(): Uri = Uri.parse(request?.url)
 
-        override fun isForMainFrame(): Boolean = frame?.isMain ?: false
+        // SCANCORE: the page itself, as on Android. Its pictures and scripts
+        // come from the main frame too, and an extension that sees a "page"
+        // on another server takes the site for moved.
+        override fun isForMainFrame(): Boolean = request?.resourceType == CefRequest.ResourceType.RT_MAIN_FRAME
 
         override fun isRedirect(): Boolean = redirect
 
@@ -318,6 +323,24 @@ class KcefWebViewProvider(
             request?.getHeaderMap(headers)
             return headers
         }
+    }
+
+    // SCANCORE: a page that failed to load.
+    private class FailedRequest(
+        private val url: String,
+        private val mainFrame: Boolean,
+    ) : WebResourceRequest {
+        override fun getUrl(): Uri = Uri.parse(url)
+
+        override fun isForMainFrame(): Boolean = mainFrame
+
+        override fun isRedirect(): Boolean = false
+
+        override fun hasGesture(): Boolean = false
+
+        override fun getMethod(): String = "GET"
+
+        override fun getRequestHeaders(): Map<String, String> = emptyMap()
     }
 
     private class CefPermissionRequest(
@@ -381,7 +404,7 @@ class KcefWebViewProvider(
         ) {
             val url = frame.url ?: ""
             Log.v(TAG, "Load end $url")
-            if (booting(url)) return
+            if (!frame.isMain || booting(url)) return
             handler.post {
                 if (httpStatusCode == 404) {
                     viewClient.onReceivedError(
@@ -417,10 +440,18 @@ class KcefWebViewProvider(
         ) {
             Log.w(TAG, "Load error ($failedUrl) [$errorCode]: $errorText")
             if (booting(failedUrl)) return
-            // TODO: translate correctly
-            handler.post {
-                viewClient.onReceivedError(view, WebViewClient.ERROR_UNKNOWN, errorText, frame.url)
-            }
+            // SCANCORE: as on Android, a page left for another one has not
+            // failed, and the listener hears which page it was.
+            if (errorCode == CefLoadHandler.ErrorCode.ERR_ABORTED) return
+            val failed = FailedRequest(failedUrl, frame.isMain)
+            val error =
+                object : WebResourceError() {
+                    // TODO: translate correctly
+                    override fun getErrorCode(): Int = WebViewClient.ERROR_UNKNOWN
+
+                    override fun getDescription(): CharSequence = errorText.ifEmpty { errorCode.name }
+                }
+            handler.post { viewClient.onReceivedError(view, failed, error) }
         }
 
         override fun onLoadStart(
@@ -428,8 +459,11 @@ class KcefWebViewProvider(
             frame: CefFrame,
             transitionType: CefRequest.TransitionType,
         ) {
-            if (booting(frame.url)) return
-            handler.post { viewClient.onPageStarted(view, frame.url, null) }
+            // SCANCORE: the page only, not the frames in it, as on Android;
+            // its address now, as the frame may be gone when it is told.
+            val url = frame.url
+            if (!frame.isMain || booting(url)) return
+            handler.post { viewClient.onPageStarted(view, url, null) }
         }
     }
 
@@ -519,13 +553,24 @@ class KcefWebViewProvider(
         ): Boolean {
             Log.v(TAG, "Handling request from client's response for ${request.url}")
             try {
-                resolvedData = webResponse.data.readAllBytes()
+                // SCANCORE: no stream is a failed load on Android.
+                resolvedData = inItsEncoding(webResponse.data?.readAllBytes() ?: ByteArray(0))
                 Log.v(TAG, "Resolved client response for ${resolvedData?.size} bytes")
             } catch (e: IOException) {
                 Log.w(TAG, "Failed to read client data", e)
             }
             callback.Continue()
             return true
+        }
+
+        // SCANCORE: a page is in the encoding the extension names. JCEF has no
+        // way to say so, and a page that does not say it itself was read as
+        // Western European: as UTF-8 with the mark that tells it.
+        private fun inItsEncoding(data: ByteArray): ByteArray {
+            val encoding = webResponse.encoding?.takeIf { webResponse.mimeType == "text/html" && data.isNotEmpty() }
+            val charset = encoding?.let { runCatching { charset(it) }.getOrNull() } ?: return data
+            val text = String(data, charset)
+            return (if (text.startsWith(MARK)) text else MARK + text).toByteArray()
         }
 
         override fun getResponseHeaders(
@@ -535,7 +580,9 @@ class KcefWebViewProvider(
         ) {
             super.getResponseHeaders(response, responseLength, redirectUrl)
             webResponse.responseHeaders?.forEach { response.setHeaderByName(it.key, it.value, true) }
-            response.status = webResponse.statusCode
+            // SCANCORE: Android's answer without a code is a 200, or a 404
+            // where there is nothing to read.
+            response.status = webResponse.statusCode.takeIf { it > 0 } ?: if (webResponse.data == null) 404 else 200
             response.mimeType = webResponse.mimeType
         }
     }
@@ -548,7 +595,8 @@ class KcefWebViewProvider(
             callback: CefCallback,
         ): Boolean {
             Log.v(TAG, "Handling request from HTML cache for ${request.url}")
-            resolvedData = html.toByteArray()
+            // SCANCORE: our text is UTF-8, whatever the page says.
+            resolvedData = (MARK + html.removePrefix(MARK)).toByteArray()
             callback.Continue()
             return true
         }
@@ -565,11 +613,22 @@ class KcefWebViewProvider(
 
             // TODO: we should be calling this on the handler, since CEF calls us on its IO thread
             // thus if a client tried to use WebView#loadUrl as the docs suggest, this fails
+            // SCANCORE: only pages the page goes to, as on Android: not what
+            // it loads for itself, and not the address the extension opened.
+            val transition = request.transitionType
+            val goes =
+                when (request.resourceType) {
+                    CefRequest.ResourceType.RT_MAIN_FRAME ->
+                        transition != CefRequest.TransitionType.TT_EXPLICIT || transition.isRedirect
+                    CefRequest.ResourceType.RT_SUB_FRAME -> true
+                    else -> false
+                }
             val cancel =
-                viewClient.shouldOverrideUrlLoading(
-                    view,
-                    CefWebResourceRequest(request, frame, false),
-                )
+                goes &&
+                    viewClient.shouldOverrideUrlLoading(
+                        view,
+                        CefWebResourceRequest(request, frame, transition.isRedirect),
+                    )
             Log.v(TAG, "Resource ${request.url}, result is cancel? $cancel")
 
             handler.post { viewClient.onLoadResource(view, frame?.url) }
@@ -734,7 +793,7 @@ class KcefWebViewProvider(
         browser?.close(true)
         browser?.dispose()
         browser = null
-        kcefClient?.disposeWithJsHandler()
+        kcefClient?.dispose()
         kcefClient = null
     }
 
@@ -810,7 +869,7 @@ class KcefWebViewProvider(
         )
             {
                 Log.v(TAG, "JS returned: $it")
-                it?.let { handler.post { resultCallback?.onReceiveValue(it) } }
+                handler.post { resultCallback?.onReceiveValue(it) }
             }
     }
 

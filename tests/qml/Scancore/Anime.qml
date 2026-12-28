@@ -14,5 +14,10 @@ QtObject {
     function seriesId(id) { return "anime:anilist:" + id }
     function matchOf(id) { return ({}) }
     function sources() { return [] }
+    // (The app's own is tested in tst_extensions.cpp.)
+    function audioFit(text, audio, from) {
+        const dub = /\bdub/i.test(text), sub = /\bsub/i.test(text)
+        return audio === "sub" || audio === "ja" ? (sub ? 1 : dub ? -1 : 0) : (dub ? 1 : sub ? -1 : 0)
+    }
     function imageReferer(source) { return "" }
 }

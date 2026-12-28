@@ -31,6 +31,7 @@ QString kindName(Kind kind) {
     case Kind::Music: return QStringLiteral("music");
     case Kind::CloudStream: return QStringLiteral("cloudstream");
     case Kind::Echo: return QStringLiteral("echo");
+    case Kind::Mana: return QStringLiteral("mana");
     }
     return {};
 }
@@ -48,6 +49,8 @@ std::optional<Kind> kindFrom(const QString &name) {
         return Kind::CloudStream;
     if (name == QLatin1String("echo"))
         return Kind::Echo;
+    if (name == QLatin1String("mana"))
+        return Kind::Mana;
     return std::nullopt;
 }
 
@@ -59,8 +62,13 @@ QString kindMedia(Kind kind) {
     case Kind::Music: return QStringLiteral("music");
     case Kind::CloudStream: return QStringLiteral("anime");
     case Kind::Echo: return QStringLiteral("music");
+    case Kind::Mana: return QStringLiteral("comic");
     }
     return {};
+}
+
+QString mediaOf(Kind kind, const QStringList &types) {
+    return kind == Kind::Mana && types == QStringList{QStringLiteral("novel")} ? QStringLiteral("novel") : kindMedia(kind);
 }
 
 static QString hashedSourceId(const QString &name) {
@@ -160,7 +168,8 @@ QStringList supportedLibs(Kind kind) {
     case Kind::CloudStream:
     case Kind::Echo: return {QStringLiteral("1")};
     case Kind::LNReader:
-    case Kind::Music: return {};
+    case Kind::Music:
+    case Kind::Mana: return {};
     }
     return {};
 }

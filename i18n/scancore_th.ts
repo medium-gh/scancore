@@ -760,6 +760,112 @@
         </message>
     </context>
     <context>
+        <name>AddonCard</name>
+        <message>
+            <source>Tell this add-on what you watch and save</source>
+            <translation>บอกส่วนเสริมนี้ว่าคุณดูและบันทึกอะไร</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>ที่อยู่</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>บันทึก</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>นำออก</translation>
+        </message>
+        <message>
+            <source>Streams</source>
+            <translation>สตรีม</translation>
+        </message>
+        <message>
+            <source>1 catalogue</source>
+            <translation>1 แคตตาล็อก</translation>
+        </message>
+        <message>
+            <source>%1 catalogues</source>
+            <translation>%1 แคตตาล็อก</translation>
+        </message>
+        <message>
+            <source>Has to be set up first</source>
+            <translation>ต้องตั้งค่าก่อน</translation>
+        </message>
+        <message>
+            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
+            <translation>สตรีมเป็นแบบเพียร์ทูเพียร์ ซึ่ง SCANCORE เล่นไม่ได้</translation>
+        </message>
+        <message>
+            <source>Nothing in it that SCANCORE can use</source>
+            <translation>ไม่มีอะไรที่ SCANCORE ใช้ได้</translation>
+        </message>
+        <message>
+            <source>Version %1</source>
+            <translation>เวอร์ชัน %1</translation>
+        </message>
+        <message>
+            <source>Set it up on its own page</source>
+            <translation>ตั้งค่าในหน้าของส่วนเสริม</translation>
+        </message>
+        <message>
+            <source>Then paste the address it gives you here.</source>
+            <translation>แล้ววางที่อยู่ที่ได้ไว้ตรงนี้</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonsPage</name>
+        <message>
+            <source>%1 added</source>
+            <translation>เพิ่ม %1 แล้ว</translation>
+        </message>
+        <message>
+            <source>Remove %1?</source>
+            <translation>เอา %1 ออกไหม</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>นำออก</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>เพิ่ม</translation>
+        </message>
+        <message>
+            <source>Set it up</source>
+            <translation>ตั้งค่า</translation>
+        </message>
+        <message>
+            <source>You have this one already.</source>
+            <translation>คุณมีอันนี้แล้ว</translation>
+        </message>
+        <message>
+            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
+            <translation>ตั้งค่า %1 ในหน้าของมันก่อน แล้ววางที่อยู่ที่ได้</translation>
+        </message>
+        <message>
+            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>%1 มีแต่สตรีมแบบเพียร์ทูเพียร์ ซึ่ง SCANCORE เล่นไม่ได้</translation>
+        </message>
+        <message>
+            <source>%1 has nothing SCANCORE can use.</source>
+            <translation>%1 ไม่มีอะไรที่ SCANCORE ใช้ได้</translation>
+        </message>
+        <message>
+            <source>Titles you saved from it stay in your library.</source>
+            <translation>เรื่องที่บันทึกจากที่นี่จะยังอยู่ในคลังของคุณ</translation>
+        </message>
+        <message>
+            <source>Add-ons</source>
+            <translation>ส่วนเสริม</translation>
+        </message>
+        <message>
+            <source>Paste an add-on's address</source>
+            <translation>วางที่อยู่ของส่วนเสริม</translation>
+        </message>
+    </context>
+    <context>
         <name>AniListSignIn</name>
         <message>
             <source>Connected to %1 as %2</source>
@@ -1699,6 +1805,20 @@
         </message>
     </context>
     <context>
+        <name>ArtistPicker</name>
+        <message>
+            <source>Pick artists</source>
+            <translation>เลือกศิลปิน</translation>
+        </message>
+    </context>
+    <context>
+        <name>AudiobooksPage</name>
+        <message>
+            <source>Audiobooks</source>
+            <translation>หนังสือเสียง</translation>
+        </message>
+    </context>
+    <context>
         <name>AuthForm</name>
         <message>
             <source>Sign in</source>
@@ -2003,6 +2123,17 @@
         <message>
             <source>More</source>
             <translation>เพิ่มเติม</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookFind</name>
+        <message>
+            <source>Find in this book</source>
+            <translation>ค้นหาในเล่มนี้</translation>
+        </message>
+        <message>
+            <source>%1 of %2 chapters are here</source>
+            <translation>มี %1 จาก %2 ตอนอยู่ที่นี่</translation>
         </message>
     </context>
     <context>
@@ -2560,6 +2691,71 @@
         <message>
             <source>Clear filters</source>
             <translation>ล้างตัวกรอง</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterCard</name>
+        <message>
+            <source>Birthday: %1</source>
+            <translation>วันเกิด: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterShelf</name>
+        <message>
+            <source>Characters</source>
+            <translation>ตัวละคร</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>ตัวเอก</translation>
+        </message>
+        <message>
+            <source>Supporting</source>
+            <translation>ตัวรอง</translation>
+        </message>
+        <message>
+            <source>Add to profile</source>
+            <translation>เพิ่มในโปรไฟล์</translation>
+        </message>
+        <message>
+            <source>Remove from profile</source>
+            <translation>นำออกจากโปรไฟล์</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharactersSheet</name>
+        <message>
+            <source>Favourite characters</source>
+            <translation>ตัวละครโปรด</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>ไม่เกิน %1</translation>
+        </message>
+        <message>
+            <source>A line about %1</source>
+            <translation>ข้อความสั้น ๆ เกี่ยวกับ %1</translation>
+        </message>
+        <message>
+            <source>Show first</source>
+            <translation>แสดงเป็นอันดับแรก</translation>
+        </message>
+        <message>
+            <source>Search characters</source>
+            <translation>ค้นหาตัวละคร</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>นำออก</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>ไม่มีชื่อนี้</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>บันทึก</translation>
         </message>
     </context>
     <context>
@@ -4309,6 +4505,10 @@
             <translation>แสดงทั้งหมด %1</translation>
         </message>
         <message>
+            <source>Play</source>
+            <translation>เล่น</translation>
+        </message>
+        <message>
             <source>Clear failed</source>
             <translation>ล้างที่ล้มเหลว</translation>
         </message>
@@ -4607,6 +4807,10 @@
             <translation>ดาวน์โหลดแล้ว · จัดการดาวน์โหลด</translation>
         </message>
         <message>
+            <source>Delete</source>
+            <translation>ลบ</translation>
+        </message>
+        <message>
             <source>Download failed: try again</source>
             <translation>ดาวน์โหลดล้มเหลว: ลองอีกครั้ง</translation>
         </message>
@@ -4815,14 +5019,6 @@
     <context>
         <name>ExtensionsDiagnostics</name>
         <message>
-            <source>Answered in %1 s with %2 titles.</source>
-            <translation>ตอบใน %1 วินาที พร้อม %2 เรื่อง</translation>
-        </message>
-        <message>
-            <source>Failed after %1 s: %2</source>
-            <translation>ล้มเหลวหลัง %1 วินาที: %2</translation>
-        </message>
-        <message>
             <source>Diagnostics</source>
             <translation>การวินิจฉัย</translation>
         </message>
@@ -4849,10 +5045,6 @@
         <message>
             <source>No runtime for this system</source>
             <translation>ไม่มีรันไทม์สำหรับระบบนี้</translation>
-        </message>
-        <message>
-            <source>Asking the host…</source>
-            <translation>กำลังถามโฮสต์…</translation>
         </message>
         <message>
             <source>Host %1 answered in %2 ms</source>
@@ -4903,16 +5095,8 @@
             <translation>ทดสอบแหล่ง</translation>
         </message>
         <message>
-            <source>Loads the source's popular titles once and times it.</source>
-            <translation>โหลดเรื่องยอดนิยมของแหล่งหนึ่งครั้งและจับเวลา</translation>
-        </message>
-        <message>
             <source>Source</source>
             <translation>แหล่ง</translation>
-        </message>
-        <message>
-            <source>Testing…</source>
-            <translation>กำลังทดสอบ…</translation>
         </message>
         <message>
             <source>Test</source>
@@ -4980,10 +5164,6 @@
         <message>
             <source>Share this setup</source>
             <translation>แชร์ชุดตั้งค่านี้</translation>
-        </message>
-        <message>
-            <source>Add-ons and servers</source>
-            <translation>ส่วนเสริมและเซิร์ฟเวอร์</translation>
         </message>
         <message>
             <source>Add repository</source>
@@ -5481,6 +5661,13 @@
         <message>
             <source>from %1</source>
             <translation>จาก %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>HealthBars</name>
+        <message>
+            <source>%1 of the last %2 worked</source>
+            <translation>สำเร็จ %1 จาก %2 ครั้งล่าสุด</translation>
         </message>
     </context>
     <context>
@@ -6165,6 +6352,17 @@
         <message>
             <source>Font</source>
             <translation>ฟอนต์</translation>
+        </message>
+    </context>
+    <context>
+        <name>JumpButton</name>
+        <message>
+            <source>Forward 20 seconds</source>
+            <translation>ไปข้างหน้า 20 วินาที</translation>
+        </message>
+        <message>
+            <source>Back 20 seconds</source>
+            <translation>ย้อนกลับ 20 วินาที</translation>
         </message>
     </context>
     <context>
@@ -7424,6 +7622,13 @@
         </message>
     </context>
     <context>
+        <name>ListPicture</name>
+        <message>
+            <source>List as a picture</source>
+            <translation>รายการเป็นรูปภาพ</translation>
+        </message>
+    </context>
+    <context>
         <name>ListTile</name>
         <message>
             <source>1 title</source>
@@ -8556,10 +8761,6 @@
             <translation>ปิด</translation>
         </message>
         <message>
-            <source>Track </source>
-            <translation>แทร็ก </translation>
-        </message>
-        <message>
             <source>Audio</source>
             <translation>เสียง</translation>
         </message>
@@ -8574,6 +8775,10 @@
         <message>
             <source>Normal</source>
             <translation>ปกติ</translation>
+        </message>
+        <message>
+            <source>Another language</source>
+            <translation>ภาษาอื่น</translation>
         </message>
         <message>
             <source>Chapters</source>
@@ -8658,6 +8863,10 @@
         <message>
             <source>That is not a subtitle file.</source>
             <translation>นั่นไม่ใช่ไฟล์คำบรรยาย</translation>
+        </message>
+        <message>
+            <source>%1 (original)</source>
+            <translation>%1 (ต้นฉบับ)</translation>
         </message>
         <message>
             <source>Volume %1%</source>
@@ -10471,6 +10680,13 @@
         </message>
     </context>
     <context>
+        <name>PlayerButtonsSheet</name>
+        <message>
+            <source>Player buttons</source>
+            <translation>ปุ่มในเครื่องเล่น</translation>
+        </message>
+    </context>
+    <context>
         <name>PlayerGestures</name>
         <message>
             <source>%1 seconds</source>
@@ -10880,6 +11096,29 @@
         <message>
             <source>Your profile name will be public.</source>
             <translation>ชื่อโปรไฟล์ของคุณจะเป็นสาธารณะ</translation>
+        </message>
+    </context>
+    <context>
+        <name>PresetPicker</name>
+        <message>
+            <source>Preset</source>
+            <translation>ค่าที่ตั้งไว้</translation>
+        </message>
+        <message>
+            <source>New preset…</source>
+            <translation>ค่าใหม่…</translation>
+        </message>
+        <message>
+            <source>New preset</source>
+            <translation>ค่าใหม่</translation>
+        </message>
+        <message>
+            <source>For every webtoon</source>
+            <translation>ใช้กับเว็บตูนทุกเรื่อง</translation>
+        </message>
+        <message>
+            <source>For every manga</source>
+            <translation>ใช้กับมังงะทุกเรื่อง</translation>
         </message>
     </context>
     <context>
@@ -11710,8 +11949,8 @@
             <translation>นำออก</translation>
         </message>
         <message>
-            <source>Favourite characters</source>
-            <translation>ตัวละครโปรด</translation>
+            <source>Titles</source>
+            <translation>เรื่อง</translation>
         </message>
         <message>
             <source>See all</source>
@@ -12381,10 +12620,6 @@
             <translation>AniList ไม่ตอบกลับ</translation>
         </message>
         <message>
-            <source>Your session ended. Sign in again.</source>
-            <translation>เซสชันของคุณหมดอายุแล้ว เข้าสู่ระบบอีกครั้ง</translation>
-        </message>
-        <message>
             <source>Kitsu did not accept that email and password.</source>
             <translation>Kitsu ไม่ยอมรับอีเมลและรหัสผ่านนั้น</translation>
         </message>
@@ -12503,10 +12738,6 @@
         <message>
             <source>No songs in that file.</source>
             <translation>ไม่มีเพลงในไฟล์นั้น</translation>
-        </message>
-        <message>
-            <source>The sources did not respond. Try again.</source>
-            <translation>แหล่งต่าง ๆ ไม่ตอบกลับ ลองอีกครั้ง</translation>
         </message>
         <message>
             <source>Could not use the folder %1.</source>
@@ -12651,10 +12882,6 @@
         <message>
             <source>The new source lists no chapters for this series.</source>
             <translation>แหล่งใหม่ไม่มีรายการตอนของเรื่องนี้</translation>
-        </message>
-        <message>
-            <source>It took too long to answer.</source>
-            <translation>ใช้เวลาตอบกลับนานเกินไป</translation>
         </message>
         <message>
             <source>The video server answered %1.</source>
@@ -12863,6 +13090,22 @@
         <message>
             <source>What the video's server sent is not a video.</source>
             <translation>สิ่งที่เซิร์ฟเวอร์ส่งมาไม่ใช่วิดีโอ</translation>
+        </message>
+        <message>
+            <source>The extension failed.</source>
+            <translation>ส่วนขยายทำงานล้มเหลว</translation>
+        </message>
+        <message>
+            <source>Your session ended. Sign in again.</source>
+            <translation>เซสชันของคุณหมดอายุแล้ว เข้าสู่ระบบอีกครั้ง</translation>
+        </message>
+        <message>
+            <source>The sources did not respond. Try again.</source>
+            <translation>แหล่งต่าง ๆ ไม่ตอบกลับ ลองอีกครั้ง</translation>
+        </message>
+        <message>
+            <source>It took too long to answer.</source>
+            <translation>ใช้เวลาตอบกลับนานเกินไป</translation>
         </message>
     </context>
     <context>
@@ -15674,10 +15917,6 @@
             <translation>กำลังลอง…</translation>
         </message>
         <message>
-            <source>Connected: %1.</source>
-            <translation>เชื่อมต่อแล้ว: %1</translation>
-        </message>
-        <message>
             <source>Connected: 1 series found.</source>
             <translation>เชื่อมต่อแล้ว: พบ 1 เรื่อง</translation>
         </message>
@@ -15698,20 +15937,12 @@
             <translation>วางที่อยู่ OPDS</translation>
         </message>
         <message>
-            <source>Paste an add-on address (manifest.json).</source>
-            <translation>วางที่อยู่ส่วนเสริม (manifest.json)</translation>
-        </message>
-        <message>
             <source>Your Jellyfin shows and films.</source>
             <translation>รายการและภาพยนตร์จาก Jellyfin ของคุณ</translation>
         </message>
         <message>
             <source>Your Komga, Kavita or Suwayomi comics.</source>
             <translation>การ์ตูนจาก Komga, Kavita หรือ Suwayomi ของคุณ</translation>
-        </message>
-        <message>
-            <source>Add-on</source>
-            <translation>ส่วนเสริม</translation>
         </message>
         <message>
             <source>Name (optional)</source>
@@ -15744,14 +15975,6 @@
         <message>
             <source>Or an API key, instead of the login</source>
             <translation>หรือคีย์ API แทนการเข้าสู่ระบบ</translation>
-        </message>
-        <message>
-            <source>Set it up</source>
-            <translation>ตั้งค่า</translation>
-        </message>
-        <message>
-            <source>Tell this add-on what you watch and save</source>
-            <translation>บอกส่วนเสริมนี้ว่าคุณดูและบันทึกอะไร</translation>
         </message>
         <message>
             <source>Close</source>
@@ -17325,6 +17548,37 @@
         </message>
     </context>
     <context>
+        <name>SourceHealth</name>
+        <message>
+            <source>Show all %1</source>
+            <translation>แสดงทั้งหมด %1</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>แหล่ง</translation>
+        </message>
+        <message>
+            <source>Your sources work</source>
+            <translation>แหล่งของคุณใช้ได้</translation>
+        </message>
+        <message>
+            <source>1 source fails</source>
+            <translation>1 แหล่งใช้ไม่ได้</translation>
+        </message>
+        <message>
+            <source>%1 sources fail</source>
+            <translation>%1 แหล่งใช้ไม่ได้</translation>
+        </message>
+        <message>
+            <source>Testing %1 of %2</source>
+            <translation>กำลังทดสอบ %1 จาก %2</translation>
+        </message>
+        <message>
+            <source>Test all</source>
+            <translation>ทดสอบทั้งหมด</translation>
+        </message>
+    </context>
+    <context>
         <name>SourcePage</name>
         <message>
             <source>Source settings</source>
@@ -17552,6 +17806,13 @@
         </message>
     </context>
     <context>
+        <name>SourceTester</name>
+        <message>
+            <source>Tested: works</source>
+            <translation>ทดสอบแล้ว: ใช้ได้</translation>
+        </message>
+    </context>
+    <context>
         <name>SourcesSettings</name>
         <message>
             <source>Sources</source>
@@ -17600,10 +17861,6 @@
         <message>
             <source>English only</source>
             <translation>เฉพาะภาษาอังกฤษ</translation>
-        </message>
-        <message>
-            <source>Add-on</source>
-            <translation>ส่วนเสริม</translation>
         </message>
         <message>
             <source>Update extensions automatically</source>
@@ -19532,14 +19789,6 @@
             <translation>%1 ตอน</translation>
         </message>
         <message>
-            <source>Novel</source>
-            <translation>นิยาย</translation>
-        </message>
-        <message>
-            <source>Comic</source>
-            <translation>การ์ตูน</translation>
-        </message>
-        <message>
             <source>Find a source</source>
             <translation>ค้นหาแหล่งที่มา</translation>
         </message>
@@ -19908,10 +20157,6 @@
             <translation>เรื่องที่คล้ายกัน</translation>
         </message>
         <message>
-            <source>Open on the website</source>
-            <translation>เปิดบนเว็บไซต์</translation>
-        </message>
-        <message>
             <source>More</source>
             <translation>เพิ่มเติม</translation>
         </message>
@@ -19921,14 +20166,6 @@
         <message>
             <source>Diagnostics</source>
             <translation>การวินิจฉัย</translation>
-        </message>
-        <message>
-            <source>Answered in %1 s with %2 titles.</source>
-            <translation>ตอบใน %1 วินาที พร้อม %2 เรื่อง</translation>
-        </message>
-        <message>
-            <source>Failed after %1 s: %2</source>
-            <translation>ล้มเหลวหลัง %1 วินาที: %2</translation>
         </message>
         <message>
             <source>Extensions runtime</source>
@@ -21310,10 +21547,6 @@
             <translation>จบเวลา %1</translation>
         </message>
         <message>
-            <source>Play next</source>
-            <translation>เล่นถัดไป</translation>
-        </message>
-        <message>
             <source>Next episode</source>
             <translation>ตอนถัดไป</translation>
         </message>
@@ -21619,6 +21852,29 @@
         <message>
             <source>Look in another language</source>
             <translation>ค้นหาในภาษาอื่น</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvRemoteSheet</name>
+        <message>
+            <source>TV remote</source>
+            <translation>รีโมตทีวี</translation>
+        </message>
+        <message>
+            <source>Enter the code shown on the TV</source>
+            <translation>ป้อนรหัสที่แสดงบนทีวี</translation>
+        </message>
+        <message>
+            <source>The TV does not answer</source>
+            <translation>ทีวีไม่ตอบสนอง</translation>
+        </message>
+        <message>
+            <source>Power</source>
+            <translation>เปิด/ปิดเครื่อง</translation>
+        </message>
+        <message>
+            <source>Open on the TV</source>
+            <translation>เปิดบนทีวี</translation>
         </message>
     </context>
     <context>
@@ -22377,10 +22633,6 @@
             <translation>ทุกภาษา</translation>
         </message>
         <message>
-            <source>Add-on</source>
-            <translation>ส่วนเสริม</translation>
-        </message>
-        <message>
             <source>English only</source>
             <translation>เฉพาะภาษาอังกฤษ</translation>
         </message>
@@ -22451,10 +22703,6 @@
         <message>
             <source>Trying it…</source>
             <translation>กำลังลอง…</translation>
-        </message>
-        <message>
-            <source>Connected: %1.</source>
-            <translation>เชื่อมต่อแล้ว: %1</translation>
         </message>
         <message>
             <source>Connected: %1 shows and films found.</source>
@@ -22728,6 +22976,13 @@
         <message>
             <source>Library</source>
             <translation>คลัง</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvTracks</name>
+        <message>
+            <source>Adjust</source>
+            <translation>ปรับ</translation>
         </message>
     </context>
     <context>
@@ -23470,6 +23725,25 @@
         </message>
     </context>
     <context>
+        <name>WatchOrder</name>
+        <message>
+            <source>Watch Order</source>
+            <translation>ลำดับการดู</translation>
+        </message>
+        <message>
+            <source>Release order</source>
+            <translation>ตามลำดับที่ออกฉาย</translation>
+        </message>
+        <message>
+            <source>Story order</source>
+            <translation>ตามลำดับเนื้อเรื่อง</translation>
+        </message>
+        <message>
+            <source>Reading Order</source>
+            <translation>ลำดับการอ่าน</translation>
+        </message>
+    </context>
+    <context>
         <name>WatchPage</name>
         <message>
             <source>Video</source>
@@ -23514,6 +23788,14 @@
         <message>
             <source> · Incognito</source>
             <translation> · ไม่ระบุตัวตน</translation>
+        </message>
+        <message>
+            <source>Looking for this episode in %1…</source>
+            <translation>กำลังหาตอนนี้ในภาษา%1…</translation>
+        </message>
+        <message>
+            <source>None of your sources has this episode in %1.</source>
+            <translation>ไม่มีแหล่งใดของคุณที่มีตอนนี้ในภาษา%1</translation>
         </message>
         <message>
             <source>Empty video address</source>
@@ -24831,6 +25113,10 @@
             <translation>อัปเดต %1 แล้ว</translation>
         </message>
         <message>
+            <source>Track %1</source>
+            <translation>แทร็ก %1</translation>
+        </message>
+        <message>
             <source>Could not open the selected book. Choose it again.</source>
             <translation>เปิดหนังสือที่เลือกไม่ได้ เลือกอีกครั้ง</translation>
         </message>
@@ -24857,6 +25143,13 @@
         <message>
             <source>The page could not be saved for copying.</source>
             <translation>ไม่สามารถบันทึกหน้าเพื่อคัดลอกได้</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Audiobooks</name>
+        <message>
+            <source>%1 could not be played.</source>
+            <translation>เล่น %1 ไม่ได้</translation>
         </message>
     </context>
     <context>
@@ -25214,351 +25507,6 @@
         <message>
             <source>YouTube Music didn't accept the sign-in. Try again.</source>
             <translation>YouTube Music ไม่ยอมรับการลงชื่อเข้าใช้ ลองอีกครั้ง</translation>
-        </message>
-    </context>
-    <context>
-        <name>WatchOrder</name>
-        <message>
-            <source>Watch Order</source>
-            <translation>ลำดับการดู</translation>
-        </message>
-        <message>
-            <source>Release order</source>
-            <translation>ตามลำดับที่ออกฉาย</translation>
-        </message>
-        <message>
-            <source>Story order</source>
-            <translation>ตามลำดับเนื้อเรื่อง</translation>
-        </message>
-        <message>
-            <source>Reading Order</source>
-            <translation>ลำดับการอ่าน</translation>
-        </message>
-    </context>
-    <context>
-        <name>PresetPicker</name>
-        <message>
-            <source>Preset</source>
-            <translation>ค่าที่ตั้งไว้</translation>
-        </message>
-        <message>
-            <source>New preset…</source>
-            <translation>ค่าใหม่…</translation>
-        </message>
-        <message>
-            <source>New preset</source>
-            <translation>ค่าใหม่</translation>
-        </message>
-        <message>
-            <source>For every webtoon</source>
-            <translation>ใช้กับเว็บตูนทุกเรื่อง</translation>
-        </message>
-        <message>
-            <source>For every manga</source>
-            <translation>ใช้กับมังงะทุกเรื่อง</translation>
-        </message>
-    </context>
-    <context>
-        <name>PlayerButtonsSheet</name>
-        <message>
-            <source>Player buttons</source>
-            <translation>ปุ่มในเครื่องเล่น</translation>
-        </message>
-    </context>
-    <context>
-        <name>ArtistPicker</name>
-        <message>
-            <source>Pick artists</source>
-            <translation>เลือกศิลปิน</translation>
-        </message>
-    </context>
-    <context>
-        <name>BookFind</name>
-        <message>
-            <source>Find in this book</source>
-            <translation>ค้นหาในเล่มนี้</translation>
-        </message>
-        <message>
-            <source>%1 of %2 chapters are here</source>
-            <translation>มี %1 จาก %2 ตอนอยู่ที่นี่</translation>
-        </message>
-    </context>
-    <context>
-        <name>ListPicture</name>
-        <message>
-            <source>List as a picture</source>
-            <translation>รายการเป็นรูปภาพ</translation>
-        </message>
-    </context>
-    <context>
-        <name>JumpButton</name>
-        <message>
-            <source>Forward 20 seconds</source>
-            <translation>ไปข้างหน้า 20 วินาที</translation>
-        </message>
-        <message>
-            <source>Back 20 seconds</source>
-            <translation>ย้อนกลับ 20 วินาที</translation>
-        </message>
-    </context>
-    <context>
-        <name>AudiobooksPage</name>
-        <message>
-            <source>Audiobooks</source>
-            <translation>หนังสือเสียง</translation>
-        </message>
-    </context>
-    <context>
-        <name>sc::Audiobooks</name>
-        <message>
-            <source>%1 could not be played.</source>
-            <translation>เล่น %1 ไม่ได้</translation>
-        </message>
-    </context>
-    <context>
-        <name>TvRemoteSheet</name>
-        <message>
-            <source>TV remote</source>
-            <translation>รีโมตทีวี</translation>
-        </message>
-        <message>
-            <source>Enter the code shown on the TV</source>
-            <translation>ป้อนรหัสที่แสดงบนทีวี</translation>
-        </message>
-        <message>
-            <source>The TV does not answer</source>
-            <translation>ทีวีไม่ตอบสนอง</translation>
-        </message>
-        <message>
-            <source>Power</source>
-            <translation>เปิด/ปิดเครื่อง</translation>
-        </message>
-        <message>
-            <source>Open on the TV</source>
-            <translation>เปิดบนทีวี</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharacterShelf</name>
-        <message>
-            <source>Characters</source>
-            <translation>ตัวละคร</translation>
-        </message>
-        <message>
-            <source>Main</source>
-            <translation>ตัวเอก</translation>
-        </message>
-        <message>
-            <source>Supporting</source>
-            <translation>ตัวรอง</translation>
-        </message>
-        <message>
-            <source>Add to profile</source>
-            <translation>เพิ่มในโปรไฟล์</translation>
-        </message>
-        <message>
-            <source>Remove from profile</source>
-            <translation>นำออกจากโปรไฟล์</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharacterCard</name>
-        <message>
-            <source>Birthday: %1</source>
-            <translation>วันเกิด: %1</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharactersSheet</name>
-        <message>
-            <source>Favourite characters</source>
-            <translation>ตัวละครโปรด</translation>
-        </message>
-        <message>
-            <source>%1 at most</source>
-            <translation>ไม่เกิน %1</translation>
-        </message>
-        <message>
-            <source>A line about %1</source>
-            <translation>ข้อความสั้น ๆ เกี่ยวกับ %1</translation>
-        </message>
-        <message>
-            <source>Show first</source>
-            <translation>แสดงเป็นอันดับแรก</translation>
-        </message>
-        <message>
-            <source>Search characters</source>
-            <translation>ค้นหาตัวละคร</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>นำออก</translation>
-        </message>
-        <message>
-            <source>Nothing by that name</source>
-            <translation>ไม่มีชื่อนี้</translation>
-        </message>
-        <message>
-            <source>Save</source>
-            <translation>บันทึก</translation>
-        </message>
-    </context>
-    <context>
-        <name>TvTracks</name>
-        <message>
-            <source>Adjust</source>
-            <translation>ปรับ</translation>
-        </message>
-    </context>
-    <context>
-        <name>AddonCard</name>
-        <message>
-            <source>Tell this add-on what you watch and save</source>
-            <translation>บอกส่วนเสริมนี้ว่าคุณดูและบันทึกอะไร</translation>
-        </message>
-        <message>
-            <source>Address</source>
-            <translation>ที่อยู่</translation>
-        </message>
-        <message>
-            <source>Save</source>
-            <translation>บันทึก</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>นำออก</translation>
-        </message>
-        <message>
-            <source>Streams</source>
-            <translation>สตรีม</translation>
-        </message>
-        <message>
-            <source>1 catalogue</source>
-            <translation>1 แคตตาล็อก</translation>
-        </message>
-        <message>
-            <source>%1 catalogues</source>
-            <translation>%1 แคตตาล็อก</translation>
-        </message>
-        <message>
-            <source>Has to be set up first</source>
-            <translation>ต้องตั้งค่าก่อน</translation>
-        </message>
-        <message>
-            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
-            <translation>สตรีมเป็นแบบเพียร์ทูเพียร์ ซึ่ง SCANCORE เล่นไม่ได้</translation>
-        </message>
-        <message>
-            <source>Nothing in it that SCANCORE can use</source>
-            <translation>ไม่มีอะไรที่ SCANCORE ใช้ได้</translation>
-        </message>
-        <message>
-            <source>Version %1</source>
-            <translation>เวอร์ชัน %1</translation>
-        </message>
-        <message>
-            <source>Set it up on its own page</source>
-            <translation>ตั้งค่าในหน้าของส่วนเสริม</translation>
-        </message>
-        <message>
-            <source>Then paste the address it gives you here.</source>
-            <translation>แล้ววางที่อยู่ที่ได้ไว้ตรงนี้</translation>
-        </message>
-    </context>
-    <context>
-        <name>SourceHealth</name>
-        <message>
-            <source>Show all %1</source>
-            <translation>แสดงทั้งหมด %1</translation>
-        </message>
-        <message>
-            <source>Sources</source>
-            <translation>แหล่ง</translation>
-        </message>
-        <message>
-            <source>Your sources work</source>
-            <translation>แหล่งของคุณใช้ได้</translation>
-        </message>
-        <message>
-            <source>1 source fails</source>
-            <translation>1 แหล่งใช้ไม่ได้</translation>
-        </message>
-        <message>
-            <source>%1 sources fail</source>
-            <translation>%1 แหล่งใช้ไม่ได้</translation>
-        </message>
-        <message>
-            <source>Testing %1 of %2</source>
-            <translation>กำลังทดสอบ %1 จาก %2</translation>
-        </message>
-        <message>
-            <source>Test all</source>
-            <translation>ทดสอบทั้งหมด</translation>
-        </message>
-    </context>
-    <context>
-        <name>AddonsPage</name>
-        <message>
-            <source>%1 added</source>
-            <translation>เพิ่ม %1 แล้ว</translation>
-        </message>
-        <message>
-            <source>Remove %1?</source>
-            <translation>เอา %1 ออกไหม</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>นำออก</translation>
-        </message>
-        <message>
-            <source>Add</source>
-            <translation>เพิ่ม</translation>
-        </message>
-        <message>
-            <source>Set it up</source>
-            <translation>ตั้งค่า</translation>
-        </message>
-        <message>
-            <source>You have this one already.</source>
-            <translation>คุณมีอันนี้แล้ว</translation>
-        </message>
-        <message>
-            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
-            <translation>ตั้งค่า %1 ในหน้าของมันก่อน แล้ววางที่อยู่ที่ได้</translation>
-        </message>
-        <message>
-            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
-            <translation>%1 มีแต่สตรีมแบบเพียร์ทูเพียร์ ซึ่ง SCANCORE เล่นไม่ได้</translation>
-        </message>
-        <message>
-            <source>%1 has nothing SCANCORE can use.</source>
-            <translation>%1 ไม่มีอะไรที่ SCANCORE ใช้ได้</translation>
-        </message>
-        <message>
-            <source>Titles you saved from it stay in your library.</source>
-            <translation>เรื่องที่บันทึกจากที่นี่จะยังอยู่ในคลังของคุณ</translation>
-        </message>
-        <message>
-            <source>Add-ons</source>
-            <translation>ส่วนเสริม</translation>
-        </message>
-        <message>
-            <source>Paste an add-on's address</source>
-            <translation>วางที่อยู่ของส่วนเสริม</translation>
-        </message>
-    </context>
-    <context>
-        <name>HealthBars</name>
-        <message>
-            <source>%1 of the last %2 worked</source>
-            <translation>สำเร็จ %1 จาก %2 ครั้งล่าสุด</translation>
-        </message>
-    </context>
-    <context>
-        <name>SourceTester</name>
-        <message>
-            <source>Tested: works</source>
-            <translation>ทดสอบแล้ว: ใช้ได้</translation>
         </message>
     </context>
 </TS>

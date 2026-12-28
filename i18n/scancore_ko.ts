@@ -760,6 +760,112 @@
         </message>
     </context>
     <context>
+        <name>AddonCard</name>
+        <message>
+            <source>Tell this add-on what you watch and save</source>
+            <translation>시청 및 저장 내용을 이 애드온에 알리기</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>주소</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>저장</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>제거</translation>
+        </message>
+        <message>
+            <source>Streams</source>
+            <translation>스트림</translation>
+        </message>
+        <message>
+            <source>1 catalogue</source>
+            <translation>카탈로그 1개</translation>
+        </message>
+        <message>
+            <source>%1 catalogues</source>
+            <translation>카탈로그 %1개</translation>
+        </message>
+        <message>
+            <source>Has to be set up first</source>
+            <translation>먼저 설정해야 합니다</translation>
+        </message>
+        <message>
+            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
+            <translation>스트림이 P2P 방식이라 SCANCORE에서 재생되지 않습니다</translation>
+        </message>
+        <message>
+            <source>Nothing in it that SCANCORE can use</source>
+            <translation>SCANCORE가 쓸 수 있는 것이 없습니다</translation>
+        </message>
+        <message>
+            <source>Version %1</source>
+            <translation>버전 %1</translation>
+        </message>
+        <message>
+            <source>Set it up on its own page</source>
+            <translation>자체 페이지에서 설정</translation>
+        </message>
+        <message>
+            <source>Then paste the address it gives you here.</source>
+            <translation>그런 다음 거기서 받은 주소를 여기에 붙여넣으세요.</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonsPage</name>
+        <message>
+            <source>%1 added</source>
+            <translation>%1 추가됨</translation>
+        </message>
+        <message>
+            <source>Remove %1?</source>
+            <translation>%1을(를) 제거할까요?</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>제거</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>추가</translation>
+        </message>
+        <message>
+            <source>Set it up</source>
+            <translation>설정하기</translation>
+        </message>
+        <message>
+            <source>You have this one already.</source>
+            <translation>이미 추가되어 있습니다.</translation>
+        </message>
+        <message>
+            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
+            <translation>먼저 %1을(를) 자체 페이지에서 설정한 뒤 받은 주소를 붙여넣으세요.</translation>
+        </message>
+        <message>
+            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>%1에는 SCANCORE가 재생하지 않는 P2P 스트림만 있습니다.</translation>
+        </message>
+        <message>
+            <source>%1 has nothing SCANCORE can use.</source>
+            <translation>%1에는 SCANCORE가 쓸 수 있는 것이 없습니다.</translation>
+        </message>
+        <message>
+            <source>Titles you saved from it stay in your library.</source>
+            <translation>여기서 저장한 작품은 라이브러리에 그대로 남습니다.</translation>
+        </message>
+        <message>
+            <source>Add-ons</source>
+            <translation>애드온</translation>
+        </message>
+        <message>
+            <source>Paste an add-on's address</source>
+            <translation>애드온 주소 붙여넣기</translation>
+        </message>
+    </context>
+    <context>
         <name>AniListSignIn</name>
         <message>
             <source>Connected to %1 as %2</source>
@@ -1699,6 +1805,20 @@
         </message>
     </context>
     <context>
+        <name>ArtistPicker</name>
+        <message>
+            <source>Pick artists</source>
+            <translation>아티스트 선택</translation>
+        </message>
+    </context>
+    <context>
+        <name>AudiobooksPage</name>
+        <message>
+            <source>Audiobooks</source>
+            <translation>오디오북</translation>
+        </message>
+    </context>
+    <context>
         <name>AuthForm</name>
         <message>
             <source>Sign in</source>
@@ -2003,6 +2123,17 @@
         <message>
             <source>More</source>
             <translation>더보기</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookFind</name>
+        <message>
+            <source>Find in this book</source>
+            <translation>이 책에서 찾기</translation>
+        </message>
+        <message>
+            <source>%1 of %2 chapters are here</source>
+            <translation>%2개 중 %1개 화가 여기에 있음</translation>
         </message>
     </context>
     <context>
@@ -2560,6 +2691,71 @@
         <message>
             <source>Clear filters</source>
             <translation>필터 지우기</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterCard</name>
+        <message>
+            <source>Birthday: %1</source>
+            <translation>생일: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterShelf</name>
+        <message>
+            <source>Characters</source>
+            <translation>등장인물</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>주연</translation>
+        </message>
+        <message>
+            <source>Supporting</source>
+            <translation>조연</translation>
+        </message>
+        <message>
+            <source>Add to profile</source>
+            <translation>프로필에 추가</translation>
+        </message>
+        <message>
+            <source>Remove from profile</source>
+            <translation>프로필에서 삭제</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharactersSheet</name>
+        <message>
+            <source>Favourite characters</source>
+            <translation>좋아하는 등장인물</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>최대 %1명</translation>
+        </message>
+        <message>
+            <source>A line about %1</source>
+            <translation>%1에 대한 한마디</translation>
+        </message>
+        <message>
+            <source>Show first</source>
+            <translation>맨 앞에 표시</translation>
+        </message>
+        <message>
+            <source>Search characters</source>
+            <translation>등장인물 검색</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>제거</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>그 이름의 항목이 없어요</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>저장</translation>
         </message>
     </context>
     <context>
@@ -4309,6 +4505,10 @@
             <translation>모두 보기(%1)</translation>
         </message>
         <message>
+            <source>Play</source>
+            <translation>재생</translation>
+        </message>
+        <message>
             <source>Clear failed</source>
             <translation>실패한 항목 지우기</translation>
         </message>
@@ -4607,6 +4807,10 @@
             <translation>다운로드됨 · 다운로드 관리</translation>
         </message>
         <message>
+            <source>Delete</source>
+            <translation>삭제</translation>
+        </message>
+        <message>
             <source>Download failed: try again</source>
             <translation>다운로드 실패: 다시 시도</translation>
         </message>
@@ -4815,14 +5019,6 @@
     <context>
         <name>ExtensionsDiagnostics</name>
         <message>
-            <source>Answered in %1 s with %2 titles.</source>
-            <translation>%1초 만에 작품 %2개로 응답했습니다.</translation>
-        </message>
-        <message>
-            <source>Failed after %1 s: %2</source>
-            <translation>%1초 후 실패: %2</translation>
-        </message>
-        <message>
             <source>Diagnostics</source>
             <translation>진단</translation>
         </message>
@@ -4849,10 +5045,6 @@
         <message>
             <source>No runtime for this system</source>
             <translation>이 시스템용 런타임이 없음</translation>
-        </message>
-        <message>
-            <source>Asking the host…</source>
-            <translation>호스트에게 묻는 중…</translation>
         </message>
         <message>
             <source>Host %1 answered in %2 ms</source>
@@ -4903,16 +5095,8 @@
             <translation>소스 테스트</translation>
         </message>
         <message>
-            <source>Loads the source's popular titles once and times it.</source>
-            <translation>소스의 인기 작품을 한 번 불러오고 시간을 잽니다.</translation>
-        </message>
-        <message>
             <source>Source</source>
             <translation>소스</translation>
-        </message>
-        <message>
-            <source>Testing…</source>
-            <translation>테스트 중…</translation>
         </message>
         <message>
             <source>Test</source>
@@ -4980,10 +5164,6 @@
         <message>
             <source>Share this setup</source>
             <translation>이 구성 공유</translation>
-        </message>
-        <message>
-            <source>Add-ons and servers</source>
-            <translation>애드온 및 서버</translation>
         </message>
         <message>
             <source>Add repository</source>
@@ -5481,6 +5661,13 @@
         <message>
             <source>from %1</source>
             <translation>%1 보냄</translation>
+        </message>
+    </context>
+    <context>
+        <name>HealthBars</name>
+        <message>
+            <source>%1 of the last %2 worked</source>
+            <translation>최근 %2회 중 %1회 성공</translation>
         </message>
     </context>
     <context>
@@ -6165,6 +6352,17 @@
         <message>
             <source>Font</source>
             <translation>글꼴</translation>
+        </message>
+    </context>
+    <context>
+        <name>JumpButton</name>
+        <message>
+            <source>Forward 20 seconds</source>
+            <translation>20초 앞으로</translation>
+        </message>
+        <message>
+            <source>Back 20 seconds</source>
+            <translation>20초 뒤로</translation>
         </message>
     </context>
     <context>
@@ -7424,6 +7622,13 @@
         </message>
     </context>
     <context>
+        <name>ListPicture</name>
+        <message>
+            <source>List as a picture</source>
+            <translation>목록을 이미지로</translation>
+        </message>
+    </context>
+    <context>
         <name>ListTile</name>
         <message>
             <source>1 title</source>
@@ -8556,10 +8761,6 @@
             <translation>끔</translation>
         </message>
         <message>
-            <source>Track </source>
-            <translation>트랙 </translation>
-        </message>
-        <message>
             <source>Audio</source>
             <translation>오디오</translation>
         </message>
@@ -8574,6 +8775,10 @@
         <message>
             <source>Normal</source>
             <translation>보통</translation>
+        </message>
+        <message>
+            <source>Another language</source>
+            <translation>다른 언어</translation>
         </message>
         <message>
             <source>Chapters</source>
@@ -8658,6 +8863,10 @@
         <message>
             <source>That is not a subtitle file.</source>
             <translation>자막 파일이 아닙니다.</translation>
+        </message>
+        <message>
+            <source>%1 (original)</source>
+            <translation>%1(원어)</translation>
         </message>
         <message>
             <source>Volume %1%</source>
@@ -10471,6 +10680,13 @@
         </message>
     </context>
     <context>
+        <name>PlayerButtonsSheet</name>
+        <message>
+            <source>Player buttons</source>
+            <translation>플레이어 버튼</translation>
+        </message>
+    </context>
+    <context>
         <name>PlayerGestures</name>
         <message>
             <source>%1 seconds</source>
@@ -10880,6 +11096,29 @@
         <message>
             <source>Your profile name will be public.</source>
             <translation>프로필 이름이 공개됩니다.</translation>
+        </message>
+    </context>
+    <context>
+        <name>PresetPicker</name>
+        <message>
+            <source>Preset</source>
+            <translation>프리셋</translation>
+        </message>
+        <message>
+            <source>New preset…</source>
+            <translation>새 프리셋…</translation>
+        </message>
+        <message>
+            <source>New preset</source>
+            <translation>새 프리셋</translation>
+        </message>
+        <message>
+            <source>For every webtoon</source>
+            <translation>모든 웹툰에 사용</translation>
+        </message>
+        <message>
+            <source>For every manga</source>
+            <translation>모든 만화에 사용</translation>
         </message>
     </context>
     <context>
@@ -11710,8 +11949,8 @@
             <translation>제거</translation>
         </message>
         <message>
-            <source>Favourite characters</source>
-            <translation>좋아하는 등장인물</translation>
+            <source>Titles</source>
+            <translation>작품</translation>
         </message>
         <message>
             <source>See all</source>
@@ -12381,10 +12620,6 @@
             <translation>AniList가 응답하지 않았습니다.</translation>
         </message>
         <message>
-            <source>Your session ended. Sign in again.</source>
-            <translation>세션이 만료되었습니다. 다시 로그인하세요.</translation>
-        </message>
-        <message>
             <source>Kitsu did not accept that email and password.</source>
             <translation>Kitsu에서 해당 이메일과 비밀번호를 받아들이지 않았습니다.</translation>
         </message>
@@ -12503,10 +12738,6 @@
         <message>
             <source>No songs in that file.</source>
             <translation>해당 파일에 곡이 없습니다.</translation>
-        </message>
-        <message>
-            <source>The sources did not respond. Try again.</source>
-            <translation>소스가 응답하지 않았습니다. 다시 시도하세요.</translation>
         </message>
         <message>
             <source>Could not use the folder %1.</source>
@@ -12651,10 +12882,6 @@
         <message>
             <source>The new source lists no chapters for this series.</source>
             <translation>새 소스에는 이 시리즈의 챕터가 없습니다.</translation>
-        </message>
-        <message>
-            <source>It took too long to answer.</source>
-            <translation>응답이 너무 오래 걸렸습니다.</translation>
         </message>
         <message>
             <source>The video server answered %1.</source>
@@ -12863,6 +13090,22 @@
         <message>
             <source>What the video's server sent is not a video.</source>
             <translation>서버가 보낸 것은 동영상이 아닙니다.</translation>
+        </message>
+        <message>
+            <source>The extension failed.</source>
+            <translation>확장 프로그램이 실패했습니다.</translation>
+        </message>
+        <message>
+            <source>Your session ended. Sign in again.</source>
+            <translation>세션이 만료되었습니다. 다시 로그인하세요.</translation>
+        </message>
+        <message>
+            <source>The sources did not respond. Try again.</source>
+            <translation>소스가 응답하지 않았습니다. 다시 시도하세요.</translation>
+        </message>
+        <message>
+            <source>It took too long to answer.</source>
+            <translation>응답이 너무 오래 걸렸습니다.</translation>
         </message>
     </context>
     <context>
@@ -15674,10 +15917,6 @@
             <translation>시도 중…</translation>
         </message>
         <message>
-            <source>Connected: %1.</source>
-            <translation>연결됨: %1.</translation>
-        </message>
-        <message>
             <source>Connected: 1 series found.</source>
             <translation>연결됨: 작품 1개를 찾았습니다.</translation>
         </message>
@@ -15698,20 +15937,12 @@
             <translation>OPDS 주소를 붙여넣으세요.</translation>
         </message>
         <message>
-            <source>Paste an add-on address (manifest.json).</source>
-            <translation>애드온 주소를 붙여넣으세요(manifest.json).</translation>
-        </message>
-        <message>
             <source>Your Jellyfin shows and films.</source>
             <translation>내 Jellyfin의 영상과 영화.</translation>
         </message>
         <message>
             <source>Your Komga, Kavita or Suwayomi comics.</source>
             <translation>내 Komga, Kavita 또는 Suwayomi 만화.</translation>
-        </message>
-        <message>
-            <source>Add-on</source>
-            <translation>애드온</translation>
         </message>
         <message>
             <source>Name (optional)</source>
@@ -15744,14 +15975,6 @@
         <message>
             <source>Or an API key, instead of the login</source>
             <translation>또는 로그인 대신 API 키</translation>
-        </message>
-        <message>
-            <source>Set it up</source>
-            <translation>설정하기</translation>
-        </message>
-        <message>
-            <source>Tell this add-on what you watch and save</source>
-            <translation>시청 및 저장 내용을 이 애드온에 알리기</translation>
         </message>
         <message>
             <source>Close</source>
@@ -17325,6 +17548,37 @@
         </message>
     </context>
     <context>
+        <name>SourceHealth</name>
+        <message>
+            <source>Show all %1</source>
+            <translation>모두 보기(%1)</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>소스</translation>
+        </message>
+        <message>
+            <source>Your sources work</source>
+            <translation>소스가 모두 작동합니다</translation>
+        </message>
+        <message>
+            <source>1 source fails</source>
+            <translation>소스 1개가 작동하지 않습니다</translation>
+        </message>
+        <message>
+            <source>%1 sources fail</source>
+            <translation>소스 %1개가 작동하지 않습니다</translation>
+        </message>
+        <message>
+            <source>Testing %1 of %2</source>
+            <translation>%2개 중 %1개 테스트 중</translation>
+        </message>
+        <message>
+            <source>Test all</source>
+            <translation>모두 테스트</translation>
+        </message>
+    </context>
+    <context>
         <name>SourcePage</name>
         <message>
             <source>Source settings</source>
@@ -17552,6 +17806,13 @@
         </message>
     </context>
     <context>
+        <name>SourceTester</name>
+        <message>
+            <source>Tested: works</source>
+            <translation>테스트함: 작동합니다</translation>
+        </message>
+    </context>
+    <context>
         <name>SourcesSettings</name>
         <message>
             <source>Sources</source>
@@ -17600,10 +17861,6 @@
         <message>
             <source>English only</source>
             <translation>영어만</translation>
-        </message>
-        <message>
-            <source>Add-on</source>
-            <translation>애드온</translation>
         </message>
         <message>
             <source>Update extensions automatically</source>
@@ -19532,14 +19789,6 @@
             <translation>챕터 %1개</translation>
         </message>
         <message>
-            <source>Novel</source>
-            <translation>소설</translation>
-        </message>
-        <message>
-            <source>Comic</source>
-            <translation>만화</translation>
-        </message>
-        <message>
             <source>Find a source</source>
             <translation>소스 찾기</translation>
         </message>
@@ -19908,10 +20157,6 @@
             <translation>비슷한 작품</translation>
         </message>
         <message>
-            <source>Open on the website</source>
-            <translation>웹사이트에서 열기</translation>
-        </message>
-        <message>
             <source>More</source>
             <translation>더보기</translation>
         </message>
@@ -19921,14 +20166,6 @@
         <message>
             <source>Diagnostics</source>
             <translation>진단</translation>
-        </message>
-        <message>
-            <source>Answered in %1 s with %2 titles.</source>
-            <translation>%1초 만에 작품 %2개로 응답했습니다.</translation>
-        </message>
-        <message>
-            <source>Failed after %1 s: %2</source>
-            <translation>%1초 후 실패: %2</translation>
         </message>
         <message>
             <source>Extensions runtime</source>
@@ -21310,10 +21547,6 @@
             <translation>%1에 종료</translation>
         </message>
         <message>
-            <source>Play next</source>
-            <translation>다음에 재생</translation>
-        </message>
-        <message>
             <source>Next episode</source>
             <translation>다음 에피소드</translation>
         </message>
@@ -21619,6 +21852,29 @@
         <message>
             <source>Look in another language</source>
             <translation>다른 언어로 찾기</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvRemoteSheet</name>
+        <message>
+            <source>TV remote</source>
+            <translation>TV 리모컨</translation>
+        </message>
+        <message>
+            <source>Enter the code shown on the TV</source>
+            <translation>TV에 표시된 코드를 입력하세요</translation>
+        </message>
+        <message>
+            <source>The TV does not answer</source>
+            <translation>TV가 응답하지 않습니다</translation>
+        </message>
+        <message>
+            <source>Power</source>
+            <translation>전원</translation>
+        </message>
+        <message>
+            <source>Open on the TV</source>
+            <translation>TV에서 열기</translation>
         </message>
     </context>
     <context>
@@ -22377,10 +22633,6 @@
             <translation>모든 언어</translation>
         </message>
         <message>
-            <source>Add-on</source>
-            <translation>애드온</translation>
-        </message>
-        <message>
             <source>English only</source>
             <translation>영어만</translation>
         </message>
@@ -22451,10 +22703,6 @@
         <message>
             <source>Trying it…</source>
             <translation>시도 중…</translation>
-        </message>
-        <message>
-            <source>Connected: %1.</source>
-            <translation>연결됨: %1.</translation>
         </message>
         <message>
             <source>Connected: %1 shows and films found.</source>
@@ -22728,6 +22976,13 @@
         <message>
             <source>Library</source>
             <translation>라이브러리</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvTracks</name>
+        <message>
+            <source>Adjust</source>
+            <translation>조정</translation>
         </message>
     </context>
     <context>
@@ -23470,6 +23725,25 @@
         </message>
     </context>
     <context>
+        <name>WatchOrder</name>
+        <message>
+            <source>Watch Order</source>
+            <translation>시청 순서</translation>
+        </message>
+        <message>
+            <source>Release order</source>
+            <translation>공개 순서</translation>
+        </message>
+        <message>
+            <source>Story order</source>
+            <translation>이야기 순서</translation>
+        </message>
+        <message>
+            <source>Reading Order</source>
+            <translation>읽는 순서</translation>
+        </message>
+    </context>
+    <context>
         <name>WatchPage</name>
         <message>
             <source>Video</source>
@@ -23510,6 +23784,14 @@
         <message>
             <source> · Incognito</source>
             <translation> · 시크릿</translation>
+        </message>
+        <message>
+            <source>Looking for this episode in %1…</source>
+            <translation>%1로 된 이 에피소드를 찾는 중…</translation>
+        </message>
+        <message>
+            <source>None of your sources has this episode in %1.</source>
+            <translation>이 에피소드의 %1 버전이 있는 소스가 없습니다.</translation>
         </message>
         <message>
             <source>Empty video address</source>
@@ -24831,6 +25113,10 @@
             <translation>%1 업데이트됨</translation>
         </message>
         <message>
+            <source>Track %1</source>
+            <translation>트랙 %1</translation>
+        </message>
+        <message>
             <source>Could not open the selected book. Choose it again.</source>
             <translation>선택한 책을 열 수 없습니다. 다시 선택하세요.</translation>
         </message>
@@ -24857,6 +25143,13 @@
         <message>
             <source>The page could not be saved for copying.</source>
             <translation>복사하기 위해 페이지를 저장할 수 없습니다.</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Audiobooks</name>
+        <message>
+            <source>%1 could not be played.</source>
+            <translation>%1을(를) 재생할 수 없습니다.</translation>
         </message>
     </context>
     <context>
@@ -25214,351 +25507,6 @@
         <message>
             <source>YouTube Music didn't accept the sign-in. Try again.</source>
             <translation>YouTube Music에서 로그인을 받아들이지 않았습니다. 다시 시도하세요.</translation>
-        </message>
-    </context>
-    <context>
-        <name>WatchOrder</name>
-        <message>
-            <source>Watch Order</source>
-            <translation>시청 순서</translation>
-        </message>
-        <message>
-            <source>Release order</source>
-            <translation>공개 순서</translation>
-        </message>
-        <message>
-            <source>Story order</source>
-            <translation>이야기 순서</translation>
-        </message>
-        <message>
-            <source>Reading Order</source>
-            <translation>읽는 순서</translation>
-        </message>
-    </context>
-    <context>
-        <name>PresetPicker</name>
-        <message>
-            <source>Preset</source>
-            <translation>프리셋</translation>
-        </message>
-        <message>
-            <source>New preset…</source>
-            <translation>새 프리셋…</translation>
-        </message>
-        <message>
-            <source>New preset</source>
-            <translation>새 프리셋</translation>
-        </message>
-        <message>
-            <source>For every webtoon</source>
-            <translation>모든 웹툰에 사용</translation>
-        </message>
-        <message>
-            <source>For every manga</source>
-            <translation>모든 만화에 사용</translation>
-        </message>
-    </context>
-    <context>
-        <name>PlayerButtonsSheet</name>
-        <message>
-            <source>Player buttons</source>
-            <translation>플레이어 버튼</translation>
-        </message>
-    </context>
-    <context>
-        <name>ArtistPicker</name>
-        <message>
-            <source>Pick artists</source>
-            <translation>아티스트 선택</translation>
-        </message>
-    </context>
-    <context>
-        <name>BookFind</name>
-        <message>
-            <source>Find in this book</source>
-            <translation>이 책에서 찾기</translation>
-        </message>
-        <message>
-            <source>%1 of %2 chapters are here</source>
-            <translation>%2개 중 %1개 화가 여기에 있음</translation>
-        </message>
-    </context>
-    <context>
-        <name>ListPicture</name>
-        <message>
-            <source>List as a picture</source>
-            <translation>목록을 이미지로</translation>
-        </message>
-    </context>
-    <context>
-        <name>JumpButton</name>
-        <message>
-            <source>Forward 20 seconds</source>
-            <translation>20초 앞으로</translation>
-        </message>
-        <message>
-            <source>Back 20 seconds</source>
-            <translation>20초 뒤로</translation>
-        </message>
-    </context>
-    <context>
-        <name>AudiobooksPage</name>
-        <message>
-            <source>Audiobooks</source>
-            <translation>오디오북</translation>
-        </message>
-    </context>
-    <context>
-        <name>sc::Audiobooks</name>
-        <message>
-            <source>%1 could not be played.</source>
-            <translation>%1을(를) 재생할 수 없습니다.</translation>
-        </message>
-    </context>
-    <context>
-        <name>TvRemoteSheet</name>
-        <message>
-            <source>TV remote</source>
-            <translation>TV 리모컨</translation>
-        </message>
-        <message>
-            <source>Enter the code shown on the TV</source>
-            <translation>TV에 표시된 코드를 입력하세요</translation>
-        </message>
-        <message>
-            <source>The TV does not answer</source>
-            <translation>TV가 응답하지 않습니다</translation>
-        </message>
-        <message>
-            <source>Power</source>
-            <translation>전원</translation>
-        </message>
-        <message>
-            <source>Open on the TV</source>
-            <translation>TV에서 열기</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharacterShelf</name>
-        <message>
-            <source>Characters</source>
-            <translation>등장인물</translation>
-        </message>
-        <message>
-            <source>Main</source>
-            <translation>주연</translation>
-        </message>
-        <message>
-            <source>Supporting</source>
-            <translation>조연</translation>
-        </message>
-        <message>
-            <source>Add to profile</source>
-            <translation>프로필에 추가</translation>
-        </message>
-        <message>
-            <source>Remove from profile</source>
-            <translation>프로필에서 삭제</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharacterCard</name>
-        <message>
-            <source>Birthday: %1</source>
-            <translation>생일: %1</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharactersSheet</name>
-        <message>
-            <source>Favourite characters</source>
-            <translation>좋아하는 등장인물</translation>
-        </message>
-        <message>
-            <source>%1 at most</source>
-            <translation>최대 %1명</translation>
-        </message>
-        <message>
-            <source>A line about %1</source>
-            <translation>%1에 대한 한마디</translation>
-        </message>
-        <message>
-            <source>Show first</source>
-            <translation>맨 앞에 표시</translation>
-        </message>
-        <message>
-            <source>Search characters</source>
-            <translation>등장인물 검색</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>제거</translation>
-        </message>
-        <message>
-            <source>Nothing by that name</source>
-            <translation>그 이름의 항목이 없어요</translation>
-        </message>
-        <message>
-            <source>Save</source>
-            <translation>저장</translation>
-        </message>
-    </context>
-    <context>
-        <name>TvTracks</name>
-        <message>
-            <source>Adjust</source>
-            <translation>조정</translation>
-        </message>
-    </context>
-    <context>
-        <name>AddonCard</name>
-        <message>
-            <source>Tell this add-on what you watch and save</source>
-            <translation>시청 및 저장 내용을 이 애드온에 알리기</translation>
-        </message>
-        <message>
-            <source>Address</source>
-            <translation>주소</translation>
-        </message>
-        <message>
-            <source>Save</source>
-            <translation>저장</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>제거</translation>
-        </message>
-        <message>
-            <source>Streams</source>
-            <translation>스트림</translation>
-        </message>
-        <message>
-            <source>1 catalogue</source>
-            <translation>카탈로그 1개</translation>
-        </message>
-        <message>
-            <source>%1 catalogues</source>
-            <translation>카탈로그 %1개</translation>
-        </message>
-        <message>
-            <source>Has to be set up first</source>
-            <translation>먼저 설정해야 합니다</translation>
-        </message>
-        <message>
-            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
-            <translation>스트림이 P2P 방식이라 SCANCORE에서 재생되지 않습니다</translation>
-        </message>
-        <message>
-            <source>Nothing in it that SCANCORE can use</source>
-            <translation>SCANCORE가 쓸 수 있는 것이 없습니다</translation>
-        </message>
-        <message>
-            <source>Version %1</source>
-            <translation>버전 %1</translation>
-        </message>
-        <message>
-            <source>Set it up on its own page</source>
-            <translation>자체 페이지에서 설정</translation>
-        </message>
-        <message>
-            <source>Then paste the address it gives you here.</source>
-            <translation>그런 다음 거기서 받은 주소를 여기에 붙여넣으세요.</translation>
-        </message>
-    </context>
-    <context>
-        <name>SourceHealth</name>
-        <message>
-            <source>Show all %1</source>
-            <translation>모두 보기(%1)</translation>
-        </message>
-        <message>
-            <source>Sources</source>
-            <translation>소스</translation>
-        </message>
-        <message>
-            <source>Your sources work</source>
-            <translation>소스가 모두 작동합니다</translation>
-        </message>
-        <message>
-            <source>1 source fails</source>
-            <translation>소스 1개가 작동하지 않습니다</translation>
-        </message>
-        <message>
-            <source>%1 sources fail</source>
-            <translation>소스 %1개가 작동하지 않습니다</translation>
-        </message>
-        <message>
-            <source>Testing %1 of %2</source>
-            <translation>%2개 중 %1개 테스트 중</translation>
-        </message>
-        <message>
-            <source>Test all</source>
-            <translation>모두 테스트</translation>
-        </message>
-    </context>
-    <context>
-        <name>AddonsPage</name>
-        <message>
-            <source>%1 added</source>
-            <translation>%1 추가됨</translation>
-        </message>
-        <message>
-            <source>Remove %1?</source>
-            <translation>%1을(를) 제거할까요?</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>제거</translation>
-        </message>
-        <message>
-            <source>Add</source>
-            <translation>추가</translation>
-        </message>
-        <message>
-            <source>Set it up</source>
-            <translation>설정하기</translation>
-        </message>
-        <message>
-            <source>You have this one already.</source>
-            <translation>이미 추가되어 있습니다.</translation>
-        </message>
-        <message>
-            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
-            <translation>먼저 %1을(를) 자체 페이지에서 설정한 뒤 받은 주소를 붙여넣으세요.</translation>
-        </message>
-        <message>
-            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
-            <translation>%1에는 SCANCORE가 재생하지 않는 P2P 스트림만 있습니다.</translation>
-        </message>
-        <message>
-            <source>%1 has nothing SCANCORE can use.</source>
-            <translation>%1에는 SCANCORE가 쓸 수 있는 것이 없습니다.</translation>
-        </message>
-        <message>
-            <source>Titles you saved from it stay in your library.</source>
-            <translation>여기서 저장한 작품은 라이브러리에 그대로 남습니다.</translation>
-        </message>
-        <message>
-            <source>Add-ons</source>
-            <translation>애드온</translation>
-        </message>
-        <message>
-            <source>Paste an add-on's address</source>
-            <translation>애드온 주소 붙여넣기</translation>
-        </message>
-    </context>
-    <context>
-        <name>HealthBars</name>
-        <message>
-            <source>%1 of the last %2 worked</source>
-            <translation>최근 %2회 중 %1회 성공</translation>
-        </message>
-    </context>
-    <context>
-        <name>SourceTester</name>
-        <message>
-            <source>Tested: works</source>
-            <translation>테스트함: 작동합니다</translation>
         </message>
     </context>
 </TS>

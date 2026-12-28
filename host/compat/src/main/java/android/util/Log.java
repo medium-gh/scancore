@@ -82,6 +82,8 @@ public final class Log {
     }
 
     public static String getStackTraceString(Throwable tr) {
+        // Nothing for none, as on Android.
+        if (tr == null) return "";
         final StringWriter sw = new StringWriter();
         final PrintWriter pw = new PrintWriter(sw, true);
         tr.printStackTrace(pw);

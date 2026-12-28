@@ -21,6 +21,7 @@ AbstractButton {
     property bool picked: false
     property bool canLoad: false
     property bool marks: true           // can be marked watched from here
+    property bool kept: false           // in the list of downloads: its button deletes
     property bool swipes: Theme.touch && !card
     property real sides: Theme.gutter
     property bool dark: false           // in the player, whatever the theme
@@ -274,10 +275,10 @@ AbstractButton {
                 visible: !tile.selecting && (at !== "" || (tile.canLoad && (!tile.card || tile.hovered || Theme.touch)))
                 diameter: tile.card ? 32 : 44
                 iconSize: 19
-                iconName: at === "" ? "download" : at === "done" ? "circle-check" : at === "failed" ? "triangle-alert" : at === "running" ? "" : "clock"
+                iconName: at === "" ? "download" : at === "done" ? (tile.kept ? "trash" : "circle-check") : at === "failed" ? "triangle-alert" : at === "running" ? "" : "clock"
                 iconColor: at === "failed" ? Theme.danger : tile.faint
                 tip: at === "" ? qsTr("Download")
-                    : at === "done" ? qsTr("Downloaded · manage download")
+                    : at === "done" ? (tile.kept ? qsTr("Delete") : qsTr("Downloaded · manage download"))
                     : at === "failed" ? qsTr("Download failed: try again")
                     : at === "running" && tile.job.total > 0 ? Math.floor(tile.job.done / tile.job.total * 100) + "%" + qsTr(": stop")
                     : qsTr("Waiting: stop")

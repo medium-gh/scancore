@@ -1273,6 +1273,12 @@ Task *Anime::episodes(int anilistId) {
                      });
 }
 
+QString Anime::stillOf(int anilistId, int episode) {
+    if (anilistId <= 0 || episode <= 0)
+        return {};
+    return aniZip(anilistId).value("episodes").toObject().value(QString::number(episode)).toObject().value("image").toString();
+}
+
 Task *Anime::stills(const QVariantList &rows) {
     struct Wanted {
         QString id;
@@ -2473,10 +2479,11 @@ void Anime::setProvider(int anilistId, const QVariantMap &match) {
         Database::setPref(providerKey(anilistId), QVariantMap{{"builtIn", true}});
         return;
     }
-    Database::setPref(providerKey(anilistId), QVariantMap{{"source", match.value("source")},
-                                                          {"url", match.value("url")},
-                                                          {"title", match.value("title")},
-                                                          {"sourceLabel", match.value("sourceLabel")}});
+    QVariantMap kept;
+    for (const auto *key : {"source", "url", "title", "sourceLabel", "dub"})
+        if (const auto value = match.value(QLatin1String(key)); value.isValid())
+            kept.insert(QLatin1String(key), value);
+    Database::setPref(providerKey(anilistId), kept);
 }
 
 void Anime::playerEvent(const QString &source, const QString &episodeUrl, const QString &action, double seconds, double duration) {
@@ -2490,12 +2497,167 @@ void Anime::playbackTold(const QString &source, const QString &error) const {
         ext::Manager::recordSourceResult(source, error, QStringLiteral("played"));
 }
 
-Task *Anime::videos(const QString &key, const QString &episodeUrl, const QString &animeUrl, double number) {
-    return Task::run([key, episodeUrl, animeUrl, number]() -> QVariant {
+int Anime::audioFit(const QString &text, const QString &audio, const QString &from) const { return anime::audioFit(text, audio, from); }
+
+namespace {
+
+// One source's page of the show with `audio` in episode `number`, by what it
+// says itself: the listing's name ("Show (Hindi Dub)"), the episode, or its
+// servers and videos. Blocking; empty when it has none.
+QVariantMap dubOn(const std::shared_ptr<ext::AnimeSource> &source, const QVariantMap &media, const QStringList &names, const QString &audio,
+                  double number) {
+    const auto from = baseLanguage(source->config().language);
+    const auto answer = [&](const QString &url, const QString &title) {
+        return QVariantMap{{"source", source->key()}, {"sourceLabel", source->label()}, {"url", url}, {"title", title}, {"dub", audio}};
+    };
+    struct Page {
+        QString url, title;
+    };
+    QList<Page> sure, maybe;
+    const auto now = media.value("now").toMap();
+    const bool here = now.value("source").toString() == source->key();
+    if (here && !now.value("url").toString().isEmpty())
+        maybe.append({now.value("url").toString(), now.value("title").toString()});
+    const auto kind = media.value("kind").toString().isEmpty() ? QStringLiteral("anime") : media.value("kind").toString();
+    const int season = media.value("season").toInt();
+    auto ids = QJsonObject::fromVariantMap(media.value("externalIds").toMap());
+    const auto mapped = Anime::idsOf(media.value("anilistId").toInt());
+    for (auto it = mapped.begin(); it != mapped.end(); ++it)
+        if (!ids.contains(it.key()))
+            ids.insert(it.key(), it.value());
+    ids.insert("title", names.value(0));
+    if (!here)
+        if (const auto url = source->byIds(ids, kind, season); !url.isEmpty())
+            maybe.append({url, names.value(0)});
+    if (maybe.isEmpty() || here) {
+        QSet<QString> wanted;
+        int wantedSeason = kind == QLatin1String("movie") ? 0 : std::max(1, season);
+        for (const auto &name : names) {
+            wanted.insert(normalizedTitle(name));
+            if (kind == QLatin1String("anime"))
+                wantedSeason = std::max(wantedSeason, anime::showTitle(name).season);
+        }
+        for (const auto &name : names.mid(0, 2)) {
+            bool any = false;
+            for (const auto &item : source->search(name)) {
+                if (item.seasons || !(wanted.contains(normalizedTitle(item.title)) || wanted.contains(normalizedTitle(anime::plainShowTitle(item.title)))
+                                      || anime::listedAs(item.title, names, wantedSeason, media.value("year").toInt())))
+                    continue;
+                any = true;
+                const int fit = anime::audioFit(item.title + QLatin1Char(' ') + item.language, audio, from);
+                if (fit > 0)
+                    sure.append({item.url, item.title});
+                else if (fit == 0 && item.url != now.value("url").toString())
+                    maybe.append({item.url, item.title});
+            }
+            if (any)
+                break;
+        }
+    }
+    for (const auto &page : sure.mid(0, 2))
+        if (!anime::episodeNumbered(cachedEpisodes(*source, page.url), number, audio).isEmpty())
+            return answer(page.url, page.title);
+    const auto kindWanted = audio == QLatin1String("ja") ? QLatin1String("Subbed") : QLatin1String("Dubbed");
+    for (const auto &page : maybe.mid(0, 2)) {
+        const auto episodes = cachedEpisodes(*source, page.url);
+        const auto url = anime::episodeNumbered(episodes, number, audio);
+        if (url.isEmpty())
+            continue;
+        const auto usual = from.isEmpty() || from == QLatin1String("*") || from == QLatin1String("all") || from == QLatin1String("multi") ? QStringLiteral("en") : from;
+        if (audio == QLatin1String("ja") || audio == usual)
+            for (const auto &e : episodes)
+                if (e.toObject().value("url").toString() == url && e.toObject().value("language").toString() == kindWanted)
+                    return answer(page.url, page.title);
+        bool against = false;
+        int asked = 0;
+        const auto hosters = source->hosters(url);
+        for (const auto &value : hosters) {
+            const auto h = value.toObject();
+            const auto name = h.value("name").toString();
+            const int fit = anime::audioFit(name, audio, from);
+            if (fit > 0)
+                return answer(page.url, page.title);
+            against = against || fit < 0;
+            QJsonArray videos = h.value("videos").toArray();
+            if (!h.contains("videos") && fit == 0 && asked < 3) {
+                ++asked;
+                try {
+                    videos = source->hosterVideos(h.value("id").toString());
+                } catch (const Error &e) {
+                    if (e.status() == 499)
+                        throw;
+                }
+            }
+            for (const auto &v : videos) {
+                const auto video = v.toObject();
+                const int one = anime::audioFit(name + QLatin1Char(' ') + video.value("title").toString() + QLatin1Char(' ') + video.value("filename").toString(), audio, from);
+                if (one > 0)
+                    return answer(page.url, page.title);
+                against = against || one < 0;
+                for (const auto &track : video.value("audio").toArray())
+                    if (const auto lang = track.toObject().value("lang").toString(); baseLanguage(lang) == audio || languageCode(lang) == audio)
+                        return answer(page.url, page.title);
+            }
+        }
+        // A source all in that language, which says nothing else of it.
+        if (!hosters.isEmpty() && from == audio && !against && !here)
+            return answer(page.url, page.title);
+    }
+    return {};
+}
+
+} // namespace
+
+Task *Anime::dubFrom(const QVariantMap &media, const QString &audio, double number) {
+    return Task::run([media, audio, number]() -> QVariant {
+        const auto now = media.value("now").toMap().value("source").toString();
+        const SourceFilter filter;
+        QStringList names;
+        for (const auto &name : QStringList{media.value("title").toString(), media.value("romaji").toString()} + media.value("titles").toStringList())
+            if (!name.isEmpty() && !names.contains(name))
+                names.append(name);
+        // The original comes with subtitles the viewer reads.
+        const auto wanted = audio == QLatin1String("ja") ? contentLanguage() : audio;
+        QList<std::shared_ptr<ext::AnimeSource>> first, rest;
+        for (const auto &source : anime::Registry::all()) {
+            if (source->key() == local::kVideosKey || !source->enabled() || !filter.allows(source->key(), source->config().language, source->nsfw()))
+                continue;
+            const auto from = baseLanguage(source->config().language);
+            const bool any = from.isEmpty() || from == QLatin1String("*") || from == QLatin1String("all") || from == QLatin1String("multi") || from == QLatin1String("en");
+            if (source->key() == now)
+                first.prepend(source);
+            else if (from == wanted)
+                first.append(source);
+            else if (any && audio != QLatin1String("ja"))
+                rest.append(source);
+        }
+        for (const auto &group : {first.mid(0, 10), rest.mid(0, 10)}) {
+            QList<std::function<QVariantMap()>> jobs;
+            for (const auto &source : group)
+                jobs.append([=] {
+                    const QuietSite quiet(siteOf(source));
+                    return dubOn(source, media, names, audio, number);
+                });
+            QVariantMap found;
+            parallelEach<QVariantMap>(jobs, 40000, [&](int i, const Outcome<QVariantMap> &result) {
+                if (result.ok() && !result.value->isEmpty() && found.isEmpty())
+                    found = *result.value;
+                else if (!result.ok() && result.status != 499)
+                    qInfo().noquote() << "Dub:" << group[i]->label() << result.error;
+            }, [&] { return !found.isEmpty(); });
+            if (!found.isEmpty())
+                return found;
+        }
+        return QVariantMap();
+    });
+}
+
+Task *Anime::videos(const QString &key, const QString &episodeUrl, const QString &animeUrl, double number, const QString &audio) {
+    return Task::run([key, episodeUrl, animeUrl, number, audio]() -> QVariant {
         auto source = requireSource(key);
         auto url = episodeUrl;
         if (url.isEmpty()) {
-            url = anime::episodeNumbered(cachedEpisodes(*source, animeUrl), number);
+            url = anime::episodeNumbered(cachedEpisodes(*source, animeUrl), number, audio);
             if (url.isEmpty())
                 return QVariantMap{{"hosters", QVariantList()},
                                    {"best", QVariant()},
@@ -2748,11 +2910,11 @@ bool Anime::openExternally(const QString &id, const QVariantMap &video, const QS
 #endif
 }
 
-QVariantMap Anime::videoForDownload(const QString &key, const QString &episodeUrl, const QString &animeUrl, double number) {
+QVariantMap Anime::videoForDownload(const QString &key, const QString &episodeUrl, const QString &animeUrl, double number, const QString &audio) {
     auto source = requireSource(key);
     auto url = episodeUrl;
     if (url.isEmpty())
-        url = anime::episodeNumbered(cachedEpisodes(*source, animeUrl), number);
+        url = anime::episodeNumbered(cachedEpisodes(*source, animeUrl), number, audio);
     if (url.isEmpty())
         throw Error(QObject::tr("Episode %1 is not on %2 any more.").arg(number).arg(source->label()));
     QVariantList hosters;
@@ -2778,6 +2940,24 @@ QVariantMap Anime::videoForDownload(const QString &key, const QString &episodeUr
         hoster.insert("state", QStringLiteral("ready"));
         hoster.insert("videos", anime::videoList(*answers[i].value));
         hosters[waiting[i]] = hoster;
+    }
+    // Only the voices asked for, where the names tell them apart.
+    if (!audio.isEmpty()) {
+        int best = -1;
+        const auto fitOf = [&](const QVariantMap &hoster, const QVariantMap &v) {
+            return anime::audioFit(hoster.value("name").toString() + QLatin1Char(' ') + v.value("title").toString(), audio, source->config().language);
+        };
+        for (const auto &hoster : std::as_const(hosters))
+            for (const auto &v : hoster.toMap().value("videos").toList())
+                if (!v.toMap().value("localServer").toBool())
+                    best = std::max(best, fitOf(hoster.toMap(), v.toMap()));
+        for (auto &value : hosters) {
+            auto hoster = value.toMap();
+            auto videos = hoster.value("videos").toList();
+            videos.removeIf([&](const QVariant &v) { return fitOf(hoster, v.toMap()) < best; });
+            hoster.insert("videos", videos);
+            value = hoster;
+        }
     }
     // The server picked last time in the player, else the source's best.
     QVariantMap video;

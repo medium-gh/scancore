@@ -23,12 +23,15 @@ Item {
     property string tab: ""
     readonly property var tabs: {
         if (!profile) return []
-        const all = { comments: qsTr("Comments"), activity: qsTr("Activity"), library: qsTr("Reading"), lists: qsTr("Lists") }
-        return (wide ? ["library", "activity", "comments", "lists"] : ["comments", "activity", "library", "lists"])
-            .filter(k => k === "comments" ? !!profile.profileComments : k === "lists" ? (profile.lists || []).length > 0 : profile[k] != null)
+        const all = { favourites: qsTr("Favourites"), comments: qsTr("Comments"), activity: qsTr("Activity"), library: qsTr("Reading"), lists: qsTr("Lists") }
+        // (Favourites nobody chose yet are only the reader's own to fill.)
+        const own = self && (profile.favourites !== undefined || profile.characters !== undefined)
+        return (wide ? ["favourites", "library", "activity", "comments", "lists"] : ["favourites", "comments", "activity", "library", "lists"])
+            .filter(k => k === "favourites" ? loves || own : k === "comments" ? !!profile.profileComments : k === "lists" ? (profile.lists || []).length > 0 : profile[k] != null)
             .map(k => ({ value: k, label: all[k] }))
     }
-    readonly property string selected: tabs.some(t => t.value === tab) ? tab : tabs[0]?.value || ""
+    readonly property bool loves: (profile?.favourites || []).length + (profile?.characters || []).length > 0
+    readonly property string selected: tabs.some(t => t.value === tab) ? tab : (loves || tabs.length < 2 ? tabs[0] : tabs.find(t => t.value !== "favourites"))?.value || ""
     onSelectedChanged: if (selected === "comments" && !commentTask) loadComments()
 
     function load() {
@@ -144,6 +147,11 @@ Item {
     }
 
     LazyPanel { id: favourites; FavouritesSheet { onSaved: list => { page.profile = Object.assign({}, page.profile, { favourites: list }) } } }
+    // One's own as they are changed anywhere (a character's sheet).
+    Connections {
+        target: Social
+        function onStarsChanged() { if (page.self && page.profile && Social.stars) page.profile = Object.assign({}, page.profile, { characters: Social.stars }) }
+    }
     LazyPanel { id: characters; CharactersSheet { onSaved: list => { page.profile = Object.assign({}, page.profile, { characters: list }) } } }
 
     component Figure: Column {
@@ -264,82 +272,6 @@ Item {
                 Links { visible: !page.wide && (page.profile?.links || []).length > 0 && ((page.profile?.links || []).length > 1 || !page.signedIn) }
             }
 
-            // ------------------------------------------------ favourites
-            Item { width: 1; height: picks.visible ? 20 : 0 }
-            Column {
-                id: picks
-                readonly property var list: page.profile?.favourites || []
-                visible: list.length > 0 || (page.self && page.profile?.favourites !== undefined)
-                width: parent.width
-                spacing: 6
-                ShelfHead {
-                    title: qsTr("Favourites")
-                    quiet: page.self ? (picks.list.length ? qsTr("Change") : qsTr("Choose")) : ""
-                    onQuietAction: favourites.get().show(picks.list)
-                }
-                ListView {
-                    visible: picks.list.length > 0
-                    width: parent.width
-                    height: Math.round(cardWidth * 1.48)
-                    readonly property real cardWidth: page.wide ? 118 : 96
-                    orientation: ListView.Horizontal
-                    leftMargin: Theme.gutter
-                    rightMargin: Theme.gutter
-                    spacing: 12
-                    clip: false
-                    boundsBehavior: Flickable.StopAtBounds
-                    maximumFlickVelocity: Motion.flickVelocity
-                    flickDeceleration: Motion.flickDeceleration
-                    model: picks.list
-                    delegate: TitleButton {
-                        id: pick
-                        required property var modelData
-                        item: modelData
-                        width: ListView.view.cardWidth
-                        height: ListView.view.height
-                        radius: Theme.radiusCover
-                        picture: face
-                        hasMenu: false
-                        onOpened: (item, cover) => Social.open(item, cover)
-                        background: null
-                        contentItem: Cover {
-                            id: face
-                            radius: Theme.radiusCover
-                            source: pick.modelData.cover || ""
-                            referer: pick.referer
-                            title: pick.modelData.title
-                            titleSize: 11
-                            titleMargin: 8
-                            scale: pick.pressed ? 0.97 : 1
-                            Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutQuad } }
-                        }
-                    }
-                }
-            }
-
-            // ------------------------------------------------ characters
-            Item { width: 1; height: cast.visible ? 20 : 0 }
-            Column {
-                id: cast
-                // (A site that does not know them says nothing of them.)
-                readonly property var list: page.profile?.characters || []
-                visible: list.length > 0 || (page.self && page.profile?.characters !== undefined)
-                width: parent.width
-                spacing: 6
-                ShelfHead {
-                    title: qsTr("Favourite characters")
-                    quiet: page.self ? (cast.list.length ? qsTr("Change") : qsTr("Choose")) : loved.more ? qsTr("See all") : ""
-                    onQuietAction: characters.get().show(cast.list, page.self)
-                }
-                CharacterCard {
-                    id: loved
-                    visible: cast.list.length > 0
-                    x: Theme.gutter
-                    width: Math.min(880, parent.width - 2 * x)
-                    people: cast.list
-                }
-            }
-
             // ------------------------------------------------ the words
             Item { width: 1; height: 20 }
             TitleWords {
@@ -361,9 +293,48 @@ Item {
 
             Item {
                 width: parent.width
-                height: said.visible ? said.height : did.visible ? did.height : reads.visible ? reads.height : lists.visible ? lists.height : 0
+                height: likes.visible ? likes.height : said.visible ? said.height : did.visible ? did.height : reads.visible ? reads.height : lists.visible ? lists.height : 0
                 opacity: arrive.shown
                 transform: Translate { x: arrive.dx; y: arrive.dy }
+
+                // Characters, then titles; each is the reader's own to change.
+                Column {
+                    id: likes
+                    visible: page.selected === "favourites"
+                    width: parent.width
+                    spacing: 6
+                    // (A site that does not know them says nothing of them.)
+                    readonly property var people: page.profile?.characters || []
+                    readonly property var titles: page.profile?.favourites || []
+                    readonly property bool asksPeople: page.self && page.profile?.characters !== undefined
+                    readonly property bool asksTitles: page.self && page.profile?.favourites !== undefined
+                    ShelfHead {
+                        visible: likes.people.length > 0 || likes.asksPeople
+                        title: qsTranslate("CharacterShelf", "Characters")
+                        quiet: likes.asksPeople ? (likes.people.length ? qsTr("Change") : qsTr("Choose")) : loved.more ? qsTr("See all") : ""
+                        onQuietAction: characters.get().show(likes.people, page.self)
+                    }
+                    CharacterCard {
+                        id: loved
+                        visible: likes.people.length > 0
+                        x: Theme.gutter
+                        width: Math.min(880, parent.width - 2 * x)
+                        people: likes.people
+                    }
+                    Item { width: 1; height: 14; visible: likes.people.length > 0 }
+                    ShelfHead {
+                        visible: likes.titles.length > 0 || likes.asksTitles
+                        title: qsTr("Titles")
+                        quiet: likes.asksTitles ? (likes.titles.length ? qsTr("Change") : qsTr("Choose")) : ""
+                        onQuietAction: favourites.get().show(likes.titles)
+                    }
+                    CoverGrid {
+                        visible: likes.titles.length > 0
+                        items: likes.visible ? likes.titles : []
+                        showStatus: false
+                        onOpened: (item, cover) => Social.open(item, cover)
+                    }
+                }
 
                 Column {
                     id: said

@@ -30,6 +30,7 @@ Flickable {
     }
     onValueChanged: reveal()
     onWidthChanged: Qt.callLater(words.reveal)
+    onContentWidthChanged: Qt.callLater(words.reveal)
 
     Row {
         id: line

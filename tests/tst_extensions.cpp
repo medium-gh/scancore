@@ -1081,6 +1081,42 @@ private slots:
         qInfo("1500-extension index parsed in %lld ms", elapsed);
     }
 
+    // Which voices a video has, by its name.
+    void voices_data() {
+        QTest::addColumn<QString>("name");
+        QTest::addColumn<QString>("audio");
+        QTest::addColumn<QString>("from");
+        QTest::addColumn<int>("fit");
+        const auto row = [](const char *name, const char *audio, const char *from, int fit) {
+            QTest::addRow("%s: %s, %s", name, audio, from) << QString::fromUtf8(name) << QString(audio) << QString(from) << fit;
+        };
+        row("Server A - Sub 1080p", "ja", "en", 1);
+        row("Server A - Dub 1080p", "ja", "en", -1);
+        row("Server A - Dub 1080p", "en", "en", 1);
+        row("Server A - Sub 1080p", "en", "en", -1);
+        row("Server A 1080p", "en", "en", 0);
+        row("Server A - Dub 1080p", "hi", "en", 0);
+        row("Server A - Dub", "de", "de", 1);
+        row("[Hindi Dubbed] 720p", "hi", "*", 1);
+        row("[Hindi Dubbed] 720p", "en", "*", 0);
+        row("Dual Audio [Hindi-English] 1080p ESub", "hi", "*", 1);
+        row("Dual Audio [Hindi-English] 1080p ESub", "en", "*", 1);
+        row("Dual Audio 1080p", "en", "en", 1);
+        row("Dual Audio 1080p", "ja", "en", 0);
+        row("Japanese, English Sub", "en", "*", -1);
+        row("Japanese, English Sub", "ja", "*", 1);
+        row("Castellano - Voe", "es", "es", 1);
+        row("VF Sibnet", "fr", "fr", 1);
+        row("VOSTFR Sibnet", "fr", "fr", -1);
+        row("anything", "", "en", 0);
+    }
+    void voices() {
+        QFETCH(QString, name);
+        QFETCH(QString, audio);
+        QFETCH(QString, from);
+        QTEST(anime::audioFit(name, audio, from), "fit");
+    }
+
     // Which video of an episode plays first, as Aniyomi picks it.
     void animeBestVideo() {
         const auto video = [](const QString &url, bool preferred = false, bool initialized = true, bool local = false) {
@@ -1105,6 +1141,13 @@ private slots:
         QCOMPARE(anime::episodeNumbered(numbered, 3), QString());
         const QJsonArray unnumbered{QJsonObject{{"url", "x"}, {"number", -1}}, QJsonObject{{"url", "y"}, {"number", -1}}};
         QCOMPARE(anime::episodeNumbered(unnumbered, 2), QStringLiteral("y"));
+        // Listed twice, subbed and dubbed: the one asked for, else the other.
+        const QJsonArray twice{QJsonObject{{"url", "s1"}, {"number", 1}, {"language", "Subbed"}}, QJsonObject{{"url", "d1"}, {"number", 1}, {"language", "Dubbed"}},
+                               QJsonObject{{"url", "s2"}, {"number", 2}, {"language", "Subbed"}}};
+        QCOMPARE(anime::episodeNumbered(twice, 1), QStringLiteral("s1"));
+        QCOMPARE(anime::episodeNumbered(twice, 1, QStringLiteral("en")), QStringLiteral("d1"));
+        QCOMPARE(anime::episodeNumbered(twice, 1, QStringLiteral("ja")), QStringLiteral("s1"));
+        QCOMPARE(anime::episodeNumbered(twice, 2, QStringLiteral("en")), QStringLiteral("s2"));
 
         // A video's chapters become skips in AniSkip's terms.
         const auto map = anime::videoMap(QJsonObject{{"url", "v"},

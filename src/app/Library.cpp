@@ -373,6 +373,7 @@ QVariantList Library::storeUnits(const QString &seriesId, const QVariantList &un
     Database::transaction([&] {
         merged = withKeptUnits(seriesId, units);
         noteFinds(seriesId, units);
+        migration::followLinks(seriesId, merged);
         Database::query(QStringLiteral("DELETE FROM units WHERE series_id = ?"), {seriesId});
         int index = 0;
         for (const auto &value : std::as_const(merged)) {

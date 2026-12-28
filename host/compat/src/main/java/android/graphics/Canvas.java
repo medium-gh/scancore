@@ -32,9 +32,23 @@ public final class Canvas {
     }
 
     public void drawBitmap(Bitmap sourceBitmap, Rect src, Rect dst, Paint paint) {
+        // SCANCORE: as Android draws it: all of the picture without a src,
+        // and what lies outside the picture, or has no size, is left out.
+        // (getSubimage() throws there, and the page was lost.)
         BufferedImage sourceImage = sourceBitmap.getImage();
-        BufferedImage sourceImageCropped = sourceImage.getSubimage(src.left, src.top, src.getWidth(), src.getHeight());
-        canvas.drawImage(sourceImageCropped, dst.left, dst.top, dst.getWidth(), dst.getHeight(), null);
+        if (src == null) src = new Rect(0, 0, sourceImage.getWidth(), sourceImage.getHeight());
+        int w = src.right - src.left, h = src.bottom - src.top;
+        int left = Math.max(0, src.left), top = Math.max(0, src.top);
+        int right = Math.min(sourceImage.getWidth(), src.right), bottom = Math.min(sourceImage.getHeight(), src.bottom);
+        if (right <= left || bottom <= top || dst.right <= dst.left || dst.bottom <= dst.top) return;
+        if (right - left == w && bottom - top == h) {
+            canvas.drawImage(sourceImage.getSubimage(left, top, w, h), dst.left, dst.top, dst.right - dst.left, dst.bottom - dst.top, null);
+            return;
+        }
+        double across = (dst.right - dst.left) / (double) w, down = (dst.bottom - dst.top) / (double) h;
+        int x = dst.left + (int) Math.round((left - src.left) * across), y = dst.top + (int) Math.round((top - src.top) * down);
+        int x2 = dst.left + (int) Math.round((right - src.left) * across), y2 = dst.top + (int) Math.round((bottom - src.top) * down);
+        if (x2 > x && y2 > y) canvas.drawImage(sourceImage.getSubimage(left, top, right - left, bottom - top), x, y, x2 - x, y2 - y, null);
     }
 
     public void drawBitmap(Bitmap sourceBitmap, float left, float top, Paint paint) {

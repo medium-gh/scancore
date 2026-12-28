@@ -30,6 +30,12 @@ Item {
         target: Downloads
         function onChanged() { refresh.restart() }
     }
+    // (What was watched or read meanwhile.)
+    Connections {
+        target: Library
+        function onChanged() { if (page.visible) refresh.restart() }
+    }
+    onVisibleChanged: if (visible) refresh.restart()
     Timer { id: refresh; interval: 250; onTriggered: page.task = Downloads.items() }
 
     // Running downloads refresh this list several times a second. The rows
@@ -44,7 +50,7 @@ Item {
             const counts = {}
             for (const i of result) counts[i.id] = { done: i.done, total: i.total, estimate: i.estimatedSize || "" }
             page.progress = counts
-            const shape = JSON.stringify(result.map(i => [i.id, i.status, i.error]))
+            const shape = JSON.stringify(result.map(i => [i.id, i.status, i.error, i.still, i.completed, Math.round((i.percent || 0) * 50)]))
             if (shape !== page.shape) {
                 page.shape = shape
                 page.items = result
@@ -89,8 +95,22 @@ Item {
         opening = next[key] ? "" : key
         opened.restart()
         if (next[key]) delete next[key]
-        else next[key] = true
+        else {
+            next[key] = true
+            // The pictures of its episodes, where some are not here yet.
+            const show = kept.find(g => g.key === key && g.first.media === "anime")
+            if (show && show.items.some(i => !i.still)) stills = Downloads.fetchStills(show.seriesId)
+        }
         expanded = next
+    }
+    property var stills: null
+    Connections {
+        target: page.stills
+        function onFinished(came) { if (came > 0) refresh.restart() }
+    }
+    // The chapter or episode itself, where it was left.
+    function openUnit(i) {
+        Router.resume({ id: i.seriesId, media: i.media, sourceUrl: i.sourceUrl, title: i.seriesTitle, cover: i.cover, source: i.source, extra: i.extra || {} }, i.unitKey)
     }
     // Chapter and episode order, by the first number in their titles.
     function unitOrder(a, b) {
@@ -401,6 +421,86 @@ Item {
         ScButton { visible: page.coming.length > queue.most && !queue.all; variant: "ghost"; text: qsTr("Show all %1").arg(page.coming.length); onClicked: queue.all = true }
     }
 
+    // ------------------------------------------------ one of them
+    component Come: Translate {
+        NumberAnimation on y { running: page.opening.length > 0; from: -8; to: 0; duration: Motion.normal; easing.type: Easing.OutCubic }
+    }
+    // An episode with its picture: a press plays it.
+    component EpisodeLine: EpisodeTile {
+        id: tile
+        property var unit: ({})
+        NumberAnimation on opacity { running: page.opening.length > 0; from: 0; to: 1; duration: Motion.normal; easing.type: Easing.OutCubic }
+        transform: Come {}
+        width: page.cell
+        sides: 0
+        marks: false
+        kept: true
+        ep: ({ title: unit.unitTitle || "", number: unit.number >= 0 ? unit.number : ((unit.unitTitle || "").match(/\d+(\.\d+)?/) || [""])[0], image: unit.still || unit.image || "" })
+        picture: unit.cover || ""
+        progress: ({ percent: unit.percent || 0, completed: !!unit.completed })
+        job: ({ status: "done" })
+        function ask() { removeOne.ask(unit.seriesId, [{ key: unit.unitKey, title: unit.unitTitle }]) }
+        onClicked: page.openUnit(unit)
+        onUnloadRequested: ask()
+        onMenuRequested: (x, y) => menu.openAt(tile, x, y, [{ text: qsTr("Play"), icon: "play", run: () => page.openUnit(unit) }, null, { text: qsTr("Delete"), icon: "trash", danger: true, run: () => tile.ask() }])
+    }
+    // A chapter: a press opens it.
+    component ChapterLine: AbstractButton {
+        id: row
+        property var unit: ({})
+        NumberAnimation on opacity { running: page.opening.length > 0; from: 0; to: 1; duration: Motion.normal; easing.type: Easing.OutCubic }
+        transform: Come {}
+        width: page.cell
+        height: Math.round(46 * Math.max(1, Theme.textScale))
+        hoverEnabled: !Theme.touch
+        focusPolicy: Qt.TabFocus
+        Accessible.name: [Router.unitText(unit.unitTitle), when.text].filter(Boolean).join(", ")
+        onClicked: page.openUnit(unit)
+        background: Rectangle {
+            x: page.columns > 1 ? -10 : 46
+            width: parent.width - x + 10
+            radius: Theme.radiusLg
+            color: row.pressed || row.hovered ? Theme.surface2 : "transparent"
+            border.width: row.visualFocus ? 2 : 0
+            border.color: Theme.accent
+            Behavior on color { ColorAnimation { duration: Motion.fast } }
+        }
+        contentItem: Item {
+            Text {
+                x: page.columns > 1 ? 0 : 56
+                width: Math.min(implicitWidth, when.x - x - 10)
+                anchors.verticalCenter: parent.verticalCenter
+                text: Router.unitText(row.unit.unitTitle)
+                textFormat: Text.PlainText
+                elide: Text.ElideRight
+                color: row.unit.completed ? Theme.textFaint : Theme.text
+                font.family: Theme.fontSans
+                font.pixelSize: Theme.textMd
+            }
+            Text {
+                id: when
+                anchors.right: bin.left
+                anchors.rightMargin: 4
+                anchors.verticalCenter: parent.verticalCenter
+                text: Router.ago(row.unit.createdAt)
+                color: Theme.textFaint
+                font.family: Theme.fontSans
+                font.pixelSize: Theme.textSm
+            }
+            IconButton {
+                id: bin
+                anchors.right: parent.right
+                anchors.rightMargin: -12
+                anchors.verticalCenter: parent.verticalCenter
+                iconName: "trash"
+                iconSize: 16
+                iconColor: Theme.textMuted
+                tip: qsTr("Delete")
+                onClicked: removeOne.ask(row.unit.seriesId, [{ key: row.unit.unitKey, title: row.unit.unitTitle }])
+            }
+        }
+    }
+
     Arrive { id: comes }
     ListView {
         id: list
@@ -550,48 +650,13 @@ Item {
                     spacing: 32
                     Repeater {
                         model: line.modelData.cells
-                        Item {
-                            id: unit
+                        Loader {
+                            id: slot
                             required property var modelData
-                            NumberAnimation on opacity { running: page.opening.length > 0; from: 0; to: 1; duration: Motion.normal; easing.type: Easing.OutCubic }
-                            transform: Translate {
-                                NumberAnimation on y { running: page.opening.length > 0; from: -8; to: 0; duration: Motion.normal; easing.type: Easing.OutCubic }
-                            }
                             width: page.cell
-                            height: Math.round(46 * Math.max(1, Theme.textScale))
-                            Text {
-                                id: name
-                                x: page.columns > 1 ? 0 : 56
-                                width: Math.min(implicitWidth, when.x - x - 10)
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: Router.unitText(unit.modelData.unitTitle)
-                                textFormat: Text.PlainText
-                                elide: Text.ElideRight
-                                color: Theme.text
-                                font.family: Theme.fontSans
-                                font.pixelSize: Theme.textMd
-                            }
-                            Text {
-                                id: when
-                                anchors.right: bin.left
-                                anchors.rightMargin: 4
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: Router.ago(unit.modelData.createdAt)
-                                color: Theme.textFaint
-                                font.family: Theme.fontSans
-                                font.pixelSize: Theme.textSm
-                            }
-                            IconButton {
-                                id: bin
-                                anchors.right: parent.right
-                                anchors.rightMargin: -12
-                                anchors.verticalCenter: parent.verticalCenter
-                                iconName: "trash"
-                                iconSize: 16
-                                iconColor: Theme.textMuted
-                                tip: qsTr("Delete")
-                                onClicked: removeOne.ask(unit.modelData.seriesId, [{ key: unit.modelData.unitKey, title: unit.modelData.unitTitle }])
-                            }
+                            sourceComponent: modelData.media === "anime" ? episode : chapter
+                            Component { id: chapter; ChapterLine { unit: slot.modelData } }
+                            Component { id: episode; EpisodeLine { unit: slot.modelData } }
                         }
                     }
                 }

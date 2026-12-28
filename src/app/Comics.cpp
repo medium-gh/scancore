@@ -71,7 +71,7 @@ std::shared_ptr<Source> requireSource(const QString &url) {
             throw Error(QObject::tr("Could not identify the comic source for this title. Check installed extensions or open it from its source."));
         throw Error(QObject::tr("Could not identify a unique comic source for %1. Check installed extensions or open this title from its source.").arg(host));
     }
-    if (!source->enabled() && source->config().engine == QLatin1String("mihon"))
+    if (!source->enabled() && source->isExtension())
         throw Error(source->config().disabledReason.isEmpty()
                         ? QStringLiteral("%1 is off. Enable it in Extensions.").arg(source->label())
                         : source->config().disabledReason);
@@ -576,6 +576,10 @@ Task *Comics::characters(const QVariantMap &series, const QString &media) {
     return Task::run([media, anilistId, title, hid, slug]() -> QVariant { return catalogue::characters(media, anilistId, title, hid, slug); });
 }
 
+Task *Comics::characterAbout(const QString &link) {
+    return Task::run([link]() -> QVariant { return catalogue::characterAbout(link); });
+}
+
 Task *Comics::findCharacters(const QString &query) {
     const bool mature = App::instance()->settings().value(QStringLiteral("showNsfwSources")).toBool();
     return Task::run([query, mature]() -> QVariant { return catalogue::findCharacters(query, mature); });
@@ -727,14 +731,14 @@ QVariantList Comics::otherLanguages() const {
 bool Comics::hasExtensions() const {
     const SourceFilter filter;
     for (const auto &source : Registry::all())
-        if (filter.allows(source->key(), source->language(), source->config().nsfw) && source->enabled() && source->config().engine == QLatin1String("mihon"))
+        if (filter.allows(source->key(), source->language(), source->config().nsfw) && source->enabled() && source->isExtension())
             return true;
     return false;
 }
 
 bool Comics::isExtension(const QString &sourceKey) const {
     const auto source = Registry::byKey(sourceKey);
-    return source && source->config().engine == QLatin1String("mihon");
+    return source && source->isExtension();
 }
 
 Task *Comics::resolve(const QVariantMap &item, const QString &only, const QString &scope) {
@@ -746,7 +750,7 @@ Task *Comics::resolve(const QVariantMap &item, const QString &only, const QStrin
         QStringList keys;
         const SourceFilter filter;
         for (const auto &source : Registry::all())
-            if (filter.allows(source->key(), source->language(), source->config().nsfw) && resolveAsks(scope, source->key(), source->enabled(), source->config().engine == QLatin1String("mihon"),
+            if (filter.allows(source->key(), source->language(), source->config().nsfw) && resolveAsks(scope, source->key(), source->enabled(), source->isExtension(),
                             (source->enabled() || (!only.isEmpty() && source->config().languageOff)) &&
                                 source->key() != QLatin1String("local") && inSearchLanguage(*source, language))) {
                 sources.append(source);
@@ -909,7 +913,7 @@ Task *Comics::series(const QString &url, const QVariantMap &summary) {
         // A retired provider's chapter keys may be entirely different.
         // Preserve its downloads and progress until the reader chooses a migration.
         const auto previous = summary.value(QStringLiteral("id")).toString();
-        if (source->config().engine == QLatin1String("mihon") && !previous.isEmpty() && previous != id &&
+        if (source->isExtension() && !previous.isEmpty() && previous != id &&
             !ext::unwrapUrl(url) && Library::instance()->seriesRow(previous).value("sourceUrl").toString() == url)
             throw Error(QStringLiteral("This saved comic uses an older source. Choose Move to another source to transfer your progress."));
 

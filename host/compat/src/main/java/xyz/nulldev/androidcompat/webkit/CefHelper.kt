@@ -24,7 +24,6 @@ object CefHelper {
     suspend fun createClient(): CefClient {
         val app = waitForInit().first()
         val client = app.createClient()
-        JsHandler(client) // This adds itself to a global map
         return client
     }
 

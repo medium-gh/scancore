@@ -44,7 +44,7 @@ TvStage {
         return feedsTask
     }
 
-    function strip(html) { return String(html || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() }
+    function strip(text) { return App.plain(String(text || "")).replace(/\s+/g, " ").trim() }
     function join(parts) { return parts.filter(p => p !== undefined && p !== null && p !== "" && p !== 0).join(" · ") }
     function kindLabel(kind) { return kind === "movie" ? qsTr("Movie") : qsTr("Series") }
 

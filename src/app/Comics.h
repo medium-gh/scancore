@@ -56,6 +56,9 @@ public:
     // Who is in `series`, the main ones first (catalogue::characters), from
     // the catalogue it is linked to. `media`: "comic", "novel" or "anime".
     Q_INVOKABLE sc::Task *characters(const QVariantMap &series, const QString &media = QStringLiteral("comic"));
+    // What is said of a character on their page (`link`), as text; empty when
+    // nothing is (catalogue::characterAbout).
+    Q_INVOKABLE sc::Task *characterAbout(const QString &link);
     // Characters by name, or the best known (catalogue::findCharacters).
     Q_INVOKABLE sc::Task *findCharacters(const QString &query);
     // For you: what readers of the series read most lately went on to,

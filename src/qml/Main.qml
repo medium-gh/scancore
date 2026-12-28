@@ -853,6 +853,7 @@ ApplicationWindow {
 
         function showPeople(kind, readers) { socialSheets.get()?.people(kind, readers) }
         function recommend(item) { socialSheets.get()?.recommend(item) }
+        function showCharacter(who, from) { socialSheets.get()?.character(who, from) }
         function readFrom(item) { socialSheets.get()?.readFrom(item) }
 
         // `bar`: the search bar it was opened from (Glass extends it into

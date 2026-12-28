@@ -4,8 +4,13 @@ package android.text;
 import android.graphics.drawable.Drawable;
 import org.jetbrains.annotations.NotNull;
 import org.jsoup.Jsoup;
-import org.jsoup.safety.Safelist;
+import org.jsoup.nodes.Node;
+import org.jsoup.nodes.TextNode;
+import org.jsoup.select.NodeTraversor;
+import org.jsoup.select.NodeVisitor;
 import org.xml.sax.XMLReader;
+
+import java.util.Set;
 
 /**
  * Project: TachiServer
@@ -24,11 +29,42 @@ public class Html {
     }
 
     public static Spanned fromHtml(String source, int flags) {
-        return new FakeSpanned(Jsoup.clean(source, Safelist.none()));
+        // SCANCORE: the text as Android gives it: "&amp;" is "&", a line
+        // break is one, and paragraphs stand apart. (clean() gives HTML.)
+        final StringBuilder out = new StringBuilder();
+        NodeTraversor.traverse(new NodeVisitor() {
+            @Override public void head(Node node, int depth) {
+                if (node instanceof TextNode) {
+                    final String text = ((TextNode) node).getWholeText().replaceAll("[ \\t\\r\\n]+", " ");
+                    final boolean starts = out.length() == 0 || out.charAt(out.length() - 1) == '\n' || out.charAt(out.length() - 1) == ' ';
+                    out.append(starts && text.startsWith(" ") ? text.substring(1) : text);
+                } else if (node.nameIs("br")) out.append('\n');
+                else apart(node);
+            }
+
+            @Override public void tail(Node node, int depth) { apart(node); }
+
+            private void apart(Node node) {
+                final int breaks = PARAGRAPHS.contains(node.nodeName()) ? 2 : LINES.contains(node.nodeName()) ? 1 : 0;
+                if (breaks == 0 || out.length() == 0) return;
+                while (out.length() > 0 && out.charAt(out.length() - 1) == ' ') out.setLength(out.length() - 1);
+                int had = 0;
+                while (had < out.length() && out.charAt(out.length() - 1 - had) == '\n') had++;
+                for (; had < breaks; had++) out.append('\n');
+            }
+        }, Jsoup.parse(source == null ? "" : source).body());
+        return new FakeSpanned(out.toString());
     }
 
+    private static final Set<String> PARAGRAPHS = Set.of("p", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6", "ul");
+    private static final Set<String> LINES = Set.of("div", "li");
+
     public static Spanned fromHtml(String source, Html.ImageGetter imageGetter, Html.TagHandler tagHandler) {
-        throw new RuntimeException("Stub!");
+        return fromHtml(source, FROM_HTML_MODE_LEGACY);
+    }
+
+    public static Spanned fromHtml(String source, int flags, Html.ImageGetter imageGetter, Html.TagHandler tagHandler) {
+        return fromHtml(source, flags);
     }
 
     public static String toHtml(Spanned text) {
@@ -68,8 +104,9 @@ public class Html {
         }
 
         @Override
+        @SuppressWarnings("unchecked")
         public <T> T[] getSpans(int i, int i1, Class<T> aClass) {
-            return null;
+            return (T[]) java.lang.reflect.Array.newInstance(aClass == null ? Object.class : aClass, 0);
         }
 
         @Override
@@ -89,22 +126,22 @@ public class Html {
 
         @Override
         public int nextSpanTransition(int i, int i1, Class aClass) {
-            return 0;
+            return i1;
         }
 
         @Override
         public int length() {
-            return 0;
+            return string.length();
         }
 
         @Override
         public char charAt(int index) {
-            return 0;
+            return string.charAt(index);
         }
 
         @Override
         public CharSequence subSequence(int start, int end) {
-            return null;
+            return string.subSequence(start, end);
         }
 
         @NotNull

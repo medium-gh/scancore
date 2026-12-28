@@ -443,6 +443,49 @@ private slots:
         QVERIFY2(texts.contains(QStringLiteral("Broken < markup")), qPrintable(texts.join(" | ")));
     }
 
+    // What sources write of a title: Markdown (with its escapes), HTML, both
+    // at once, or plain words, which stay as they are.
+    // The languages of tracks, in the app's own.
+    void languageNames() {
+        QCOMPARE(languageNameIn("jpn", "en"), QStringLiteral("Japanese"));
+        QCOMPARE(languageNameIn("ja", "de"), QStringLiteral("Japanisch"));
+        QCOMPARE(languageNameIn("ZH", "en_US"), QStringLiteral("Chinese"));
+        QCOMPARE(languageNameIn("pt_BR", "en"), QStringLiteral("Brazilian Portuguese"));
+        QCOMPARE(languageNameIn("en-US", "fr"), QStringLiteral("Anglais"));
+        QCOMPARE(languageNameIn("hin", "xx"), QStringLiteral("Hindi"));
+        QCOMPARE(languageNameIn("und", "en"), QString());
+        QCOMPARE(languageNameIn("", "en"), QString());
+    }
+
+    void summaries_data() {
+        QTest::addColumn<QString>("text");
+        QTest::addColumn<QString>("styled");
+        QTest::addColumn<QString>("plain");
+        const auto row = [](const char *name, const char *text, const char *styled, const char *plain) {
+            QTest::newRow(name) << QString::fromUtf8(text) << QString::fromUtf8(styled) << QString::fromUtf8(plain);
+        };
+        row("escaped", R"(\[By the **Studio** that brought you \<***Necromancer's Traits***\>)",
+            "[By the <b>Studio</b> that brought you &lt;<b><i>Necromancer's Traits</i></b>&gt;",
+            "[By the Studio that brought you <Necromancer's Traits>");
+        row("paragraphs", "One\r\n\r\n\r\n\r\nTwo\\\nThree", "One<br><br>Two<br>Three", "One\n\nTwo\nThree");
+        row("plain", "2 * 3 * 4, snake_case_name and a < b & c", "2 * 3 * 4, snake_case_name and a &lt; b &amp; c",
+            "2 * 3 * 4, snake_case_name and a < b & c");
+        row("html", "<i>Rain</i> &amp; <b>sun</b>.<br><br>\n(Source: <a href=\"https://a_b.c/d_e\">Kodansha</a>)",
+            "<i>Rain</i> &amp; <b>sun</b>.<br><br>(Source: Kodansha)", "Rain & sun.\n\n(Source: Kodansha)");
+        row("both", "**Rating**: 8.5<br>_Good_ &#39;one&#39;", "<b>Rating</b>: 8.5<br><i>Good</i> &#39;one&#39;", "Rating: 8.5\nGood 'one'");
+        row("links", "Words\n\n---\n**Links:**\n- [Official (en)](https://x.y/z_(1))\n* [Raw](https://a.b)", "Words<br><br><b>Links:</b><br>• Official (en)<br>• Raw",
+            "Words\n\nLinks:\n• Official (en)\n• Raw");
+        row("heading", "## Story ##\n> quoted ~~gone~~ `code`", "<b>Story</b><br>quoted gone code", "Story\nquoted gone code");
+        row("unclosed", "**Bold with no end and *this", "**Bold with no end and *this", "**Bold with no end and *this");
+        row("not a tag", "He said <3 and <Hero> won", "He said &lt;3 and &lt;Hero&gt; won", "He said <3 and <Hero> won");
+        row("empty", "", "", "");
+    }
+    void summaries() {
+        QFETCH(QString, text);
+        QTEST(styledSummary(text), "styled");
+        QTEST(plainSummary(text), "plain");
+    }
+
     void epubProviderImport() {
         EpubBook book;
         book.title = QStringLiteral("A borrowed book");

@@ -3,6 +3,7 @@
 #include "WtrLab.h"
 #include "extensions/Host.h"
 #include "extensions/Manager.h"
+#include "mana/ManaHost.h"
 #include "plugins/PluginSource.h"
 #include "core/Text.h"
 #include "sources/Manifest.h"
@@ -29,6 +30,9 @@ void Registry::rebuild() {
     // Sources of installed LNReader plugins.
     for (const auto &entry : ext::Manager::sources(ext::Kind::LNReader))
         sources.append(std::make_shared<plugins::PluginSource>(entry));
+    for (const auto &entry : ext::Manager::sources(ext::Kind::Mana))
+        if (entry.mediaTypes.contains(QStringLiteral("novel")))
+            sources.append(std::make_shared<mana::NovelSource>(entry));
     // The books of the reader's own OPDS catalogues.
     for (const auto &server : servers::load())
         if (auto source = servers::createNovelSource(server))

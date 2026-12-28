@@ -760,6 +760,112 @@
         </message>
     </context>
     <context>
+        <name>AddonCard</name>
+        <message>
+            <source>Tell this add-on what you watch and save</source>
+            <translation>Beri tahu add-on ini apa yang Anda tonton dan simpan</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>Alamat</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>Simpan</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Hapus</translation>
+        </message>
+        <message>
+            <source>Streams</source>
+            <translation>Stream</translation>
+        </message>
+        <message>
+            <source>1 catalogue</source>
+            <translation>1 katalog</translation>
+        </message>
+        <message>
+            <source>%1 catalogues</source>
+            <translation>%1 katalog</translation>
+        </message>
+        <message>
+            <source>Has to be set up first</source>
+            <translation>Perlu diatur dulu</translation>
+        </message>
+        <message>
+            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
+            <translation>Stream-nya peer-to-peer, yang tidak diputar SCANCORE</translation>
+        </message>
+        <message>
+            <source>Nothing in it that SCANCORE can use</source>
+            <translation>Tidak ada yang bisa dipakai SCANCORE</translation>
+        </message>
+        <message>
+            <source>Version %1</source>
+            <translation>Versi %1</translation>
+        </message>
+        <message>
+            <source>Set it up on its own page</source>
+            <translation>Atur di halamannya sendiri</translation>
+        </message>
+        <message>
+            <source>Then paste the address it gives you here.</source>
+            <translation>Lalu tempel di sini alamat yang diberikannya.</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonsPage</name>
+        <message>
+            <source>%1 added</source>
+            <translation>%1 ditambahkan</translation>
+        </message>
+        <message>
+            <source>Remove %1?</source>
+            <translation>Hapus %1?</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Hapus</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>Tambah</translation>
+        </message>
+        <message>
+            <source>Set it up</source>
+            <translation>Siapkan</translation>
+        </message>
+        <message>
+            <source>You have this one already.</source>
+            <translation>Kamu sudah punya yang ini.</translation>
+        </message>
+        <message>
+            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
+            <translation>Atur %1 di halamannya dulu, lalu tempel alamat yang diberikannya.</translation>
+        </message>
+        <message>
+            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>%1 hanya punya stream peer-to-peer, yang tidak diputar SCANCORE.</translation>
+        </message>
+        <message>
+            <source>%1 has nothing SCANCORE can use.</source>
+            <translation>%1 tidak punya apa pun yang bisa dipakai SCANCORE.</translation>
+        </message>
+        <message>
+            <source>Titles you saved from it stay in your library.</source>
+            <translation>Judul yang kamu simpan darinya tetap ada di pustakamu.</translation>
+        </message>
+        <message>
+            <source>Add-ons</source>
+            <translation>Add-on</translation>
+        </message>
+        <message>
+            <source>Paste an add-on's address</source>
+            <translation>Tempel alamat add-on</translation>
+        </message>
+    </context>
+    <context>
         <name>AniListSignIn</name>
         <message>
             <source>Connected to %1 as %2</source>
@@ -1699,6 +1805,20 @@
         </message>
     </context>
     <context>
+        <name>ArtistPicker</name>
+        <message>
+            <source>Pick artists</source>
+            <translation>Pilih artis</translation>
+        </message>
+    </context>
+    <context>
+        <name>AudiobooksPage</name>
+        <message>
+            <source>Audiobooks</source>
+            <translation>Buku audio</translation>
+        </message>
+    </context>
+    <context>
         <name>AuthForm</name>
         <message>
             <source>Sign in</source>
@@ -2003,6 +2123,17 @@
         <message>
             <source>More</source>
             <translation>Lainnya</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookFind</name>
+        <message>
+            <source>Find in this book</source>
+            <translation>Cari di buku ini</translation>
+        </message>
+        <message>
+            <source>%1 of %2 chapters are here</source>
+            <translation>%1 dari %2 bab ada di sini</translation>
         </message>
     </context>
     <context>
@@ -2560,6 +2691,71 @@
         <message>
             <source>Clear filters</source>
             <translation>Hapus filter</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterCard</name>
+        <message>
+            <source>Birthday: %1</source>
+            <translation>Ulang tahun: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterShelf</name>
+        <message>
+            <source>Characters</source>
+            <translation>Karakter</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>Utama</translation>
+        </message>
+        <message>
+            <source>Supporting</source>
+            <translation>Pendukung</translation>
+        </message>
+        <message>
+            <source>Add to profile</source>
+            <translation>Tambahkan ke profil</translation>
+        </message>
+        <message>
+            <source>Remove from profile</source>
+            <translation>Hapus dari profil</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharactersSheet</name>
+        <message>
+            <source>Favourite characters</source>
+            <translation>Karakter favorit</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>Maksimal %1</translation>
+        </message>
+        <message>
+            <source>A line about %1</source>
+            <translation>Satu kalimat tentang %1</translation>
+        </message>
+        <message>
+            <source>Show first</source>
+            <translation>Tampilkan pertama</translation>
+        </message>
+        <message>
+            <source>Search characters</source>
+            <translation>Cari karakter</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Hapus</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>Tidak ada dengan nama itu</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>Simpan</translation>
         </message>
     </context>
     <context>
@@ -4309,6 +4505,10 @@
             <translation>Tampilkan semua %1</translation>
         </message>
         <message>
+            <source>Play</source>
+            <translation>Putar</translation>
+        </message>
+        <message>
             <source>Clear failed</source>
             <translation>Hapus yang gagal</translation>
         </message>
@@ -4607,6 +4807,10 @@
             <translation>Terunduh · kelola unduhan</translation>
         </message>
         <message>
+            <source>Delete</source>
+            <translation>Hapus</translation>
+        </message>
+        <message>
             <source>Download failed: try again</source>
             <translation>Unduhan gagal: coba lagi</translation>
         </message>
@@ -4815,14 +5019,6 @@
     <context>
         <name>ExtensionsDiagnostics</name>
         <message>
-            <source>Answered in %1 s with %2 titles.</source>
-            <translation>Menjawab dalam %1 dtk dengan %2 judul.</translation>
-        </message>
-        <message>
-            <source>Failed after %1 s: %2</source>
-            <translation>Gagal setelah %1 dtk: %2</translation>
-        </message>
-        <message>
             <source>Diagnostics</source>
             <translation>Diagnostik</translation>
         </message>
@@ -4849,10 +5045,6 @@
         <message>
             <source>No runtime for this system</source>
             <translation>Tidak ada runtime untuk sistem ini</translation>
-        </message>
-        <message>
-            <source>Asking the host…</source>
-            <translation>Menanyakan tuan rumah…</translation>
         </message>
         <message>
             <source>Host %1 answered in %2 ms</source>
@@ -4903,16 +5095,8 @@
             <translation>Uji sumber</translation>
         </message>
         <message>
-            <source>Loads the source's popular titles once and times it.</source>
-            <translation>Memuat judul populer sumber sekali dan mengukur waktunya.</translation>
-        </message>
-        <message>
             <source>Source</source>
             <translation>Sumber</translation>
-        </message>
-        <message>
-            <source>Testing…</source>
-            <translation>Menguji…</translation>
         </message>
         <message>
             <source>Test</source>
@@ -4980,10 +5164,6 @@
         <message>
             <source>Share this setup</source>
             <translation>Bagikan setelan ini</translation>
-        </message>
-        <message>
-            <source>Add-ons and servers</source>
-            <translation>Add-on dan server</translation>
         </message>
         <message>
             <source>Add repository</source>
@@ -5481,6 +5661,13 @@
         <message>
             <source>from %1</source>
             <translation>dari %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>HealthBars</name>
+        <message>
+            <source>%1 of the last %2 worked</source>
+            <translation>%1 dari %2 terakhir berhasil</translation>
         </message>
     </context>
     <context>
@@ -6165,6 +6352,17 @@
         <message>
             <source>Font</source>
             <translation>Fon</translation>
+        </message>
+    </context>
+    <context>
+        <name>JumpButton</name>
+        <message>
+            <source>Forward 20 seconds</source>
+            <translation>Maju 20 detik</translation>
+        </message>
+        <message>
+            <source>Back 20 seconds</source>
+            <translation>Mundur 20 detik</translation>
         </message>
     </context>
     <context>
@@ -7424,6 +7622,13 @@
         </message>
     </context>
     <context>
+        <name>ListPicture</name>
+        <message>
+            <source>List as a picture</source>
+            <translation>Daftar sebagai gambar</translation>
+        </message>
+    </context>
+    <context>
         <name>ListTile</name>
         <message>
             <source>1 title</source>
@@ -8556,10 +8761,6 @@
             <translation>Mati</translation>
         </message>
         <message>
-            <source>Track </source>
-            <translation>Trek </translation>
-        </message>
-        <message>
             <source>Audio</source>
             <translation>Audio</translation>
         </message>
@@ -8574,6 +8775,10 @@
         <message>
             <source>Normal</source>
             <translation>Normal</translation>
+        </message>
+        <message>
+            <source>Another language</source>
+            <translation>Bahasa lain</translation>
         </message>
         <message>
             <source>Chapters</source>
@@ -8658,6 +8863,10 @@
         <message>
             <source>That is not a subtitle file.</source>
             <translation>Itu bukan berkas subtitel.</translation>
+        </message>
+        <message>
+            <source>%1 (original)</source>
+            <translation>%1 (asli)</translation>
         </message>
         <message>
             <source>Volume %1%</source>
@@ -10471,6 +10680,13 @@
         </message>
     </context>
     <context>
+        <name>PlayerButtonsSheet</name>
+        <message>
+            <source>Player buttons</source>
+            <translation>Tombol pemutar</translation>
+        </message>
+    </context>
+    <context>
         <name>PlayerGestures</name>
         <message>
             <source>%1 seconds</source>
@@ -10880,6 +11096,29 @@
         <message>
             <source>Your profile name will be public.</source>
             <translation>Nama profil Anda akan terlihat publik.</translation>
+        </message>
+    </context>
+    <context>
+        <name>PresetPicker</name>
+        <message>
+            <source>Preset</source>
+            <translation>Preset</translation>
+        </message>
+        <message>
+            <source>New preset…</source>
+            <translation>Preset baru…</translation>
+        </message>
+        <message>
+            <source>New preset</source>
+            <translation>Preset baru</translation>
+        </message>
+        <message>
+            <source>For every webtoon</source>
+            <translation>Untuk semua webtoon</translation>
+        </message>
+        <message>
+            <source>For every manga</source>
+            <translation>Untuk semua manga</translation>
         </message>
     </context>
     <context>
@@ -11710,8 +11949,8 @@
             <translation>Hapus</translation>
         </message>
         <message>
-            <source>Favourite characters</source>
-            <translation>Karakter favorit</translation>
+            <source>Titles</source>
+            <translation>Judul</translation>
         </message>
         <message>
             <source>See all</source>
@@ -12381,10 +12620,6 @@
             <translation>AniList tidak menjawab.</translation>
         </message>
         <message>
-            <source>Your session ended. Sign in again.</source>
-            <translation>Sesi Anda telah berakhir. Masuk lagi.</translation>
-        </message>
-        <message>
             <source>Kitsu did not accept that email and password.</source>
             <translation>Kitsu tidak menerima email dan kata sandi itu.</translation>
         </message>
@@ -12503,10 +12738,6 @@
         <message>
             <source>No songs in that file.</source>
             <translation>Tidak ada lagu di berkas itu.</translation>
-        </message>
-        <message>
-            <source>The sources did not respond. Try again.</source>
-            <translation>Sumber tidak menjawab. Coba lagi.</translation>
         </message>
         <message>
             <source>Could not use the folder %1.</source>
@@ -12651,10 +12882,6 @@
         <message>
             <source>The new source lists no chapters for this series.</source>
             <translation>Sumber baru tidak punya bab untuk seri ini.</translation>
-        </message>
-        <message>
-            <source>It took too long to answer.</source>
-            <translation>Jawaban terlalu lama.</translation>
         </message>
         <message>
             <source>The video server answered %1.</source>
@@ -12863,6 +13090,22 @@
         <message>
             <source>What the video's server sent is not a video.</source>
             <translation>Yang dikirim server bukan video.</translation>
+        </message>
+        <message>
+            <source>The extension failed.</source>
+            <translation>Ekstensi gagal.</translation>
+        </message>
+        <message>
+            <source>Your session ended. Sign in again.</source>
+            <translation>Sesi Anda telah berakhir. Masuk lagi.</translation>
+        </message>
+        <message>
+            <source>The sources did not respond. Try again.</source>
+            <translation>Sumber tidak menjawab. Coba lagi.</translation>
+        </message>
+        <message>
+            <source>It took too long to answer.</source>
+            <translation>Jawaban terlalu lama.</translation>
         </message>
     </context>
     <context>
@@ -15674,10 +15917,6 @@
             <translation>Mencoba…</translation>
         </message>
         <message>
-            <source>Connected: %1.</source>
-            <translation>Terhubung: %1.</translation>
-        </message>
-        <message>
             <source>Connected: 1 series found.</source>
             <translation>Terhubung: 1 seri ditemukan.</translation>
         </message>
@@ -15698,20 +15937,12 @@
             <translation>Tempel alamat OPDS.</translation>
         </message>
         <message>
-            <source>Paste an add-on address (manifest.json).</source>
-            <translation>Tempel alamat add-on (manifest.json).</translation>
-        </message>
-        <message>
             <source>Your Jellyfin shows and films.</source>
             <translation>Serial dan film Jellyfin Anda.</translation>
         </message>
         <message>
             <source>Your Komga, Kavita or Suwayomi comics.</source>
             <translation>Komik Komga, Kavita, atau Suwayomi Anda.</translation>
-        </message>
-        <message>
-            <source>Add-on</source>
-            <translation>Add-on</translation>
         </message>
         <message>
             <source>Name (optional)</source>
@@ -15744,14 +15975,6 @@
         <message>
             <source>Or an API key, instead of the login</source>
             <translation>Atau kunci API, alih-alih login</translation>
-        </message>
-        <message>
-            <source>Set it up</source>
-            <translation>Siapkan</translation>
-        </message>
-        <message>
-            <source>Tell this add-on what you watch and save</source>
-            <translation>Beri tahu add-on ini apa yang Anda tonton dan simpan</translation>
         </message>
         <message>
             <source>Close</source>
@@ -17325,6 +17548,37 @@
         </message>
     </context>
     <context>
+        <name>SourceHealth</name>
+        <message>
+            <source>Show all %1</source>
+            <translation>Tampilkan semua %1</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>Sumber</translation>
+        </message>
+        <message>
+            <source>Your sources work</source>
+            <translation>Sumbermu berfungsi</translation>
+        </message>
+        <message>
+            <source>1 source fails</source>
+            <translation>1 sumber gagal</translation>
+        </message>
+        <message>
+            <source>%1 sources fail</source>
+            <translation>%1 sumber gagal</translation>
+        </message>
+        <message>
+            <source>Testing %1 of %2</source>
+            <translation>Menguji %1 dari %2</translation>
+        </message>
+        <message>
+            <source>Test all</source>
+            <translation>Uji semua</translation>
+        </message>
+    </context>
+    <context>
         <name>SourcePage</name>
         <message>
             <source>Source settings</source>
@@ -17552,6 +17806,13 @@
         </message>
     </context>
     <context>
+        <name>SourceTester</name>
+        <message>
+            <source>Tested: works</source>
+            <translation>Diuji: berfungsi</translation>
+        </message>
+    </context>
+    <context>
         <name>SourcesSettings</name>
         <message>
             <source>Sources</source>
@@ -17596,10 +17857,6 @@
         <message>
             <source>English only</source>
             <translation>Hanya bahasa Inggris</translation>
-        </message>
-        <message>
-            <source>Add-on</source>
-            <translation>Add-on</translation>
         </message>
         <message>
             <source>Update extensions automatically</source>
@@ -19532,14 +19789,6 @@
             <translation>%1 bab</translation>
         </message>
         <message>
-            <source>Novel</source>
-            <translation>Novel</translation>
-        </message>
-        <message>
-            <source>Comic</source>
-            <translation>Komik</translation>
-        </message>
-        <message>
             <source>Find a source</source>
             <translation>Cari sumber</translation>
         </message>
@@ -19908,10 +20157,6 @@
             <translation>Yang serupa</translation>
         </message>
         <message>
-            <source>Open on the website</source>
-            <translation>Buka di situs web</translation>
-        </message>
-        <message>
             <source>More</source>
             <translation>Lainnya</translation>
         </message>
@@ -19921,14 +20166,6 @@
         <message>
             <source>Diagnostics</source>
             <translation>Diagnostik</translation>
-        </message>
-        <message>
-            <source>Answered in %1 s with %2 titles.</source>
-            <translation>Menjawab dalam %1 dtk dengan %2 judul.</translation>
-        </message>
-        <message>
-            <source>Failed after %1 s: %2</source>
-            <translation>Gagal setelah %1 dtk: %2</translation>
         </message>
         <message>
             <source>Extensions runtime</source>
@@ -21310,10 +21547,6 @@
             <translation>Selesai pukul %1</translation>
         </message>
         <message>
-            <source>Play next</source>
-            <translation>Putar berikutnya</translation>
-        </message>
-        <message>
             <source>Next episode</source>
             <translation>Episode berikutnya</translation>
         </message>
@@ -21619,6 +21852,29 @@
         <message>
             <source>Look in another language</source>
             <translation>Cari dalam bahasa lain</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvRemoteSheet</name>
+        <message>
+            <source>TV remote</source>
+            <translation>Remote TV</translation>
+        </message>
+        <message>
+            <source>Enter the code shown on the TV</source>
+            <translation>Masukkan kode yang tampil di TV</translation>
+        </message>
+        <message>
+            <source>The TV does not answer</source>
+            <translation>TV tidak merespons</translation>
+        </message>
+        <message>
+            <source>Power</source>
+            <translation>Daya</translation>
+        </message>
+        <message>
+            <source>Open on the TV</source>
+            <translation>Buka di TV</translation>
         </message>
     </context>
     <context>
@@ -22377,10 +22633,6 @@
             <translation>Semua bahasa</translation>
         </message>
         <message>
-            <source>Add-on</source>
-            <translation>Add-on</translation>
-        </message>
-        <message>
             <source>English only</source>
             <translation>Hanya bahasa Inggris</translation>
         </message>
@@ -22451,10 +22703,6 @@
         <message>
             <source>Trying it…</source>
             <translation>Mencoba…</translation>
-        </message>
-        <message>
-            <source>Connected: %1.</source>
-            <translation>Terhubung: %1.</translation>
         </message>
         <message>
             <source>Connected: %1 shows and films found.</source>
@@ -22728,6 +22976,13 @@
         <message>
             <source>Library</source>
             <translation>Pustaka</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvTracks</name>
+        <message>
+            <source>Adjust</source>
+            <translation>Sesuaikan</translation>
         </message>
     </context>
     <context>
@@ -23470,6 +23725,25 @@
         </message>
     </context>
     <context>
+        <name>WatchOrder</name>
+        <message>
+            <source>Watch Order</source>
+            <translation>Urutan nonton</translation>
+        </message>
+        <message>
+            <source>Release order</source>
+            <translation>Urutan rilis</translation>
+        </message>
+        <message>
+            <source>Story order</source>
+            <translation>Urutan cerita</translation>
+        </message>
+        <message>
+            <source>Reading Order</source>
+            <translation>Urutan baca</translation>
+        </message>
+    </context>
+    <context>
         <name>WatchPage</name>
         <message>
             <source>Video</source>
@@ -23510,6 +23784,14 @@
         <message>
             <source> · Incognito</source>
             <translation> · Penyamaran</translation>
+        </message>
+        <message>
+            <source>Looking for this episode in %1…</source>
+            <translation>Mencari episode ini dalam bahasa %1…</translation>
+        </message>
+        <message>
+            <source>None of your sources has this episode in %1.</source>
+            <translation>Tidak ada sumbermu yang punya episode ini dalam bahasa %1.</translation>
         </message>
         <message>
             <source>Empty video address</source>
@@ -24831,6 +25113,10 @@
             <translation>%1 telah diperbarui</translation>
         </message>
         <message>
+            <source>Track %1</source>
+            <translation>Trek %1</translation>
+        </message>
+        <message>
             <source>Could not open the selected book. Choose it again.</source>
             <translation>Buku yang dipilih tidak bisa dibuka. Pilih lagi.</translation>
         </message>
@@ -24857,6 +25143,13 @@
         <message>
             <source>The page could not be saved for copying.</source>
             <translation>Halaman tidak dapat disimpan untuk disalin.</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Audiobooks</name>
+        <message>
+            <source>%1 could not be played.</source>
+            <translation>%1 tidak dapat diputar.</translation>
         </message>
     </context>
     <context>
@@ -25214,351 +25507,6 @@
         <message>
             <source>YouTube Music didn't accept the sign-in. Try again.</source>
             <translation>YouTube Music tidak menerima proses masuk. Coba lagi.</translation>
-        </message>
-    </context>
-    <context>
-        <name>WatchOrder</name>
-        <message>
-            <source>Watch Order</source>
-            <translation>Urutan nonton</translation>
-        </message>
-        <message>
-            <source>Release order</source>
-            <translation>Urutan rilis</translation>
-        </message>
-        <message>
-            <source>Story order</source>
-            <translation>Urutan cerita</translation>
-        </message>
-        <message>
-            <source>Reading Order</source>
-            <translation>Urutan baca</translation>
-        </message>
-    </context>
-    <context>
-        <name>PresetPicker</name>
-        <message>
-            <source>Preset</source>
-            <translation>Preset</translation>
-        </message>
-        <message>
-            <source>New preset…</source>
-            <translation>Preset baru…</translation>
-        </message>
-        <message>
-            <source>New preset</source>
-            <translation>Preset baru</translation>
-        </message>
-        <message>
-            <source>For every webtoon</source>
-            <translation>Untuk semua webtoon</translation>
-        </message>
-        <message>
-            <source>For every manga</source>
-            <translation>Untuk semua manga</translation>
-        </message>
-    </context>
-    <context>
-        <name>PlayerButtonsSheet</name>
-        <message>
-            <source>Player buttons</source>
-            <translation>Tombol pemutar</translation>
-        </message>
-    </context>
-    <context>
-        <name>ArtistPicker</name>
-        <message>
-            <source>Pick artists</source>
-            <translation>Pilih artis</translation>
-        </message>
-    </context>
-    <context>
-        <name>BookFind</name>
-        <message>
-            <source>Find in this book</source>
-            <translation>Cari di buku ini</translation>
-        </message>
-        <message>
-            <source>%1 of %2 chapters are here</source>
-            <translation>%1 dari %2 bab ada di sini</translation>
-        </message>
-    </context>
-    <context>
-        <name>ListPicture</name>
-        <message>
-            <source>List as a picture</source>
-            <translation>Daftar sebagai gambar</translation>
-        </message>
-    </context>
-    <context>
-        <name>JumpButton</name>
-        <message>
-            <source>Forward 20 seconds</source>
-            <translation>Maju 20 detik</translation>
-        </message>
-        <message>
-            <source>Back 20 seconds</source>
-            <translation>Mundur 20 detik</translation>
-        </message>
-    </context>
-    <context>
-        <name>AudiobooksPage</name>
-        <message>
-            <source>Audiobooks</source>
-            <translation>Buku audio</translation>
-        </message>
-    </context>
-    <context>
-        <name>sc::Audiobooks</name>
-        <message>
-            <source>%1 could not be played.</source>
-            <translation>%1 tidak dapat diputar.</translation>
-        </message>
-    </context>
-    <context>
-        <name>TvRemoteSheet</name>
-        <message>
-            <source>TV remote</source>
-            <translation>Remote TV</translation>
-        </message>
-        <message>
-            <source>Enter the code shown on the TV</source>
-            <translation>Masukkan kode yang tampil di TV</translation>
-        </message>
-        <message>
-            <source>The TV does not answer</source>
-            <translation>TV tidak merespons</translation>
-        </message>
-        <message>
-            <source>Power</source>
-            <translation>Daya</translation>
-        </message>
-        <message>
-            <source>Open on the TV</source>
-            <translation>Buka di TV</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharacterShelf</name>
-        <message>
-            <source>Characters</source>
-            <translation>Karakter</translation>
-        </message>
-        <message>
-            <source>Main</source>
-            <translation>Utama</translation>
-        </message>
-        <message>
-            <source>Supporting</source>
-            <translation>Pendukung</translation>
-        </message>
-        <message>
-            <source>Add to profile</source>
-            <translation>Tambahkan ke profil</translation>
-        </message>
-        <message>
-            <source>Remove from profile</source>
-            <translation>Hapus dari profil</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharacterCard</name>
-        <message>
-            <source>Birthday: %1</source>
-            <translation>Ulang tahun: %1</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharactersSheet</name>
-        <message>
-            <source>Favourite characters</source>
-            <translation>Karakter favorit</translation>
-        </message>
-        <message>
-            <source>%1 at most</source>
-            <translation>Maksimal %1</translation>
-        </message>
-        <message>
-            <source>A line about %1</source>
-            <translation>Satu kalimat tentang %1</translation>
-        </message>
-        <message>
-            <source>Show first</source>
-            <translation>Tampilkan pertama</translation>
-        </message>
-        <message>
-            <source>Search characters</source>
-            <translation>Cari karakter</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>Hapus</translation>
-        </message>
-        <message>
-            <source>Nothing by that name</source>
-            <translation>Tidak ada dengan nama itu</translation>
-        </message>
-        <message>
-            <source>Save</source>
-            <translation>Simpan</translation>
-        </message>
-    </context>
-    <context>
-        <name>TvTracks</name>
-        <message>
-            <source>Adjust</source>
-            <translation>Sesuaikan</translation>
-        </message>
-    </context>
-    <context>
-        <name>AddonCard</name>
-        <message>
-            <source>Tell this add-on what you watch and save</source>
-            <translation>Beri tahu add-on ini apa yang Anda tonton dan simpan</translation>
-        </message>
-        <message>
-            <source>Address</source>
-            <translation>Alamat</translation>
-        </message>
-        <message>
-            <source>Save</source>
-            <translation>Simpan</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>Hapus</translation>
-        </message>
-        <message>
-            <source>Streams</source>
-            <translation>Stream</translation>
-        </message>
-        <message>
-            <source>1 catalogue</source>
-            <translation>1 katalog</translation>
-        </message>
-        <message>
-            <source>%1 catalogues</source>
-            <translation>%1 katalog</translation>
-        </message>
-        <message>
-            <source>Has to be set up first</source>
-            <translation>Perlu diatur dulu</translation>
-        </message>
-        <message>
-            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
-            <translation>Stream-nya peer-to-peer, yang tidak diputar SCANCORE</translation>
-        </message>
-        <message>
-            <source>Nothing in it that SCANCORE can use</source>
-            <translation>Tidak ada yang bisa dipakai SCANCORE</translation>
-        </message>
-        <message>
-            <source>Version %1</source>
-            <translation>Versi %1</translation>
-        </message>
-        <message>
-            <source>Set it up on its own page</source>
-            <translation>Atur di halamannya sendiri</translation>
-        </message>
-        <message>
-            <source>Then paste the address it gives you here.</source>
-            <translation>Lalu tempel di sini alamat yang diberikannya.</translation>
-        </message>
-    </context>
-    <context>
-        <name>SourceHealth</name>
-        <message>
-            <source>Show all %1</source>
-            <translation>Tampilkan semua %1</translation>
-        </message>
-        <message>
-            <source>Sources</source>
-            <translation>Sumber</translation>
-        </message>
-        <message>
-            <source>Your sources work</source>
-            <translation>Sumbermu berfungsi</translation>
-        </message>
-        <message>
-            <source>1 source fails</source>
-            <translation>1 sumber gagal</translation>
-        </message>
-        <message>
-            <source>%1 sources fail</source>
-            <translation>%1 sumber gagal</translation>
-        </message>
-        <message>
-            <source>Testing %1 of %2</source>
-            <translation>Menguji %1 dari %2</translation>
-        </message>
-        <message>
-            <source>Test all</source>
-            <translation>Uji semua</translation>
-        </message>
-    </context>
-    <context>
-        <name>AddonsPage</name>
-        <message>
-            <source>%1 added</source>
-            <translation>%1 ditambahkan</translation>
-        </message>
-        <message>
-            <source>Remove %1?</source>
-            <translation>Hapus %1?</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>Hapus</translation>
-        </message>
-        <message>
-            <source>Add</source>
-            <translation>Tambah</translation>
-        </message>
-        <message>
-            <source>Set it up</source>
-            <translation>Siapkan</translation>
-        </message>
-        <message>
-            <source>You have this one already.</source>
-            <translation>Kamu sudah punya yang ini.</translation>
-        </message>
-        <message>
-            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
-            <translation>Atur %1 di halamannya dulu, lalu tempel alamat yang diberikannya.</translation>
-        </message>
-        <message>
-            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
-            <translation>%1 hanya punya stream peer-to-peer, yang tidak diputar SCANCORE.</translation>
-        </message>
-        <message>
-            <source>%1 has nothing SCANCORE can use.</source>
-            <translation>%1 tidak punya apa pun yang bisa dipakai SCANCORE.</translation>
-        </message>
-        <message>
-            <source>Titles you saved from it stay in your library.</source>
-            <translation>Judul yang kamu simpan darinya tetap ada di pustakamu.</translation>
-        </message>
-        <message>
-            <source>Add-ons</source>
-            <translation>Add-on</translation>
-        </message>
-        <message>
-            <source>Paste an add-on's address</source>
-            <translation>Tempel alamat add-on</translation>
-        </message>
-    </context>
-    <context>
-        <name>HealthBars</name>
-        <message>
-            <source>%1 of the last %2 worked</source>
-            <translation>%1 dari %2 terakhir berhasil</translation>
-        </message>
-    </context>
-    <context>
-        <name>SourceTester</name>
-        <message>
-            <source>Tested: works</source>
-            <translation>Diuji: berfungsi</translation>
         </message>
     </context>
 </TS>
