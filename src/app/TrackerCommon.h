@@ -62,6 +62,9 @@ struct Service {
     // How far the account is with the entries `ids` of one media; an entry it
     // does not have is left out. Optional.
     std::function<Standings(const QStringList &ids, const QString &media)> standings;
+    // The reader's score, 1 to 10 (0 takes it away), for an entry on the
+    // account; false when the account does not have the entry. Optional.
+    std::function<bool(const QVariant &id, const QString &media, int score)> rate;
 };
 const QList<Service> &services();
 // services() and one for each of the reader's Komga and Kavita servers

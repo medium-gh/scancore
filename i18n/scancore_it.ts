@@ -1724,6 +1724,10 @@
             <translation>Salta i filler automaticamente</translation>
         </message>
         <message>
+            <source>Ask for a score at the end</source>
+            <translation>Chiedi un voto alla fine</translation>
+        </message>
+        <message>
             <source>Play from</source>
             <translation>Riproduci da</translation>
         </message>
@@ -12733,6 +12737,10 @@
             <translation>Aggiorna SCANCORE prima di ripristinare questo backup più recente.</translation>
         </message>
         <message>
+            <source>Folder access denied.</source>
+            <translation>Accesso alla cartella negato.</translation>
+        </message>
+        <message>
             <source>That file is not a SCANCORE backup.</source>
             <translation>Il file non è un backup di SCANCORE.</translation>
         </message>
@@ -15437,6 +15445,10 @@
             <translation>risponde in %1 s</translation>
         </message>
         <message>
+            <source>Move to %1</source>
+            <translation>Sposta in %1</translation>
+        </message>
+        <message>
             <source>%1 marked watched</source>
             <translation>%1 segnato come visto</translation>
         </message>
@@ -15621,6 +15633,28 @@
         <message>
             <source>Select the original source first</source>
             <translation>Seleziona prima la fonte originale</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Rimuovi</translation>
+        </message>
+    </context>
+    <context>
+        <name>ScorePrompt</name>
+        <message>
+            <source>How was it?</source>
+            <translation>Com’era?</translation>
+        </message>
+        <message>
+            <source>Not now</source>
+            <translation>Non ora</translation>
+        </message>
+    </context>
+    <context>
+        <name>ScoreSheet</name>
+        <message>
+            <source>Your score</source>
+            <translation>Il tuo voto</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -18655,6 +18689,18 @@
         <message>
             <source>Choose a private folder.</source>
             <translation>Scegli una cartella privata.</translation>
+        </message>
+        <message>
+            <source>Copies in a folder too</source>
+            <translation>Copie anche in una cartella</translation>
+        </message>
+        <message>
+            <source>Stay after uninstalling</source>
+            <translation>Restano dopo la disinstallazione</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Rimuovi</translation>
         </message>
         <message>
             <source>Save a copy now</source>
@@ -22750,6 +22796,10 @@
         <message>
             <source>Skip fillers</source>
             <translation>Salta i filler</translation>
+        </message>
+        <message>
+            <source>Ask for a score</source>
+            <translation>Chiedi un voto</translation>
         </message>
         <message>
             <source>Quality</source>

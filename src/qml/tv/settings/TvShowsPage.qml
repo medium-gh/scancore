@@ -20,6 +20,7 @@ TvPage {
             page.toggle(qsTr("Skip intros"), "rotate-cw", "autoSkip", false),
             page.toggle(qsTr("Skip endings"), "skip-forward", "autoSkipEndings", false),
             page.toggle(qsTr("Skip fillers"), "funnel", "skipFiller", false),
+            page.toggle(qsTr("Ask for a score"), "star", "playerAskScore", true),
             page.choice(qsTr("Quality"), "tv-minimal", "animeQuality", VideoPrefs.heights, Number(App.settings.animeQuality) || 0),
             page.choice(qsTr("Audio"), "languages", "animeAudio", VideoPrefs.languages, App.settings.animeAudio || ""),
             page.toggle(qsTr("On the TV's home screen"), "house", "tvHomeRow", true)] },

@@ -43,6 +43,9 @@ FocusScope {
     // Skip and the next episode stand alone while the rest is away.
     readonly property bool offerSkip: !!watch && watch.showSkip
     readonly property bool offerNext: !!watch && watch.nextOffered && watch.hasNext
+    // The show is over: a score for it.
+    readonly property bool offerScore: !!watch && watch.askScore
+    onOfferScoreChanged: if (offerScore && !menusOpen && !scrubbing) Qt.callLater(() => { if (offerScore) { wake(); focusZone("offer") } })
     function wake() {
         awake = true
         putAway = false
@@ -70,10 +73,10 @@ FocusScope {
 
     // Subtitles sit above the controls while they show.
     readonly property real coverHeight: Tv.unit * (episodesOpen ? 600 : tracks.open ? 540 : telling && told.wanted ? 274 + told.height
-                                                   : offerNext ? (shown ? 434 : 246) : shown ? 260 : offerSkip ? 200 : 0)
+                                                   : offerNext || offerScore ? (shown ? 434 : 246) : shown ? 260 : offerSkip ? 200 : 0)
 
     // Paused for a moment: what this is.
-    readonly property bool resting: paused && shown && !scrubbing && !menusOpen && !offerNext && !!mpv && mpv.loaded
+    readonly property bool resting: paused && shown && !scrubbing && !menusOpen && !offerNext && !offerScore && !!mpv && mpv.loaded
     property bool telling: false
     onRestingChanged: if (!resting) telling = false
     // The next episode on offer with the controls up: the remote goes to it.
@@ -85,7 +88,7 @@ FocusScope {
     // "row".
     property string zone: "video"
     property int at: rowStops.indexOf(playButton)
-    readonly property Item offer: skipButton.visible ? skipButton : nextCard.visible ? nextCard : null
+    readonly property Item offer: skipButton.visible ? skipButton : nextCard.visible ? nextCard : scoreCard.visible ? scoreCard : null
     // (The two at the left as the user has them.)
     readonly property bool subsFirst: { const all = VideoPrefs.buttons("right"); return all.indexOf("settings") < all.indexOf("episodes") }
     readonly property var rowStops: (subsFirst ? [subsButton, moreButton, epsButton] : [epsButton, subsButton, moreButton]).concat([backButton, playButton, forwardButton, nextButton])
@@ -164,6 +167,7 @@ FocusScope {
             return true
         }
         if (offerNext) { watch.cancelNext(); return true }
+        if (offerScore) { watch.dropScore(); return true }
         return false
     }
 
@@ -180,6 +184,7 @@ FocusScope {
                 if (event.isAutoRepeat) { event.accepted = true; return }
                 if (offerSkip) watch.pressSkip()
                 else if (offerNext) watch.nextEpisode()
+                else if (offerScore) { wake(); focusZone("offer") }
                 else togglePause()
             } else if (k === Qt.Key_Left || k === Qt.Key_Right) {
                 focusZone("bar")
@@ -348,7 +353,7 @@ FocusScope {
             anchors.bottom: parent.bottom
             width: parent.width
             height: 520
-            opacity: chrome.shown ? 1 : (chrome.offerSkip || chrome.offerNext) ? 0.55 : 0
+            opacity: chrome.shown ? 1 : (chrome.offerSkip || chrome.offerNext || chrome.offerScore) ? 0.55 : 0
             Behavior on opacity { NumberAnimation { duration: Tv.ms(chrome.shown ? 260 : 420) } }
             gradient: Gradient {
                 GradientStop { position: 0; color: "transparent" }
@@ -498,8 +503,10 @@ FocusScope {
             x: canvas.width - 96 - width
             y: chrome.shown ? 660 : 848
             Behavior on y { NumberAnimation { duration: Tv.ms(360); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
-            visible: opacity > 0.01
-            opacity: chrome.offerNext && !chrome.footTaken && !chrome.scrubbing ? 1 : 0
+            // (From the first moment: the remote goes to it then.)
+            readonly property bool offered: chrome.offerNext && !chrome.footTaken && !chrome.scrubbing
+            visible: offered || opacity > 0.01
+            opacity: offered ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Tv.ms(320) } }
             transform: Translate { x: 40 * (1 - nextCard.opacity) }
             onActiveFocusChanged: if (activeFocus) chrome.zone = "offer"
@@ -561,6 +568,77 @@ FocusScope {
                     radius: 2.5
                     color: nextCard.lit ? Tv.focusInk : Tv.text
                     opacity: 0.7
+                }
+            }
+        }
+
+        // The show is over: Left and Right find the score, Select gives it.
+        TvControl {
+            id: scoreCard
+            property int mark: 8
+            width: 860
+            height: 176
+            x: canvas.width - 96 - width
+            y: chrome.shown ? 660 : 848
+            Behavior on y { NumberAnimation { duration: Tv.ms(360); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
+            // (From the first moment: the remote goes to it then.)
+            readonly property bool offered: chrome.offerScore && !chrome.footTaken && !chrome.scrubbing
+            visible: offered || opacity > 0.01
+            opacity: offered ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Tv.ms(320) } }
+            transform: Translate { x: 40 * (1 - scoreCard.opacity) }
+            Accessible.name: qsTranslate("ScorePrompt", "How was it?")
+            keys: (event) => {
+                if (event.key !== Qt.Key_Left && event.key !== Qt.Key_Right) return false
+                mark = Math.max(1, Math.min(10, mark + (event.key === Qt.Key_Left ? -1 : 1)))
+                chrome.wake()
+                return true
+            }
+            onActiveFocusChanged: if (activeFocus) chrome.zone = "offer"
+            onActivated: if (chrome.watch) chrome.watch.giveScore(mark)
+            onVisibleChanged: if (!visible && chrome.zone === "offer") chrome.focusZone(chrome.shown ? "bar" : "video")
+            Rectangle {
+                anchors.fill: parent
+                radius: 26
+                color: Qt.rgba(28 / 255, 28 / 255, 31 / 255, 0.94)
+            }
+            Text {
+                x: 30
+                y: 22
+                text: qsTranslate("ScorePrompt", "How was it?")
+                color: Tv.text
+                font.family: Tv.sans
+                font.pixelSize: 27
+                font.weight: Font.DemiBold
+                font.variableAxes: ({ "wght": 600 })
+            }
+            Row {
+                x: 26
+                y: 76
+                spacing: 8
+                Repeater {
+                    model: 10
+                    Rectangle {
+                        id: scoreCell
+                        required property int index
+                        readonly property bool lit: scoreCard.focused && scoreCard.mark === index + 1
+                        width: 73
+                        height: 74
+                        radius: 18
+                        color: lit ? Tv.focus : Tv.surface3
+                        Behavior on color { ColorAnimation { duration: Tv.quick } }
+                        Text {
+                            anchors.centerIn: parent
+                            text: scoreCell.index + 1
+                            color: scoreCell.lit ? Tv.focusInk : Tv.text
+                            font.family: Tv.sans
+                            font.pixelSize: 28
+                            font.weight: Font.DemiBold
+                            font.variableAxes: ({ "wght": 600 })
+                            font.features: { "tnum": 1 }
+                        }
+                        TapHandler { onTapped: { scoreCard.mark = scoreCell.index + 1; scoreCard.press() } }
+                    }
                 }
             }
         }

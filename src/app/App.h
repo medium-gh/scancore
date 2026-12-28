@@ -338,6 +338,11 @@ public:
     Q_INVOKABLE QVariantMap takeRescue() const;
     Q_INVOKABLE void configureRecovery(const QUrl &folder, bool enabled);
     Q_INVOKABLE bool recoveryEnabled() const;
+    // Android: a folder of the reader's own gets every copy too, as the
+    // app's own are gone when it is uninstalled. "" when there is none.
+    Q_INVOKABLE QString recoveryOutside() const;
+    Q_INVOKABLE void pickRecoveryOutside();
+    Q_INVOKABLE void dropRecoveryOutside();
     Q_INVOKABLE sc::Task *exportBackup(const QUrl &file);
     Q_INVOKABLE sc::Task *importBackup(const QUrl &file, bool previewOnly = false, bool merge = false);
 

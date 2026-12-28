@@ -287,6 +287,7 @@ Item {
     }
     readonly property bool saved: { App.dependOn(page.libraryRevision); return Library.isSaved(seriesId) }
     // For About: what the reader wrote and marked, and the other editions.
+    readonly property int ownScore: { App.dependOn(page.libraryRevision); return seriesId ? Number(Library.seriesSettings(seriesId).score) || 0 : 0 }
     readonly property int noteCount: { App.dependOn(page.libraryRevision); return aboutSeen ? Library.pageMarks(seriesId).length + (Library.note(seriesId) ? 1 : 0) : 0 }
     readonly property int editions: { App.dependOn(page.libraryRevision); return aboutSeen && saved ? Library.linkedEditions(seriesId).length : 0 }
     readonly property var bookmarks: { App.dependOn(page.libraryRevision); return Library.bookmarks(seriesId) }
@@ -615,6 +616,7 @@ Item {
     // can be done with all of it.
     LazyPanel { id: listSheet; ChapterSheet { book: page } }
 
+    LazyPanel { id: scoring; ScoreSheet { seriesId: page.seriesId } }
     LazyPanel {
         id: tracking
         TrackingDialog {
@@ -1201,6 +1203,7 @@ Item {
                 summary: !page.wide && !page.fresh
                 facts: page.side ? [] : page.facts
                 rows: [
+                    { visible: !page.sourceless, icon: "star", label: qsTranslate("ScoreSheet", "Your score"), value: page.ownScore > 0 ? page.ownScore + " / 10" : "", run: () => scoring.open() },
                     { visible: !page.local && !page.sourceless && Trackers.anyConnected, icon: "link", label: qsTr("Tracking"), value: Router.trackedOn(page.seriesId) || qsTr("Off"), run: () => tracking.open() },
                     Router.friendsRow(page.media, [page.series.title]),
                     { visible: !page.sourceless, icon: "pencil", label: qsTranslate("SeriesNotes", "Your notes"), value: page.noteCount > 0 ? String(page.noteCount) : "",

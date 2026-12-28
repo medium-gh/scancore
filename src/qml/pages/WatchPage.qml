@@ -571,7 +571,7 @@ Rectangle {
         dropSubtitles()
         pickedHosterTask = null
         nextCountdown.stop()
-        askContinue = false
+        askContinue = askScore = false
         index = i
         position = 0
         loadCarry()
@@ -1335,7 +1335,7 @@ Rectangle {
             return
         }
         // Gone back from its end: it ends again later.
-        if (ended && status === "Playing" && total > 0 && seconds < total - 5 && !nextCountdown.running && !askContinue) ended = false
+        if (ended && status === "Playing" && total > 0 && seconds < total - 5 && !nextCountdown.running && !askContinue) ended = askScore = false
         if (status === "Playing") prepareNext()
         if (seconds > 30 && !carrySaved) saveCarry()
         saveProgress(false)
@@ -1359,6 +1359,9 @@ Rectangle {
             } else if (App.settings.autoNext !== false && hasNext) {
                 if (autoPlays >= 3) askContinue = true
                 else nextCountdown.start()
+                wake()
+            } else if (scoreWanted()) {
+                askScore = true
                 wake()
             }
         }
@@ -1428,6 +1431,30 @@ Rectangle {
     readonly property bool nextOffered: nextCountdown.running || askContinue
     readonly property string nextLabel: askContinue ? qsTr("Play next") : qsTr("Next in ") + Math.ceil(nextCountdown.remaining) + "s"
     function cancelNext() { nextCountdown.stop(); askContinue = false }
+    // The end of a film, or of a show with no more to come: a score for it,
+    // asked once (Settings → Shows).
+    property bool askScore: false
+    readonly property bool complete: {
+        // (Not every clip of one's own that nobody knows.)
+        if (media.source === "aniyomi:local" && !knownId) return false
+        if (film) return true
+        if (Router.isOver(media) || Router.isOver(series)) return true
+        const all = Number((media.match || {}).episodes) || 0
+        return all > 0 && knownNumber >= all
+    }
+    function scoreWanted() {
+        if (hasNext || !series.id || !complete || App.settings.playerAskScore === false || App.settings.incognito) return false
+        const own = Library.seriesSettings(series.id)
+        return !own.score && !own.scoreAsked
+    }
+    function giveScore(score) {
+        askScore = false
+        Router.scored(Object.assign({}, series, { media: "anime" }), score)
+    }
+    function dropScore() {
+        askScore = false
+        Library.setSeriesSetting(series.id, "scoreAsked", true)
+    }
     // What is left of the countdown, 1 to 0 (the TV's Next episode fills).
     readonly property real nextSeconds: nextCountdown.length
     readonly property real nextLeft: nextCountdown.running ? Math.max(0, nextCountdown.remaining / nextCountdown.length) : 0
@@ -1968,6 +1995,14 @@ Rectangle {
             offered: !watch.controlsLocked && !watch.floating && (!watch.phone || watch.immersed) && !watch.systemView && !watch.tvOwn
                      && !panel.opened && (watch.showSkip || watch.nextOffered)
         }
+        ScorePrompt {
+            watch: self
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.rightMargin: watch.immersed ? 28 : 20
+            anchors.bottomMargin: 98
+            offered: watch.askScore && !watch.controlsLocked && !watch.floating && (!watch.phone || watch.immersed) && !watch.systemView && !watch.tvOwn && !panel.opened
+        }
 
         Timer {
             id: nextCountdown
@@ -2175,6 +2210,14 @@ Rectangle {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.rightMargin: 16
+            anchors.bottomMargin: 20
+        }
+        ScorePrompt {
+            watch: self
+            offered: watch.askScore && phonePanel.visible && !panel.opened
+            room: phonePanel.width - 32
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
             anchors.bottomMargin: 20
         }
     }

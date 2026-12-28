@@ -98,6 +98,7 @@
 #include <QStandardPaths>
 #ifdef Q_OS_ANDROID
 #include <QJniObject>
+#include <QtCore/private/qandroidextras_p.h>
 #elif !defined(Q_OS_IOS)
 #include <QApplication>
 #include <QPainter>
@@ -203,6 +204,7 @@ const QVariantMap kDefaults{
     {"playerBoost", 1},
     {"playerVoices", false},
     {"playerAdapt", true},
+    {"playerAskScore", true},
     {"mobileQuality", -1}, // -1: animeQuality there too
     // Android's video decoding: "copy" (MediaCodec, frames copied back),
     // "direct" (into OpenGL; faster, froze on some phones), "off", or
@@ -1748,21 +1750,80 @@ void writeRecovery(const QString &path) {
         if (QLatin1String(table) == "progress") sql += QStringLiteral(" AND COALESCE(unit_url,'') NOT LIKE '%?%' AND COALESCE(unit_url,'') NOT LIKE '%@%'");
         execute(sql);
     }
-    execute(QStringLiteral("INSERT INTO main.series_settings SELECT series_id, json_object('note',json_extract(value,'$.note'),"
+    execute(QStringLiteral("INSERT INTO main.series_settings SELECT series_id, json_object('note',json_extract(value,'$.note'),'score',json_extract(value,'$.score'),"
                            "'pageMarks',json((SELECT json_group_array(json(m.value)) FROM json_each(s.value,'$.pageMarks') m "
                            "WHERE m.type='object' AND json_extract(m.value,'$.unitKey') NOT LIKE '%?%' "
                            "AND json_extract(m.value,'$.unitKey') NOT LIKE '%@%' AND m.value NOT LIKE '%://%'))),"
                            "changed_at FROM original.series_settings s "
                            "WHERE series_id IN (SELECT id FROM main.series) AND json_valid(value) AND "
-                           "(json_extract(value,'$.note') IS NOT NULL OR json_extract(value,'$.pageMarks') IS NOT NULL)"));
+                           "(json_extract(value,'$.note') IS NOT NULL OR json_extract(value,'$.score') IS NOT NULL OR json_extract(value,'$.pageMarks') IS NOT NULL)"));
     // Without its extensions a restored library could not be read.
     ext::Manager::copySetup(db);
     execute(QStringLiteral("COMMIT"));
+}
+
+// The copy into the reader's folder; the three newest stay there.
+void copyOutside(const QString &tree, const QString &path) {
+#ifdef Q_OS_ANDROID
+    static const QRegularExpression own(QStringLiteral(R"(^scancore-copy-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{6}[.]scancore$)"));
+    const auto context = QNativeInterface::QAndroidApplication::context();
+    const auto name = QStringLiteral("scancore-copy-") + QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd-hhmmss")) + QStringLiteral(".scancore");
+    const auto made = QJniObject::callStaticObjectMethod("com/mediumdev/scancore/Folders", "create",
+        "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;", context.object(),
+        QJniObject::fromString(tree).object(), QJniObject::fromString(name).object(), QJniObject::fromString(path).object());
+    if (!made.isValid())
+        throw Error(QObject::tr("Folder access denied."));
+    const auto listed = QJniObject::callStaticObjectMethod("com/mediumdev/scancore/Folders", "list",
+        "(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;", context.object(), QJniObject::fromString(tree).object());
+    // (Named by their time: sorted by name is sorted by age.)
+    QMap<QString, QString> copies;
+    if (listed.isValid())
+        for (const auto &line : listed.toString().split(QLatin1Char('\n')))
+            if (const auto parts = line.split(QLatin1Char('\t')); parts.size() > 2 && parts[1] == QLatin1String("0") && own.match(parts[0]).hasMatch())
+                copies.insert(parts[0], parts[2]);
+    while (copies.size() > 3)
+        QJniObject::callStaticMethod<jboolean>("com/mediumdev/scancore/Folders", "remove", "(Landroid/content/Context;Ljava/lang/String;Z)Z",
+                                               context.object(), QJniObject::fromString(copies.take(copies.firstKey())).object(), jboolean(false));
+#else
+    Q_UNUSED(tree)
+    Q_UNUSED(path)
+#endif
 }
 } // namespace
 
 bool App::recoveryEnabled() const {
     return Database::pref(recoveryKey() + ".enabled").toBool();
+}
+
+QString App::recoveryOutside() const {
+    return Database::pref(recoveryKey() + ".outside").toString();
+}
+
+void App::dropRecoveryOutside() {
+    Database::setPref(recoveryKey() + ".outside", QVariant());
+    emit settingsChanged();
+}
+
+void App::pickRecoveryOutside() {
+#ifdef Q_OS_ANDROID
+    const auto intent = QJniObject::callStaticObjectMethod("com/mediumdev/scancore/Folders", "downloadPicker",
+        "(Landroid/content/Context;)Landroid/content/Intent;", QNativeInterface::QAndroidApplication::context().object());
+    if (!intent.isValid())
+        return;
+    QtAndroidPrivate::startActivity(intent, 6402, [this](int, int result, const QJniObject &data) {
+        if (result != -1 || !data.isValid())
+            return;
+        const auto tree = QJniObject::callStaticObjectMethod("com/mediumdev/scancore/Folders", "keepDownloadFolder",
+            "(Landroid/content/Context;Landroid/content/Intent;)Ljava/lang/String;",
+            QNativeInterface::QAndroidApplication::context().object(), data.object());
+        if (!tree.isValid())
+            return;
+        QMetaObject::invokeMethod(this, [this, path = tree.toString()] {
+            Database::setPref(recoveryKey() + ".outside", path);
+            emit settingsChanged();
+        }, Qt::QueuedConnection);
+    });
+#endif
 }
 
 void App::configureRecovery(const QUrl &folder, bool enabled) {
@@ -1815,6 +1876,8 @@ Task *App::saveRecovery() {
         if (QFileInfo::exists(dest)) throw Error(QStringLiteral("A copy already exists."));
         copyBackup(path, dest);
         validateBackup(dest);
+        if (const auto outside = Database::pref(key + ".outside").toString(); !outside.isEmpty())
+            copyOutside(outside, path);
         int valid = 0;
         for (const auto &file : dir.entryInfoList({key + "-*.scancore"}, QDir::Files | QDir::NoSymLinks, QDir::Name | QDir::Reversed)) {
             if (!recoveryName(file.fileName())) continue;

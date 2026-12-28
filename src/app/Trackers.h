@@ -111,6 +111,9 @@ public:
     Q_INVOKABLE void link(const QString &seriesId, const QString &service, const QVariant &remoteId, const QString &title);
     // Also when it has no link yet: it stays off until linked by hand.
     Q_INVOKABLE void unlink(const QString &seriesId, const QString &service);
+    // The reader's own score of a series, 1 to 10 (0: none). It is kept with
+    // the series and told to the trackers it is linked to.
+    Q_INVOKABLE void rate(const QString &seriesId, int score);
 
     // The player: Simkl hears what is playing ("start", "pause", "stop").
     Q_INVOKABLE void scrobble(const QString &seriesId, const QString &action, double percent, int episode);

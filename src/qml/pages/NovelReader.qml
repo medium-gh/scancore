@@ -395,6 +395,10 @@ Rectangle {
         }
     }
     LazyPanel { id: pictureView; PictureView {} }
+    // Read to the end of a story that is over: a score for it.
+    readonly property bool over: !hasNext && !!series.id && Router.isOver(series)
+    LazyPanel { id: scoring; ScoreSheet { seriesId: reader.series.id; ended: Object.assign({}, reader.series, { media: "novel" }) } }
+    function askScore() { scoring.open() }
     property bool finished: false
 
     readonly property var themes: Theme.readingThemes
@@ -1124,6 +1128,13 @@ Rectangle {
                     text: reader.hasNext ? qsTr("Next chapter") : qsTr("Finished")
                     iconName: reader.hasNext ? "chevron-right" : "check"
                     onClicked: reader.hasNext ? reader.load(reader.index + 1) : reader.exit()
+                }
+                IconButton {
+                    visible: reader.over
+                    iconName: "star"
+                    iconColor: reader.look.text
+                    tip: qsTranslate("ScoreSheet", "Your score")
+                    onClicked: reader.askScore()
                 }
             }
         }

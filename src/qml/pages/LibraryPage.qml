@@ -223,6 +223,7 @@ Item {
         if (sort === "title") return out.map(e => [String(e.title || ""), e]).sort((a, b) => a[0].localeCompare(b[0])).map(r => r[1])
         if (sort === "recent") return out.map(e => [e.progressAt || 0, e]).sort((a, b) => b[0] - a[0]).map(r => r[1])
         if (sort === "added") return out.map(e => [e.addedAt || 0, e]).sort((a, b) => b[0] - a[0]).map(r => r[1])
+        if (sort === "score") return out.map(e => [e.ownScore || 0, e.progressAt || 0, e]).sort((a, b) => b[0] - a[0] || b[1] - a[1]).map(r => r[2])
         if (sort === "unread") return out.map(e => [e.unread || 0, e.progressAt || 0, e]).sort((a, b) => b[0] - a[0] || b[1] - a[1]).map(r => r[2])
         return out
     }
@@ -273,7 +274,8 @@ Item {
     readonly property var sortOptions: [{ value: "updates", label: qsTr("New chapters first") },
         { value: "recent", label: media === "anime" ? qsTr("Recently watched") : qsTr("Recently read") },
         { value: "added", label: qsTr("Recently added") }, { value: "title", label: qsTr("Title A–Z") },
-        { value: "unread", label: media === "anime" ? qsTr("Most unwatched") : qsTr("Most unread") }]
+        { value: "unread", label: media === "anime" ? qsTr("Most unwatched") : qsTr("Most unread") },
+        { value: "score", label: qsTranslate("ScoreSheet", "Your score") }]
     readonly property var viewOptions: [{ value: "grid", icon: "layout-grid", label: qsTr("Grid") },
         { value: "compact", icon: "grid-2x2", label: qsTr("Compact grid") }, { value: "list", icon: "list", label: qsTr("List") }]
 

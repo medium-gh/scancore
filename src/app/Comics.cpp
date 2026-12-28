@@ -203,6 +203,15 @@ QString Comics::imageReferer(const QString &url) const {
     return source ? source->imageReferer() : QString();
 }
 
+bool Comics::pageHere(const QString &url) const {
+    if (url.isEmpty())
+        return false;
+    for (const auto *own : {"file:", "content:", "/", "pdfpage:"})
+        if (url.startsWith(QLatin1String(own)))
+            return true;
+    return !ImageCache::cachedPath(url).isEmpty();
+}
+
 void Comics::prefetch(const QVariantList &panels, const QString &referer, int count) {
     const auto *network = QNetworkInformation::instance();
     if (count <= 0 || (network && (network->isMetered() ||

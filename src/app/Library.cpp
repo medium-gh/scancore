@@ -826,7 +826,8 @@ const QString kLibraryCounts = QStringLiteral(R"(
                   AND u.unit_key = d.unit_key AND u.removed = 0))) AS downloaded,
            (SELECT json_extract(v.value, '$.set.id') FROM series_settings v WHERE v.series_id = s.id AND json_valid(v.value)) AS setId,
            (SELECT json_extract(v.value, '$.set.at') FROM series_settings v WHERE v.series_id = s.id AND json_valid(v.value)) AS setAt,
-           (SELECT json_extract(v.value, '$.set.name') FROM series_settings v WHERE v.series_id = s.id AND json_valid(v.value)) AS setName
+           (SELECT json_extract(v.value, '$.set.name') FROM series_settings v WHERE v.series_id = s.id AND json_valid(v.value)) AS setName,
+           (SELECT json_extract(v.value, '$.score') FROM series_settings v WHERE v.series_id = s.id AND json_valid(v.value)) AS ownScore
 )");
 
 Task *Library::animeCardStatus() {

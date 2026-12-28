@@ -2,7 +2,7 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
-## 4.5.0 — 2026-12-28
+## 4.5.0 — 2026-12-29
 
 Your own videos sort themselves, subtitles can be looked for and translated while you watch, one button downloads what you need for a trip, a damaged library repairs itself, and you choose how the page of a comic or a novel looks.
 
@@ -21,15 +21,20 @@ Your own videos sort themselves, subtitles can be looked for and translated whil
 - **When a source fails** SCANCORE says why in plain words and offers your other sources right there. “Repair and test” in Diagnostics starts a source afresh, and sources that fail go last until they work again.
 - **An extension update broke something?** Go back to the version before it, and stay there.
 - **Reading aloud** says names the way you write them down, and a book can have its own voice. Audiobooks can skip silence.
+- **Pages at a glance.** Slide along the reader’s page bar, or point at it, and a small picture shows the page you would land on. Only pages that are already loaded are drawn, so it costs no data.
+- **Your score,** 1 to 10, for shows, comics and novels. The player asks once when a show or a film is over, and a button is there after the last chapter of a finished story. AniList, MyAnimeList, Kitsu, MangaUpdates, Shikimori, Bangumi and Simkl are told, a list you import from AniList or MyAnimeList brings its scores along, and the library can be sorted by them.
+- **How the picture fills the screen** is remembered for each show. The one in Settings counts for all others.
 - **Contrast** for pale comic pages, in the reader’s settings. Your notes, bookmarks and highlights can be saved as a file.
 - **Lighter for slow devices.** One switch in Settings → Interface.
-- **A damaged library** no longer keeps SCANCORE from opening: it saves what can be read, takes the rest from your newest copy and says so. Before an update changes the library, a copy is kept, and backups from every older version can be added to the library you have.
+- **A damaged library** no longer keeps SCANCORE from opening: it saves what can be read, takes the rest from your newest copy and says so. Before an update changes the library, a copy is kept, and backups from every older version can be added to the library you have. On Android the daily copies can go to a folder of yours too, where they stay after uninstalling.
 - **Updates** are looked for in a second place when GitHub cannot be reached. Every file is checked the same way as before, wherever it comes from.
 - **Volume and brightness at the side.** While the phone is upright they can show at the side across from your finger. Turn it on under Gestures; otherwise they stay at the top in the middle.
 - **Menus no longer jump.** The menu of a chapter list has its full height from the start. Sheets, dialogs, settings and descriptions that grow do so softly.
 - **Discord on Android** shows SCANCORE’s name, its logo and the cover instead of “a game” and question marks, and what you read or watch stays for five minutes after you switch to another app.
 - **Subtitles and pages in old encodings** (Russian, Japanese, Chinese, Korean and others) are readable now.
 - **Downloaded videos** no longer come out damaged when a server was too busy for a moment: what it said about that ended up in the video.
+- **Fixed:** short messages (“1 filler skipped”, how far subtitles were moved, the sleep timer) were hidden behind the player and the readers.
+- **Fixed on TV:** the remote goes to the next episode when it is offered, also while the controls are up.
 - **Fixed:** the player held on to a little more of the system with every frame, which could slow a computer down after hours of watching.
 - **Updates on Mac and iPhone** are only announced once the file for them is there.
 

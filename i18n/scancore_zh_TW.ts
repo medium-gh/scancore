@@ -1724,6 +1724,10 @@
             <translation>自動跳過填充集</translation>
         </message>
         <message>
+            <source>Ask for a score at the end</source>
+            <translation>結束時詢問評分</translation>
+        </message>
+        <message>
             <source>Play from</source>
             <translation>播放來源</translation>
         </message>
@@ -12732,6 +12736,10 @@
             <translation>請先更新 SCANCORE，再還原這個較新的備份。</translation>
         </message>
         <message>
+            <source>Folder access denied.</source>
+            <translation>資料夾存取被拒絕。</translation>
+        </message>
+        <message>
             <source>That file is not a SCANCORE backup.</source>
             <translation>該檔案不是 SCANCORE 備份。</translation>
         </message>
@@ -15436,6 +15444,10 @@
             <translation>%1 s 內回應</translation>
         </message>
         <message>
+            <source>Move to %1</source>
+            <translation>移到「%1」</translation>
+        </message>
+        <message>
             <source>%1 marked watched</source>
             <translation>已將 %1 標為已看</translation>
         </message>
@@ -15620,6 +15632,28 @@
         <message>
             <source>Select the original source first</source>
             <translation>請先選擇原來的來源</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>移除</translation>
+        </message>
+    </context>
+    <context>
+        <name>ScorePrompt</name>
+        <message>
+            <source>How was it?</source>
+            <translation>覺得怎麼樣？</translation>
+        </message>
+        <message>
+            <source>Not now</source>
+            <translation>以後再說</translation>
+        </message>
+    </context>
+    <context>
+        <name>ScoreSheet</name>
+        <message>
+            <source>Your score</source>
+            <translation>你的評分</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -18654,6 +18688,18 @@
         <message>
             <source>Choose a private folder.</source>
             <translation>請選擇私人資料夾。</translation>
+        </message>
+        <message>
+            <source>Copies in a folder too</source>
+            <translation>副本也存到資料夾</translation>
+        </message>
+        <message>
+            <source>Stay after uninstalling</source>
+            <translation>解除安裝後仍會保留</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>移除</translation>
         </message>
         <message>
             <source>Save a copy now</source>
@@ -22749,6 +22795,10 @@
         <message>
             <source>Skip fillers</source>
             <translation>跳過填充集</translation>
+        </message>
+        <message>
+            <source>Ask for a score</source>
+            <translation>詢問評分</translation>
         </message>
         <message>
             <source>Quality</source>

@@ -206,6 +206,18 @@ void kitsuPush(const QVariant &id, const QString &media, int progress, int) {
                                          {kind, QJsonObject{{"data", QJsonObject{{"type", kind}, {"id", id.toString()}}}}}}}}}});
 }
 
+bool kitsuRate(const QVariant &id, const QString &media, int score) {
+    const auto found = kitsuCall("GET", QStringLiteral("/library-entries?filter[userId]=%1&filter[%2Id]=%3")
+                                            .arg(account(QStringLiteral("kitsu")).value("userId").toString(),
+                                                 media == QLatin1String("anime") ? QStringLiteral("anime") : QStringLiteral("manga"), id.toString()));
+    const auto entry = json(found).value("data").toArray().first().toObject().value("id");
+    if (!found.ok() || entry.toString().isEmpty())
+        return false;
+    return kitsuCall("PATCH", QStringLiteral("/library-entries/") + entry.toString(),
+                     {{"data", QJsonObject{{"id", entry}, {"type", "libraryEntries"},
+                                           {"attributes", QJsonObject{{"ratingTwenty", score > 0 ? QJsonValue(score * 2) : QJsonValue()}}}}}}).ok();
+}
+
 Standings kitsuProgress(const QStringList &ids, const QString &media) {
     Standings out;
     const auto kind = media == QLatin1String("anime") ? QStringLiteral("anime") : QStringLiteral("manga");
@@ -307,6 +319,11 @@ void muPush(const QVariant &id, const QString &, int progress, int) {
     const int list = entry.value("list_id").toInt() == 1 ? 0 : entry.value("list_id").toInt();
     muCall("POST", QStringLiteral("/lists/series/update"),
            QJsonArray{QJsonObject{{"series", series}, {"list_id", list}, {"status", QJsonObject{{"chapter", progress}}}}});
+}
+
+bool muRate(const QVariant &id, const QString &, int score) {
+    const auto path = QStringLiteral("/series/%1/rating").arg(id.toString());
+    return score > 0 ? muCall("PUT", path, QJsonObject{{"rating", score}}).ok() : muCall("DELETE", path).ok();
 }
 
 // (One request for each: MangaUpdates lists no progress in bulk.)
@@ -428,6 +445,15 @@ void shikimoriPush(const QVariant &id, const QString &media, int progress, int) 
     shikimoriCall("POST", QStringLiteral("/v2/user_rates"), {{"user_rate", rate}});
 }
 
+bool shikimoriRate(const QVariant &id, const QString &media, int score) {
+    const auto found = shikimoriCall("GET", QStringLiteral("/v2/user_rates?user_id=%1&target_id=%2&target_type=%3")
+                                                .arg(account(QStringLiteral("shikimori")).value("userId").toString(), id.toString(),
+                                                     media == QLatin1String("anime") ? "Anime" : "Manga"));
+    const auto entry = found.ok() ? found.json().array().first().toObject() : QJsonObject();
+    return !entry.isEmpty()
+           && shikimoriCall("PATCH", QStringLiteral("/v2/user_rates/%1").arg(entry.value("id").toInteger()), {{"user_rate", QJsonObject{{"score", score}}}}).ok();
+}
+
 Standings shikimoriProgress(const QStringList &, const QString &media) {
     Standings out;
     const auto rates = shikimoriCall("GET", QStringLiteral("/v2/user_rates?user_id=%1&target_type=%2")
@@ -514,6 +540,13 @@ void bangumiPush(const QVariant &id, const QString &media, int progress, int) {
     }
     if (!ids.isEmpty())
         bangumiCall("PATCH", path + QStringLiteral("/episodes"), QJsonObject{{"episode_id", ids}, {"type", 2}});
+}
+
+bool bangumiRate(const QVariant &id, const QString &, int score) {
+    const auto user = encoded(account(QStringLiteral("bangumi")).value("user").toString());
+    if (!bangumiCall("GET", QStringLiteral("/v0/users/%1/collections/%2").arg(user, id.toString())).ok())
+        return false;
+    return bangumiCall("PATCH", QStringLiteral("/v0/users/-/collections/") + id.toString(), QJsonObject{{"rate", score}}).ok();
 }
 
 Standings bangumiProgress(const QStringList &ids, const QString &) {
@@ -782,6 +815,15 @@ void simklPush(const QVariant &id, const QString &media, int progress, int seaso
     simklCall("POST", QStringLiteral("/sync/add-to-list"), QJsonObject{{"shows", QJsonArray{QJsonObject{{"ids", ids}, {"to", "watching"}}}}});
 }
 
+// (Of the show as a whole: Simkl has no scores for a season.)
+bool simklRate(const QVariant &id, const QString &media, int score) {
+    QJsonObject entry{{"ids", QJsonObject{{"simkl", id.toLongLong()}}}};
+    if (score > 0)
+        entry.insert("rating", score);
+    return simklCall("POST", score > 0 ? QStringLiteral("/sync/ratings") : QStringLiteral("/sync/ratings/remove"),
+                     QJsonObject{{media == QLatin1String("movie") ? "movies" : "shows", QJsonArray{entry}}}).ok();
+}
+
 // -------------------------------------------------------------- NovelList
 
 // NovelList (novellist.co), web novels (#42). Its API answers on its own
@@ -1041,6 +1083,12 @@ const QList<Service> &services() {
                       : s.key == QLatin1String("novelupdates") ? novelUpdatesProgress
                       : s.key == QLatin1String("mangabaka")    ? mangabakaProgress
                                                                : nullptr;
+        s.rate = s.key == QLatin1String("kitsu")          ? kitsuRate
+                 : s.key == QLatin1String("mangaupdates") ? muRate
+                 : s.key == QLatin1String("shikimori")    ? shikimoriRate
+                 : s.key == QLatin1String("bangumi")      ? bangumiRate
+                 : s.key == QLatin1String("simkl")        ? simklRate
+                                                          : nullptr;
     }
     return list;
     }();

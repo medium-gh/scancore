@@ -1740,12 +1740,18 @@ ApplicationWindow {
     }
     Toasts {
         id: toasts
-        z: 40
+        // The player and the readers are the root's own, over all that is in
+        // the window's content: what they say was under them.
+        readonly property bool overPage: immersive.depth > 0
+        parent: overPage ? window.contentItem.parent : window.contentItem
+        z: overPage ? 12 : 40
         // Above the song playing where that reaches this corner.
         readonly property real song: miniPlayer.visible && miniPlayer.item && shellView.x + miniPlayer.x + miniPlayer.width > width - toastWidth - margin - 8
             ? shellView.height - miniPlayer.y - 8 : 0
         // Above the phone's tab bar, not over it.
-        bottomInset: Math.max(song, tabBar.visible ? window.barRoom : retroBar.visible ? retroBar.barHeight : 0) + readAloudBar.height + (incognitoBadge.visible ? incognitoBadge.height + 12 : 0)
+        // (There: above the player's and the readers' controls, on a TV
+        // above its timeline.)
+        bottomInset: overPage ? (App.tv ? Math.round(height * 0.21) : 84) : Math.max(song, tabBar.visible ? window.barRoom : retroBar.visible ? retroBar.barHeight : 0) + readAloudBar.height + (incognitoBadge.visible ? incognitoBadge.height + 12 : 0)
     }
 
     // Development hook: SCANCORE_START {"screenshot": "/path.png", "delay": ms}

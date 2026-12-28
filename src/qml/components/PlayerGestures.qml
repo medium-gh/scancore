@@ -196,17 +196,17 @@ Item {
                 hands.resetGesture()
                 touch.gesture = "done"
                 // Carried on from what it is now, filled or not.
-                const kind = App.settings.playerFit || "fit"
+                const kind = np.fit
                 if (kind === "crop" && hands.zoom === 1) hands.zoom = hands.fill
                 from = hands.zoom
                 panFrom = hands.pan
                 hands.place(from, panFrom)
-                if (kind !== "fit") App.setSetting("playerFit", "fit")
+                if (kind !== "fit") np.keepFit("fit")
                 return
             }
             touch.gesture = ""
             if (hands.fill > 1.02 && Math.abs(hands.zoom - hands.fill) < 0.001) {
-                App.setSetting("playerFit", "crop")
+                np.keepFit("crop")
                 hands.resetZoom()
             } else if (hands.zoom <= 1) hands.resetZoom()
             np.stirred()

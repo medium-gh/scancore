@@ -100,6 +100,11 @@ SettingsPane {
             Toggle { checked: App.settings.skipFiller === true; onToggled: App.setSetting("skipFiller", checked) }
         }
         SettingRow {
+            iconName: "star"
+            title: qsTr("Ask for a score at the end")
+            Toggle { checked: App.settings.playerAskScore !== false; onToggled: App.setSetting("playerAskScore", checked) }
+        }
+        SettingRow {
             visible: Anime.nativePlayerAvailable
             iconName: "sliders-horizontal"
             title: qsTranslate("PlayerButtonsSheet", "Player buttons")

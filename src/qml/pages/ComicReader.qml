@@ -27,6 +27,11 @@ Rectangle {
     readonly property var unit: chapters[index] || ({})
     readonly property bool hasPrev: index > 0
     readonly property bool hasNext: index < chapters.length - 1
+    // Read to the end of a story that is over: a score for it.
+    readonly property bool over: !hasNext && !!series.id && Router.isOver(series)
+    LazyPanel { id: scoring; ScoreSheet { seriesId: reader.series.id; ended: Object.assign({}, reader.series, { media: "comic" }) } }
+    function askScore() { scoring.open() }
+    property int endTold: -1
 
     property var task: null
     property var nextTask: null
@@ -2003,6 +2008,9 @@ Rectangle {
                 }
                 reader.markFinished()
                 if (reader.hasNext) reader.load(reader.index + 1)
+                else if (reader.endTold !== reader.index) Router.toast(qsTranslate("NextChapterCard", "You're all caught up"), "info",
+                                  reader.over ? { label: qsTranslate("ScoreSheet", "Your score"), run: () => reader.askScore() } : null)
+                reader.endTold = reader.index
                 return
             }
             calm()
@@ -2444,6 +2452,7 @@ Rectangle {
         ReaderProgress {
             id: railBar
             ready: reader.controlsShown
+            peeked: railPeek.on
             anchors.fill: parent
             inset: reader.insetTop
             insetBottom: reader.insetBottom
@@ -2466,6 +2475,16 @@ Rectangle {
                 if (reader.controlsShown) reader.showControls()
             }
         }
+    }
+    PagePeek {
+        id: railPeek
+        // (Over the buttons along the bottom.)
+        z: 70
+        anchors.fill: parent
+        bar: railBar
+        comic: reader
+        below: reader.docked && reader.controlsShown ? dock.height + dock.gap + dock.insetBottom + 12 : 0
+        visible: rail.shown
     }
 
     // ------------------------------------------------------------ glass

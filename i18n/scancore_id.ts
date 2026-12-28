@@ -1724,6 +1724,10 @@
             <translation>Lewati episode filler secara otomatis</translation>
         </message>
         <message>
+            <source>Ask for a score at the end</source>
+            <translation>Minta skor di akhir</translation>
+        </message>
+        <message>
             <source>Play from</source>
             <translation>Putar dari</translation>
         </message>
@@ -12732,6 +12736,10 @@
             <translation>Perbarui SCANCORE sebelum memulihkan cadangan yang lebih baru ini.</translation>
         </message>
         <message>
+            <source>Folder access denied.</source>
+            <translation>Akses folder ditolak.</translation>
+        </message>
+        <message>
             <source>That file is not a SCANCORE backup.</source>
             <translation>Berkas itu bukan cadangan SCANCORE.</translation>
         </message>
@@ -15436,6 +15444,10 @@
             <translation>menjawab dalam %1 s</translation>
         </message>
         <message>
+            <source>Move to %1</source>
+            <translation>Pindahkan ke %1</translation>
+        </message>
+        <message>
             <source>%1 marked watched</source>
             <translation>%1 ditandai sudah ditonton</translation>
         </message>
@@ -15620,6 +15632,28 @@
         <message>
             <source>Select the original source first</source>
             <translation>Pilih sumber asli dulu</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Hapus</translation>
+        </message>
+    </context>
+    <context>
+        <name>ScorePrompt</name>
+        <message>
+            <source>How was it?</source>
+            <translation>Bagaimana menurutmu?</translation>
+        </message>
+        <message>
+            <source>Not now</source>
+            <translation>Nanti saja</translation>
+        </message>
+    </context>
+    <context>
+        <name>ScoreSheet</name>
+        <message>
+            <source>Your score</source>
+            <translation>Skormu</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -18654,6 +18688,18 @@
         <message>
             <source>Choose a private folder.</source>
             <translation>Pilih folder pribadi.</translation>
+        </message>
+        <message>
+            <source>Copies in a folder too</source>
+            <translation>Salinan di folder juga</translation>
+        </message>
+        <message>
+            <source>Stay after uninstalling</source>
+            <translation>Tetap ada setelah dihapus</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Hapus</translation>
         </message>
         <message>
             <source>Save a copy now</source>
@@ -22749,6 +22795,10 @@
         <message>
             <source>Skip fillers</source>
             <translation>Lewati filler</translation>
+        </message>
+        <message>
+            <source>Ask for a score</source>
+            <translation>Minta skor</translation>
         </message>
         <message>
             <source>Quality</source>

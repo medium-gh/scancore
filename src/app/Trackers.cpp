@@ -1568,7 +1568,85 @@ void signedOut(const QString &service, const QString &label) {
     });
 }
 
+// The series' score, to every tracker that has it linked and was not told of
+// it yet. Blocking.
+void tellScore(const QString &seriesId) {
+    static QMutex one;
+    QMutexLocker lock(&one);
+    // (Who was told goes along with it to the other devices.)
+    const auto kept = QStringLiteral("scoreTold");
+    const auto settings = Library::instance()->seriesSettings(seriesId);
+    const int score = std::clamp(settings.value(QStringLiteral("score")).toInt(), 0, 10);
+    auto known = settings.value(kept).toMap();
+    const auto before = known;
+    if (score == 0 && known.isEmpty())
+        return;
+    const auto media = Database::scalar(QStringLiteral("SELECT media FROM series WHERE id = ?"), {seriesId}).toString();
+    if (media.isEmpty())
+        return;
+    const auto kind = tracking::mediaOf(seriesId, media);
+    const auto links = allLinks().value(seriesId).toMap();
+    const auto tell = [&](const QString &service, const QString &label, const std::function<bool()> &give) {
+        if (Database::pref(QStringLiteral("tracker.") + service).toMap().isEmpty() || known.value(service).toInt() == score || !told(seriesId, service))
+            return;
+        try {
+            if (!give())
+                return;
+            if (score > 0)
+                known.insert(service, score);
+            else
+                known.remove(service);
+        } catch (const Error &e) {
+            if (e.status() == 401)
+                signedOut(service, label);
+            qWarning().noquote() << label + QStringLiteral(" (score):") << e.message();
+        }
+    };
+    if (kind == media) {
+        tell(QStringLiteral("anilist"), QStringLiteral("AniList"), [&] {
+            const int id = anilistIdOf(seriesId);
+            const auto token = Database::pref(QStringLiteral("tracker.anilist")).toMap().value("token").toString();
+            if (id <= 0)
+                return false;
+            const auto entry = anilistQuery(QStringLiteral("query ($id: Int) { Media(id: $id) { mediaListEntry { id score(format: POINT_100) } } }"), {{"id", id}}, token)
+                                   .value("Media").toObject().value("mediaListEntry").toObject();
+            if (entry.isEmpty())
+                return false;
+            // (Finer there already, 85 for a 9: left alone.)
+            if (score > 0 && qRound(entry.value("score").toDouble() / 10) == score)
+                return true;
+            anilistQuery(QStringLiteral("mutation ($id: Int, $score: Int) { SaveMediaListEntry(mediaId: $id, scoreRaw: $score) { id } }"),
+                         {{"id", id}, {"score", score * 10}}, token);
+            return true;
+        });
+        tell(QStringLiteral("mal"), QStringLiteral("MyAnimeList"), [&] {
+            const int id = links.value(QStringLiteral("mal")).toMap().value("id").toInt();
+            const auto kindOf = media == QLatin1String("anime") ? QStringLiteral("anime") : QStringLiteral("manga");
+            if (id <= 0)
+                return false;
+            const auto info = malCall("GET", QStringLiteral("/%1/%2?fields=my_list_status").arg(kindOf).arg(id));
+            if (!info.ok() || info.json().object().value("my_list_status").toObject().isEmpty())
+                return false;
+            return malCall("PATCH", QStringLiteral("/%1/%2/my_list_status").arg(kindOf).arg(id), {{"score", QString::number(score)}}).ok();
+        });
+    }
+    for (const auto &other : tracking::services())
+        if (const auto id = links.value(other.key).toMap().value("id"); other.rate && other.media.contains(kind) && hasId(id))
+            tell(other.key, other.label, [&] { return other.rate(id, kind, score); });
+    if (known != before)
+        QMetaObject::invokeMethod(Library::instance(), [seriesId, kept, known] {
+            Library::instance()->setSeriesSetting(seriesId, kept, known.isEmpty() ? QVariant() : QVariant(known));
+        });
+}
+
 } // namespace
+
+void Trackers::rate(const QString &seriesId, int score) {
+    if (seriesId.isEmpty())
+        return;
+    Library::instance()->setSeriesSetting(seriesId, QStringLiteral("score"), score > 0 ? QVariant(std::min(score, 10)) : QVariant());
+    runInBackground([seriesId] { tellScore(seriesId); });
+}
 
 void Trackers::unitFinished(const QString &seriesId) {
     bool any = false;
@@ -1661,6 +1739,8 @@ void Trackers::unitFinished(const QString &seriesId) {
                 qWarning().noquote() << other.label + QLatin1Char(':') << e.message();
             }
         }
+        // (Given before the series had its link.)
+        tellScore(seriesId);
         QMetaObject::invokeMethod(instance(), [] { emit instance()->changed(); });
     });
 }

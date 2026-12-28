@@ -41,6 +41,12 @@ Column {
             onClicked: card.host.load(card.host.index + 1)
         }
         ScButton {
+            visible: card.host.over
+            text: qsTranslate("ScoreSheet", "Your score")
+            iconName: "star"
+            onClicked: card.host.askScore()
+        }
+        ScButton {
             text: qsTr("Back to details")
             onClicked: card.host.exit()
         }

@@ -480,6 +480,21 @@ QtObject {
         Library.settle(kept)
         toast(message, "info", { label: qsTr("Undo"), life: 7000, run: () => Library.putBack(kept) })
     }
+    // No more of it to come, as its source or its catalogue says.
+    function isOver(item) {
+        return !!item && /^(finished|completed|ended|publishing finished|cancelled|canceled)$/i.test(String(item.rawStatus || item.status || ""))
+    }
+    // The reader's score for something done with; what is still among the
+    // titles being read or watched may go to the finished ones.
+    function scored(series, score) {
+        Trackers.rate(series.id, score)
+        const said = score + " / 10"
+        // (No remote reaches a button in a message.)
+        if (!score || App.tv || ["reading", "planned"].indexOf(Library.category(series.id)) < 0) return toast(said, "success")
+        const list = (libraryCategories(series.media, true).find(l => l.value === "completed") || {}).label || word("completed")
+        toast(said, "success", { label: qsTr("Move to %1").arg(list), life: 9000,
+                                 run: () => undoable([series.id], false, qsTranslate("ListMenu", "Moved to %1").arg(list), () => Library.setOnList([series.id], "completed", true)) })
+    }
     function markUnits(series, units, on) {
         const n = units.length, shows = series.media === "anime"
         undoable([series.id], true, (on ? (shows ? qsTr("%1 marked watched") : qsTr("%1 marked read"))

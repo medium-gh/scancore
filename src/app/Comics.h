@@ -137,6 +137,8 @@ public:
     Q_INVOKABLE sc::Task *webUrl(const QString &url);
     // Warms the image cache for the first pages of an upcoming chapter.
     Q_INVOKABLE void prefetch(const QVariantList &panels, const QString &referer, int count = 6);
+    // Whether a page's picture is on this device, so showing it asks no site.
+    Q_INVOKABLE bool pageHere(const QString &url) const;
 
     // Catalogue helpers shared with Novels (blocking).
     static QVariantMap catalogShelves(const QString &media, bool mature, bool refresh = false);

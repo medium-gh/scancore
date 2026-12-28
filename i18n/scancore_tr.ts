@@ -1724,6 +1724,10 @@
             <translation>Filler bölümleri otomatik atla</translation>
         </message>
         <message>
+            <source>Ask for a score at the end</source>
+            <translation>Sonunda puan sor</translation>
+        </message>
+        <message>
             <source>Play from</source>
             <translation>Oynatma kaynağı</translation>
         </message>
@@ -12732,6 +12736,10 @@
             <translation>Bu daha yeni yedeği geri yüklemeden önce SCANCORE'u güncelle.</translation>
         </message>
         <message>
+            <source>Folder access denied.</source>
+            <translation>Klasöre erişim reddedildi.</translation>
+        </message>
+        <message>
             <source>That file is not a SCANCORE backup.</source>
             <translation>Bu dosya bir SCANCORE yedeği değil.</translation>
         </message>
@@ -15436,6 +15444,10 @@
             <translation>%1 s içinde yanıt veriyor</translation>
         </message>
         <message>
+            <source>Move to %1</source>
+            <translation>Şuraya taşı: %1</translation>
+        </message>
+        <message>
             <source>%1 marked watched</source>
             <translation>%1 izlendi işaretlendi</translation>
         </message>
@@ -15620,6 +15632,28 @@
         <message>
             <source>Select the original source first</source>
             <translation>Önce asıl kaynağı seç</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Kaldır</translation>
+        </message>
+    </context>
+    <context>
+        <name>ScorePrompt</name>
+        <message>
+            <source>How was it?</source>
+            <translation>Nasıldı?</translation>
+        </message>
+        <message>
+            <source>Not now</source>
+            <translation>Şimdi değil</translation>
+        </message>
+    </context>
+    <context>
+        <name>ScoreSheet</name>
+        <message>
+            <source>Your score</source>
+            <translation>Puanın</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -18654,6 +18688,18 @@
         <message>
             <source>Choose a private folder.</source>
             <translation>Özel bir klasör seç.</translation>
+        </message>
+        <message>
+            <source>Copies in a folder too</source>
+            <translation>Kopyalar bir klasöre de</translation>
+        </message>
+        <message>
+            <source>Stay after uninstalling</source>
+            <translation>Kaldırdıktan sonra da kalır</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Kaldır</translation>
         </message>
         <message>
             <source>Save a copy now</source>
@@ -22749,6 +22795,10 @@
         <message>
             <source>Skip fillers</source>
             <translation>Filler'ları atla</translation>
+        </message>
+        <message>
+            <source>Ask for a score</source>
+            <translation>Puan sor</translation>
         </message>
         <message>
             <source>Quality</source>

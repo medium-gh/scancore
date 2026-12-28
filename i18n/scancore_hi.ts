@@ -1724,6 +1724,10 @@
             <translation>फ़िलर एपिसोड अपने आप छोड़ें</translation>
         </message>
         <message>
+            <source>Ask for a score at the end</source>
+            <translation>अंत में स्कोर पूछें</translation>
+        </message>
+        <message>
             <source>Play from</source>
             <translation>यहां से चलाएं</translation>
         </message>
@@ -12733,6 +12737,10 @@
             <translation>इस नए बैकअप को रीस्टोर करने से पहले SCANCORE अपडेट करें।</translation>
         </message>
         <message>
+            <source>Folder access denied.</source>
+            <translation>फ़ोल्डर की अनुमति नहीं मिली।</translation>
+        </message>
+        <message>
             <source>That file is not a SCANCORE backup.</source>
             <translation>यह SCANCORE का बैकअप नहीं है।</translation>
         </message>
@@ -15437,6 +15445,10 @@
             <translation>%1 s में जवाब देता है</translation>
         </message>
         <message>
+            <source>Move to %1</source>
+            <translation>%1 में ले जाएँ</translation>
+        </message>
+        <message>
             <source>%1 marked watched</source>
             <translation>%1 देखा हुआ किया गया</translation>
         </message>
@@ -15625,6 +15637,28 @@
         <message>
             <source>Remove</source>
             <translation>हटाएं</translation>
+        </message>
+    </context>
+    <context>
+        <name>ScorePrompt</name>
+        <message>
+            <source>How was it?</source>
+            <translation>कैसा लगा?</translation>
+        </message>
+        <message>
+            <source>Not now</source>
+            <translation>अभी नहीं</translation>
+        </message>
+    </context>
+    <context>
+        <name>ScoreSheet</name>
+        <message>
+            <source>Your score</source>
+            <translation>आपका स्कोर</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>हटाएँ</translation>
         </message>
     </context>
     <context>
@@ -18655,6 +18689,18 @@
         <message>
             <source>Choose a private folder.</source>
             <translation>निजी फ़ोल्डर चुनें।</translation>
+        </message>
+        <message>
+            <source>Copies in a folder too</source>
+            <translation>प्रतियाँ फ़ोल्डर में भी</translation>
+        </message>
+        <message>
+            <source>Stay after uninstalling</source>
+            <translation>अनइंस्टॉल के बाद भी रहती हैं</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>हटाएँ</translation>
         </message>
         <message>
             <source>Save a copy now</source>
@@ -22750,6 +22796,10 @@
         <message>
             <source>Skip fillers</source>
             <translation>फ़िलर छोड़ें</translation>
+        </message>
+        <message>
+            <source>Ask for a score</source>
+            <translation>स्कोर पूछें</translation>
         </message>
         <message>
             <source>Quality</source>

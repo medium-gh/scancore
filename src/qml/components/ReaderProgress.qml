@@ -45,11 +45,21 @@ Item {
     readonly property real margin: floating ? Math.max(24, (horizontal ? width : height) * 0.2) : 0
     readonly property real drawn: floating ? Math.max(6, thickness + 3) : thickness
     property int preview: -1
+    // The page a pointer rests over, before it is pressed.
+    property int hovered: -1
+    // A picture of the page is shown beside it (PagePeek), number included.
+    property bool peeked: false
+    // Where a page is along the bar, and how far the bar reaches off its edge.
+    function placeOf(index) {
+        const at = (index + 0.5) / Math.max(1, count) * length
+        return horizontal ? track.x + (reversed ? length - at : at) : track.y + at
+    }
+    readonly property real reachOut: track.off + track.across
     readonly property int displayed: preview >= 0 ? preview : current
     readonly property bool atEnd: preview < 0 && finished
     readonly property real done: count > 0 ? (atEnd ? 1 : (displayed + 1) / count) : 0
-    onCountChanged: preview = -1
-    onInteractiveChanged: if (!interactive) preview = -1
+    onCountChanged: { preview = -1; hovered = -1 }
+    onInteractiveChanged: if (!interactive) { preview = -1; hovered = -1 }
 
     activeFocusOnTab: interactive && count > 1
     Accessible.ignored: !interactive || count < 2
@@ -167,7 +177,7 @@ Item {
 
     // The floating bar's page number, beside it.
     Text {
-        visible: (bar.floating || bar.preview >= 0) && bar.count > 0
+        visible: (bar.floating || (bar.preview >= 0 && !bar.peeked)) && bar.count > 0
         text: (bar.displayed + 1) + " / " + bar.count
         color: "white"
         style: Text.Outline
@@ -202,6 +212,8 @@ Item {
         width: bar.horizontal ? track.width : reach
         height: bar.horizontal ? reach : track.height
         cursorShape: Qt.PointingHandCursor
+        hoverEnabled: !App.mobile
+        onExited: bar.hovered = -1
         // A finger that goes sideways off an upright bar is turning the page
         // (or going back): the bar lets go of it, and jumps nowhere.
         property bool settled: false
@@ -209,10 +221,11 @@ Item {
         property point from
         preventStealing: !aside
         // Preview without loading intermediate pages or writing history.
-        function pick(pos) {
+        function pageAt(pos) {
             const along = bar.horizontal ? (bar.reversed ? track.width - pos : pos) : pos
-            bar.preview = Math.max(0, Math.min(bar.count - 1, Math.floor(along / Math.max(1, bar.length) * bar.count)))
+            return Math.max(0, Math.min(bar.count - 1, Math.floor(along / Math.max(1, bar.length) * bar.count)))
         }
+        function pick(pos) { bar.preview = pageAt(pos) }
         onPressed: (mouse) => {
             if (!bar.ready && mouse.source !== Qt.MouseEventNotSynthesized) {
                 mouse.accepted = false
@@ -224,7 +237,11 @@ Item {
             pick(bar.horizontal ? mouse.x : mouse.y)
         }
         onPositionChanged: (mouse) => {
-            if (!pressed || bar.preview < 0) return
+            if (!pressed) {
+                if (containsMouse && mouse.source === Qt.MouseEventNotSynthesized) bar.hovered = pageAt(bar.horizontal ? mouse.x : mouse.y)
+                return
+            }
+            if (bar.preview < 0) return
             if (!settled) {
                 const dx = Math.abs(mouse.x - from.x), dy = Math.abs(mouse.y - from.y)
                 if (Math.max(dx, dy) < 5) return

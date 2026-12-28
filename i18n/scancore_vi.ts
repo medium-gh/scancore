@@ -1724,6 +1724,10 @@
             <translation>Tự động bỏ qua tập filler</translation>
         </message>
         <message>
+            <source>Ask for a score at the end</source>
+            <translation>Hỏi điểm khi xem xong</translation>
+        </message>
+        <message>
             <source>Play from</source>
             <translation>Phát từ</translation>
         </message>
@@ -12732,6 +12736,10 @@
             <translation>Hãy cập nhật SCANCORE trước khi khôi phục bản sao lưu mới hơn này.</translation>
         </message>
         <message>
+            <source>Folder access denied.</source>
+            <translation>Bị từ chối truy cập thư mục.</translation>
+        </message>
+        <message>
             <source>That file is not a SCANCORE backup.</source>
             <translation>Tệp đó không phải bản sao lưu SCANCORE.</translation>
         </message>
@@ -15436,6 +15444,10 @@
             <translation>trả lời trong %1 s</translation>
         </message>
         <message>
+            <source>Move to %1</source>
+            <translation>Chuyển sang %1</translation>
+        </message>
+        <message>
             <source>%1 marked watched</source>
             <translation>Đã đánh dấu %1 là đã xem</translation>
         </message>
@@ -15624,6 +15636,28 @@
         <message>
             <source>Remove</source>
             <translation>Gỡ</translation>
+        </message>
+    </context>
+    <context>
+        <name>ScorePrompt</name>
+        <message>
+            <source>How was it?</source>
+            <translation>Bạn thấy thế nào?</translation>
+        </message>
+        <message>
+            <source>Not now</source>
+            <translation>Để sau</translation>
+        </message>
+    </context>
+    <context>
+        <name>ScoreSheet</name>
+        <message>
+            <source>Your score</source>
+            <translation>Điểm của bạn</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Xóa</translation>
         </message>
     </context>
     <context>
@@ -18654,6 +18688,18 @@
         <message>
             <source>Choose a private folder.</source>
             <translation>Chọn thư mục riêng tư.</translation>
+        </message>
+        <message>
+            <source>Copies in a folder too</source>
+            <translation>Lưu bản sao vào cả thư mục</translation>
+        </message>
+        <message>
+            <source>Stay after uninstalling</source>
+            <translation>Vẫn còn sau khi gỡ cài đặt</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Xóa</translation>
         </message>
         <message>
             <source>Save a copy now</source>
@@ -22749,6 +22795,10 @@
         <message>
             <source>Skip fillers</source>
             <translation>Bỏ qua filler</translation>
+        </message>
+        <message>
+            <source>Ask for a score</source>
+            <translation>Hỏi điểm</translation>
         </message>
         <message>
             <source>Quality</source>

@@ -1724,6 +1724,10 @@
             <translation>필러 회차 자동 건너뛰기</translation>
         </message>
         <message>
+            <source>Ask for a score at the end</source>
+            <translation>끝나면 점수 묻기</translation>
+        </message>
+        <message>
             <source>Play from</source>
             <translation>재생 출처</translation>
         </message>
@@ -12732,6 +12736,10 @@
             <translation>이 최신 백업을 복원하기 전에 SCANCORE를 업데이트하세요.</translation>
         </message>
         <message>
+            <source>Folder access denied.</source>
+            <translation>폴더 접근이 거부되었습니다.</translation>
+        </message>
+        <message>
             <source>That file is not a SCANCORE backup.</source>
             <translation>SCANCORE 백업 파일이 아닙니다.</translation>
         </message>
@@ -15436,6 +15444,10 @@
             <translation>응답 %1 s</translation>
         </message>
         <message>
+            <source>Move to %1</source>
+            <translation>%1(으)로 이동</translation>
+        </message>
+        <message>
             <source>%1 marked watched</source>
             <translation>%1을(를) 봄으로 표시했습니다</translation>
         </message>
@@ -15620,6 +15632,28 @@
         <message>
             <source>Select the original source first</source>
             <translation>먼저 원래 소스를 선택하세요</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>제거</translation>
+        </message>
+    </context>
+    <context>
+        <name>ScorePrompt</name>
+        <message>
+            <source>How was it?</source>
+            <translation>어땠나요?</translation>
+        </message>
+        <message>
+            <source>Not now</source>
+            <translation>나중에</translation>
+        </message>
+    </context>
+    <context>
+        <name>ScoreSheet</name>
+        <message>
+            <source>Your score</source>
+            <translation>내 점수</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -18654,6 +18688,18 @@
         <message>
             <source>Choose a private folder.</source>
             <translation>비공개 폴더를 선택하세요.</translation>
+        </message>
+        <message>
+            <source>Copies in a folder too</source>
+            <translation>폴더에도 사본 저장</translation>
+        </message>
+        <message>
+            <source>Stay after uninstalling</source>
+            <translation>앱을 삭제해도 남습니다</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>제거</translation>
         </message>
         <message>
             <source>Save a copy now</source>
@@ -22749,6 +22795,10 @@
         <message>
             <source>Skip fillers</source>
             <translation>필러 건너뛰기</translation>
+        </message>
+        <message>
+            <source>Ask for a score</source>
+            <translation>점수 묻기</translation>
         </message>
         <message>
             <source>Quality</source>

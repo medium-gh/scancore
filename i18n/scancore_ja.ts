@@ -1724,6 +1724,10 @@
             <translation>フィラー回を自動でスキップ</translation>
         </message>
         <message>
+            <source>Ask for a score at the end</source>
+            <translation>最後に評価をたずねる</translation>
+        </message>
+        <message>
             <source>Play from</source>
             <translation>再生元</translation>
         </message>
@@ -12732,6 +12736,10 @@
             <translation>この新しいバックアップを復元する前に SCANCORE を更新してください。</translation>
         </message>
         <message>
+            <source>Folder access denied.</source>
+            <translation>フォルダーへのアクセスが拒否されました。</translation>
+        </message>
+        <message>
             <source>That file is not a SCANCORE backup.</source>
             <translation>SCANCORE のバックアップファイルではありません。</translation>
         </message>
@@ -15436,6 +15444,10 @@
             <translation>応答 %1 s</translation>
         </message>
         <message>
+            <source>Move to %1</source>
+            <translation>%1に移動</translation>
+        </message>
+        <message>
             <source>%1 marked watched</source>
             <translation>%1 を視聴済みにしました</translation>
         </message>
@@ -15620,6 +15632,28 @@
         <message>
             <source>Select the original source first</source>
             <translation>先に元のソースを選択してください</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>削除</translation>
+        </message>
+    </context>
+    <context>
+        <name>ScorePrompt</name>
+        <message>
+            <source>How was it?</source>
+            <translation>どうでしたか？</translation>
+        </message>
+        <message>
+            <source>Not now</source>
+            <translation>今はしない</translation>
+        </message>
+    </context>
+    <context>
+        <name>ScoreSheet</name>
+        <message>
+            <source>Your score</source>
+            <translation>自分の評価</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -18654,6 +18688,18 @@
         <message>
             <source>Choose a private folder.</source>
             <translation>非公開のフォルダーを選んでください。</translation>
+        </message>
+        <message>
+            <source>Copies in a folder too</source>
+            <translation>フォルダーにもコピー</translation>
+        </message>
+        <message>
+            <source>Stay after uninstalling</source>
+            <translation>アンインストール後も残ります</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>削除</translation>
         </message>
         <message>
             <source>Save a copy now</source>
@@ -22749,6 +22795,10 @@
         <message>
             <source>Skip fillers</source>
             <translation>フィラーをスキップ</translation>
+        </message>
+        <message>
+            <source>Ask for a score</source>
+            <translation>評価をたずねる</translation>
         </message>
         <message>
             <source>Quality</source>

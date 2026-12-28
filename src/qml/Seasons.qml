@@ -96,6 +96,7 @@ QtObject {
         const front = members[0], sum = (key) => members.reduce((n, m) => n + (Number(m[key]) || 0), 0)
         return { id: "set:" + id, setId: id, members: members, media: front.media, title: front.setName || front.title, cover: front.cover || "",
                  referer: Router.refererOf(front), category: members.every(m => m.category === front.category) ? front.category : "",
-                 newUnits: sum("newUnits"), unread: sum("unread"), downloaded: sum("downloaded"), availableUnits: sum("availableUnits") }
+                 newUnits: sum("newUnits"), unread: sum("unread"), downloaded: sum("downloaded"), availableUnits: sum("availableUnits"),
+                 ownScore: members.reduce((n, m) => Math.max(n, Number(m.ownScore) || 0), 0) }
     }
 }

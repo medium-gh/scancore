@@ -1724,6 +1724,10 @@
             <translation>ข้ามตอนเสริมอัตโนมัติ</translation>
         </message>
         <message>
+            <source>Ask for a score at the end</source>
+            <translation>ถามคะแนนเมื่อจบ</translation>
+        </message>
+        <message>
             <source>Play from</source>
             <translation>เล่นจาก</translation>
         </message>
@@ -12732,6 +12736,10 @@
             <translation>อัปเดต SCANCORE ก่อนกู้คืนข้อมูลสำรองที่ใหม่กว่านี้</translation>
         </message>
         <message>
+            <source>Folder access denied.</source>
+            <translation>ถูกปฏิเสธการเข้าถึงโฟลเดอร์</translation>
+        </message>
+        <message>
             <source>That file is not a SCANCORE backup.</source>
             <translation>ไฟล์นั้นไม่ใช่ข้อมูลสำรองของ SCANCORE</translation>
         </message>
@@ -15436,6 +15444,10 @@
             <translation>ตอบใน %1 s</translation>
         </message>
         <message>
+            <source>Move to %1</source>
+            <translation>ย้ายไปที่ %1</translation>
+        </message>
+        <message>
             <source>%1 marked watched</source>
             <translation>ทำเครื่องหมาย %1 ว่าดูแล้ว</translation>
         </message>
@@ -15624,6 +15636,28 @@
         <message>
             <source>Remove</source>
             <translation>นำออก</translation>
+        </message>
+    </context>
+    <context>
+        <name>ScorePrompt</name>
+        <message>
+            <source>How was it?</source>
+            <translation>เป็นอย่างไรบ้าง?</translation>
+        </message>
+        <message>
+            <source>Not now</source>
+            <translation>ไว้ทีหลัง</translation>
+        </message>
+    </context>
+    <context>
+        <name>ScoreSheet</name>
+        <message>
+            <source>Your score</source>
+            <translation>คะแนนของคุณ</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>ลบออก</translation>
         </message>
     </context>
     <context>
@@ -18654,6 +18688,18 @@
         <message>
             <source>Choose a private folder.</source>
             <translation>เลือกโฟลเดอร์ส่วนตัว</translation>
+        </message>
+        <message>
+            <source>Copies in a folder too</source>
+            <translation>เก็บสำเนาในโฟลเดอร์ด้วย</translation>
+        </message>
+        <message>
+            <source>Stay after uninstalling</source>
+            <translation>ยังอยู่หลังถอนการติดตั้ง</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>ลบออก</translation>
         </message>
         <message>
             <source>Save a copy now</source>
@@ -22749,6 +22795,10 @@
         <message>
             <source>Skip fillers</source>
             <translation>ข้ามตอนเสริม</translation>
+        </message>
+        <message>
+            <source>Ask for a score</source>
+            <translation>ถามคะแนน</translation>
         </message>
         <message>
             <source>Quality</source>

@@ -40,6 +40,7 @@ Item {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: root.margin
+        anchors.rightMargin: root.margin + root.SafeArea.margins.right
         anchors.bottomMargin: root.margin + root.SafeArea.margins.bottom + root.bottomInset
         spacing: 10
         width: root.toastWidth

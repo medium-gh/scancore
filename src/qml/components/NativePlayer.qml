@@ -62,7 +62,7 @@ Item {
                 subtitleChoice: root.trackPrefs.subtitleLanguage || App.settings.subtitleChoice || ""
                 look: ({ subtitleScale: Number(App.settings.subtitleScale) || 1, subtitleOutline: Number(App.settings.subtitleOutline),
                          subtitleColor: App.settings.subtitleColor || "#ffffff", subtitleBox: App.settings.subtitleBox === true,
-                         sharpen: VideoPrefs.sharpen, fit: App.settings.playerFit || "fit",
+                         sharpen: VideoPrefs.sharpen, fit: root.fit,
                          evenVolume: App.settings.playerEvenVolume === true, voices: App.settings.playerVoices === true, boost: VideoPrefs.boost, smooth: App.settings.playerSmooth === true,
                          shaders: VideoPrefs.shaders, turn: root.turned })
                 translateSubtitles: App.settings.subtitleTranslate === true
@@ -143,6 +143,10 @@ Item {
     }
     // How far this title's picture is turned, in degrees.
     readonly property int turned: Number(trackPrefs.turn) || 0
+    // How it fills the screen: as last chosen for this title, else as in
+    // Settings → Shows.
+    readonly property string fit: trackPrefs.fit || App.settings.playerFit || "fit"
+    function keepFit(kind) { rememberForTitle("fit", kind) }
     // This title's own speed and subtitle timing, kept for its next episode.
     function rememberForTitle(key, value) {
         if ((trackPrefs[key] ?? 0) === value) return
@@ -503,10 +507,9 @@ Item {
                       { value: "crop", label: qsTr("Crop to fill"), detail: qsTr("No black bars") },
                       { value: "stretch", label: qsTr("Stretch"), detail: qsTr("Fills the screen, out of shape") },
                       { value: "original", label: qsTr("Original size"), detail: qsTr("Its own pixels") }]
-        const fit = App.settings.playerFit || "fit"
-        out.push({ key: "fit", icon: "crop", label: qsTr("Fit"), value: (fits.find(f => f.value === fit) || fits[0]).label,
-                   choices: fits.map(f => ({ label: f.label, detail: f.detail, selected: f.value === fit && hands.zoom === 1,
-                                               pick: () => { hands.resetZoom(); App.setSetting("playerFit", f.value) } })) })
+        out.push({ key: "fit", icon: "crop", label: qsTr("Fit"), value: (fits.find(f => f.value === root.fit) || fits[0]).label,
+                   choices: fits.map(f => ({ label: f.label, detail: f.detail, selected: f.value === root.fit && hands.zoom === 1,
+                                               pick: () => { hands.resetZoom(); root.keepFit(f.value) } })) })
         out.push({ key: "turn", look: "chips", icon: "rotate-cw-square", label: qsTr("Rotate"), value: root.turned ? root.turned + "°" : qsTr("Off"),
                    choices: [0, 90, 180, 270].map(v => ({ label: v ? v + "°" : qsTr("Off"), selected: root.turned === v,
                                                           pick: () => { hands.resetZoom(); root.rememberForTitle("turn", v) } })) })
@@ -613,7 +616,7 @@ Item {
         subtitles: root.video.subtitles || []
         look: ({ subtitleScale: Number(App.settings.subtitleScale) || 1, subtitleOutline: Number(App.settings.subtitleOutline),
                  subtitleColor: App.settings.subtitleColor || "#ffffff", subtitleBox: App.settings.subtitleBox === true,
-                 sharpen: VideoPrefs.sharpen, fit: App.settings.playerFit || "fit", turn: root.turned,
+                 sharpen: VideoPrefs.sharpen, fit: root.fit, turn: root.turned,
                  evenVolume: App.settings.playerEvenVolume === true, voices: App.settings.playerVoices === true, boost: VideoPrefs.boost, smooth: !App.tv && App.settings.playerSmooth === true,
                  shaders: VideoPrefs.shaders, passthrough: App.tv && App.settings.tvPassthrough === true,
                  matchScreen: App.tv && App.settings.tvMatchRefresh === true })

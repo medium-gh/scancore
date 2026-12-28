@@ -206,6 +206,20 @@ SettingsPane {
                 }
             }
         }
+        // Those inside the app go when it is uninstalled.
+        SettingRow {
+            id: outside
+            readonly property string folder: { App.dependOn(App.settings); return App.recoveryOutside() }
+            visible: Qt.platform.os === "android" && pane.scheduled && Downloads.hasFolderPicker()
+            iconName: "folder"
+            title: qsTr("Copies in a folder too")
+            description: folder ? Router.folderName(folder) : qsTr("Stay after uninstalling")
+            Row {
+                spacing: 6
+                ScButton { visible: !!outside.folder; text: qsTr("Remove"); variant: "ghost"; onClicked: App.dropRecoveryOutside() }
+                ScButton { text: qsTr("Choose"); onClicked: App.pickRecoveryOutside() }
+            }
+        }
         SettingRow {
             visible: pane.scheduled
             title: qsTr("Save a copy now")

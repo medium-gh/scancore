@@ -1724,6 +1724,10 @@
             <translation>Пропускать филлеры автоматически</translation>
         </message>
         <message>
+            <source>Ask for a score at the end</source>
+            <translation>Спрашивать оценку в конце</translation>
+        </message>
+        <message>
             <source>Play from</source>
             <translation>Источник воспроизведения</translation>
         </message>
@@ -12734,6 +12738,10 @@
             <translation>Обновите SCANCORE, прежде чем восстанавливать эту более новую копию.</translation>
         </message>
         <message>
+            <source>Folder access denied.</source>
+            <translation>Нет доступа к папке.</translation>
+        </message>
+        <message>
             <source>That file is not a SCANCORE backup.</source>
             <translation>Это не резервная копия SCANCORE.</translation>
         </message>
@@ -15438,6 +15446,10 @@
             <translation>отвечает за %1 s</translation>
         </message>
         <message>
+            <source>Move to %1</source>
+            <translation>Переместить в «%1»</translation>
+        </message>
+        <message>
             <source>%1 marked watched</source>
             <translation>%1: просмотрено</translation>
         </message>
@@ -15626,6 +15638,28 @@
         <message>
             <source>Remove</source>
             <translation>Удалить</translation>
+        </message>
+    </context>
+    <context>
+        <name>ScorePrompt</name>
+        <message>
+            <source>How was it?</source>
+            <translation>Как вам?</translation>
+        </message>
+        <message>
+            <source>Not now</source>
+            <translation>Не сейчас</translation>
+        </message>
+    </context>
+    <context>
+        <name>ScoreSheet</name>
+        <message>
+            <source>Your score</source>
+            <translation>Ваша оценка</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Убрать</translation>
         </message>
     </context>
     <context>
@@ -18656,6 +18690,18 @@
         <message>
             <source>Choose a private folder.</source>
             <translation>Выберите личную папку.</translation>
+        </message>
+        <message>
+            <source>Copies in a folder too</source>
+            <translation>Копии ещё и в папку</translation>
+        </message>
+        <message>
+            <source>Stay after uninstalling</source>
+            <translation>Остаются после удаления приложения</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Убрать</translation>
         </message>
         <message>
             <source>Save a copy now</source>
@@ -22751,6 +22797,10 @@
         <message>
             <source>Skip fillers</source>
             <translation>Пропускать филлеры</translation>
+        </message>
+        <message>
+            <source>Ask for a score</source>
+            <translation>Спрашивать оценку</translation>
         </message>
         <message>
             <source>Quality</source>

@@ -70,7 +70,8 @@ QVariantMap toMap(const Item &item) {
     QVariantList numbers;
     for (const double n : item.numbers)
         numbers.append(n);
-    QVariantMap map{{"title", item.title()}, {"titles", item.titles},       {"media", item.media},     {"cover", item.cover},
+    QVariantMap map{{"settings", item.settings},
+                    {"title", item.title()}, {"titles", item.titles},       {"media", item.media},     {"cover", item.cover},
                     {"category", item.category}, {"lists", item.otherCategories}, {"source", item.sourceName}, {"anilistId", item.anilistId},
                     {"malId", item.malId},
                     {"comick", item.comickHid},
@@ -102,6 +103,7 @@ Item fromMap(const QVariantMap &map) {
     item.malId = map.value("malId").toInt();
     item.comickHid = map.value("comick").toString();
     item.picked = map.value("picked").toBool();
+    item.settings = map.value("settings").toMap();
     item.trackerIds = map.value("trackers").toMap();
     for (const auto &n : map.value("numbers").toList())
         item.numbers.append(n.toDouble());
@@ -195,6 +197,16 @@ QHash<int, QJsonObject> byMalIds(const QList<int> &ids, bool anime) {
 
 // ------------------------------------------------------------ MyAnimeList
 
+// The score given there, 1 to 10, kept with the title; that list has it, so
+// it is not told again (Trackers).
+void scored(Item &item, const QString &service, double outOfTen) {
+    if (outOfTen <= 0)
+        return;
+    const int score = std::clamp(qRound(outOfTen), 1, 10);
+    item.settings.insert(QStringLiteral("score"), score);
+    item.settings.insert(QStringLiteral("scoreTold"), QVariantMap{{service, score}});
+}
+
 QList<Item> parseMal(const QByteArray &data) {
     QList<Item> out;
     QXmlStreamReader xml(data);
@@ -216,6 +228,8 @@ QList<Item> parseMal(const QByteArray &data) {
                     item.titles = {value};
                 else if (name == QLatin1String("my_watched_episodes") || name == QLatin1String("my_read_chapters"))
                     item.count = value.toInt();
+                else if (name == QLatin1String("my_score"))
+                    scored(item, QStringLiteral("mal"), value.toDouble());
                 else if (name == QLatin1String("my_status"))
                     item.category = categoryFor(value);
             }
@@ -786,6 +800,9 @@ void storeAnimeOnAniList(const QList<Item> &items, Tally &outcome) {
         found.category = item.category;
         found.numbers = item.numbers;
         found.updatedAt = item.updatedAt;
+        for (const auto *own : {"score", "scoreTold"})
+            if (item.settings.contains(QLatin1String(own)))
+                found.settings.insert(QLatin1String(own), item.settings.value(QLatin1String(own)));
         double last = item.count;
         for (const double n : item.numbers)
             last = std::max(last, n);
@@ -1420,7 +1437,7 @@ Task *Importer::importAniList(const QString &user) {
         QList<Item> books;
         for (const auto *type : {"ANIME", "MANGA"}) {
             const auto data = anilist(QStringLiteral("query ($user: String, $type: MediaType) { MediaListCollection(userName: $user, type: $type) {"
-                                                     " lists { entries { status progress updatedAt media {%1} } } } }")
+                                                     " lists { entries { status progress score(format: POINT_100) updatedAt media {%1} } } } }")
                                           .arg(QString::fromLatin1(kMediaFields)),
                                       {{"user", name}, {"type", type}});
             for (const auto &list : data.value("MediaListCollection").toObject().value("lists").toArray())
@@ -1430,6 +1447,7 @@ Task *Importer::importAniList(const QString &user) {
                     item.category = categoryFor(entry.value("status").toString());
                     item.count = entry.value("progress").toInt();
                     item.updatedAt = entry.value("updatedAt").toInteger();
+                    scored(item, QStringLiteral("anilist"), entry.value("score").toDouble() / 10);
                     if (item.media == QLatin1String("anime"))
                         storeAnime(item, outcome);
                     else
@@ -1460,6 +1478,7 @@ Task *Importer::importMal(const QUrl &file) {
                 auto found = itemFrom(media);
                 found.category = item.category;
                 found.count = item.count;
+                found.settings = item.settings;
                 item = found;
             }
             if (item.media == QLatin1String("anime")) {

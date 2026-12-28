@@ -422,6 +422,7 @@ Item {
                                  family.there ? { key: "order", label: family.name } : null,
                                  film || (fromSource && !knownId) ? null : { key: "talk", label: qsTr("Discussion"), count: talk.item ? talk.item.count : 0 },
                                  { key: "about", label: qsTr("About") }].filter(Boolean)
+    readonly property int ownScore: { App.dependOn(page.libraryRevision); return seriesId ? Number(Library.seriesSettings(seriesId).score) || 0 : 0 }
     readonly property bool tracked: Trackers.anyConnected && Trackers.services.some(s => s.connected && s.media.indexOf(trackMedia) >= 0)
     readonly property string sourceName: {
         App.dependOn(page.providerRevision)
@@ -866,6 +867,7 @@ Item {
                     ]
                     rows: [
                         Router.friendsRow("anime", [page.media.title, page.media.romaji]),
+                        { visible: page.seriesId.length > 0, icon: "star", label: qsTranslate("ScoreSheet", "Your score"), value: page.ownScore > 0 ? page.ownScore + " / 10" : "", run: () => scoring.open() },
                         { visible: page.tracked, icon: "link", label: qsTr("Tracking"), value: Router.trackedOn(page.seriesId), run: () => tracking.open() },
                         { visible: !page.fromSource && page.hasSources, icon: "server", label: qsTr("Watch from"), value: page.sourceName, run: () => watchFrom.get().start(page.media, false) },
                         { visible: page.canMatch, icon: page.file ? "search" : "type", label: page.matchLabel, value: page.matchName, run: () => matching.open() },
@@ -958,6 +960,7 @@ Item {
 
     LazyPanel { id: watchFrom; WatchFromDialog {} }
 
+    LazyPanel { id: scoring; ScoreSheet { seriesId: page.seriesId } }
     LazyPanel {
         id: tracking
         TrackingDialog {

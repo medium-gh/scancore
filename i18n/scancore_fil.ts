@@ -1724,6 +1724,10 @@
             <translation>Awtomatikong laktawan ang mga filler episode</translation>
         </message>
         <message>
+            <source>Ask for a score at the end</source>
+            <translation>Humingi ng marka sa dulo</translation>
+        </message>
+        <message>
             <source>Play from</source>
             <translation>I-play mula sa</translation>
         </message>
@@ -12733,6 +12737,10 @@
             <translation>I-update ang SCANCORE bago ibalik ang mas bagong backup na ito.</translation>
         </message>
         <message>
+            <source>Folder access denied.</source>
+            <translation>Tinanggihan ang access sa folder.</translation>
+        </message>
+        <message>
             <source>That file is not a SCANCORE backup.</source>
             <translation>Hindi SCANCORE backup ang file na iyan.</translation>
         </message>
@@ -15437,6 +15445,10 @@
             <translation>sumasagot sa loob ng %1 s</translation>
         </message>
         <message>
+            <source>Move to %1</source>
+            <translation>Ilipat sa %1</translation>
+        </message>
+        <message>
             <source>%1 marked watched</source>
             <translation>Minarkahang napanood ang %1</translation>
         </message>
@@ -15621,6 +15633,28 @@
         <message>
             <source>Select the original source first</source>
             <translation>Piliin muna ang orihinal na source</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Alisin</translation>
+        </message>
+    </context>
+    <context>
+        <name>ScorePrompt</name>
+        <message>
+            <source>How was it?</source>
+            <translation>Kumusta ito?</translation>
+        </message>
+        <message>
+            <source>Not now</source>
+            <translation>Hindi muna</translation>
+        </message>
+    </context>
+    <context>
+        <name>ScoreSheet</name>
+        <message>
+            <source>Your score</source>
+            <translation>Iyong marka</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -18655,6 +18689,18 @@
         <message>
             <source>Choose a private folder.</source>
             <translation>Pumili ng pribadong folder.</translation>
+        </message>
+        <message>
+            <source>Copies in a folder too</source>
+            <translation>Mga kopya sa folder din</translation>
+        </message>
+        <message>
+            <source>Stay after uninstalling</source>
+            <translation>Mananatili kahit i-uninstall</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Alisin</translation>
         </message>
         <message>
             <source>Save a copy now</source>
@@ -22750,6 +22796,10 @@
         <message>
             <source>Skip fillers</source>
             <translation>Laktawan ang mga filler</translation>
+        </message>
+        <message>
+            <source>Ask for a score</source>
+            <translation>Humingi ng marka</translation>
         </message>
         <message>
             <source>Quality</source>

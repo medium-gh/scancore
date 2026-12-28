@@ -29,7 +29,8 @@ TvStage {
     readonly property var sortOptions: [
         { value: "recent", label: media === "anime" ? qsTr("Last watched") : qsTr("Last read") },
         { value: "updates", label: media === "anime" ? qsTr("New episodes first") : qsTr("New chapters first") },
-        { value: "added", label: qsTr("Recently added") }, { value: "title", label: qsTr("Title A–Z") }]
+        { value: "added", label: qsTr("Recently added") }, { value: "title", label: qsTr("Title A–Z") },
+        { value: "score", label: qsTranslate("ScoreSheet", "Your score") }]
 
     property var task: Library.entries("", true)
     property var all: []
@@ -75,6 +76,7 @@ TvStage {
         if (sort === "title") return out.map(e => [String(e.title || ""), e]).sort((a, b) => a[0].localeCompare(b[0])).map(r => r[1])
         if (sort === "recent") return out.map(e => [e.progressAt || 0, e]).sort((a, b) => b[0] - a[0]).map(r => r[1])
         if (sort === "added") return out.map(e => [e.addedAt || 0, e]).sort((a, b) => b[0] - a[0]).map(r => r[1])
+        if (sort === "score") return out.map(e => [e.ownScore || 0, e.progressAt || 0, e]).sort((a, b) => b[0] - a[0] || b[1] - a[1]).map(r => r[2])
         return out
     }
     function card(e) {

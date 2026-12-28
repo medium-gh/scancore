@@ -32,6 +32,8 @@ Item {
             function seek(at) { position = at }
             function setZoom(scale, x, y) { zoomed = [scale, x, y] }
         }
+        property string fit: "fit"
+        function keepFit(kind) { fit = kind }
         function tapped() { taps++ }
         function togglePause() { player.paused = !player.paused }
         function manuallySeeking() {}
@@ -162,7 +164,7 @@ Item {
             compare(np.player.position, 100)
         }
         function test_pinch() {
-            App.settings = Object.assign({}, App.settings, { playerFit: "fit" })
+            np.fit = "fit"
             const spread = (from, to, x) => {
                 const e = touchEvent(hands)
                 e.press(0, hands, 400 - from, 200).press(1, hands, 400 + from, 200).commit()
@@ -178,7 +180,7 @@ Item {
             // How soon it takes the fingers over depends on the machine.
             verify(hands.zoom > 1.25, "zoom " + hands.zoom)
             compare(np.player.zoomed[0], hands.zoom)
-            compare(App.settings.playerFit, "fit")
+            compare(np.fit, "fit")
             compare(np.taps, 0)
             // Moved along, and never past the picture's edge.
             const wide = 400 * 16 / 9 * hands.zoom
