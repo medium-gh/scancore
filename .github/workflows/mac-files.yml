@@ -1,0 +1,73 @@
+name: Mac files
+
+# A release goes out without waiting for a Mac: Windows, Linux and Android as
+# soon as they are built. The Mac and iPhone packages come from runs of their
+# own (macos.yml, ios.yml) and are added to the release's page here when they
+# are done, whichever of the two is first (tools/ci/attach.sh).
+# It also starts runs again that only never got a Mac (tools/ci/again.sh).
+
+on:
+  workflow_run:
+    workflows: [macOS, iOS, CI, Extensions runtime]
+    types: [completed]
+  # release.yml, once a release is out; or by hand.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release to add the finished Mac and iPhone packages to, e.g. v1.0.0
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  attach:
+    name: Add to the release
+    # Only this repository's own pushes, never a pull request's build.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request' &&
+       (github.event.workflow_run.name == 'macOS' || github.event.workflow_run.name == 'iOS'))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    # One after the other, or both write the page's text at once. (One left
+    # out for a newer one is no loss: each adds all there is.)
+    concurrency:
+      group: mac-files-attach
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Which release
+        env:
+          GIVEN: ${{ inputs.tag }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          TAG=${GIVEN:-$(bash tools/ci/release-of.sh "$SHA")}
+          if [ -z "$TAG" ]; then echo "No release of $SHA yet: release.yml asks for these once it is out."; exit 0; fi
+          [[ $TAG =~ ^v[0-9][0-9A-Za-z.-]*$ ]] || { echo "::error::Not a release tag: $TAG"; exit 1; }
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+      - name: Add what is finished
+        if: env.TAG != ''
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: bash tools/ci/attach.sh "$TAG"
+
+  again:
+    name: No Mac was free
+    if: >-
+      github.event_name == 'workflow_run' && github.event.workflow_run.event != 'pull_request' &&
+      github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.conclusion != 'skipped'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: write
+      checks: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: bash tools/ci/again.sh "$RUN"

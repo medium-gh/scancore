@@ -1644,6 +1644,10 @@
             <translation>Sarmadan önce basılı tut</translation>
         </message>
         <message>
+            <source>Volume and brightness at the side in portrait</source>
+            <translation>Dikeyde ses ve parlaklık yanda</translation>
+        </message>
+        <message>
             <source>Double tap the sides to skip 10 seconds</source>
             <translation>10 saniye atlamak için kenarlara çift dokun</translation>
         </message>
@@ -12396,6 +12400,14 @@
             <translation>Hiçbir sunucuda indirilebilen bir video yoktu.</translation>
         </message>
         <message>
+            <source>These subtitles could not be loaded.</source>
+            <translation>Bu altyazılar yüklenemedi.</translation>
+        </message>
+        <message>
+            <source>That is not a subtitle file.</source>
+            <translation>Bu bir altyazı dosyası değil.</translation>
+        </message>
+        <message>
             <source>This video is not available.</source>
             <translation>Bu video kullanılamıyor.</translation>
         </message>
@@ -18537,6 +18549,29 @@
         <message>
             <source>Add</source>
             <translation>Ekle</translation>
+        </message>
+    </context>
+    <context>
+        <name>SubtitleFinder</name>
+        <message>
+            <source>Other</source>
+            <translation>Diğer</translation>
+        </message>
+        <message>
+            <source>Other languages</source>
+            <translation>Diğer diller</translation>
+        </message>
+        <message>
+            <source>Find subtitles</source>
+            <translation>Altyazı bul</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>Aranıyor…</translation>
+        </message>
+        <message>
+            <source>Nothing found. A subtitle add-on finds more.</source>
+            <translation>Bir şey bulunamadı. Bir altyazı eklentisi daha fazlasını bulur.</translation>
         </message>
     </context>
     <context>

@@ -1644,6 +1644,10 @@
             <translation>Tahan sebelum menggeser</translation>
         </message>
         <message>
+            <source>Volume and brightness at the side in portrait</source>
+            <translation>Volume dan kecerahan di sisi saat potret</translation>
+        </message>
+        <message>
             <source>Double tap the sides to skip 10 seconds</source>
             <translation>Ketuk dua kali di sisi untuk melompat 10 detik</translation>
         </message>
@@ -12396,6 +12400,14 @@
             <translation>Tidak ada server dengan video yang bisa diunduh.</translation>
         </message>
         <message>
+            <source>These subtitles could not be loaded.</source>
+            <translation>Subtitel ini tidak dapat dimuat.</translation>
+        </message>
+        <message>
+            <source>That is not a subtitle file.</source>
+            <translation>Itu bukan berkas subtitel.</translation>
+        </message>
+        <message>
             <source>This video is not available.</source>
             <translation>Video ini tidak tersedia.</translation>
         </message>
@@ -18537,6 +18549,29 @@
         <message>
             <source>Add</source>
             <translation>Tambah</translation>
+        </message>
+    </context>
+    <context>
+        <name>SubtitleFinder</name>
+        <message>
+            <source>Other</source>
+            <translation>Lainnya</translation>
+        </message>
+        <message>
+            <source>Other languages</source>
+            <translation>Bahasa lain</translation>
+        </message>
+        <message>
+            <source>Find subtitles</source>
+            <translation>Cari subtitel</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>Mencari…</translation>
+        </message>
+        <message>
+            <source>Nothing found. A subtitle add-on finds more.</source>
+            <translation>Tidak ada yang ditemukan. Add-on subtitel menemukan lebih banyak.</translation>
         </message>
     </context>
     <context>

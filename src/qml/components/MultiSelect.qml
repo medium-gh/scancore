@@ -146,8 +146,9 @@ AbstractButton {
             return roomBelow < height + 16 && roomAbove > roomBelow ? -height - 6 : control.height + 6
         }
         width: control.sheet ? (parent ? parent.width : 400) : Math.max(control.width, 260)
-        height: control.sheet ? Math.min(body.implicitHeight + topPadding + bottomPadding, (parent ? parent.height : 800) * 0.8)
-                              : Math.min(body.implicitHeight + topPadding + bottomPadding, cap)
+        property EasedHeight grown: EasedHeight { of: Math.min(body.implicitHeight + menu.topPadding + menu.bottomPadding, menu.most); shown: menu.visible }
+        readonly property real most: control.sheet ? (parent ? parent.height : 800) * 0.8 : cap
+        height: Math.min(grown.height, most)
         padding: control.sheet ? 12 : 6
         topPadding: control.sheet ? 60 : 6
         bottomPadding: control.sheet ? 14 + safeBottom : 6
@@ -208,6 +209,7 @@ AbstractButton {
 
         contentItem: Column {
             id: body
+            clip: menu.grown.moving
             spacing: 6
             Item {
                 width: parent.width

@@ -1644,6 +1644,10 @@
             <translation>길게 눌러 탐색</translation>
         </message>
         <message>
+            <source>Volume and brightness at the side in portrait</source>
+            <translation>세로 화면에서 볼륨과 밝기를 옆에 표시</translation>
+        </message>
+        <message>
             <source>Double tap the sides to skip 10 seconds</source>
             <translation>양옆을 두 번 탭해 10초 건너뛰기</translation>
         </message>
@@ -12396,6 +12400,14 @@
             <translation>다운로드할 수 있는 비디오가 있는 서버가 없습니다.</translation>
         </message>
         <message>
+            <source>These subtitles could not be loaded.</source>
+            <translation>이 자막을 불러오지 못했습니다.</translation>
+        </message>
+        <message>
+            <source>That is not a subtitle file.</source>
+            <translation>자막 파일이 아닙니다.</translation>
+        </message>
+        <message>
             <source>This video is not available.</source>
             <translation>이 비디오는 사용할 수 없습니다.</translation>
         </message>
@@ -18537,6 +18549,29 @@
         <message>
             <source>Add</source>
             <translation>추가</translation>
+        </message>
+    </context>
+    <context>
+        <name>SubtitleFinder</name>
+        <message>
+            <source>Other</source>
+            <translation>기타</translation>
+        </message>
+        <message>
+            <source>Other languages</source>
+            <translation>다른 언어</translation>
+        </message>
+        <message>
+            <source>Find subtitles</source>
+            <translation>자막 찾기</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>검색 중…</translation>
+        </message>
+        <message>
+            <source>Nothing found. A subtitle add-on finds more.</source>
+            <translation>찾지 못했습니다. 자막 애드온을 추가하면 더 찾을 수 있습니다.</translation>
         </message>
     </context>
     <context>

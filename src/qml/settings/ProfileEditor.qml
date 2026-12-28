@@ -33,7 +33,11 @@ Dialog {
     readonly property real keyboardCover: Keyboard.up ? Math.max(0, parent.height - Keyboard.top) : 0
     y: Theme.compact ? parent.height - height - keyboardCover : Keyboard.dialogY(parent, height)
     width: Theme.compact ? parent.width : Math.min(parent.width - 48, 560)
-    height: Math.min(parent.height - (Theme.compact ? 24 : 64) - keyboardCover, editing && !file ? 748 : file ? (kind === "avatar" ? 540 : (Theme.compact ? 326 : 375)) : password ? 324 : 170 + Math.min(360, Math.max(72, (mode === "blocked" ? accountPane.blocked : accountPane.sessions).length * 82)))
+    property EasedHeight grown: EasedHeight {
+        shown: editor.visible
+        of: editor.editing && !editor.file ? 748 : editor.file ? (editor.kind === "avatar" ? 540 : (Theme.compact ? 326 : 375)) : editor.password ? 324 : 170 + Math.min(360, Math.max(72, (editor.mode === "blocked" ? editor.accountPane.blocked : editor.accountPane.sessions).length * 82))
+    }
+    height: Math.min(parent.height - (Theme.compact ? 24 : 64) - keyboardCover, grown.height)
     background: Rectangle { color: Theme.palette.surface; radius: Theme.radiusLg; border.color: Theme.border }
     Overlay.modal: Rectangle { color: Theme.overlay }
     Component.onCompleted: {

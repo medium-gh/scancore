@@ -11,6 +11,13 @@ QtObject {
     property var tiles: []
     function videoThumbnails(key, id) { const t = Comics.task(); lists = lists.concat([{ key: key, id: id, task: t }]); return t }
     function previewTile(key, tile) { const t = Comics.task(); tiles = tiles.concat([{ key: key, tile: tile, task: t }]); return t }
+    // Subtitles looked for by hand.
+    property var subtitleAsks: []
+    property var subtitleTask: null
+    property var subtitleKept: null
+    property var keepTask: null
+    function findSubtitles(what) { subtitleAsks = subtitleAsks.concat([what]); return subtitleTask = Comics.task() }
+    function keepSubtitle(track, name) { subtitleKept = { track: track, name: name }; return keepTask = Comics.task() }
     function seriesId(id) { return "anime:anilist:" + id }
     function matchOf(id) { return ({}) }
     function sources() { return [] }

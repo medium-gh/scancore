@@ -325,6 +325,14 @@ void Updater::check(bool quiet) {
             setState(m_quiet ? QStringLiteral("idle") : QStringLiteral("current"));
             return;
         }
+#ifdef Q_OS_DARWIN
+        // The Mac's and the iPhone's packages join a release later than the
+        // others (mac-files.yml): until then there is nothing new for this one.
+        if (m_assetUrl.isEmpty() || m_signatureUrl.isEmpty()) {
+            setState(m_quiet ? QStringLiteral("idle") : QStringLiteral("current"));
+            return;
+        }
+#endif
         // This version's installer ran before and this is still the old
         // copy: it did not install (the administrator prompt was refused or
         // went unseen, or a file was held open). Next time it opens.

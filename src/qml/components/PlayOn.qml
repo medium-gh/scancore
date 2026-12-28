@@ -26,6 +26,8 @@ Popup {
     }
 
     width: Math.min(340, (parent ? parent.width : 340) - 24)
+    property EasedHeight grown: EasedHeight { of: sheet.implicitHeight; shown: sheet.visible }
+    height: grown.height
     padding: 8
     // A press beside it only closes it.
     modal: true

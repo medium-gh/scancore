@@ -35,7 +35,7 @@ jobs:
           version: ${{ env.QT_VERSION }}
           target: ios
           modules: qtwebview qtimageformats qtwebchannel qtpositioning
-          cache: true
+          cache: false # (3 GB: ios.yml)
       - name: Build
         run: |
           # (No icon on the home screen here: Homebrew has none of the tool for it

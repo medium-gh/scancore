@@ -40,11 +40,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # The newest successful test build of pre-release with every package.
-          RUN="" MAC="" SHA=""
+          RUN="" MAC="" IOS="" SHA=""
           for CANDIDATE in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs?branch=pre-release&event=push&status=success&per_page=10" \
                                -q '.workflow_runs[] | "\(.id):\(.head_sha)"'); do
-            read -r RUN MAC <<< "$(bash tools/ci/test-build.sh "${CANDIDATE#*:}")"
-            if [ -n "$MAC" ]; then SHA=${CANDIDATE#*:}; break; fi
+            read -r RUN MAC IOS <<< "$(bash tools/ci/test-build.sh "${CANDIDATE#*:}")" || true
+            if [ -n "$RUN" ] && [ "$MAC" != - ]; then SHA=${CANDIDATE#*:}; break; fi
             RUN=""
           done
           if [ -z "$RUN" ]; then
@@ -66,6 +66,7 @@ jobs:
           fi
           echo "run=$RUN" >> "$GITHUB_OUTPUT"
           echo "mac=$MAC" >> "$GITHUB_OUTPUT"
+          echo "ios=${IOS#-}" >> "$GITHUB_OUTPUT"
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "short=${SHA:0:7}" >> "$GITHUB_OUTPUT"
           echo "date=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
@@ -83,6 +84,14 @@ jobs:
           path: artifacts
           merge-multiple: true
           run-id: ${{ steps.pick.outputs.mac }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.pick.outputs.skip != 'true' && steps.pick.outputs.ios != ''
+        with:
+          pattern: scancore-iOS
+          path: artifacts
+          merge-multiple: true
+          run-id: ${{ steps.pick.outputs.ios }}
           github-token: ${{ github.token }}
       - name: Name the packages and write the notes
         if: steps.pick.outputs.skip != 'true'

@@ -1,8 +1,12 @@
 #include "Playback.h"
 
+#include "core/Text.h"
+
 #include <QHash>
+#include <QLocale>
 #include <QRegularExpression>
 #include <QSet>
+#include <QStringConverter>
 
 #include <algorithm>
 #include <cmath>
@@ -76,6 +80,94 @@ QString episodeNumbered(const QJsonArray &episodes, double number, const QString
     if (!numbered && index >= 0 && index < episodes.size())
         return episodes[index].toObject().value("url").toString();
     return {};
+}
+
+QString episodeAt(const QJsonArray &episodes, int season, double episode) {
+    if (season == 0)
+        return episodes.isEmpty() ? QString() : episodes.first().toObject().value("url").toString();
+    QSet<int> seasons;
+    for (const auto &value : episodes)
+        if (const int s = value.toObject().value("season").toInt(); s > 0)
+            seasons.insert(s);
+    if (seasons.size() < 2)
+        return episodeNumbered(episodes, episode);
+    for (const auto &value : episodes) {
+        const auto e = value.toObject();
+        const double n = e.value("episode").toDouble(e.value("number").toDouble(-1));
+        if (e.value("season").toInt() == season && std::abs(n - episode) < 0.001)
+            return e.value("url").toString();
+    }
+    return {};
+}
+
+Wanted wantedOf(const QString &typed) {
+    static const QRegularExpression both(QStringLiteral(R"(\bs(?:eason)?\s*(\d{1,2})[\s.,:·-]*e(?:p(?:isode)?)?\.?\s*(\d{1,4})\b)"),
+                                         QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression times(QStringLiteral(R"(\b(\d{1,2})x(\d{1,3})\b)"), QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression season(QStringLiteral(R"(\bs(?:eason\s*)?(\d{1,2})\s*$)"), QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression alone(QStringLiteral(R"(\be(?:p(?:isode)?)?\.?\s*(\d{1,4})\s*$)"), QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression year(QStringLiteral(R"(\(?\b((?:19|20)\d{2})\b\)?\s*$)"));
+    Wanted out;
+    auto rest = typed.simplified();
+    // (A title that is nothing but that stays one: "1917", "S1".)
+    const auto take = [&](const QRegularExpressionMatch &m) {
+        const auto left = rest.left(m.capturedStart()).trimmed();
+        if (!m.hasMatch() || left.isEmpty())
+            return false;
+        rest = left;
+        return true;
+    };
+    auto m = both.match(rest);
+    if (!m.hasMatch())
+        m = times.match(rest);
+    if (take(m)) {
+        out.season = m.captured(1).toInt();
+        out.episode = m.captured(2).toInt();
+    } else {
+        if (m = alone.match(rest); take(m))
+            out.episode = m.captured(1).toInt();
+        if (m = season.match(rest); take(m))
+            out.season = m.captured(1).toInt();
+    }
+    if (m = year.match(rest); take(m))
+        out.year = m.captured(1).toInt();
+    static const QRegularExpression edge(QStringLiteral(R"([\s·|:,–—-]+$)"));
+    out.title = rest.remove(edge);
+    return out;
+}
+
+QString subtitleCode(const QString &name) {
+    static const QRegularExpression rest(QStringLiteral(R"(\s*[\[(/|:,·].*$|\s+[-–—]\s.*$|\s+(?:cc|sdh|forced|full|subs?|subtitles?|\d+)\b.*$)"),
+                                         QRegularExpression::CaseInsensitiveOption);
+    static const QHash<QString, QString> names = [] {
+        QHash<QString, QString> all;
+        for (int i = QLocale::C + 1; i <= QLocale::LastLanguage; ++i)
+            if (const auto code = QLocale::languageToCode(QLocale::Language(i)); code.size() == 2)
+                all.insert(QLocale::languageToString(QLocale::Language(i)).toLower(), code);
+        return all;
+    }();
+    const auto plain = QString(name).remove(rest).trimmed();
+    // Codes subtitle sites have of their own.
+    static const QHash<QString, QString> own{{"pob", "pt"}, {"pb", "pt"}, {"zht", "zh"}, {"zhe", "zh"}, {"spl", "es"}, {"spn", "es"}, {"ea", "es"}};
+    if (const auto code = own.value(plain.toLower()); !code.isEmpty())
+        return code;
+    if (const auto code = names.value(plain.toLower()); !code.isEmpty())
+        return code;
+    const auto said = baseLanguage(languageCode(plain));
+    const auto language = QLocale::codeToLanguage(said);
+    return language == QLocale::AnyLanguage || language == QLocale::C ? QString() : QLocale::languageToCode(language);
+}
+
+QString subtitleKind(const QByteArray &file) {
+    const auto head = file.left(16 * 1024);
+    const auto wide = QStringConverter::encodingForData(head);
+    const auto text = (wide ? QString(QStringDecoder(*wide).decode(head)) : QString::fromLatin1(head)).trimmed();
+    static const QRegularExpression times(QStringLiteral(R"(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}\s*-->)")), frames(QStringLiteral(R"(^\{\d+\}\{\d+\})"));
+    return text.startsWith(QLatin1String("WEBVTT"))                 ? QStringLiteral("vtt")
+         : text.contains(QLatin1String("[Script Info]"))            ? QStringLiteral("ass")
+         : text.contains(times)                                     ? QStringLiteral("srt")
+         : text.contains(frames)                                    ? QStringLiteral("sub")
+                                                                    : QString();
 }
 
 int audioFit(const QString &text, const QString &audio, const QString &from) {

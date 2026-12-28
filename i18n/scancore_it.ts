@@ -1644,6 +1644,10 @@
             <translation>Pausa prima dello spostamento</translation>
         </message>
         <message>
+            <source>Volume and brightness at the side in portrait</source>
+            <translation>Volume e luminosità di lato in verticale</translation>
+        </message>
+        <message>
             <source>Double tap the sides to skip 10 seconds</source>
             <translation>Doppio tocco ai lati per saltare 10 secondi</translation>
         </message>
@@ -12397,6 +12401,14 @@
             <translation>Nessun server aveva un video scaricabile.</translation>
         </message>
         <message>
+            <source>These subtitles could not be loaded.</source>
+            <translation>Impossibile caricare questi sottotitoli.</translation>
+        </message>
+        <message>
+            <source>That is not a subtitle file.</source>
+            <translation>Non è un file di sottotitoli.</translation>
+        </message>
+        <message>
             <source>This video is not available.</source>
             <translation>Questo video non è disponibile.</translation>
         </message>
@@ -18538,6 +18550,29 @@
         <message>
             <source>Add</source>
             <translation>Aggiungi</translation>
+        </message>
+    </context>
+    <context>
+        <name>SubtitleFinder</name>
+        <message>
+            <source>Other</source>
+            <translation>Altre</translation>
+        </message>
+        <message>
+            <source>Other languages</source>
+            <translation>Altre lingue</translation>
+        </message>
+        <message>
+            <source>Find subtitles</source>
+            <translation>Cerca sottotitoli</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>Ricerca…</translation>
+        </message>
+        <message>
+            <source>Nothing found. A subtitle add-on finds more.</source>
+            <translation>Nessun risultato. Un add-on per i sottotitoli ne trova di più.</translation>
         </message>
     </context>
     <context>

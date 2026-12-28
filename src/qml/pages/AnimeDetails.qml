@@ -495,7 +495,7 @@ Item {
         SheetDialog {
             id: listPanel
             heading: qsTr("Episodes")
-            readonly property var batch: opened ? ReadingTools.batch(page.episodes, page.downloadStates, page.progress) : ({ missing: [], unread: [], failed: [] })
+            readonly property var batch: visible ? ReadingTools.batch(page.episodes, page.downloadStates, page.progress) : ({ missing: [], unread: [], failed: [] })
             function load(list) { close(); page.download(list) }
             SheetChips {
                 label: qsTr("View")
@@ -647,6 +647,7 @@ Item {
                 share: page.resumeInfo.share
                 playable: page.episodes.length > 0 || busy
                 busy: page.waiting
+                waiting: !!page.mediaTask && page.mediaTask.loading || (page.fromSource && page.waiting)
                 saved: page.saved
                 library: ({ id: page.seriesId, media: "anime" })
                 extra: tall ? [] : [

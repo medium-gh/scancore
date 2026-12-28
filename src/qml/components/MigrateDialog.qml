@@ -259,7 +259,8 @@ Dialog {
     parent: Overlay.overlay
     anchors.centerIn: parent
     width: Math.min(batch ? 560 : 480, (parent ? parent.width : 480) - 32)
-    height: Math.min(implicitHeight, (parent ? parent.height : 600) - 48)
+    property EasedHeight grown: EasedHeight { of: dialog.implicitHeight; shown: dialog.visible }
+    height: Math.min(grown.height, (parent ? parent.height : 600) - 48)
     modal: true
     focus: true
     padding: 24

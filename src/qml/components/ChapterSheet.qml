@@ -7,7 +7,9 @@ SheetDialog {
     id: sheet
     property var book: null
     readonly property bool loads: !!book && !book.local && !book.onlineOnly && book.chapters.length > 0
-    readonly property var batch: opened && loads ? ReadingTools.batch(book.eligibleChapters(book.chapters), book.downloads, book.progress)
+    // (From the first moment on: looked up once it was open, it made the
+    // sheet jump.)
+    readonly property var batch: visible && loads ? ReadingTools.batch(book.eligibleChapters(book.chapters), book.downloads, book.progress)
                                                  : ({ missing: [], unread: [], failed: [] })
     readonly property bool grouped: !!book && book.scanlators.length > 1
     property bool hiding: false
@@ -54,7 +56,7 @@ SheetDialog {
         SheetRow {
             id: aheadRow
             visible: sheet.loads
-            readonly property int limit: { App.dependOn(Downloads.revision); return sheet.opened && sheet.loads ? Downloads.aheadLimit(sheet.book.seriesId) : 0 }
+            readonly property int limit: { App.dependOn(Downloads.revision); return sheet.visible && sheet.loads ? Downloads.aheadLimit(sheet.book.seriesId) : 0 }
             property int chosen: -1
             iconName: "refresh-cw"
             text: qsTr("Download ahead")
@@ -101,19 +103,22 @@ SheetDialog {
             value: sheet.book && sheet.book.hiddenScanlators.length ? String(sheet.book.hiddenScanlators.length) : ""
             onClicked: sheet.hiding = !sheet.hiding
         }
-        SheetChips {
-            visible: sheet.hiding && present.length > 0
-            bottomPadding: 10
-            // The groups here (most chapters first) and any hidden that have
-            // none here now; a long tail stays out.
-            options: !sheet.hiding || !sheet.book ? [] : sheet.book.scanlators.slice(0, 30).concat(sheet.book.hiddenScanlators.filter(s => sheet.book.scanlators.indexOf(s) < 0)).map(s => ({
-                text: s, on: sheet.book.hiddenScanlators.indexOf(s) >= 0,
-                run: () => {
-                    const next = sheet.book.hiddenScanlators.filter(h => h !== s)
-                    if (next.length === sheet.book.hiddenScanlators.length) next.push(s)
-                    sheet.book.setChapterSetting("hiddenScanlators", next.length ? next : null)
-                }
-            }))
+        Reveal {
+            id: hideFold
+            open: sheet.hiding
+            SheetChips {
+                bottomPadding: 10
+                // The groups here (most chapters first) and any hidden that have
+                // none here now; a long tail stays out.
+                options: !hideFold.visible || !sheet.book ? [] : sheet.book.scanlators.slice(0, 30).concat(sheet.book.hiddenScanlators.filter(s => sheet.book.scanlators.indexOf(s) < 0)).map(s => ({
+                    text: s, on: sheet.book.hiddenScanlators.indexOf(s) >= 0,
+                    run: () => {
+                        const next = sheet.book.hiddenScanlators.filter(h => h !== s)
+                        if (next.length === sheet.book.hiddenScanlators.length) next.push(s)
+                        sheet.book.setChapterSetting("hiddenScanlators", next.length ? next : null)
+                    }
+                }))
+            }
         }
         // Which group's copy the reader goes on with when a chapter is out
         // by more than one.
@@ -124,43 +129,47 @@ SheetDialog {
             value: sheet.book && sheet.grouped && (sheet.book.chapterSettings.groupOrder || []).length ? sheet.book.groupOrder[0] : ""
             onClicked: sheet.ranking = !sheet.ranking
         }
-        Repeater {
-            model: sheet.ranking && sheet.book ? sheet.book.groupOrder.slice(0, 12) : []
-            delegate: Item {
-                id: place
-                required property string modelData
-                required property int index
-                width: parent ? parent.width : 300
-                height: 40
-                Text {
-                    x: 36
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - x - ways.width - 8
-                    text: (place.index + 1) + "   " + place.modelData
-                    textFormat: Text.PlainText
-                    color: Theme.text
-                    font.family: Theme.fontSans
-                    font.pixelSize: Theme.textMd
-                    elide: Text.ElideRight
-                }
-                Row {
-                    id: ways
-                    anchors.right: parent.right
-                    anchors.rightMargin: -8
-                    anchors.verticalCenter: parent.verticalCenter
-                    IconButton {
-                        diameter: 38
-                        iconName: "chevron-up"
-                        enabled: place.index > 0
-                        tip: qsTr("Higher")
-                        onClicked: sheet.book.moveGroup(place.index, -1)
+        Reveal {
+            id: rankFold
+            open: sheet.ranking
+            Repeater {
+                model: rankFold.visible && sheet.book ? sheet.book.groupOrder.slice(0, 12) : []
+                delegate: Item {
+                    id: place
+                    required property string modelData
+                    required property int index
+                    width: parent ? parent.width : 300
+                    height: 40
+                    Text {
+                        x: 36
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - x - ways.width - 8
+                        text: (place.index + 1) + "   " + place.modelData
+                        textFormat: Text.PlainText
+                        color: Theme.text
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textMd
+                        elide: Text.ElideRight
                     }
-                    IconButton {
-                        diameter: 38
-                        iconName: "chevron-down"
-                        enabled: place.index < Math.min(12, sheet.book.groupOrder.length) - 1
-                        tip: qsTr("Lower")
-                        onClicked: sheet.book.moveGroup(place.index, 1)
+                    Row {
+                        id: ways
+                        anchors.right: parent.right
+                        anchors.rightMargin: -8
+                        anchors.verticalCenter: parent.verticalCenter
+                        IconButton {
+                            diameter: 38
+                            iconName: "chevron-up"
+                            enabled: place.index > 0
+                            tip: qsTr("Higher")
+                            onClicked: sheet.book.moveGroup(place.index, -1)
+                        }
+                        IconButton {
+                            diameter: 38
+                            iconName: "chevron-down"
+                            enabled: place.index < Math.min(12, sheet.book.groupOrder.length) - 1
+                            tip: qsTr("Lower")
+                            onClicked: sheet.book.moveGroup(place.index, 1)
+                        }
                     }
                 }
             }

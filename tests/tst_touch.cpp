@@ -154,6 +154,12 @@ class TouchTests : public QObject {
         finger(QEventPoint::Pressed, {200, 600}, start);
         for (int i = 1; i <= 10; ++i)
             finger(QEventPoint::Updated, {200, 600 - i * 20}, start + i * 10);
+        // The last moves arrive with the next frame, which a busy computer
+        // draws late: at rest once they are all in (200, less the 8 that
+        // make it a drag).
+        const auto there = [strip] { return strip->property("contentY").toDouble() >= 3190; };
+        if (!QTest::qWaitFor(there, 3000))
+            qWarning("the strip stayed at %f", strip->property("contentY").toDouble());
         QTest::qWait(60);
         return strip;
     }

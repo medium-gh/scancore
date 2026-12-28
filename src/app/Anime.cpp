@@ -3017,6 +3017,245 @@ Task *Anime::showSubtitles(const QVariantMap &show, const QVariantMap &video) {
     });
 }
 
+namespace {
+
+// What one extension's videos of a film (`season` 0) or episode bring for
+// subtitles: [{url, lang, from, headers}]. Blocking.
+QJsonArray subtitlesOn(const std::shared_ptr<ext::AnimeSource> &source, const QStringList &names, int season, double episode, int year) {
+    QSet<QString> wanted;
+    for (const auto &name : names)
+        wanted.insert(normalizedTitle(name));
+    QString page, unsure;
+    for (const auto &name : names.mid(0, 2)) {
+        for (const auto &item : source->search(name)) {
+            if (item.seasons || !(wanted.contains(normalizedTitle(item.title)) || wanted.contains(normalizedTitle(anime::plainShowTitle(item.title)))
+                                  || anime::listedAs(item.title, names, season, year)))
+                continue;
+            if (item.mediaKind.isEmpty() || (item.mediaKind == QLatin1String("movie")) == (season == 0)) {
+                page = item.url;
+                break;
+            }
+            // (Some extensions call every series a film in a search.)
+            if (season > 0 && unsure.isEmpty())
+                unsure = item.url;
+        }
+        if (!page.isEmpty())
+            break;
+    }
+    if (page.isEmpty())
+        page = unsure;
+    const auto address = page.isEmpty() ? QString() : anime::episodeAt(cachedEpisodes(*source, page), season, episode);
+    if (address.isEmpty())
+        return {};
+    QJsonArray out;
+    QSet<QString> seen;
+    int asked = 0;
+    for (const auto &value : source->hosters(address)) {
+        const auto h = value.toObject();
+        auto videos = h.value("videos").toArray();
+        if (!h.contains("videos")) {
+            if (h.value("lazy").toBool() || ++asked > 4)
+                continue;
+            try {
+                videos = source->hosterVideos(h.value("id").toString());
+            } catch (const Error &) {
+                continue;
+            }
+        }
+        for (const auto &v : std::as_const(videos))
+            for (const auto &s : v.toObject().value("subtitles").toArray()) {
+                const auto url = s.toObject().value("url").toString();
+                // (A playlist of pieces is no file to take along.)
+                if (url.isEmpty() || seen.contains(url) || QUrl(url).path().endsWith(QLatin1String(".m3u8")))
+                    continue;
+                seen.insert(url);
+                out.append(QJsonObject{{"url", url}, {"lang", s.toObject().value("lang").toString()}, {"from", source->label()},
+                                       {"headers", v.toObject().value("headers")}});
+            }
+    }
+    return out;
+}
+
+} // namespace
+
+Task *Anime::findSubtitles(const QVariantMap &what) {
+    return Task::run([what]() -> QVariant {
+        // (What plays, unless something else was typed.)
+        const auto query = what.value("query").toString();
+        const auto typed = query == what.value("own").toString() ? anime::Wanted() : anime::wantedOf(query);
+        QStringList names;
+        const auto named = [&](const QString &name) {
+            if (!name.isEmpty() && !names.contains(name))
+                names.append(name);
+        };
+        const auto title = what.value("title").toString();
+        const bool same = typed.title.isEmpty() || normalizedTitle(typed.title) == normalizedTitle(title);
+        // Its number there and, for an anime, the season it counts in.
+        int season = what.value("film").toBool() ? 0 : std::max(1, what.value("season").toInt());
+        double episode = std::max(1.0, what.value("episode").toDouble());
+        int year = typed.year ? typed.year : same ? what.value("year").toInt() : 0;
+        QJsonObject ids;
+        const int anilistId = same ? what.value("anilistId").toInt() : 0;
+        if (same) {
+            named(title);
+            for (const auto &name : what.value("titles").toStringList())
+                named(name);
+            ids = QJsonObject::fromVariantMap(what.value("externalIds").toMap());
+            if (const int tmdb = what.value("tmdb").toInt(); tmdb > 0)
+                ids.insert("tmdb", tmdb);
+            const auto mapped = idsOf(anilistId);
+            for (auto it = mapped.begin(); it != mapped.end(); ++it)
+                if (!ids.contains(it.key()))
+                    ids.insert(it.key(), it.value());
+        } else {
+            named(typed.title);
+        }
+        const bool numbered = typed.season >= 0 || typed.episode >= 0;
+        if (typed.episode >= 0)
+            episode = typed.episode;
+        if (typed.season >= 0)
+            season = typed.season;
+        else if (numbered && season == 0)
+            season = 1;
+        // How films and shows are numbered elsewhere: AniList's 13 can be the
+        // first of a second season there.
+        int part = season;
+        double unit = episode;
+        if (anilistId && typed.season < 0 && season > 0) {
+            for (const auto &name : std::as_const(names))
+                season = std::max(season, anime::showTitle(name).season);
+            const auto there = aniZip(anilistId).value("episodes").toObject().value(QString::number(int(episode))).toObject();
+            part = there.value("seasonNumber").toInt(season);
+            unit = there.value("episodeNumber").toInt(int(episode));
+        }
+        auto imdb = ids.value("imdb").toString();
+        if (!imdb.startsWith(QLatin1String("tt")) && !kTmdb.isEmpty()) {
+            try {
+                int id = ids.value("tmdb").toInt();
+                auto kind = season > 0 ? QStringLiteral("tv") : QStringLiteral("movie");
+                if (!id) {
+                    const auto results = catalogue::tmdb::search(kTmdb, same || numbered ? kind : QStringLiteral("all"), names.value(0), 1).value("results").toList();
+                    const auto wanted = normalizedTitle(names.value(0));
+                    QVariantMap best;
+                    int most = -1;
+                    for (const auto &value : results) {
+                        const auto t = value.toMap();
+                        const bool called = normalizedTitle(t.value("title").toString()) == wanted || normalizedTitle(t.value("originalTitle").toString()) == wanted;
+                        const int fit = (called ? 2 : 0) + (year && t.value("year").toInt() == year ? 1 : 0);
+                        // (What plays has to be of that very name.)
+                        if (fit > most && (called || !same)) {
+                            best = t;
+                            most = fit;
+                        }
+                    }
+                    id = best.value("tmdbId").toInt();
+                    if (id) {
+                        kind = best.value("kind").toString();
+                        named(best.value("title").toString());
+                        named(best.value("originalTitle").toString());
+                        if (kind == QLatin1String("movie"))
+                            season = part = 0;
+                        else if (season == 0)
+                            season = part = 1;
+                    }
+                }
+                if (id)
+                    imdb = catalogue::tmdb::details(kTmdb, kind, id).value("imdbId").toString();
+            } catch (const Error &e) {
+                if (e.status() == 499)
+                    throw;
+                qInfo().noquote() << "Subtitles:" << e.message();
+            }
+        }
+        QList<std::function<QJsonArray()>> jobs;
+        const auto video = what.value("video").toMap();
+        const addons::Release release = same ? addons::Release{video.value("filename").toString(), video.value("size").toDouble(), video.value("videoHash").toString()}
+                                             : addons::Release{};
+        if (imdb.startsWith(QLatin1String("tt")))
+            jobs.append([=] {
+                return season == 0 || ids.value("film").toBool() ? addons::subtitles(QStringLiteral("movie"), imdb, release)
+                                   : addons::subtitles(QStringLiteral("series"), QStringLiteral("%1:%2:%3").arg(imdb).arg(part).arg(int(unit)), release);
+            });
+        if (const int kitsu = ids.value("kitsu").toInt(); kitsu > 0)
+            jobs.append([=] { return addons::subtitles(QStringLiteral("series"), QStringLiteral("kitsu:%1:%2").arg(kitsu).arg(int(episode)), release); });
+        // The extensions in the reader's language first, a dozen at most.
+        const SourceFilter filter;
+        QList<std::shared_ptr<ext::AnimeSource>> first, rest;
+        for (const auto &source : anime::Registry::all())
+            if (source->key() != local::kVideosKey && !source->isServer() && source->enabled() && !(same && source->key() == what.value("now").toString())
+                && filter.allows(source->key(), source->config().language, source->nsfw()))
+                (baseLanguage(source->config().language) == contentLanguage() ? first : rest).append(source);
+        for (const auto &source : (first + rest).mid(0, 12))
+            jobs.append([=] {
+                const QuietSite quiet(siteOf(source));
+                return subtitlesOn(source, names, season, episode, year);
+            });
+        QList<QJsonArray> lists(jobs.size() + 1);
+        if (same && !numbered)
+            lists.last() = QJsonArray::fromVariantList(what.value("beside").toList());
+        // As the player picks them: the viewer's last, the system's, English.
+        QStringList mine;
+        for (const QString &code : {anime::subtitleCode(Database::pref(QStringLiteral("setting.subtitleChoice")).toString()), baseLanguage(QLocale::system().name()),
+                                 contentLanguage(), QStringLiteral("en")})
+            if (!code.isEmpty() && code != QLatin1String("c") && !mine.contains(code))
+                mine.append(code);
+        const auto together = [&] {
+            QVariantList out;
+            QSet<QString> seen;
+            for (qsizetype i = 0; i < lists.size(); ++i)
+                for (const auto &value : std::as_const(lists[(i + lists.size() - 1) % lists.size()])) {
+                    auto track = value.toObject().toVariantMap();
+                    const auto url = track.value("url").toString();
+                    if (seen.contains(url))
+                        continue;
+                    seen.insert(url);
+                    const auto code = anime::subtitleCode(track.value("lang").toString());
+                    track.insert("code", code);
+                    track.insert("place", mine.contains(code) ? mine.indexOf(code) : 99);
+                    out.append(track);
+                }
+            return out;
+        };
+        if (!lists.last().isEmpty())
+            Task::report(together());
+        parallelEach<QJsonArray>(jobs, 30000, [&](int i, const Outcome<QJsonArray> &result) {
+            if (!result.ok() && result.status != 499)
+                qInfo().noquote() << "Subtitles:" << result.error;
+            if (!result.ok() || result.value->isEmpty())
+                return;
+            lists[i] = *result.value;
+            Task::report(together());
+        });
+        return together();
+    });
+}
+
+Task *Anime::keepSubtitle(const QVariantMap &subtitle, const QString &name) {
+    return Task::run([subtitle, name]() -> QVariant {
+        Request request;
+        request.url = QUrl(subtitle.value("url").toString());
+        request.maxBytes = 20 * 1024 * 1024;
+        const auto headers = subtitle.value("headers").toMap();
+        for (auto it = headers.begin(); it != headers.end(); ++it)
+            request.headers.append({it.key().toUtf8(), it.value().toString().toUtf8()});
+        const auto response = Http::send(request);
+        if (!response.ok())
+            throw Error(QObject::tr("These subtitles could not be loaded."), response.status);
+        const auto kind = anime::subtitleKind(response.body);
+        if (kind.isEmpty())
+            throw Error(QObject::tr("That is not a subtitle file."));
+        const auto folder = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/subtitles/")
+            + QString::fromLatin1(QCryptographicHash::hash(request.url.toEncoded(), QCryptographicHash::Md5).toHex().left(12));
+        QDir().mkpath(folder);
+        auto called = name;
+        called.remove(QRegularExpression(QStringLiteral(R"([/\\:*?"<>|\x00-\x1f])")));
+        QFile file(folder + QLatin1Char('/') + (called.trimmed().isEmpty() ? QStringLiteral("subtitles") : called.trimmed().left(80)) + QLatin1Char('.') + kind);
+        if (!file.open(QIODevice::WriteOnly) || file.write(response.body) != response.body.size())
+            throw Error(QObject::tr("These subtitles could not be loaded."));
+        return file.fileName();
+    });
+}
+
 Task *Anime::hosterVideos(const QString &key, const QString &hosterId) {
     return Task::run([key, hosterId]() -> QVariant { return anime::videoList(requireSource(key)->hosterVideos(hosterId)); });
 }

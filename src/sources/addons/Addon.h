@@ -58,7 +58,7 @@ struct Release {
 };
 
 // Subtitles every add-on that offers them has for this film or episode
-// ({url, lang, addon}, the well-timed groups first). All are asked at the same
+// ({url, lang, from (its name), addon}, the well-timed groups first). All are asked at the same
 // time; `some` gets what there is each time one more has answered. Blocking;
 // failures skipped.
 QJsonArray subtitles(const QString &type, const QString &videoId, const Release &release = {},

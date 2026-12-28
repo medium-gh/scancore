@@ -1149,6 +1149,45 @@ private slots:
         QCOMPARE(anime::episodeNumbered(twice, 1, QStringLiteral("ja")), QStringLiteral("s1"));
         QCOMPARE(anime::episodeNumbered(twice, 2, QStringLiteral("en")), QStringLiteral("s2"));
 
+        // Several seasons in one list: the season's own; a film: its first.
+        const QJsonArray seasons{QJsonObject{{"url", "s1e1"}, {"number", 1}, {"season", 1}, {"episode", 1}}, QJsonObject{{"url", "s2e1"}, {"number", 2}, {"season", 2}, {"episode", 1}}};
+        QCOMPARE(anime::episodeAt(seasons, 2, 1), QStringLiteral("s2e1"));
+        QCOMPARE(anime::episodeAt(seasons, 1, 1), QStringLiteral("s1e1"));
+        QCOMPARE(anime::episodeAt(seasons, 3, 1), QString());
+        QCOMPARE(anime::episodeAt(numbered, 4, 1), QStringLiteral("e1"));
+        QCOMPARE(anime::episodeAt(numbered, 0, 1), QStringLiteral("e1"));
+        QCOMPARE(anime::episodeAt({}, 0, 1), QString());
+
+        // What was typed to find subtitles.
+        const auto typed = [](const char *text) {
+            const auto w = anime::wantedOf(QString::fromUtf8(text));
+            return QStringLiteral("%1|%2|%3|%4").arg(w.title).arg(w.season).arg(w.episode).arg(w.year);
+        };
+        QCOMPARE(typed("Dark S1 E3"), QStringLiteral("Dark|1|3|0"));
+        QCOMPARE(typed("the bear s02e05 1080p"), QStringLiteral("the bear|2|5|0"));
+        QCOMPARE(typed("Dark 1x03"), QStringLiteral("Dark|1|3|0"));
+        QCOMPARE(typed("Dark Season 2 Episode 4"), QStringLiteral("Dark|2|4|0"));
+        QCOMPARE(typed("Frieren E12"), QStringLiteral("Frieren|-1|12|0"));
+        QCOMPARE(typed("Frieren: Episode 12"), QStringLiteral("Frieren|-1|12|0"));
+        QCOMPARE(typed("Dune (2021)"), QStringLiteral("Dune|-1|-1|2021"));
+        QCOMPARE(typed("Fargo 2014 S1 E2"), QStringLiteral("Fargo|1|2|2014"));
+        // Titles that are numbers, or end in one.
+        QCOMPARE(typed("1917"), QStringLiteral("1917|-1|-1|0"));
+        QCOMPARE(typed("Area 88"), QStringLiteral("Area 88|-1|-1|0"));
+        QCOMPARE(typed("Blade Runner 2049"), QStringLiteral("Blade Runner|-1|-1|2049"));
+        QCOMPARE(typed("  "), QStringLiteral("|-1|-1|0"));
+
+        for (const auto &[name, code] : QList<std::pair<const char *, const char *>>{{"eng", "en"}, {"en", "en"}, {"English", "en"}, {"English [CC]", "en"}, {"English (forced)", "en"}, {"English SDH", "en"},
+                                         {"Spanish - Latin", "es"}, {"pt-BR", "pt"}, {"pob", "pt"}, {"fre", "fr"}, {"jpn", "ja"}, {"Deutsch", "de"}, {"Malay", "ms"}, {"Hindi 2", "hi"}, {"", ""}, {"Track 1", ""}})
+            QCOMPARE(anime::subtitleCode(QString::fromUtf8(name)), QString::fromUtf8(code));
+
+        QCOMPARE(anime::subtitleKind("\xef\xbb\xbf" "1\r\n00:00:01,000 --> 00:00:02,000\r\nHello\r\n"), QStringLiteral("srt"));
+        QCOMPARE(anime::subtitleKind("WEBVTT\n\n00:01.000 --> 00:02.000\nHello\n"), QStringLiteral("vtt"));
+        QCOMPARE(anime::subtitleKind("[Script Info]\nTitle: x\n"), QStringLiteral("ass"));
+        QCOMPARE(anime::subtitleKind("{10}{20}Hello"), QStringLiteral("sub"));
+        QCOMPARE(anime::subtitleKind("<!DOCTYPE html><html>Not found</html>"), QString());
+        QCOMPARE(anime::subtitleKind({}), QString());
+
         // A video's chapters become skips in AniSkip's terms.
         const auto map = anime::videoMap(QJsonObject{{"url", "v"},
                                                      {"timestamps", QJsonArray{QJsonObject{{"start", 10}, {"end", 95}, {"name", "OP"}, {"type", "Opening"}},

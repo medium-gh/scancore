@@ -1644,6 +1644,10 @@
             <translation>Appui long avant d’avancer</translation>
         </message>
         <message>
+            <source>Volume and brightness at the side in portrait</source>
+            <translation>Volume et luminosité sur le côté en portrait</translation>
+        </message>
+        <message>
             <source>Double tap the sides to skip 10 seconds</source>
             <translation>Double appui sur les côtés pour sauter 10 secondes</translation>
         </message>
@@ -12397,6 +12401,14 @@
             <translation>Aucun serveur n’avait de vidéo téléchargeable.</translation>
         </message>
         <message>
+            <source>These subtitles could not be loaded.</source>
+            <translation>Impossible de charger ces sous-titres.</translation>
+        </message>
+        <message>
+            <source>That is not a subtitle file.</source>
+            <translation>Ce n’est pas un fichier de sous-titres.</translation>
+        </message>
+        <message>
             <source>This video is not available.</source>
             <translation>Cette vidéo n’est pas disponible.</translation>
         </message>
@@ -18538,6 +18550,29 @@
         <message>
             <source>Add</source>
             <translation>Ajouter</translation>
+        </message>
+    </context>
+    <context>
+        <name>SubtitleFinder</name>
+        <message>
+            <source>Other</source>
+            <translation>Autres</translation>
+        </message>
+        <message>
+            <source>Other languages</source>
+            <translation>Autres langues</translation>
+        </message>
+        <message>
+            <source>Find subtitles</source>
+            <translation>Chercher des sous-titres</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>Recherche…</translation>
+        </message>
+        <message>
+            <source>Nothing found. A subtitle add-on finds more.</source>
+            <translation>Rien trouvé. Un module de sous-titres en trouve davantage.</translation>
         </message>
     </context>
     <context>

@@ -99,21 +99,26 @@ jobs:
 
   macos:
     name: macOS
-    if: ${{ !inputs.without-macos }}
+    # (Not where macos.yml builds it anyway.)
+    if: ${{ !inputs.without-macos && github.ref_name != 'pre-release' && github.ref_name != 'main' }}
     runs-on: macos-15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        id: cache
-        with:
-          path: build/libmpv/macos-universal
-          key: libmpv-macos-universal-${{ hashFiles('tools/libmpv/build.sh') }}
+      # The same file macos.yml takes.
       - name: Build
-        if: steps.cache.outputs.cache-hit != 'true'
         run: |
+          FILE=libmpv-macos-universal-$(bash tools/ci/parts.sh key tools/libmpv/build.sh).tar.gz
+          mkdir -p build/libmpv parts
+          if bash tools/ci/parts.sh get "$FILE" parts; then tar -xzf "parts/$FILE" -C build/libmpv; exit 0; fi
           brew install meson ninja nasm pkgconf
           python3 -m pip install --break-system-packages jinja2
           tools/libmpv/build.sh macos-universal
+          tar -czf "parts/$FILE" -C build/libmpv macos-universal
+          bash tools/ci/parts.sh put "parts/$FILE"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: libmpv-macos-universal

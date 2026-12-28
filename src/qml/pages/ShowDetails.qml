@@ -189,6 +189,7 @@ Item {
                 primaryText: qsTr("Watch")
                 primaryDetail: page.movie || page.seasons.length < 2 ? "" : qsTr("Season %1").arg(page.season)
                 keepable: false
+                waiting: !!page.task && page.task.loading
                 extra: [
                     { visible: !!page.show.trailer, icon: "circle-play", text: qsTr("Trailer"), run: () => App.openUrl(page.show.trailer) },
                     { visible: !tall, icon: "ellipsis", text: qsTr("More"), run: (anchor) => page.openMore(anchor) }

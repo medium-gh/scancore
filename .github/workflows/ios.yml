@@ -7,33 +7,23 @@ name: iOS
 # left out by CMakeLists.txt's iOS branch (libmpv; anime plays in the
 # system's web view). What runs its extensions is built beside it
 # (ios-extensions.yml, tools/ios/extensions) and put in at the end.
-# The release workflow calls it; a push that changes the iOS packaging runs
-# it too, and it can be run by hand.
+# A run of its own on every push to pre-release, as the Mac package's
+# (macos.yml): a release does not wait for it, mac-files.yml adds the IPA to
+# its page once it is done.
 
 on:
-  workflow_call:
-    inputs:
-      ref:
-        description: Branch, tag or commit to build
-        type: string
-        default: ""
-      version:
-        description: The version the IPA is named with
-        type: string
-        default: ""
-      # A release is not held back by it: without an IPA it is still one.
-      optional:
-        description: Let the run pass when the build fails
-        type: boolean
-        default: false
-  workflow_dispatch:
   push:
-    branches: ["**"]
-    paths:
-      - packaging/ios/**
-      - tools/ios/**
-      - .github/workflows/ios.yml
-      - .github/workflows/ios-extensions.yml
+    branches: [pre-release]
+    tags: ["v*"]
+  # By hand for a release's tag (Use workflow from: Tags), or for a branch.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref_type == 'branch' }}
 
 env:
   # Keys for TV and movies and for Simkl (repository secrets); empty hides them.
@@ -45,22 +35,36 @@ env:
   QT_VERSION: 6.11.3
 
 jobs:
-  app:
-    name: iOS app
-    runs-on: macos-15
-    continue-on-error: ${{ inputs.optional == true }}
+  # A tag whose commit was (or is being) built on pre-release: nothing to do.
+  needed:
+    name: Already built?
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      build: ${{ steps.ask.outputs.needed }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          ref: ${{ inputs.ref || github.ref }}
+      - id: ask
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/ci/needed.sh ios.yml >> "$GITHUB_OUTPUT"
+
+  app:
+    name: iOS app
+    needs: needed
+    if: needs.needed.outputs.build == 'true'
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Version
         run: |
-          VERSION="${{ inputs.version }}"
-          if [ -z "$VERSION" ]; then
-            VERSION=$(sed -nE '/^project\(/,/\)/ s/^[[:space:]]*VERSION[[:space:]]+([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' CMakeLists.txt | head -1)
-          fi
-          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          VERSION=$(sed -nE '/^project\(/,/\)/ s/^[[:space:]]*VERSION[[:space:]]+([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' CMakeLists.txt | head -1)
+          LABEL=$(sed -nE 's/^set\(SCANCORE_PRERELEASE "([^"]*)"\)/\1/p' CMakeLists.txt | head -1)
+          [ -n "$VERSION" ] || { echo "::error file=CMakeLists.txt::No VERSION found in project() in CMakeLists.txt."; exit 1; }
+          echo "VERSION=$VERSION${LABEL:+-$LABEL}" >> "$GITHUB_ENV"
 
       # rsvg-convert draws the icons from the logo (tools/ios/icons.sh).
       - name: Tools
@@ -80,7 +84,9 @@ jobs:
           version: ${{ env.QT_VERSION }}
           target: ios
           modules: qtwebview qtimageformats qtwebchannel qtpositioning
-          cache: true
+          # 3 GB of the 10 that GitHub keeps, for each branch and tag: it
+          # pushed all the others out, which build far longer without.
+          cache: false
 
       # Qt builds iOS apps through Xcode. Nothing is signed: no certificate
       # is needed here, and the sideloading tool signs the whole app anyway.
@@ -122,29 +128,25 @@ jobs:
 
   extensions:
     name: Extensions
+    needs: needed
+    if: needs.needed.outputs.build == 'true'
+    permissions:
+      contents: write
     uses: ./.github/workflows/ios-extensions.yml
-    with:
-      ref: ${{ inputs.ref || github.ref }}
-      optional: ${{ inputs.optional == true }}
 
   ios:
     name: iOS (unsigned IPA)
     needs: [app, extensions]
-    # A release that must not wait for them gets the app without extensions.
-    if: ${{ !cancelled() && needs.app.result == 'success' && (needs.extensions.result == 'success' || inputs.optional == true) }}
+    # (Said in full: jobs of the extensions' that were not needed are skipped.)
+    if: ${{ !cancelled() && needs.app.result == 'success' && needs.extensions.result == 'success' }}
     runs-on: ubuntu-24.04
-    continue-on-error: ${{ inputs.optional == true }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          ref: ${{ inputs.ref || github.ref }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ios-app
           path: in
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        id: parts
-        continue-on-error: ${{ inputs.optional == true }}
         with:
           name: ios-extension-parts
           path: in
@@ -152,13 +154,8 @@ jobs:
         run: |
           IPA=$(ls in/SCANCORE-*-ios-unsigned.ipa)
           mkdir -p parts dist
-          if [ -f in/ios-extension-parts.tar.gz ]; then
-            tar -xzf in/ios-extension-parts.tar.gz -C parts
-            bash tools/ios/extensions/pack.sh "$IPA" parts "dist/$(basename "$IPA")"
-          else
-            echo "::warning::This IPA has no extensions: their part of the build failed."
-            cp "$IPA" dist/
-          fi
+          tar -xzf in/ios-extension-parts.tar.gz -C parts
+          bash tools/ios/extensions/pack.sh "$IPA" parts "dist/$(basename "$IPA")"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: scancore-iOS

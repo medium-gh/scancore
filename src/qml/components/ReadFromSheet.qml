@@ -11,7 +11,8 @@ Dialog {
     readonly property real safeBottom: sheet && parent ? parent.SafeArea.margins.bottom : 0
     parent: Overlay.overlay
     width: sheet ? (parent ? parent.width : 400) : Math.min(460, (parent ? parent.width : 460) - 32)
-    height: Math.min(implicitHeight, parent ? (sheet ? parent.height * 0.85 : parent.height - 48) : 640)
+    property EasedHeight grown: EasedHeight { of: dialog.implicitHeight; shown: dialog.visible }
+    height: Math.min(grown.height, parent ? (sheet ? parent.height * 0.85 : parent.height - 48) : 640)
     x: parent ? (parent.width - width) / 2 : 0
     readonly property real restY: parent ? (sheet ? parent.height - height : (parent.height - height) / 2) : 0
     // 0 at rest, 1 below the screen: what the slides move, so a sheet that

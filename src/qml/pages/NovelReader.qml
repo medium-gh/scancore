@@ -1650,6 +1650,8 @@ Rectangle {
         property real slide: 0
         y: restY + slide * (sheet ? 60 : -12)
         width: sheet ? parent.width : Math.min(340, parent.width - 32)
+        property EasedHeight grown: EasedHeight { of: typePopup.implicitHeight; shown: typePopup.visible }
+        height: grown.height
         padding: 20
         bottomPadding: sheet ? 20 + reader.insetBottom : 20
         background: SurfacePanel {

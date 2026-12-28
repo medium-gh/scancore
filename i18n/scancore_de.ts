@@ -1644,6 +1644,10 @@
             <translation>Vor dem Spulen halten</translation>
         </message>
         <message>
+            <source>Volume and brightness at the side in portrait</source>
+            <translation>Lautstärke und Helligkeit im Hochformat am Rand</translation>
+        </message>
+        <message>
             <source>Double tap the sides to skip 10 seconds</source>
             <translation>Doppeltippen an den Seiten springt 10 Sekunden</translation>
         </message>
@@ -12397,6 +12401,14 @@
             <translation>Kein Server hatte ein Video zum Herunterladen.</translation>
         </message>
         <message>
+            <source>These subtitles could not be loaded.</source>
+            <translation>Diese Untertitel konnten nicht geladen werden.</translation>
+        </message>
+        <message>
+            <source>That is not a subtitle file.</source>
+            <translation>Das ist keine Untertiteldatei.</translation>
+        </message>
+        <message>
             <source>This video is not available.</source>
             <translation>Dieses Video ist nicht verfügbar.</translation>
         </message>
@@ -18538,6 +18550,29 @@
         <message>
             <source>Add</source>
             <translation>Hinzufügen</translation>
+        </message>
+    </context>
+    <context>
+        <name>SubtitleFinder</name>
+        <message>
+            <source>Other</source>
+            <translation>Andere</translation>
+        </message>
+        <message>
+            <source>Other languages</source>
+            <translation>Andere Sprachen</translation>
+        </message>
+        <message>
+            <source>Find subtitles</source>
+            <translation>Untertitel suchen</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>Suche läuft…</translation>
+        </message>
+        <message>
+            <source>Nothing found. A subtitle add-on finds more.</source>
+            <translation>Nichts gefunden. Ein Untertitel-Add-on findet mehr.</translation>
         </message>
     </context>
     <context>

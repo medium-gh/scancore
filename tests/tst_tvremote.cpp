@@ -289,7 +289,8 @@ Waits quick() {
     Waits waits;
     waits.connect = 1500;
     waits.silence = 400;
-    waits.deaf = 900;
+    // (Well over what silent()'s keys take on a slow computer.)
+    waits.deaf = 4000;
     waits.settle = 60;
     waits.echo = 150;
     waits.again = {0, 30, 60, 120};

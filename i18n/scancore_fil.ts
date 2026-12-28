@@ -1644,6 +1644,10 @@
             <translation>Pindutin nang matagal bago mag-seek</translation>
         </message>
         <message>
+            <source>Volume and brightness at the side in portrait</source>
+            <translation>Volume at liwanag sa gilid kapag patayo</translation>
+        </message>
+        <message>
             <source>Double tap the sides to skip 10 seconds</source>
             <translation>I-double tap ang gilid para lumaktaw ng 10 segundo</translation>
         </message>
@@ -12397,6 +12401,14 @@
             <translation>Walang server na may video na puwedeng i-download.</translation>
         </message>
         <message>
+            <source>These subtitles could not be loaded.</source>
+            <translation>Hindi ma-load ang mga subtitle na ito.</translation>
+        </message>
+        <message>
+            <source>That is not a subtitle file.</source>
+            <translation>Hindi subtitle file iyan.</translation>
+        </message>
+        <message>
             <source>This video is not available.</source>
             <translation>Hindi available ang video na ito.</translation>
         </message>
@@ -18538,6 +18550,29 @@
         <message>
             <source>Add</source>
             <translation>Idagdag</translation>
+        </message>
+    </context>
+    <context>
+        <name>SubtitleFinder</name>
+        <message>
+            <source>Other</source>
+            <translation>Iba pa</translation>
+        </message>
+        <message>
+            <source>Other languages</source>
+            <translation>Ibang wika</translation>
+        </message>
+        <message>
+            <source>Find subtitles</source>
+            <translation>Maghanap ng subtitle</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>Naghahanap…</translation>
+        </message>
+        <message>
+            <source>Nothing found. A subtitle add-on finds more.</source>
+            <translation>Walang nakita. Mas marami ang mahahanap ng add-on para sa subtitle.</translation>
         </message>
     </context>
     <context>

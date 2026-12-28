@@ -817,6 +817,31 @@ Rectangle {
         task.progressed.connect(take)
         task.finished.connect(take)
     }
+    // And by hand, in the player's Subtitles menu.
+    readonly property string subtitleKey: (series.id || "") + "|" + (episode.key || "")
+    SubtitleFinder {
+        id: subtitleFinder
+        what: ({ title: (watch.media.match || {}).title || watch.series.title || watch.media.title || "",
+                 titles: Array.from(watch.media.titles || []).concat(watch.media.title || [], watch.media.romaji || []),
+                 film: watch.film, season: Number(watch.episode.season) || watch.showSeason, year: Number(watch.media.year) || 0,
+                 episode: watch.knownId ? watch.knownNumber : Number(watch.episode.episode) || Number(Router.episodeNumber(watch.episode)) || 1,
+                 anilistId: watch.knownId, externalIds: watch.showIds, tmdb: Number(watch.showIds.tmdb || (watch.media.match || {}).tmdbId) || 0,
+                 now: watch.provider.source || "" })
+        more: () => ({ video: watch.currentVideo, beside: watch.besideSubtitles() })
+        onChanged: if (panel.opened) watch.fillPanel()
+        onKept: (file) => VideoPrefs.ownSubtitles = Object.assign({}, VideoPrefs.ownSubtitles, { [watch.subtitleKey]: file })
+    }
+    // What this episode's other servers bring that this one does not.
+    function besideSubtitles() {
+        const there = (currentVideo.subtitles || []).map(t => t.url), out = []
+        for (const s of streams)
+            for (const t of s.video.subtitles || [])
+                if (t.url && !there.includes(t.url)) {
+                    there.push(t.url)
+                    out.push({ url: t.url, lang: t.lang || "", from: s.hoster || provider.sourceLabel || "", headers: s.video.headers || {} })
+                }
+        return out
+    }
     function playVideo(stream) {
         if (!stream) return
         dropSubtitles()
@@ -1709,7 +1734,8 @@ Rectangle {
                 item.fullScreen = Qt.binding(() => watch.immersed || watch.fullScreen)
                 item.turns = Qt.binding(() => watch.immersed && !App.tv)
                 item.bare = Qt.binding(() => watch.floating)
-                item.unitKey = Qt.binding(() => (watch.series.id || "") + "|" + (watch.episode.key || ""))
+                item.unitKey = Qt.binding(() => watch.subtitleKey)
+                item.finder = Qt.binding(() => subtitleFinder)
                 item.segments = Qt.binding(() => watch.skips)
                 // What of the page lies over the picture's top.
                 item.topLift = Qt.binding(() => !watch.chromeShown || watch.tvOwn || watch.controlsLocked || watch.upright ? 0

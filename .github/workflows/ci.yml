@@ -34,10 +34,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          RUN=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=pre-release&event=push&status=success&head_sha=$GITHUB_SHA"                   -q '.workflow_runs[0].id // empty')
+          # (Passed, or still at it: Macs are few.)
+          RUN=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=pre-release&event=push&head_sha=$GITHUB_SHA" \
+                  -q '[.workflow_runs[] | select(.status != "completed" or .conclusion == "success")][0].id // empty')
           if [ -n "$RUN" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "$GITHUB_SHA passed on pre-release (run $RUN): not testing it again."
+            echo "$GITHUB_SHA is run $RUN on pre-release: not testing it again."
           fi
 
   build:

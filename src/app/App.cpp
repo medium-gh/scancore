@@ -203,6 +203,9 @@ const QVariantMap kDefaults{
     {"playerFit", "fit"},
     {"playerSwipes", true},
     {"playerHoldSeek", false},
+    // Held upright: the volume and brightness bar at the side, across from
+    // the finger, instead of at the top.
+    {"playerSideLevels", false},
     {"playerDoubleTapSeek", true},
     {"playerPip", true},
     {"playerHoldSpeed", true},

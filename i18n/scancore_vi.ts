@@ -1644,6 +1644,10 @@
             <translation>Giữ trước khi tua</translation>
         </message>
         <message>
+            <source>Volume and brightness at the side in portrait</source>
+            <translation>Âm lượng và độ sáng ở cạnh bên khi màn hình dọc</translation>
+        </message>
+        <message>
             <source>Double tap the sides to skip 10 seconds</source>
             <translation>Chạm hai lần hai bên để tua 10 giây</translation>
         </message>
@@ -12396,6 +12400,14 @@
             <translation>Không máy chủ nào có video tải được.</translation>
         </message>
         <message>
+            <source>These subtitles could not be loaded.</source>
+            <translation>Không thể tải phụ đề này.</translation>
+        </message>
+        <message>
+            <source>That is not a subtitle file.</source>
+            <translation>Đó không phải tệp phụ đề.</translation>
+        </message>
+        <message>
             <source>This video is not available.</source>
             <translation>Video này không khả dụng.</translation>
         </message>
@@ -18537,6 +18549,29 @@
         <message>
             <source>Add</source>
             <translation>Thêm</translation>
+        </message>
+    </context>
+    <context>
+        <name>SubtitleFinder</name>
+        <message>
+            <source>Other</source>
+            <translation>Khác</translation>
+        </message>
+        <message>
+            <source>Other languages</source>
+            <translation>Ngôn ngữ khác</translation>
+        </message>
+        <message>
+            <source>Find subtitles</source>
+            <translation>Tìm phụ đề</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>Đang tìm…</translation>
+        </message>
+        <message>
+            <source>Nothing found. A subtitle add-on finds more.</source>
+            <translation>Không tìm thấy gì. Add-on phụ đề sẽ tìm được nhiều hơn.</translation>
         </message>
     </context>
     <context>

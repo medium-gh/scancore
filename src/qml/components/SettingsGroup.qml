@@ -24,7 +24,10 @@ Column {
 
     Rectangle {
         width: parent.width
-        height: body.height
+        // (A row that comes or goes with a switch does so softly.)
+        EasedHeight { id: grown; of: body.height; shown: group.visible }
+        height: grown.height
+        clip: grown.moving
         radius: Math.round(18 * Theme.roundness)
         // Glass: a card of glass over the wallpaper.
         color: Theme.glass ? "transparent" : Theme.surface

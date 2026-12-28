@@ -20,7 +20,8 @@ FocusScope {
     property string kicker
     property string title
     property string text
-    // [{ label, value, icon, danger, sample, font, detail }]
+    // [{ label, value, icon, danger, sample, font, detail, last }]
+    // (last: Select picks it, no menu of its own follows: no arrow.)
     property var options: []
     property var selected: undefined
     readonly property bool reading: options.length === 0 && text.length > 0
@@ -69,6 +70,21 @@ FocusScope {
         forceActiveFocus()
         focusRow()
         Qt.callLater(() => { if (sheet) { focusRow(); list.still = false } })
+    }
+    // More of what is looked for came in while it is open: the row one is on
+    // stays (found again by its `id`), and nothing slides in once more.
+    function refill(opts) {
+        const on = current, was = options[on], y = list.contentY
+        list.still = true
+        rows.quiet = true
+        options = opts.options || []
+        selected = opts.selected
+        onPick = opts.onPick || null
+        const same = on > 0 && was && was.id ? options.findIndex(o => o.id === was.id) : on
+        current = Math.max(0, Math.min(options.length - 1, same >= 0 ? same : on))
+        list.contentY = y
+        focusRow()
+        Qt.callLater(() => { if (sheet) { focusRow(); list.still = false; rows.quiet = false } })
     }
     function focusRow() { const r = rows.itemAt(current); if (r) { r.forceActiveFocus(); list.reveal(r) } }
     function close() {
@@ -261,6 +277,8 @@ FocusScope {
                         id: rows
                         // Counts the times it opened: the rows come in again.
                         property int come: 0
+                        // (Those that take the place of others are there at once.)
+                        property bool quiet: false
                         model: sheet.options
                         TvControl {
                             id: opt
@@ -278,7 +296,7 @@ FocusScope {
                             transform: Translate { x: opt.shift }
                             readonly property int come: rows.come
                             onComeChanged: enter.restart()
-                            Component.onCompleted: enter.restart()
+                            Component.onCompleted: if (rows.quiet) { opacity = 1; shift = 0 } else enter.restart()
                             SequentialAnimation {
                                 id: enter
                                 ScriptAction { script: { opt.opacity = 0; opt.shift = 24 } }
@@ -340,7 +358,7 @@ FocusScope {
                             Row {
                                 id: setTo
                                 anchors.right: parent.right
-                                anchors.rightMargin: 26
+                                anchors.rightMargin: opt.ticked || opt.barred ? 72 : 26
                                 anchors.verticalCenter: parent.verticalCenter
                                 visible: !!opt.modelData.detail
                                 spacing: 10
@@ -354,6 +372,7 @@ FocusScope {
                                     width: Math.min(implicitWidth, 220)
                                 }
                                 Icon {
+                                    visible: !opt.modelData.last && !opt.ticked && !opt.barred
                                     anchors.verticalCenter: parent.verticalCenter
                                     name: "chevron-right"
                                     size: 24

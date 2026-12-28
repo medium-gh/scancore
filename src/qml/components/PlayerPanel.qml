@@ -12,6 +12,9 @@ import Scancore
 //             look: "chips" a few short choices side by side, "switch" off
 //             and on (its two choices), else a list;
 //             keep: a choice leaves it open, to go on from there;
+//             search: {text, ask(text)}, a field over what it found; with
+//             it begin(), called when its page opens, busy and empty (what
+//             to say without any);
 //             groups: [{label, choices}], each under its own name; opened
 //             by itself such a section needs no title (at the side, where
 //             there is room, it has one as the others do)
@@ -41,6 +44,9 @@ Item {
     readonly property var current: sections.find(s => s.key === page) || null
     readonly property bool listing: page === "episodes" && episodeList !== null
     readonly property bool grouped: !!current && !!current.groups
+    readonly property var asks: current && current.search ? current.search : null
+    // (Not `current`, which may still be the page before.)
+    onPageChanged: { const now = sections.find(s => s.key === page); if (now && now.begin) now.begin() }
     readonly property bool untitled: grouped && page === entry && form !== "side"
     // 0 away, 1 in place.
     property real slide: opened ? 1 : 0
@@ -113,8 +119,11 @@ Item {
         // are round.
         readonly property real beyond: panel.form === "card" ? 0 : radius
         readonly property real tallest: side ? panel.height : sheet ? Math.round(panel.height * 0.76) : panel.height - 88 - 84
-        readonly property real wanted: head.height + (panel.listing ? tallest : panel.page === "" ? mainColumn.implicitHeight : choices.contentHeight) + 12
-        width: (side ? Math.min(400, Math.max(320, panel.width * 0.44)) : sheet ? Math.min(panel.width, 560) : 372) + (side ? beyond : 0)
+        // (What is typed for keeps its height, whatever it found.)
+        readonly property real wanted: head.height + (panel.listing || panel.asks ? tallest : panel.page === "" ? mainColumn.implicitHeight : choices.contentHeight) + 12
+        // (A sheet as wide as the screen has its line outside: the seek bar
+        // behind showed through it at both edges.)
+        width: (side ? Math.min(400, Math.max(320, panel.width * 0.44)) : sheet ? Math.min(panel.width + 2, 560) : 372) + (side ? beyond : 0)
         height: (side ? panel.height : Math.min(tallest, wanted)) + (sheet ? beyond : 0)
         Behavior on height { enabled: panel.slide > 0.99; NumberAnimation { duration: Motion.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
         x: side ? panel.width - (width - beyond) * panel.slide : sheet ? (panel.width - width) / 2
@@ -194,10 +203,65 @@ Item {
         }
 
         Item {
-            id: body
+            id: searchBar
             anchors.top: head.bottom
             width: head.width
-            height: box.height - head.height - (box.sheet ? box.beyond : 0) - (box.side ? 0 : 6)
+            height: panel.asks ? 52 : 0
+            visible: height > 0
+            TextField {
+                id: field
+                objectName: "panelSearch"
+                x: 16
+                width: parent.width - 32
+                height: 42
+                leftPadding: 42
+                rightPadding: spinner.visible ? 44 : 16
+                text: panel.asks ? panel.asks.text : ""
+                color: PlayerLook.text
+                placeholderTextColor: PlayerLook.quiet
+                selectionColor: Qt.rgba(1, 1, 1, 0.3)
+                selectedTextColor: PlayerLook.text
+                font.family: Theme.fontSans
+                font.pixelSize: Theme.textMd
+                selectByMouse: true
+                verticalAlignment: TextInput.AlignVCenter
+                EnterKey.type: Qt.EnterKeySearch
+                onAccepted: {
+                    panel.asks.ask(text)
+                    box.forceActiveFocus()
+                    if (Theme.touch) Qt.inputMethod.hide()
+                }
+                onPressed: if (Theme.touch) { forceActiveFocus(Qt.MouseFocusReason); Qt.inputMethod.show() }
+                background: Rectangle {
+                    radius: PlayerLook.pill(height)
+                    color: PlayerLook.wash
+                    border.width: field.activeFocus ? 1 : 0
+                    border.color: PlayerLook.dim
+                    Icon {
+                        x: 15
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "search"
+                        size: 17
+                        color: PlayerLook.dim
+                    }
+                }
+                Spinner {
+                    id: spinner
+                    anchors.right: parent.right
+                    anchors.rightMargin: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: !!panel.asks && panel.current.busy === true
+                    size: 18
+                    color: PlayerLook.dim
+                }
+            }
+        }
+
+        Item {
+            id: body
+            anchors.top: searchBar.bottom
+            width: head.width
+            height: box.height - head.height - searchBar.height - (box.sheet ? box.beyond : 0) - (box.side ? 0 : 6)
 
             // The main list: one row per setting, then what to do.
             Flickable {
@@ -314,6 +378,17 @@ Item {
                     id: choiceColumn
                     width: parent.width
                     bottomPadding: panel.grouped ? (box.sheet ? 24 : 10) : 8
+                    Text {
+                        visible: !!panel.asks && panel.current.groups.length === 0
+                        x: 20
+                        width: parent.width - 40
+                        topPadding: 14
+                        text: visible ? panel.current.empty : ""
+                        color: PlayerLook.quiet
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textMd
+                        wrapMode: Text.Wrap
+                    }
                     Repeater {
                         id: groupRows
                         model: panel.grouped ? panel.current.groups : []

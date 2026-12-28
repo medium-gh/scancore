@@ -165,6 +165,8 @@ Item {
         if (subtitleDialog.item) subtitleDialog.item.open()
         else subtitleDialog.active = true
     }
+    // Looks for more of them (SubtitleFinder), with a page of its own there.
+    property var finder: null
     onUrlChanged: { subtitleOffset = 0; audioOffset = 0; lastSubtitle = 0; hands.resetZoom() }
     onPlayerChanged: { subtitleOffset = 0; audioOffset = 0 }
     // The second subtitles go for every title: whoever learns a language
@@ -420,7 +422,7 @@ Item {
         }
         const subs = player.tracks.filter(t => t.type === "sub")
         const fromFile = App.tv ? [] : [{ label: qsTr("Open a file…"), pick: () => root.chooseSubtitles() }]
-        if (!subs.length && fromFile.length)
+        if (!subs.length && (fromFile.length || finder))
             out.push({ key: "subtitles", icon: "captions", label: qsTr("Subtitles"), value: qsTr("None"), choices: fromFile })
         if (subs.length > 0) {
             const name = (t) => App.trackName(t)
@@ -449,6 +451,7 @@ Item {
                                                                   pick: () => App.setSetting("subtitleRaise", v) })) })
             }
         }
+        if (finder) out.push(finder.section())
         out.push({ key: "speed", look: "chips", icon: "gauge", label: qsTr("Speed"), value: speedName(speedNow), keep: true, choices: speedChoices() })
         out.push({ key: "fineSpeed", under: "speed", look: "switch", icon: "sliders-horizontal", label: qsTr("Steps of 0.05"), value: fineSpeed ? qsTr("On") : qsTr("Off"),
                    choices: [false, true].map(on => ({ label: on ? qsTr("On") : qsTr("Off"), selected: on === fineSpeed,

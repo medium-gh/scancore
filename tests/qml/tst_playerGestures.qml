@@ -14,6 +14,8 @@ Item {
         property bool phone: true
         property bool fullScreen: true
         property bool controlsShown: false
+        property bool small: false
+        property bool narrow: false
         property real topLift: 0
         property int taps: 0
         property int fulls: 0
@@ -99,6 +101,34 @@ Item {
             slide(200, 200, 600, 200)
             compare(np.player.position, 145)
             compare(np.fulls, 0)
+        }
+        // How loud and how bright: never under the finger.
+        function test_levelSign() {
+            const sign = findChild(hands, "levelSign")
+            const during = (x) => {
+                mousePress(hands, x, 300)
+                for (let i = 1; i <= 8; i++) mouseMove(hands, x, 300 - i * 10)
+                verify(sign.visible)
+                const at = { middle: sign.x + sign.width / 2, top: sign.y, tall: sign.height > sign.width }
+                mouseRelease(hands, x, 220)
+                verify(!sign.visible)
+                return at
+            }
+            for (const x of [100, 700])
+                compare(during(x), { middle: 400, top: 24, tall: false })
+            for (const way of ["small", "narrow"]) {
+                np[way] = true
+                // Upright too, unless it was asked for at the side.
+                App.settings = Object.assign({}, App.settings, { playerSideLevels: false })
+                for (const x of [100, 700])
+                    compare(during(x), { middle: 400, top: 24, tall: false })
+                App.settings = Object.assign({}, App.settings, { playerSideLevels: true })
+                const bright = during(100), loud = during(700)
+                np[way] = false
+                App.settings = Object.assign({}, App.settings, { playerSideLevels: false })
+                verify(bright.tall && bright.middle > 700, way + ": brightness at " + bright.middle)
+                verify(loud.tall && loud.middle < 100, way + ": volume at " + loud.middle)
+            }
         }
         function test_middleLeavesFullScreen() {
             slide(400, 300, 400, 150)

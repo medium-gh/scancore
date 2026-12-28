@@ -1644,6 +1644,10 @@
             <translation>Удерживать перед перемоткой</translation>
         </message>
         <message>
+            <source>Volume and brightness at the side in portrait</source>
+            <translation>Громкость и яркость сбоку в портретном режиме</translation>
+        </message>
+        <message>
             <source>Double tap the sides to skip 10 seconds</source>
             <translation>Двойное касание по краям — перемотка на 10 секунд</translation>
         </message>
@@ -12398,6 +12402,14 @@
             <translation>Ни на одном сервере нет видео для скачивания.</translation>
         </message>
         <message>
+            <source>These subtitles could not be loaded.</source>
+            <translation>Не удалось загрузить эти субтитры.</translation>
+        </message>
+        <message>
+            <source>That is not a subtitle file.</source>
+            <translation>Это не файл субтитров.</translation>
+        </message>
+        <message>
             <source>This video is not available.</source>
             <translation>Это видео недоступно.</translation>
         </message>
@@ -18539,6 +18551,29 @@
         <message>
             <source>Add</source>
             <translation>Добавить</translation>
+        </message>
+    </context>
+    <context>
+        <name>SubtitleFinder</name>
+        <message>
+            <source>Other</source>
+            <translation>Другие</translation>
+        </message>
+        <message>
+            <source>Other languages</source>
+            <translation>Другие языки</translation>
+        </message>
+        <message>
+            <source>Find subtitles</source>
+            <translation>Найти субтитры</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>Поиск…</translation>
+        </message>
+        <message>
+            <source>Nothing found. A subtitle add-on finds more.</source>
+            <translation>Ничего не найдено. Дополнение с субтитрами найдёт больше.</translation>
         </message>
     </context>
     <context>

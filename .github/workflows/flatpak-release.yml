@@ -46,8 +46,8 @@ jobs:
         run: |
           SHA=$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" -q .sha)
           # What release.yml asks before it publishes a test build.
-          read -r RUN MAC <<< "$(bash tools/ci/test-build.sh "$SHA")"
-          [ -n "$MAC" ] || exit 0
+          read -r RUN _ <<< "$(bash tools/ci/test-build.sh "$SHA")" || true
+          [ -n "$RUN" ] || exit 0
           echo "The Release workflow publishes test build $RUN's Flatpak."
           echo "published=true" >> "$GITHUB_OUTPUT"
 
@@ -118,13 +118,13 @@ jobs:
           # The regular release workflow creates the GitHub release after its
           # platform builds finish. The Flatpak job starts at the same tag push,
           # so wait for that release instead of failing on a timing race.
-          for attempt in $(seq 1 60); do
+          for attempt in $(seq 1 180); do
             if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
               gh release upload "$RELEASE_TAG" dist/*.flatpak dist/*.flatpak.sig --repo "$GITHUB_REPOSITORY" --clobber
               exit 0
             fi
-            echo "Waiting for release $RELEASE_TAG (attempt $attempt/60)..."
+            echo "Waiting for release $RELEASE_TAG (attempt $attempt/180)..."
             sleep 30
           done
-          echo "Release $RELEASE_TAG was not created within 30 minutes." >&2
+          echo "Release $RELEASE_TAG was not created within 90 minutes." >&2
           exit 1

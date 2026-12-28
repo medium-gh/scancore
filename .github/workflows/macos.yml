@@ -3,31 +3,23 @@ name: macOS
 # The Mac package (arm64 + x86_64), start to finish on one Mac: the player's
 # libmpv, the build, the disk image and its smoke run. Each step on a Mac of
 # its own meant waiting for a free one each time.
-# It is a run of its own beside release.yml's on every push to pre-release:
-# GitHub drops a job that got no Mac within 15 minutes, and a dropped one can
-# only be started again once its whole run is over. The tag then publishes
-# both runs' packages (tools/ci/test-build.sh). release.yml calls it when it
-# has to build everything itself.
+# It is a run of its own beside release.yml's: a release does not wait for it,
+# mac-files.yml adds the disk image to the release's page once it is done, and
+# starts this again when GitHub had no Mac free. A tag builds only what no
+# push to pre-release has built.
 
 on:
   push:
     branches: [pre-release]
-  workflow_call:
-    inputs:
-      ref:
-        description: Branch, tag or commit to build
-        type: string
-        default: ""
-      version:
-        description: The version the package is named with
-        type: string
-        default: ""
+    tags: ["v*"]
+  # By hand for a release's tag (Use workflow from: Tags), or for a branch.
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: macos-package-${{ inputs.ref || github.ref }}
+  group: macos-package-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'push' && github.ref_type == 'branch' }}
 
 env:
@@ -42,43 +34,60 @@ env:
   QT_MODULES: qtwebengine qtwebview qtwebchannel qtpositioning qtimageformats qtpdf qtspeech qtmultimedia
 
 jobs:
-  macos:
-    name: macOS package
-    runs-on: macos-15
+  # A tag whose commit was (or is being) built on pre-release: nothing to do.
+  needed:
+    name: Already built?
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      build: ${{ steps.ask.outputs.needed }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          ref: ${{ inputs.ref || github.ref }}
+      - id: ask
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/ci/needed.sh macos.yml >> "$GITHUB_OUTPUT"
+
+  macos:
+    name: macOS package
+    needs: needed
+    if: needs.needed.outputs.build == 'true'
+    runs-on: macos-15
+    permissions:
+      # (Keeping the finished libmpv: tools/ci/parts.sh.)
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       # The app's own version, as release.yml reads it.
       - name: Version
-        env:
-          GIVEN: ${{ inputs.version }}
         run: |
-          VERSION="$GIVEN"
-          if [ -z "$VERSION" ]; then
-            VERSION=$(sed -nE '/^project\(/,/\)/ s/^[[:space:]]*VERSION[[:space:]]+([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' CMakeLists.txt | head -1)
-            LABEL=$(sed -nE 's/^set\(SCANCORE_PRERELEASE "([^"]*)"\)/\1/p' CMakeLists.txt | head -1)
-            [ -n "$VERSION" ] || { echo "::error file=CMakeLists.txt::No VERSION found in project() in CMakeLists.txt."; exit 1; }
-            VERSION="$VERSION${LABEL:+-$LABEL}"
-          fi
-          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          VERSION=$(sed -nE '/^project\(/,/\)/ s/^[[:space:]]*VERSION[[:space:]]+([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' CMakeLists.txt | head -1)
+          LABEL=$(sed -nE 's/^set\(SCANCORE_PRERELEASE "([^"]*)"\)/\1/p' CMakeLists.txt | head -1)
+          [ -n "$VERSION" ] || { echo "::error file=CMakeLists.txt::No VERSION found in project() in CMakeLists.txt."; exit 1; }
+          echo "VERSION=$VERSION${LABEL:+-$LABEL}" >> "$GITHUB_ENV"
 
       - name: Packages
         run: brew install ninja
 
-      # The same cache as libmpv.yml's, which builds it when its script changes.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        id: mpv
-        with:
-          path: build/libmpv/macos-universal
-          key: libmpv-macos-universal-${{ hashFiles('tools/libmpv/build.sh') }}
-      - name: Build libmpv
-        if: steps.mpv.outputs.cache-hit != 'true'
+      # Built once for each version of its script (12 minutes), then kept.
+      - name: libmpv
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          brew install meson nasm pkgconf
-          python3 -m pip install --break-system-packages jinja2
-          tools/libmpv/build.sh macos-universal
+          FILE=libmpv-macos-universal-$(bash tools/ci/parts.sh key tools/libmpv/build.sh).tar.gz
+          mkdir -p build/libmpv
+          if bash tools/ci/parts.sh get "$FILE" parts; then
+            tar -xzf "parts/$FILE" -C build/libmpv
+          else
+            brew install meson nasm pkgconf
+            python3 -m pip install --break-system-packages jinja2
+            tools/libmpv/build.sh macos-universal
+            mkdir -p parts && tar -czf "parts/$FILE" -C build/libmpv macos-universal
+            bash tools/ci/parts.sh put "parts/$FILE"
+          fi
       - name: Use libmpv
         run: |
           dir="$PWD/build/libmpv/macos-universal"

@@ -357,48 +357,49 @@ Item {
         Rectangle { width: parent.width * touch.seekTo / Math.max(1, player.duration); height: parent.height; color: PlayerLook.accent }
     }
 
-    // Brightness and volume: at the top, where neither hand is in the way.
+    // Brightness and volume: at the top in the middle, or on a phone held
+    // upright at the side across from the finger (Settings, off by default).
     Rectangle {
         id: levelSign
+        objectName: "levelSign"
         readonly property bool bright: touch.gesture === "brightness"
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: np.topLift + (np.height < 300 ? 12 : 24)
+        readonly property bool upright: App.settings.playerSideLevels === true && (np.small || np.narrow)
         visible: bright || touch.gesture === "volume"
-        width: Math.min(260, parent.width - 48)
-        height: 44
-        radius: PlayerLook.pill(height)
+        x: !upright ? (parent.width - width) / 2 : bright ? parent.width - width - 32 : 32
+        y: upright ? (parent.height - height) / 2 : np.topLift + (np.height < 300 ? 12 : 24)
+        width: upright ? 48 : Math.min(260, parent.width - 48)
+        height: upright ? Math.min(210, parent.height * 0.72) : 44
+        radius: PlayerLook.pill(Math.min(width, height))
         color: PlayerLook.sign
         Icon {
             id: levelIcon
-            x: 16
-            anchors.verticalCenter: parent.verticalCenter
+            x: levelSign.upright ? (parent.width - width) / 2 : 16
+            y: levelSign.upright ? parent.height - height - 13 : (parent.height - height) / 2
             name: levelSign.bright ? "sun" : touch.level === 0 ? "volume-x" : "volume-2"
             size: 18
             color: "white"
         }
         Rectangle {
-            anchors.left: levelIcon.right
-            anchors.leftMargin: 12
-            anchors.right: levelText.left
-            anchors.rightMargin: 10
-            anchors.verticalCenter: parent.verticalCenter
-            height: 4
+            x: levelSign.upright ? (parent.width - width) / 2 : levelIcon.x + levelIcon.width + 12
+            y: levelSign.upright ? levelText.y + levelText.height + 8 : (parent.height - height) / 2
+            width: levelSign.upright ? 4 : levelText.x - 10 - x
+            height: levelSign.upright ? levelIcon.y - 10 - y : 4
             radius: 2
             color: Qt.rgba(1, 1, 1, 0.25)
             Rectangle {
-                width: parent.width * Math.min(1, touch.level)
-                height: parent.height
+                anchors.bottom: parent.bottom
+                width: levelSign.upright ? parent.width : parent.width * Math.min(1, touch.level)
+                height: levelSign.upright ? parent.height * Math.min(1, touch.level) : parent.height
                 radius: 2
                 color: touch.level > 1 ? "#fbbf24" : "white"
             }
         }
         Text {
             id: levelText
-            anchors.right: parent.right
-            anchors.rightMargin: 16
-            anchors.verticalCenter: parent.verticalCenter
+            x: levelSign.upright ? (parent.width - width) / 2 : parent.width - width - 16
+            y: levelSign.upright ? 12 : (parent.height - height) / 2
             width: 28
-            horizontalAlignment: Text.AlignRight
+            horizontalAlignment: levelSign.upright ? Text.AlignHCenter : Text.AlignRight
             text: Math.round(touch.level * 100)
             color: "white"
             font.family: Theme.fontSans

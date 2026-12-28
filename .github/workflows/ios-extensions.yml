@@ -3,19 +3,11 @@ name: iOS extensions
 # What lets SCANCORE run its extensions on iPhone and iPad: a Java inside the
 # app, tried in the simulator (tools/ios/extensions/README.md). The artifact
 # ios-extension-parts is what ios.yml puts into the IPA.
+# What was built and has passed is kept (tools/ci/parts.sh) and taken again
+# until something it is made from changes: no Mac is needed then.
 
 on:
   workflow_call:
-    inputs:
-      ref:
-        description: Branch, tag or commit to build
-        type: string
-        default: ""
-      # As in ios.yml: a release goes on without it.
-      optional:
-        description: Let the run pass when something fails
-        type: boolean
-        default: false
   workflow_dispatch:
     inputs:
       patch:
@@ -24,28 +16,92 @@ on:
         default: ""
 
 permissions:
-  contents: read
+  # (Keeping finished parts.)
+  contents: write
 
 env:
   PATCH: ${{ inputs.patch }}
   DIR: tools/ios/extensions
+  GH_TOKEN: ${{ github.token }}
 
 defaults:
   run:
     shell: bash
 
 jobs:
+  kept:
+    name: Already built?
+    runs-on: ubuntu-24.04
+    outputs:
+      # The names they are kept under, and which are there.
+      parts: ${{ steps.ask.outputs.parts }}
+      java: ${{ steps.ask.outputs.java }}
+      libraries: ${{ steps.ask.outputs.libraries }}
+      have-parts: ${{ steps.ask.outputs.have-parts }}
+      have-java: ${{ steps.ask.outputs.have-java }}
+      have-libraries: ${{ steps.ask.outputs.have-libraries }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - id: ask
+        run: |
+          key() { bash tools/ci/parts.sh key "$@"; }
+          # Everything in them: the host's own code too.
+          PARTS=ios-extension-parts-$(key $DIR host .github/workflows/ios-extensions.yml).tar.gz
+          JAVA=ios-java-$(key $DIR/java $DIR/target.sh).tar.gz
+          LIBRARIES=ios-ext-libraries-$(key $DIR/runner.sh $DIR/quickjs.sh $DIR/sqlite.sh $DIR/target.sh $DIR/Runner $DIR/check/app host/gradle/libs.versions.toml).tar.gz
+          # (A change that is only tried is not in the names.)
+          have() { if [ -z "$PATCH" ] && bash tools/ci/parts.sh has "$1"; then echo true; else echo false; fi; }
+          {
+            echo "parts=$PARTS"; echo "have-parts=$(have "$PARTS")"
+            echo "java=$JAVA"; echo "have-java=$(have "$JAVA")"
+            echo "libraries=$LIBRARIES"; echo "have-libraries=$(have "$LIBRARIES")"
+          } | tee -a "$GITHUB_OUTPUT"
+      # Under the names the others leave them with.
+      - name: Fetch them
+        run: |
+          mkdir -p out
+          if [ "${{ steps.ask.outputs.have-parts }}" = true ]; then
+            bash tools/ci/parts.sh get "${{ steps.ask.outputs.parts }}" in && mv in/ios-extension-parts-* out/ios-extension-parts.tar.gz
+          fi
+          if [ "${{ steps.ask.outputs.have-java }}" = true ]; then
+            bash tools/ci/parts.sh get "${{ steps.ask.outputs.java }}" in && mv in/ios-java-* out/ios-java.tar.gz
+          fi
+          if [ "${{ steps.ask.outputs.have-libraries }}" = true ]; then
+            bash tools/ci/parts.sh get "${{ steps.ask.outputs.libraries }}" in && mv in/ios-ext-libraries-* out/ios-ext-libraries.tar.gz
+          fi
+          ls -l out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.ask.outputs.have-parts == 'true'
+        with:
+          name: ios-extension-parts
+          path: out/ios-extension-parts.tar.gz
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.ask.outputs.have-parts != 'true' && steps.ask.outputs.have-java == 'true'
+        with:
+          name: ios-java
+          path: out/ios-java.tar.gz
+          retention-days: 3
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.ask.outputs.have-parts != 'true' && steps.ask.outputs.have-libraries == 'true'
+        with:
+          name: ios-ext-libraries
+          path: out/ios-ext-libraries.tar.gz
+          retention-days: 3
+          if-no-files-found: error
+
   # What the app needs beside Java, for the simulator and for real devices:
   # the framework that runs it, the JavaScript engine and the database.
   app:
     name: Libraries
+    needs: kept
+    if: needs.kept.outputs.have-parts != 'true' && needs.kept.outputs.have-libraries != 'true'
     runs-on: macos-26
     timeout-minutes: 40
-    continue-on-error: ${{ inputs.optional == true }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          ref: ${{ inputs.ref || github.ref }}
       - name: Change to try
         if: env.PATCH != ''
         run: echo "$PATCH" | base64 -d | gunzip | git apply --verbose
@@ -68,13 +124,12 @@ jobs:
   # in a Java as small as the phone's.
   host:
     name: Extension host
+    needs: kept
+    if: needs.kept.outputs.have-parts != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    continue-on-error: ${{ inputs.optional == true }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          ref: ${{ inputs.ref || github.ref }}
       - name: Change to try
         if: env.PATCH != ''
         run: echo "$PATCH" | base64 -d | gunzip | git apply --verbose
@@ -108,9 +163,10 @@ jobs:
 
   java:
     name: Java (${{ matrix.target }})
+    needs: kept
+    if: needs.kept.outputs.have-parts != 'true' && needs.kept.outputs.have-java != 'true'
     runs-on: macos-26
     timeout-minutes: 120
-    continue-on-error: ${{ inputs.optional == true }}
     strategy:
       fail-fast: false
       matrix:
@@ -120,8 +176,6 @@ jobs:
       CCACHE_MAXSIZE: 300M
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          ref: ${{ inputs.ref || github.ref }}
       - name: Change to try
         if: env.PATCH != ''
         run: echo "$PATCH" | base64 -d | gunzip | git apply --verbose
@@ -170,13 +224,12 @@ jobs:
   # The Java that packs the modules has to be of the same source.
   tools:
     name: Java's packing tools
+    needs: kept
+    if: needs.kept.outputs.have-parts != 'true' && needs.kept.outputs.have-java != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
-    continue-on-error: ${{ inputs.optional == true }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          ref: ${{ inputs.ref || github.ref }}
       - name: Change to try
         if: env.PATCH != ''
         run: echo "$PATCH" | base64 -d | gunzip | git apply --verbose
@@ -213,11 +266,8 @@ jobs:
     needs: [java, tools]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    continue-on-error: ${{ inputs.optional == true }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          ref: ${{ inputs.ref || github.ref }}
       - name: Change to try
         if: env.PATCH != ''
         run: echo "$PATCH" | base64 -d | gunzip | git apply --verbose
@@ -244,18 +294,20 @@ jobs:
 
   check:
     name: Extensions in the simulator
-    needs: [app, host, image]
+    needs: [kept, app, host, image]
+    # Libraries and Java may be the kept ones: those jobs are skipped then.
+    if: >-
+      ${{ !cancelled() && needs.kept.outputs.have-parts != 'true' && needs.host.result == 'success' &&
+      (needs.app.result == 'success' || (needs.app.result == 'skipped' && needs.kept.outputs.have-libraries == 'true')) &&
+      (needs.image.result == 'success' || (needs.image.result == 'skipped' && needs.kept.outputs.have-java == 'true')) }}
     # It compiles next to nothing, and these are free more often than the
     # newest. They have its Xcode and simulators too.
     runs-on: macos-15
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
     timeout-minutes: 60
-    continue-on-error: ${{ inputs.optional == true }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          ref: ${{ inputs.ref || github.ref }}
       - name: Change to try
         if: env.PATCH != ''
         run: echo "$PATCH" | base64 -d | gunzip | git apply --verbose
@@ -306,3 +358,12 @@ jobs:
           name: ios-extension-parts
           path: ios-extension-parts.tar.gz
           retention-days: 14
+      # Only what has passed everything above.
+      - name: Keep them
+        if: env.PATCH == ''
+        run: |
+          mkdir -p keep
+          cp ios-extension-parts.tar.gz "keep/${{ needs.kept.outputs.parts }}"
+          cp in/ios-java/ios-java.tar.gz "keep/${{ needs.kept.outputs.java }}"
+          cp in/ios-ext-libraries/ios-ext-libraries.tar.gz "keep/${{ needs.kept.outputs.libraries }}"
+          bash tools/ci/parts.sh put keep/*

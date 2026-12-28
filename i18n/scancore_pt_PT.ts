@@ -1644,6 +1644,10 @@
             <translation>Premir antes de avançar</translation>
         </message>
         <message>
+            <source>Volume and brightness at the side in portrait</source>
+            <translation>Volume e brilho ao lado em retrato</translation>
+        </message>
+        <message>
             <source>Double tap the sides to skip 10 seconds</source>
             <translation>Toque duplo nos lados para saltar 10 segundos</translation>
         </message>
@@ -12397,6 +12401,14 @@
             <translation>Nenhum servidor tinha um vídeo que possa ser transferido.</translation>
         </message>
         <message>
+            <source>These subtitles could not be loaded.</source>
+            <translation>Não foi possível carregar estas legendas.</translation>
+        </message>
+        <message>
+            <source>That is not a subtitle file.</source>
+            <translation>Não é um ficheiro de legendas.</translation>
+        </message>
+        <message>
             <source>This video is not available.</source>
             <translation>Este vídeo não está disponível.</translation>
         </message>
@@ -18538,6 +18550,29 @@
         <message>
             <source>Add</source>
             <translation>Adicionar</translation>
+        </message>
+    </context>
+    <context>
+        <name>SubtitleFinder</name>
+        <message>
+            <source>Other</source>
+            <translation>Outros</translation>
+        </message>
+        <message>
+            <source>Other languages</source>
+            <translation>Outros idiomas</translation>
+        </message>
+        <message>
+            <source>Find subtitles</source>
+            <translation>Procurar legendas</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>A pesquisar…</translation>
+        </message>
+        <message>
+            <source>Nothing found. A subtitle add-on finds more.</source>
+            <translation>Nada encontrado. Um suplemento de legendas encontra mais.</translation>
         </message>
     </context>
     <context>

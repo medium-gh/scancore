@@ -70,6 +70,23 @@ private slots:
             QVERIFY2(sc::discord::publicCover(no).isEmpty(), no);
         QCOMPARE(sc::discord::publicCover("https://s4.anilist.co/a.jpg"), "https://s4.anilist.co/a.jpg");
     }
+    void discordOnAndroidGetsNameAndLogo() {
+        const QString logo = QStringLiteral("1585629503437283378"), cover = QStringLiteral("https://s4.anilist.co/a.jpg");
+        QVariantMap book{{"media", "comic"}, {"title", "Lookism"}, {"unit", "Chapter 7"}, {"cover", cover}};
+        const auto computer = sc::discord::activity(book, false);
+        QVERIFY(!computer.contains("name"));
+        auto phone = sc::discord::forAndroid(computer);
+        QCOMPARE(phone["name"].toString(), "SCANCORE");
+        QCOMPARE(phone["details"], computer["details"]);
+        QCOMPARE(inside(phone, "assets", "large_image").toString(), cover);
+        QCOMPARE(inside(phone, "assets", "small_image").toString(), logo);
+        // Kept private: the logo is the large picture.
+        phone = sc::discord::forAndroid(sc::discord::activity(book, true));
+        QCOMPARE(inside(phone, "assets", "large_image").toString(), logo);
+        QVERIFY(!phone["assets"].toObject().contains("small_image"));
+        // Nothing to show stays nothing.
+        QVERIFY(sc::discord::forAndroid({}).isEmpty());
+    }
     void convertsVttAndAssToSrt() {
         const QByteArray vtt = "WEBVTT\n\n00:00:01.000 --> 00:00:02.500\nHello\n";
         const auto srt = subs::toSrt(vtt);

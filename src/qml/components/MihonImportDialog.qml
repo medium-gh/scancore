@@ -78,6 +78,8 @@ Dialog {
     parent: Overlay.overlay
     anchors.centerIn: parent
     width: Math.min(480, (parent ? parent.width : 480) - 32)
+    property EasedHeight grown: EasedHeight { of: dialog.implicitHeight; shown: dialog.visible }
+    height: grown.height
     modal: true
     focus: true
     padding: 24
@@ -94,6 +96,7 @@ Dialog {
     // What it offers scrolls; the buttons stay in view (short landscape
     // screens).
     contentItem: Column {
+        clip: dialog.grown.moving
         spacing: 16
     Flickable {
         maximumFlickVelocity: Motion.flickVelocity

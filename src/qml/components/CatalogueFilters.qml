@@ -143,7 +143,8 @@ Dialog {
     x: Math.round(((parent ? parent.width : 0) - width) / 2)
     y: Keyboard.dialogY(parent, height)
     width: Math.min(620, (parent ? parent.width : 620) - 24)
-    height: Math.min(implicitHeight, (parent ? parent.height : 700) - 48)
+    property EasedHeight grown: EasedHeight { of: catalogueSheet.implicitHeight; shown: catalogueSheet.visible }
+    height: Math.min(grown.height, (parent ? parent.height : 700) - 48)
     modal: true
     focus: true
     padding: 20

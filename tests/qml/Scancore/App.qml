@@ -13,8 +13,10 @@ QtObject {
     signal siteChecked(string url)
     // What was sent on or copied last.
     property string sentOn: ""
+    function styled(text) { return String(text || "") }
     function copy(text) { sentOn = text }
     function shareText(text, title) { sentOn = text; return true }
+    function trackName(track) { return ({ en: "English", es: "Spanish", ar: "Arabic" })[track.lang] || track.title || track.lang || "" }
     function setSetting(key, value) { const copy = Object.assign({}, settings); copy[key] = value; settings = copy }
     function bundledFont(family) { return family }
     function dependOn() {}

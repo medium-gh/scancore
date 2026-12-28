@@ -43,7 +43,8 @@ Dialog {
     parent: Overlay.overlay
     anchors.centerIn: parent
     width: Math.min(560, (parent ? parent.width : 560) - 32)
-    height: Math.min(implicitHeight, (parent ? parent.height : 600) - 64)
+    property EasedHeight grown: EasedHeight { of: dialog.implicitHeight; shown: dialog.visible }
+    height: Math.min(grown.height, (parent ? parent.height : 600) - 64)
     modal: true
     focus: true
     padding: 22
@@ -56,6 +57,7 @@ Dialog {
     }
 
     contentItem: Column {
+        clip: dialog.grown.moving
         spacing: 14
         Text {
             width: parent.width

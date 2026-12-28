@@ -743,9 +743,11 @@ QJsonArray subtitles(const QString &type, const QString &videoId, const Release 
     if (!release.filename.isEmpty())
         extra.append({QStringLiteral("filename"), release.filename});
     QList<std::function<QJsonArray()>> jobs;
+    QStringList names;
     for (const auto &server : servers::load()) {
         if (server.kind != QLatin1String("addon"))
             continue;
+        names.append(server.label);
         jobs.append([server, type, videoId, extra] {
             if (!covers(resourceOf(manifest(server), QStringLiteral("subtitles")), type, videoId))
                 return QJsonArray();
@@ -763,8 +765,8 @@ QJsonArray subtitles(const QString &type, const QString &videoId, const Release 
     const auto together = [&] {
         QJsonArray timed, rest;
         QSet<QString> seen;
-        for (const auto &list : std::as_const(lists))
-            for (const auto &v : list) {
+        for (qsizetype i = 0; i < lists.size(); ++i)
+            for (const auto &v : std::as_const(lists[i])) {
                 const auto o = v.toObject();
                 const auto url = o.value(QStringLiteral("url")).toString();
                 if (url.isEmpty() || seen.contains(url))
@@ -772,7 +774,7 @@ QJsonArray subtitles(const QString &type, const QString &videoId, const Release 
                 seen.insert(url);
                 const bool wellTimed = (o.contains(QStringLiteral("subGroup")) && o.value(QStringLiteral("subGroup")).toInt(-1) == 0) ||
                                        o.contains(QStringLiteral("subGroupOffset"));
-                (wellTimed ? timed : rest).append(QJsonObject{{"url", url}, {"lang", o.value(QStringLiteral("lang")).toString()}, {"addon", true}});
+                (wellTimed ? timed : rest).append(QJsonObject{{"url", url}, {"lang", o.value(QStringLiteral("lang")).toString()}, {"from", names[i]}, {"addon", true}});
             }
         for (const auto &t : std::as_const(rest))
             timed.append(t);

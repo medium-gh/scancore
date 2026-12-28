@@ -1,13 +1,13 @@
 name: Release
 
-# Push a tag like v0.1.0 to build installers for Linux, Windows and macOS
+# Push a tag like v0.1.0 to build installers for Linux, Windows and Android
 # and publish them as a GitHub release. A push to the pre-release branch
 # builds every package the same way as a test, keeps them as the run's
 # artifacts and publishes nothing: a release is tagged once that passed, and
 # the tag then publishes that run's packages instead of building them again
 # (it builds only when no complete test build of the same commit exists). The
-# Mac package's test build is a run of its own (macos.yml), which can be
-# started again by itself when GitHub had no Mac free.
+# Mac and iPhone packages are runs of their own (macos.yml, ios.yml), which
+# nothing here waits for: mac-files.yml adds them to the release.
 # A tag with a pre-release label (v2.0.0-beta.1, SCANCORE_PRERELEASE in
 # CMakeLists.txt) is published as a GitHub pre-release: installed copies never
 # take it as an update, and the package manifests and the Flatpak skip it.
@@ -65,8 +65,6 @@ jobs:
       # A tag: the successful test build of the same commit whose packages
       # are published as they are (its run id), or empty to build.
       reuse: ${{ steps.reuse.outputs.run }}
-      # The Mac package's run of that test build.
-      reuseMac: ${{ steps.reuse.outputs.mac }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -137,14 +135,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           SHA=$(git rev-parse HEAD)
-          read -r RUN MAC <<< "$(bash tools/ci/test-build.sh "$SHA")"
-          if [ -z "$MAC" ]; then
+          read -r RUN _ <<< "$(bash tools/ci/test-build.sh "$SHA")"
+          if [ -z "$RUN" ]; then
             echo "No complete test build of $SHA on pre-release: building."
             exit 0
           fi
-          echo "Publishing the packages of test builds $RUN and $MAC (same commit $SHA)."
+          echo "Publishing the packages of test build $RUN (same commit $SHA)."
           echo "run=$RUN" >> "$GITHUB_OUTPUT"
-          echo "mac=$MAC" >> "$GITHUB_OUTPUT"
 
   # Build codecs while the other release targets build. Only the Linux
   # AppImage needs this; other release artifacts can publish independently.
@@ -163,17 +160,6 @@ jobs:
     uses: ./.github/workflows/libmpv.yml
     with:
       without-macos: true
-
-  # Only a release that has no test build to publish; the test build's Mac
-  # package is macos.yml's own run.
-  macos:
-    needs: version
-    if: needs.version.outputs.test != 'true' && needs.version.outputs.reuse == ''
-    uses: ./.github/workflows/macos.yml
-    with:
-      ref: ${{ github.event.inputs.tag || github.ref }}
-      version: ${{ needs.version.outputs.version }}
-    secrets: inherit
 
   build:
     name: ${{ matrix.name }}
@@ -832,26 +818,15 @@ jobs:
           retention-days: 90
           if-no-files-found: warn
 
-  # iPhone and iPad: an unsigned IPA to sideload (ios.yml). A failure there
-  # holds nothing back: the release then has no IPA.
-  ios:
-    needs: version
-    if: needs.version.outputs.reuse == ''
-    uses: ./.github/workflows/ios.yml
-    with:
-      ref: ${{ github.event.inputs.tag || github.ref }}
-      version: ${{ needs.version.outputs.version }}
-      optional: true
-    # The keys for TV and movies, Simkl and MangaBaka: without this the called
-    # workflow gets none, and the app hides all three.
-    secrets: inherit
-
   publish:
-    # ios: waited for, so its IPA is among the packages; not required.
-    needs: [version, build, macos, android, ios]
+    needs: [version, build, android]
     # Publish the independent desktop and Android artifacts without waiting
     # for the hours-long Linux codec build.
-    if: ${{ !cancelled() && needs.version.outputs.test != 'true' && (needs.version.outputs.reuse != '' || (needs.build.result == 'success' && needs.macos.result == 'success' && needs.android.result == 'success')) }}
+    if: ${{ !cancelled() && needs.version.outputs.test != 'true' && (needs.version.outputs.reuse != '' || (needs.build.result == 'success' && needs.android.result == 'success')) }}
+    permissions:
+      contents: write
+      # (Starting mac-files.yml.)
+      actions: write
     # Pinned: ubuntu-latest moves to a new release from 19 October 2026.
     runs-on: ubuntu-24.04
     steps:
@@ -860,8 +835,8 @@ jobs:
           ref: ${{ github.event.inputs.tag || github.ref }}
           sparse-checkout: CHANGELOG.md
           sparse-checkout-cone-mode: false
-      # Only the finished packages (scancore-*). ios-app holds an unfinished IPA of
-      # the same name, and both unpacked into one folder made a broken file (4.4.0).
+      # Only the finished packages (scancore-*): parts of the same name unpacked
+      # into the same folder made a broken file once (4.4.0).
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: needs.version.outputs.reuse == ''
         with:
@@ -876,14 +851,6 @@ jobs:
           path: artifacts
           merge-multiple: true
           run-id: ${{ needs.version.outputs.reuse }}
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: needs.version.outputs.reuse != ''
-        with:
-          pattern: scancore-*
-          path: artifacts
-          merge-multiple: true
-          run-id: ${{ needs.version.outputs.reuseMac }}
           github-token: ${{ github.token }}
       # The release page stays short so the downloads stay in view: an optional
       # one-line summary (a plain line right under the version's heading in
@@ -915,14 +882,12 @@ jobs:
           | --- | --- |
           | Windows | \`windows-x64-setup.exe\` or portable \`.zip\` |
           | Windows 11 on ARM | \`windows-arm64-setup.exe\` or portable \`.zip\` |
-          | macOS 13+ | \`macos-universal.dmg\` |
+          | macOS 13+ | Follows as soon as it is built |
           | Linux | \`linux-x86_64.AppImage\` or \`.flatpak\` |
           | Android 9+ | \`android-arm64.apk\` (32-bit phones: \`android-armv7.apk\`) |
           | Android TV and Google TV | \`android-armv7.apk\` for most TVs or \`android-arm64.apk\` for newer 64-bit TVs |
+          | iPhone and iPad (beta) | Follows as soon as it is built |
           EOF
-          if ls artifacts/*-ios-unsigned.ipa > /dev/null 2>&1; then
-            echo '| iPhone and iPad (beta) | `ios-unsigned.ipa`: sign and install it with AltStore, SideStore or Sideloadly |' >> notes.md
-          fi
           cat notes.md
       # Each package gets an Ed25519 signature (<file>.sig, base64), which
       # the app's updater checks before it installs anything: no key, no
@@ -955,28 +920,10 @@ jobs:
           # Only the packages: the smoke runs' screenshots and logs are
           # artifacts of the same run (an empty one failed 2.16.0's publish).
           files: artifacts/SCANCORE-*
-
-  # AUR, Homebrew and winget manifests with this release's checksums, ready
-  # to submit (see packaging/update-manifests.py).
-  manifests:
-    name: Package manifests
-    needs: [version, publish]
-    if: ${{ !cancelled() && needs.publish.result == 'success' && needs.version.outputs.prerelease != 'true' }}
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          ref: ${{ github.event.inputs.tag || github.ref }}
-      - name: Write and attach the manifests
+      # The Mac's and the iPhone's, if they are done by now; else they are
+      # added when they are. The package manifests go with the Mac's.
+      - name: Mac and iPhone packages
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG="${{ github.event.inputs.tag || github.ref_name }}"
-          VERSION="${TAG#v}"
-          if [ ! -f packaging/update-manifests.py ]; then
-            echo "::notice::$TAG predates packaging/update-manifests.py."
-            exit 0
-          fi
-          python3 packaging/update-manifests.py "$VERSION" --out "$RUNNER_TEMP/manifests"
-          (cd "$RUNNER_TEMP/manifests" && zip -qr "$RUNNER_TEMP/SCANCORE-$VERSION-package-manifests.zip" .)
-          gh release upload "$TAG" "$RUNNER_TEMP/SCANCORE-$VERSION-package-manifests.zip" --repo "$GITHUB_REPOSITORY" --clobber
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: gh workflow run mac-files.yml --repo "$GITHUB_REPOSITORY" --ref main -f "tag=$TAG" || echo "::warning::Start mac-files.yml by hand for $TAG."

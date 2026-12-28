@@ -347,6 +347,9 @@ void Presence::say() {
             what.insert("link", known.value("link"));
         const bool hide = App::instance()->settings().value(QStringLiteral("discordHideTitles")).toBool();
         activity = discord::activity(what, hide);
+#ifdef Q_OS_ANDROID
+        activity = discord::forAndroid(activity);
+#endif
     }
     if (m_told && activity == m_said)
         return;

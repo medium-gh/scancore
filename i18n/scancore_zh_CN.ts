@@ -1644,6 +1644,10 @@
             <translation>长按后才能快进</translation>
         </message>
         <message>
+            <source>Volume and brightness at the side in portrait</source>
+            <translation>竖屏时在侧边显示音量和亮度</translation>
+        </message>
+        <message>
             <source>Double tap the sides to skip 10 seconds</source>
             <translation>双击两侧快进/快退 10 秒</translation>
         </message>
@@ -12396,6 +12400,14 @@
             <translation>没有服务器提供可下载的视频。</translation>
         </message>
         <message>
+            <source>These subtitles could not be loaded.</source>
+            <translation>无法加载此字幕。</translation>
+        </message>
+        <message>
+            <source>That is not a subtitle file.</source>
+            <translation>这不是字幕文件。</translation>
+        </message>
+        <message>
             <source>This video is not available.</source>
             <translation>此视频不可用。</translation>
         </message>
@@ -18537,6 +18549,29 @@
         <message>
             <source>Add</source>
             <translation>添加</translation>
+        </message>
+    </context>
+    <context>
+        <name>SubtitleFinder</name>
+        <message>
+            <source>Other</source>
+            <translation>其他</translation>
+        </message>
+        <message>
+            <source>Other languages</source>
+            <translation>其他语言</translation>
+        </message>
+        <message>
+            <source>Find subtitles</source>
+            <translation>查找字幕</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>搜索中…</translation>
+        </message>
+        <message>
+            <source>Nothing found. A subtitle add-on finds more.</source>
+            <translation>未找到任何内容。字幕附加组件可以找到更多。</translation>
         </message>
     </context>
     <context>

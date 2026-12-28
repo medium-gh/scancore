@@ -99,6 +99,8 @@ Dialog {
     // With the keyboard up, only as much higher as keeps it clear.
     y: Keyboard.dialogY(parent, height)
     width: Math.min(460, (parent ? parent.width : 460) - 32)
+    property EasedHeight grown: EasedHeight { of: dialog.implicitHeight; shown: dialog.visible }
+    height: grown.height
     modal: true
     focus: true
     padding: 24
@@ -128,6 +130,7 @@ Dialog {
     }
 
     contentItem: Column {
+        clip: dialog.grown.moving
         spacing: 16
 
         Row {

@@ -20,6 +20,7 @@ Item {
     property bool playable: true
     property bool saved: false
     property bool keepable: true        // can be in the library
+    property bool waiting: false        // more about it is on its way
     property var library: ({})          // {id, media}
     // Wide windows have room for these: [{icon, text, run, visible}].
     property var extra: []
@@ -39,7 +40,11 @@ Item {
     readonly property real named: Math.max(0, Math.min(1, (scrolled - (frame.height - barHeight - 90)) / 40))
 
     width: parent ? parent.width : 400
-    height: tall ? (said.visible ? said.y + said.height + 9 : frame.height + 14) : frame.height
+    height: tall ? frame.height + (said.visible ? 26 + said.height : 14 + room) : frame.height
+    // The place of what it is about, kept until that is here: what is under
+    // it does not move.
+    property real room: said.visible ? 0 : waiting ? 12 + said.lines * said.lineHeight : 0
+    Behavior on room { enabled: !head.waiting && !said.visible; NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
 
     Item {
         id: frame
@@ -179,8 +184,6 @@ Item {
         y: head.tall ? frame.height + 17 : buttons.y - height - 18
         width: head.tall ? parent.width - 2 * x : Math.min(460, parent.width * 0.36)
         opacity: head.shown
-        // (Its foot stays where it is while it opens.)
-        clip: false
     }
     Row {
         id: buttons

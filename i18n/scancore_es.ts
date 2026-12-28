@@ -1644,6 +1644,10 @@
             <translation>Mantener antes de avanzar</translation>
         </message>
         <message>
+            <source>Volume and brightness at the side in portrait</source>
+            <translation>Volumen y brillo al lado en vertical</translation>
+        </message>
+        <message>
             <source>Double tap the sides to skip 10 seconds</source>
             <translation>Doble toque en los lados para saltar 10 segundos</translation>
         </message>
@@ -12397,6 +12401,14 @@
             <translation>Ningún servidor tenía un vídeo que se pueda descargar.</translation>
         </message>
         <message>
+            <source>These subtitles could not be loaded.</source>
+            <translation>No se pudieron cargar estos subtítulos.</translation>
+        </message>
+        <message>
+            <source>That is not a subtitle file.</source>
+            <translation>Ese no es un archivo de subtítulos.</translation>
+        </message>
+        <message>
             <source>This video is not available.</source>
             <translation>Este vídeo no está disponible.</translation>
         </message>
@@ -18538,6 +18550,29 @@
         <message>
             <source>Add</source>
             <translation>Añadir</translation>
+        </message>
+    </context>
+    <context>
+        <name>SubtitleFinder</name>
+        <message>
+            <source>Other</source>
+            <translation>Otros</translation>
+        </message>
+        <message>
+            <source>Other languages</source>
+            <translation>Otros idiomas</translation>
+        </message>
+        <message>
+            <source>Find subtitles</source>
+            <translation>Buscar subtítulos</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>Buscando…</translation>
+        </message>
+        <message>
+            <source>Nothing found. A subtitle add-on finds more.</source>
+            <translation>No se encontró nada. Un complemento de subtítulos encuentra más.</translation>
         </message>
     </context>
     <context>

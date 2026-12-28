@@ -2,6 +2,16 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 4.5.0 — 2026-12-28
+
+Subtitles can be looked for while you watch.
+
+- **Find subtitles.** The subtitle menu has a search now. It asks your subtitle add-ons, your other sources and the other servers of the episode, and puts your languages first. Type another title or episode if it guessed wrong. On a TV it looks for what is playing.
+- **Volume and brightness at the side.** While the phone is upright they can show at the side across from your finger. Turn it on under Gestures; otherwise they stay at the top in the middle.
+- **Menus no longer jump.** The menu of a chapter list has its full height from the start. Sheets, dialogs, settings and descriptions that grow do so softly.
+- **Discord on Android** shows SCANCORE’s name and logo instead of “a game” and a question mark.
+- **Updates on Mac and iPhone** are only announced once the file for them is there.
+
 ## 4.4.1 — 2026-12-28
 
 Mana’s sources run on every device, iPhone included. Characters stay inside SCANCORE, downloads are faster, and you can say which dub you want.

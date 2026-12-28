@@ -145,6 +145,8 @@ SettingsPane {
         parent: Overlay.overlay
         anchors.centerIn: parent
         width: Math.min(440, (parent ? parent.width : 440) - 32)
+        property EasedHeight grown: EasedHeight { of: editor.implicitHeight; shown: editor.visible }
+        height: grown.height
         modal: true
         focus: true
         padding: 24
@@ -156,6 +158,7 @@ SettingsPane {
             border.color: Theme.borderStrong
         }
         contentItem: Column {
+            clip: editor.grown.moving
             spacing: 18
             Row {
                 spacing: 14

@@ -130,6 +130,8 @@ SettingsPane {
         parent: Overlay.overlay
         anchors.centerIn: parent
         width: Math.min(380, (parent ? parent.width : 380) - 32)
+        property EasedHeight grown: EasedHeight { of: pinDialog.implicitHeight; shown: pinDialog.visible }
+        height: grown.height
         modal: true
         focus: true
         padding: 24
@@ -142,6 +144,7 @@ SettingsPane {
             border.color: Theme.borderStrong
         }
         contentItem: Column {
+            clip: pinDialog.grown.moving
             spacing: 22
             Column {
                 width: parent.width

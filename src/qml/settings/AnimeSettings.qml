@@ -317,6 +317,12 @@ SettingsPane {
             Toggle { checked: App.settings.playerHoldSeek === true; onToggled: App.setSetting("playerHoldSeek", checked) }
         }
         SettingRow {
+            visible: App.settings.playerSwipes !== false
+            iconName: "sun"
+            title: qsTr("Volume and brightness at the side in portrait")
+            Toggle { checked: App.settings.playerSideLevels === true; onToggled: App.setSetting("playerSideLevels", checked) }
+        }
+        SettingRow {
             iconName: "rotate-ccw"
             title: qsTr("Double tap the sides to skip 10 seconds")
             Toggle { checked: App.settings.playerDoubleTapSeek !== false; onToggled: App.setSetting("playerDoubleTapSeek", checked) }

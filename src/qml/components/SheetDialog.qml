@@ -19,7 +19,8 @@ Dialog {
 
     parent: Overlay.overlay
     width: sheet ? (parent ? parent.width : 400) : Math.min(panelWidth, (parent ? parent.width : panelWidth) - 32)
-    height: Math.min(implicitHeight, parent ? (sheet ? Math.min(parent.height * 0.86, parent.height - covered - 40) : parent.height - 48) : 640)
+    property EasedHeight grown: EasedHeight { of: dialog.implicitHeight; shown: dialog.visible }
+    height: Math.min(grown.height, parent ? (sheet ? Math.min(parent.height * 0.86, parent.height - covered - 40) : parent.height - 48) : 640)
     x: parent ? (parent.width - width) / 2 : 0
     readonly property real restY: parent ? (sheet ? parent.height - height - covered : Keyboard.dialogY(parent, height)) : 0
     // 0 at rest, 1 below the screen: what the slides move, so a sheet that

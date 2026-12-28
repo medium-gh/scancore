@@ -181,6 +181,18 @@ public:
     // The same for a show or film from anywhere else, by what it is: `show`
     // {imdb, tmdb, season (0: a film), episode}.
     Q_INVOKABLE sc::Task *showSubtitles(const QVariantMap &show, const QVariantMap &video);
+    // Subtitles looked for by hand, from the add-ons and from other
+    // extensions' videos of the same film or episode, as they answer
+    // (partial results): [{url, lang, code (the language's), place (0 up for
+    // the reader's own languages, else 99), from, headers}]. `what` is what
+    // plays: {title, titles, film, season, episode, year, anilistId,
+    // externalIds, tmdb, now (the source it plays from), video, beside
+    // (what this episode's other servers bring)}, `query` what was typed
+    // ("Dark S1 E3"), which may be another title altogether, `own` how what
+    // plays is written there.
+    Q_INVOKABLE sc::Task *findSubtitles(const QVariantMap &what);
+    // One of those as a file here, named `name` in the player's list: its path.
+    Q_INVOKABLE sc::Task *keepSubtitle(const QVariantMap &subtitle, const QString &name);
     // How a source's video did in the player (`error` empty: it plays), for
     // its health in Diagnostics.
     Q_INVOKABLE void playbackTold(const QString &source, const QString &error) const;

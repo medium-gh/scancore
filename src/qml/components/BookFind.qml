@@ -20,7 +20,8 @@ Popup {
     readonly property bool busy: !!task && task.loading
     // As high as what it holds, up to this.
     property real most: 600
-    height: Math.min(most, topPadding + bottomPadding + field.height + (list.contentHeight > 0 ? 6 + list.contentHeight : 0))
+    property EasedHeight grown: EasedHeight { of: Math.min(find.most, find.topPadding + find.bottomPadding + field.height + (list.contentHeight > 0 ? 6 + list.contentHeight : 0)); shown: find.visible }
+    height: Math.min(most, grown.height)
     enter: Motion.popIn
     exit: Motion.popOut
     padding: 6

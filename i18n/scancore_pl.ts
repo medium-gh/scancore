@@ -1644,6 +1644,10 @@
             <translation>Przytrzymaj przed przewijaniem</translation>
         </message>
         <message>
+            <source>Volume and brightness at the side in portrait</source>
+            <translation>Głośność i jasność z boku w pionie</translation>
+        </message>
+        <message>
             <source>Double tap the sides to skip 10 seconds</source>
             <translation>Podwójne dotknięcie po bokach przewija o 10 sekund</translation>
         </message>
@@ -12398,6 +12402,14 @@
             <translation>Żaden serwer nie miał filmu do pobrania.</translation>
         </message>
         <message>
+            <source>These subtitles could not be loaded.</source>
+            <translation>Nie udało się wczytać tych napisów.</translation>
+        </message>
+        <message>
+            <source>That is not a subtitle file.</source>
+            <translation>To nie jest plik z napisami.</translation>
+        </message>
+        <message>
             <source>This video is not available.</source>
             <translation>Ten film jest niedostępny.</translation>
         </message>
@@ -18539,6 +18551,29 @@
         <message>
             <source>Add</source>
             <translation>Dodaj</translation>
+        </message>
+    </context>
+    <context>
+        <name>SubtitleFinder</name>
+        <message>
+            <source>Other</source>
+            <translation>Inne</translation>
+        </message>
+        <message>
+            <source>Other languages</source>
+            <translation>Inne języki</translation>
+        </message>
+        <message>
+            <source>Find subtitles</source>
+            <translation>Znajdź napisy</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>Wyszukiwanie…</translation>
+        </message>
+        <message>
+            <source>Nothing found. A subtitle add-on finds more.</source>
+            <translation>Nic nie znaleziono. Dodatek z napisami znajdzie więcej.</translation>
         </message>
     </context>
     <context>

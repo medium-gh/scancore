@@ -89,4 +89,17 @@ QJsonObject activity(const QVariantMap &what, bool hide) {
     return out;
 }
 
+QJsonObject forAndroid(QJsonObject activity) {
+    if (activity.isEmpty())
+        return activity;
+    activity.insert("name", "SCANCORE");
+    // "logo", by its number (discord.com/api/oauth2/applications/<SCANCORE_DISCORD_APP_ID>/assets).
+    auto assets = activity.value("assets").toObject();
+    for (const auto *image : {"large_image", "small_image"})
+        if (assets.value(QLatin1String(image)).toString() == QLatin1String("logo"))
+            assets.insert(QLatin1String(image), "1585629503437283378");
+    activity.insert("assets", assets);
+    return activity;
+}
+
 } // namespace sc::discord

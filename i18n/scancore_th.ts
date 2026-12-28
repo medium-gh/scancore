@@ -1644,6 +1644,10 @@
             <translation>กดค้างก่อนเลื่อนตำแหน่ง</translation>
         </message>
         <message>
+            <source>Volume and brightness at the side in portrait</source>
+            <translation>แสดงระดับเสียงและความสว่างด้านข้างในแนวตั้ง</translation>
+        </message>
+        <message>
             <source>Double tap the sides to skip 10 seconds</source>
             <translation>แตะสองครั้งด้านข้างเพื่อข้าม 10 วินาที</translation>
         </message>
@@ -12396,6 +12400,14 @@
             <translation>ไม่มีเซิร์ฟเวอร์ที่มีวิดีโอให้ดาวน์โหลด</translation>
         </message>
         <message>
+            <source>These subtitles could not be loaded.</source>
+            <translation>โหลดคำบรรยายนี้ไม่ได้</translation>
+        </message>
+        <message>
+            <source>That is not a subtitle file.</source>
+            <translation>นั่นไม่ใช่ไฟล์คำบรรยาย</translation>
+        </message>
+        <message>
             <source>This video is not available.</source>
             <translation>วิดีโอนี้ใช้ไม่ได้</translation>
         </message>
@@ -18537,6 +18549,29 @@
         <message>
             <source>Add</source>
             <translation>เพิ่ม</translation>
+        </message>
+    </context>
+    <context>
+        <name>SubtitleFinder</name>
+        <message>
+            <source>Other</source>
+            <translation>อื่น ๆ</translation>
+        </message>
+        <message>
+            <source>Other languages</source>
+            <translation>ภาษาอื่น</translation>
+        </message>
+        <message>
+            <source>Find subtitles</source>
+            <translation>ค้นหาคำบรรยาย</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>กำลังค้นหา…</translation>
+        </message>
+        <message>
+            <source>Nothing found. A subtitle add-on finds more.</source>
+            <translation>ไม่พบอะไร ส่วนเสริมคำบรรยายจะช่วยให้พบมากขึ้น</translation>
         </message>
     </context>
     <context>

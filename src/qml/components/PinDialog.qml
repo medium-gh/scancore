@@ -38,6 +38,8 @@ Dialog {
     parent: Overlay.overlay
     anchors.centerIn: parent
     width: Math.min(380, (parent ? parent.width : 380) - 32)
+    property EasedHeight grown: EasedHeight { of: dialog.implicitHeight; shown: dialog.visible }
+    height: grown.height
     modal: true
     focus: true
     padding: 28
@@ -63,6 +65,7 @@ Dialog {
     onOpened: pad.forceActiveFocus()
 
     contentItem: Column {
+        clip: dialog.grown.moving
         spacing: 22
         PersonMark {
             anchors.horizontalCenter: parent.horizontalCenter

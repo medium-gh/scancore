@@ -1644,6 +1644,10 @@
             <translation>長押ししてからシーク</translation>
         </message>
         <message>
+            <source>Volume and brightness at the side in portrait</source>
+            <translation>縦向きでは音量と明るさを横に表示</translation>
+        </message>
+        <message>
             <source>Double tap the sides to skip 10 seconds</source>
             <translation>左右をダブルタップで10秒スキップ</translation>
         </message>
@@ -12396,6 +12400,14 @@
             <translation>ダウンロードできる動画のあるサーバーがありませんでした。</translation>
         </message>
         <message>
+            <source>These subtitles could not be loaded.</source>
+            <translation>この字幕を読み込めませんでした。</translation>
+        </message>
+        <message>
+            <source>That is not a subtitle file.</source>
+            <translation>字幕ファイルではありません。</translation>
+        </message>
+        <message>
             <source>This video is not available.</source>
             <translation>この動画は利用できません。</translation>
         </message>
@@ -18537,6 +18549,29 @@
         <message>
             <source>Add</source>
             <translation>追加</translation>
+        </message>
+    </context>
+    <context>
+        <name>SubtitleFinder</name>
+        <message>
+            <source>Other</source>
+            <translation>その他</translation>
+        </message>
+        <message>
+            <source>Other languages</source>
+            <translation>ほかの言語</translation>
+        </message>
+        <message>
+            <source>Find subtitles</source>
+            <translation>字幕を探す</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>検索中…</translation>
+        </message>
+        <message>
+            <source>Nothing found. A subtitle add-on finds more.</source>
+            <translation>見つかりませんでした。字幕アドオンを入れるとさらに見つかります。</translation>
         </message>
     </context>
     <context>

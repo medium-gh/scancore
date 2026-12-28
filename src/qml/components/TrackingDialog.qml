@@ -49,7 +49,8 @@ Dialog {
     x: Math.round(((parent ? parent.width : 0) - width) / 2)
     y: Keyboard.dialogY(parent, height)
     width: Math.min(520, (parent ? parent.width : 520) - 32)
-    height: Math.min(implicitHeight, (parent ? parent.height : 640) - 48)
+    property EasedHeight grown: EasedHeight { of: dialog.implicitHeight; shown: dialog.visible }
+    height: Math.min(grown.height, (parent ? parent.height : 640) - 48)
     modal: true
     focus: true
     padding: 24
@@ -78,6 +79,7 @@ Dialog {
     }
 
     contentItem: Column {
+        clip: dialog.grown.moving
         spacing: 16
 
         Row {

@@ -230,12 +230,30 @@ FocusScope {
                              onPick: (key) => Qt.callLater(() => openChoices(sections.find(s => s.key === key), sections)) })
     }
     // A section's choices, then those that belong under it (subtitle size).
+    property string asking: ""
+    Connections {
+        target: chrome.asking ? chrome.np?.finder ?? null : null
+        function onChanged() {
+            if (!settingsSheet.open) return
+            const now = chrome.np.settingsSections()
+            chrome.openChoices(now.find(s => s.key === chrome.asking), now)
+        }
+    }
     function openChoices(section, all) {
         if (!section) return
+        // Subtitles looked for: they come in while the sheet is open.
+        const opened = asking === section.key && settingsSheet.open
+        asking = section.begin ? section.key : ""
+        if (section.begin && !opened) { section.begin(); section = np.settingsSections().find(s => s.key === section.key) }
+        if (section.begin && !section.choices.length) {
+            const wait = { kicker: qsTr("Watching"), title: section.label, options: [{ label: section.empty, value: -1 }], onPick: () => chrome.wake() }
+            if (opened) settingsSheet.refill(wait); else settingsSheet.show(wait)
+            return
+        }
         const nested = all.filter(s => s.under === section.key)
         const chosen = section.choices.findIndex(c => c.selected)
-        settingsSheet.show({ kicker: qsTr("Watching"), title: section.label,
-                             options: section.choices.map((c, i) => ({ label: c.label, value: i, detail: c.detail || "" }))
+        const list = { kicker: qsTr("Watching"), title: section.label,
+                             options: section.choices.map((c, i) => ({ id: c.id, label: c.label, value: i, detail: c.detail || "", last: true }))
                                  .concat(nested.map((s, i) => ({ label: s.label, value: section.choices.length + i, icon: s.icon, detail: s.value || "" }))),
                              selected: chosen >= 0 ? chosen : undefined,
                              onPick: (i) => {
@@ -247,7 +265,8 @@ FocusScope {
                                      const now = np.settingsSections()
                                      openChoices(now.find(s => s.key === section.key), now)
                                  })
-                             } })
+                             } }
+        if (opened) settingsSheet.refill(list); else settingsSheet.show(list)
     }
 
     property bool episodesOpen: false
@@ -950,6 +969,7 @@ FocusScope {
 
         TvSheet {
             id: settingsSheet
+            onOpenChanged: if (!open) chrome.asking = ""
             onDismissed: Qt.callLater(() => { if (tracks.open) tracks.refresh(); chrome.wake() })
         }
     }

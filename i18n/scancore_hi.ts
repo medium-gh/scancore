@@ -1644,6 +1644,10 @@
             <translation>आगे-पीछे करने से पहले दबाए रखें</translation>
         </message>
         <message>
+            <source>Volume and brightness at the side in portrait</source>
+            <translation>पोर्ट्रेट में वॉल्यूम और चमक किनारे पर</translation>
+        </message>
+        <message>
             <source>Double tap the sides to skip 10 seconds</source>
             <translation>10 सेकंड छोड़ने के लिए किनारों पर डबल टैप</translation>
         </message>
@@ -12397,6 +12401,14 @@
             <translation>किसी सर्वर पर डाउनलोड होने वाला वीडियो नहीं मिला।</translation>
         </message>
         <message>
+            <source>These subtitles could not be loaded.</source>
+            <translation>ये सबटाइटल लोड नहीं हो सके।</translation>
+        </message>
+        <message>
+            <source>That is not a subtitle file.</source>
+            <translation>यह सबटाइटल फ़ाइल नहीं है।</translation>
+        </message>
+        <message>
             <source>This video is not available.</source>
             <translation>यह वीडियो उपलब्ध नहीं है।</translation>
         </message>
@@ -18538,6 +18550,29 @@
         <message>
             <source>Add</source>
             <translation>जोड़ें</translation>
+        </message>
+    </context>
+    <context>
+        <name>SubtitleFinder</name>
+        <message>
+            <source>Other</source>
+            <translation>अन्य</translation>
+        </message>
+        <message>
+            <source>Other languages</source>
+            <translation>दूसरी भाषाएं</translation>
+        </message>
+        <message>
+            <source>Find subtitles</source>
+            <translation>सबटाइटल खोजें</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>खोज जारी है…</translation>
+        </message>
+        <message>
+            <source>Nothing found. A subtitle add-on finds more.</source>
+            <translation>कुछ नहीं मिला। सबटाइटल ऐड-ऑन से ज़्यादा मिलते हैं।</translation>
         </message>
     </context>
     <context>
