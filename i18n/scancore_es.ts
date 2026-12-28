@@ -760,6 +760,112 @@
         </message>
     </context>
     <context>
+        <name>AddonCard</name>
+        <message>
+            <source>Tell this add-on what you watch and save</source>
+            <translation>Contar a este complemento lo que ves y guardas</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>Dirección</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>Guardar</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Quitar</translation>
+        </message>
+        <message>
+            <source>Streams</source>
+            <translation>Streams</translation>
+        </message>
+        <message>
+            <source>1 catalogue</source>
+            <translation>1 catálogo</translation>
+        </message>
+        <message>
+            <source>%1 catalogues</source>
+            <translation>%1 catálogos</translation>
+        </message>
+        <message>
+            <source>Has to be set up first</source>
+            <translation>Hay que configurarlo primero</translation>
+        </message>
+        <message>
+            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
+            <translation>Sus streams son peer-to-peer y SCANCORE no los reproduce</translation>
+        </message>
+        <message>
+            <source>Nothing in it that SCANCORE can use</source>
+            <translation>No tiene nada que SCANCORE pueda usar</translation>
+        </message>
+        <message>
+            <source>Version %1</source>
+            <translation>Versión %1</translation>
+        </message>
+        <message>
+            <source>Set it up on its own page</source>
+            <translation>Configurarlo en su página</translation>
+        </message>
+        <message>
+            <source>Then paste the address it gives you here.</source>
+            <translation>Después pega aquí la dirección que te dé.</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonsPage</name>
+        <message>
+            <source>%1 added</source>
+            <translation>%1 añadido</translation>
+        </message>
+        <message>
+            <source>Remove %1?</source>
+            <translation>¿Quitar %1?</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Quitar</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>Añadir</translation>
+        </message>
+        <message>
+            <source>Set it up</source>
+            <translation>Configurarlo</translation>
+        </message>
+        <message>
+            <source>You have this one already.</source>
+            <translation>Este ya lo tienes.</translation>
+        </message>
+        <message>
+            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
+            <translation>Configura primero %1 en su página y pega después la dirección que te dé.</translation>
+        </message>
+        <message>
+            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>%1 solo tiene streams peer-to-peer y SCANCORE no los reproduce.</translation>
+        </message>
+        <message>
+            <source>%1 has nothing SCANCORE can use.</source>
+            <translation>%1 no tiene nada que SCANCORE pueda usar.</translation>
+        </message>
+        <message>
+            <source>Titles you saved from it stay in your library.</source>
+            <translation>Los títulos que guardaste de él siguen en tu biblioteca.</translation>
+        </message>
+        <message>
+            <source>Add-ons</source>
+            <translation>Complementos</translation>
+        </message>
+        <message>
+            <source>Paste an add-on's address</source>
+            <translation>Pega la dirección de un complemento</translation>
+        </message>
+    </context>
+    <context>
         <name>AniListSignIn</name>
         <message>
             <source>Connected to %1 as %2</source>
@@ -1699,6 +1805,20 @@
         </message>
     </context>
     <context>
+        <name>ArtistPicker</name>
+        <message>
+            <source>Pick artists</source>
+            <translation>Elegir artistas</translation>
+        </message>
+    </context>
+    <context>
+        <name>AudiobooksPage</name>
+        <message>
+            <source>Audiobooks</source>
+            <translation>Audiolibros</translation>
+        </message>
+    </context>
+    <context>
         <name>AuthForm</name>
         <message>
             <source>Sign in</source>
@@ -2003,6 +2123,17 @@
         <message>
             <source>More</source>
             <translation>Más</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookFind</name>
+        <message>
+            <source>Find in this book</source>
+            <translation>Buscar en este libro</translation>
+        </message>
+        <message>
+            <source>%1 of %2 chapters are here</source>
+            <translation>%1 de %2 capítulos están aquí</translation>
         </message>
     </context>
     <context>
@@ -2560,6 +2691,71 @@
         <message>
             <source>Clear filters</source>
             <translation>Quitar filtros</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterCard</name>
+        <message>
+            <source>Birthday: %1</source>
+            <translation>Cumpleaños: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterShelf</name>
+        <message>
+            <source>Characters</source>
+            <translation>Personajes</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>Principal</translation>
+        </message>
+        <message>
+            <source>Supporting</source>
+            <translation>Secundario</translation>
+        </message>
+        <message>
+            <source>Add to profile</source>
+            <translation>Añadir al perfil</translation>
+        </message>
+        <message>
+            <source>Remove from profile</source>
+            <translation>Quitar del perfil</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharactersSheet</name>
+        <message>
+            <source>Favourite characters</source>
+            <translation>Personajes favoritos</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>Máximo %1</translation>
+        </message>
+        <message>
+            <source>A line about %1</source>
+            <translation>Una frase sobre %1</translation>
+        </message>
+        <message>
+            <source>Show first</source>
+            <translation>Mostrar primero</translation>
+        </message>
+        <message>
+            <source>Search characters</source>
+            <translation>Buscar personajes</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Quitar</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>Nada con ese nombre</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>Guardar</translation>
         </message>
     </context>
     <context>
@@ -4309,6 +4505,10 @@
             <translation>Ver todas (%1)</translation>
         </message>
         <message>
+            <source>Play</source>
+            <translation>Reproducir</translation>
+        </message>
+        <message>
             <source>Clear failed</source>
             <translation>Borrar fallidos</translation>
         </message>
@@ -4607,6 +4807,10 @@
             <translation>Descargado · gestionar la descarga</translation>
         </message>
         <message>
+            <source>Delete</source>
+            <translation>Eliminar</translation>
+        </message>
+        <message>
             <source>Download failed: try again</source>
             <translation>La descarga falló: reintentar</translation>
         </message>
@@ -4815,14 +5019,6 @@
     <context>
         <name>ExtensionsDiagnostics</name>
         <message>
-            <source>Answered in %1 s with %2 titles.</source>
-            <translation>Respondió en %1 s con %2 títulos.</translation>
-        </message>
-        <message>
-            <source>Failed after %1 s: %2</source>
-            <translation>Falló tras %1 s: %2</translation>
-        </message>
-        <message>
             <source>Diagnostics</source>
             <translation>Diagnóstico</translation>
         </message>
@@ -4849,10 +5045,6 @@
         <message>
             <source>No runtime for this system</source>
             <translation>No hay entorno para este sistema</translation>
-        </message>
-        <message>
-            <source>Asking the host…</source>
-            <translation>Preguntando al anfitrión…</translation>
         </message>
         <message>
             <source>Host %1 answered in %2 ms</source>
@@ -4903,16 +5095,8 @@
             <translation>Probar una fuente</translation>
         </message>
         <message>
-            <source>Loads the source's popular titles once and times it.</source>
-            <translation>Carga una vez los títulos populares de la fuente y mide el tiempo.</translation>
-        </message>
-        <message>
             <source>Source</source>
             <translation>Fuente</translation>
-        </message>
-        <message>
-            <source>Testing…</source>
-            <translation>Probando…</translation>
         </message>
         <message>
             <source>Test</source>
@@ -4980,10 +5164,6 @@
         <message>
             <source>Share this setup</source>
             <translation>Compartir esta configuración</translation>
-        </message>
-        <message>
-            <source>Add-ons and servers</source>
-            <translation>Complementos y servidores</translation>
         </message>
         <message>
             <source>Add repository</source>
@@ -5482,6 +5662,13 @@
         <message>
             <source>from %1</source>
             <translation>de %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>HealthBars</name>
+        <message>
+            <source>%1 of the last %2 worked</source>
+            <translation>%1 de las últimas %2 funcionaron</translation>
         </message>
     </context>
     <context>
@@ -6166,6 +6353,17 @@
         <message>
             <source>Font</source>
             <translation>Fuente</translation>
+        </message>
+    </context>
+    <context>
+        <name>JumpButton</name>
+        <message>
+            <source>Forward 20 seconds</source>
+            <translation>Adelantar 20 segundos</translation>
+        </message>
+        <message>
+            <source>Back 20 seconds</source>
+            <translation>Retroceder 20 segundos</translation>
         </message>
     </context>
     <context>
@@ -7425,6 +7623,13 @@
         </message>
     </context>
     <context>
+        <name>ListPicture</name>
+        <message>
+            <source>List as a picture</source>
+            <translation>Lista como imagen</translation>
+        </message>
+    </context>
+    <context>
         <name>ListTile</name>
         <message>
             <source>1 title</source>
@@ -8557,10 +8762,6 @@
             <translation>Desactivados</translation>
         </message>
         <message>
-            <source>Track </source>
-            <translation>Pista </translation>
-        </message>
-        <message>
             <source>Audio</source>
             <translation>Audio</translation>
         </message>
@@ -8575,6 +8776,10 @@
         <message>
             <source>Normal</source>
             <translation>Normal</translation>
+        </message>
+        <message>
+            <source>Another language</source>
+            <translation>Otro idioma</translation>
         </message>
         <message>
             <source>Chapters</source>
@@ -8659,6 +8864,10 @@
         <message>
             <source>That is not a subtitle file.</source>
             <translation>Ese no es un archivo de subtítulos.</translation>
+        </message>
+        <message>
+            <source>%1 (original)</source>
+            <translation>%1 (original)</translation>
         </message>
         <message>
             <source>Volume %1%</source>
@@ -10472,6 +10681,13 @@
         </message>
     </context>
     <context>
+        <name>PlayerButtonsSheet</name>
+        <message>
+            <source>Player buttons</source>
+            <translation>Botones del reproductor</translation>
+        </message>
+    </context>
+    <context>
         <name>PlayerGestures</name>
         <message>
             <source>%1 seconds</source>
@@ -10881,6 +11097,29 @@
         <message>
             <source>Your profile name will be public.</source>
             <translation>Tu nombre de perfil será público.</translation>
+        </message>
+    </context>
+    <context>
+        <name>PresetPicker</name>
+        <message>
+            <source>Preset</source>
+            <translation>Ajuste guardado</translation>
+        </message>
+        <message>
+            <source>New preset…</source>
+            <translation>Nuevo ajuste…</translation>
+        </message>
+        <message>
+            <source>New preset</source>
+            <translation>Nuevo ajuste</translation>
+        </message>
+        <message>
+            <source>For every webtoon</source>
+            <translation>Para todos los webtoons</translation>
+        </message>
+        <message>
+            <source>For every manga</source>
+            <translation>Para todos los mangas</translation>
         </message>
     </context>
     <context>
@@ -12382,10 +12621,6 @@
             <translation>AniList no respondió.</translation>
         </message>
         <message>
-            <source>Your session ended. Sign in again.</source>
-            <translation>Tu sesión ha terminado. Vuelve a iniciar sesión.</translation>
-        </message>
-        <message>
             <source>Kitsu did not accept that email and password.</source>
             <translation>Kitsu no aceptó ese correo y contraseña.</translation>
         </message>
@@ -12504,10 +12739,6 @@
         <message>
             <source>No songs in that file.</source>
             <translation>No hay canciones en ese archivo.</translation>
-        </message>
-        <message>
-            <source>The sources did not respond. Try again.</source>
-            <translation>Las fuentes no respondieron. Inténtalo de nuevo.</translation>
         </message>
         <message>
             <source>Could not use the folder %1.</source>
@@ -12652,10 +12883,6 @@
         <message>
             <source>The new source lists no chapters for this series.</source>
             <translation>La nueva fuente no muestra capítulos de esta serie.</translation>
-        </message>
-        <message>
-            <source>It took too long to answer.</source>
-            <translation>Tardó demasiado en responder.</translation>
         </message>
         <message>
             <source>The video server answered %1.</source>
@@ -12864,6 +13091,22 @@
         <message>
             <source>What the video's server sent is not a video.</source>
             <translation>Lo que envió el servidor no es un vídeo.</translation>
+        </message>
+        <message>
+            <source>The extension failed.</source>
+            <translation>La extensión falló.</translation>
+        </message>
+        <message>
+            <source>Your session ended. Sign in again.</source>
+            <translation>Tu sesión ha terminado. Vuelve a iniciar sesión.</translation>
+        </message>
+        <message>
+            <source>The sources did not respond. Try again.</source>
+            <translation>Las fuentes no respondieron. Inténtalo de nuevo.</translation>
+        </message>
+        <message>
+            <source>It took too long to answer.</source>
+            <translation>Tardó demasiado en responder.</translation>
         </message>
     </context>
     <context>
@@ -15675,10 +15918,6 @@
             <translation>Probándolo…</translation>
         </message>
         <message>
-            <source>Connected: %1.</source>
-            <translation>Conectado: %1.</translation>
-        </message>
-        <message>
             <source>Connected: 1 series found.</source>
             <translation>Conectado: 1 serie encontrada.</translation>
         </message>
@@ -15699,20 +15938,12 @@
             <translation>Pega una dirección OPDS.</translation>
         </message>
         <message>
-            <source>Paste an add-on address (manifest.json).</source>
-            <translation>Pega la dirección de un complemento (manifest.json).</translation>
-        </message>
-        <message>
             <source>Your Jellyfin shows and films.</source>
             <translation>Tus series y películas de Jellyfin.</translation>
         </message>
         <message>
             <source>Your Komga, Kavita or Suwayomi comics.</source>
             <translation>Tus cómics de Komga, Kavita o Suwayomi.</translation>
-        </message>
-        <message>
-            <source>Add-on</source>
-            <translation>Complemento</translation>
         </message>
         <message>
             <source>Name (optional)</source>
@@ -15745,14 +15976,6 @@
         <message>
             <source>Or an API key, instead of the login</source>
             <translation>O una clave de API, en lugar del inicio de sesión</translation>
-        </message>
-        <message>
-            <source>Set it up</source>
-            <translation>Configurarlo</translation>
-        </message>
-        <message>
-            <source>Tell this add-on what you watch and save</source>
-            <translation>Contar a este complemento lo que ves y guardas</translation>
         </message>
         <message>
             <source>Close</source>
@@ -17326,6 +17549,37 @@
         </message>
     </context>
     <context>
+        <name>SourceHealth</name>
+        <message>
+            <source>Show all %1</source>
+            <translation>Ver todas (%1)</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>Fuentes</translation>
+        </message>
+        <message>
+            <source>Your sources work</source>
+            <translation>Tus fuentes funcionan</translation>
+        </message>
+        <message>
+            <source>1 source fails</source>
+            <translation>1 fuente falla</translation>
+        </message>
+        <message>
+            <source>%1 sources fail</source>
+            <translation>%1 fuentes fallan</translation>
+        </message>
+        <message>
+            <source>Testing %1 of %2</source>
+            <translation>Probando %1 de %2</translation>
+        </message>
+        <message>
+            <source>Test all</source>
+            <translation>Probar todas</translation>
+        </message>
+    </context>
+    <context>
         <name>SourcePage</name>
         <message>
             <source>Source settings</source>
@@ -17553,6 +17807,13 @@
         </message>
     </context>
     <context>
+        <name>SourceTester</name>
+        <message>
+            <source>Tested: works</source>
+            <translation>Probado: funciona</translation>
+        </message>
+    </context>
+    <context>
         <name>SourcesSettings</name>
         <message>
             <source>Sources</source>
@@ -17597,10 +17858,6 @@
         <message>
             <source>English only</source>
             <translation>Solo inglés</translation>
-        </message>
-        <message>
-            <source>Add-on</source>
-            <translation>Complemento</translation>
         </message>
         <message>
             <source>Update extensions automatically</source>
@@ -19533,14 +19790,6 @@
             <translation>%1 capítulos</translation>
         </message>
         <message>
-            <source>Novel</source>
-            <translation>Novela</translation>
-        </message>
-        <message>
-            <source>Comic</source>
-            <translation>Cómic</translation>
-        </message>
-        <message>
             <source>Find a source</source>
             <translation>Buscar una fuente</translation>
         </message>
@@ -19909,10 +20158,6 @@
             <translation>Más como esto</translation>
         </message>
         <message>
-            <source>Open on the website</source>
-            <translation>Abrir en el sitio web</translation>
-        </message>
-        <message>
             <source>More</source>
             <translation>Más</translation>
         </message>
@@ -19922,14 +20167,6 @@
         <message>
             <source>Diagnostics</source>
             <translation>Diagnóstico</translation>
-        </message>
-        <message>
-            <source>Answered in %1 s with %2 titles.</source>
-            <translation>Respondió en %1 s con %2 títulos.</translation>
-        </message>
-        <message>
-            <source>Failed after %1 s: %2</source>
-            <translation>Falló tras %1 s: %2</translation>
         </message>
         <message>
             <source>Extensions runtime</source>
@@ -21311,10 +21548,6 @@
             <translation>Termina a las %1</translation>
         </message>
         <message>
-            <source>Play next</source>
-            <translation>Reproducir a continuación</translation>
-        </message>
-        <message>
             <source>Next episode</source>
             <translation>Episodio siguiente</translation>
         </message>
@@ -21620,6 +21853,29 @@
         <message>
             <source>Look in another language</source>
             <translation>Buscar en otro idioma</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvRemoteSheet</name>
+        <message>
+            <source>TV remote</source>
+            <translation>Mando de la TV</translation>
+        </message>
+        <message>
+            <source>Enter the code shown on the TV</source>
+            <translation>Escribe el código que muestra la TV</translation>
+        </message>
+        <message>
+            <source>The TV does not answer</source>
+            <translation>La TV no responde</translation>
+        </message>
+        <message>
+            <source>Power</source>
+            <translation>Encendido</translation>
+        </message>
+        <message>
+            <source>Open on the TV</source>
+            <translation>Abrir en la TV</translation>
         </message>
     </context>
     <context>
@@ -22378,10 +22634,6 @@
             <translation>Todos los idiomas</translation>
         </message>
         <message>
-            <source>Add-on</source>
-            <translation>Complemento</translation>
-        </message>
-        <message>
             <source>English only</source>
             <translation>Solo inglés</translation>
         </message>
@@ -22452,10 +22704,6 @@
         <message>
             <source>Trying it…</source>
             <translation>Probándolo…</translation>
-        </message>
-        <message>
-            <source>Connected: %1.</source>
-            <translation>Conectado: %1.</translation>
         </message>
         <message>
             <source>Connected: %1 shows and films found.</source>
@@ -22729,6 +22977,13 @@
         <message>
             <source>Library</source>
             <translation>Biblioteca</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvTracks</name>
+        <message>
+            <source>Adjust</source>
+            <translation>Ajustar</translation>
         </message>
     </context>
     <context>
@@ -23471,6 +23726,25 @@
         </message>
     </context>
     <context>
+        <name>WatchOrder</name>
+        <message>
+            <source>Watch Order</source>
+            <translation>Orden para ver</translation>
+        </message>
+        <message>
+            <source>Release order</source>
+            <translation>Orden de estreno</translation>
+        </message>
+        <message>
+            <source>Story order</source>
+            <translation>Orden de la historia</translation>
+        </message>
+        <message>
+            <source>Reading Order</source>
+            <translation>Orden de lectura</translation>
+        </message>
+    </context>
+    <context>
         <name>WatchPage</name>
         <message>
             <source>Video</source>
@@ -23511,6 +23785,14 @@
         <message>
             <source> · Incognito</source>
             <translation> · Incógnito</translation>
+        </message>
+        <message>
+            <source>Looking for this episode in %1…</source>
+            <translation>Buscando este episodio en %1…</translation>
+        </message>
+        <message>
+            <source>None of your sources has this episode in %1.</source>
+            <translation>Ninguna de tus fuentes tiene este episodio en %1.</translation>
         </message>
         <message>
             <source>Empty video address</source>
@@ -24832,6 +25114,10 @@
             <translation>%1 se actualizó</translation>
         </message>
         <message>
+            <source>Track %1</source>
+            <translation>Pista %1</translation>
+        </message>
+        <message>
             <source>Could not open the selected book. Choose it again.</source>
             <translation>No se pudo abrir el libro elegido. Elígelo otra vez.</translation>
         </message>
@@ -24858,6 +25144,13 @@
         <message>
             <source>The page could not be saved for copying.</source>
             <translation>No se pudo guardar la página para copiarla.</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Audiobooks</name>
+        <message>
+            <source>%1 could not be played.</source>
+            <translation>No se pudo reproducir %1.</translation>
         </message>
     </context>
     <context>
@@ -25215,351 +25508,6 @@
         <message>
             <source>YouTube Music didn't accept the sign-in. Try again.</source>
             <translation>YouTube Music no aceptó el inicio de sesión. Inténtalo de nuevo.</translation>
-        </message>
-    </context>
-    <context>
-        <name>WatchOrder</name>
-        <message>
-            <source>Watch Order</source>
-            <translation>Orden para ver</translation>
-        </message>
-        <message>
-            <source>Release order</source>
-            <translation>Orden de estreno</translation>
-        </message>
-        <message>
-            <source>Story order</source>
-            <translation>Orden de la historia</translation>
-        </message>
-        <message>
-            <source>Reading Order</source>
-            <translation>Orden de lectura</translation>
-        </message>
-    </context>
-    <context>
-        <name>PresetPicker</name>
-        <message>
-            <source>Preset</source>
-            <translation>Ajuste guardado</translation>
-        </message>
-        <message>
-            <source>New preset…</source>
-            <translation>Nuevo ajuste…</translation>
-        </message>
-        <message>
-            <source>New preset</source>
-            <translation>Nuevo ajuste</translation>
-        </message>
-        <message>
-            <source>For every webtoon</source>
-            <translation>Para todos los webtoons</translation>
-        </message>
-        <message>
-            <source>For every manga</source>
-            <translation>Para todos los mangas</translation>
-        </message>
-    </context>
-    <context>
-        <name>PlayerButtonsSheet</name>
-        <message>
-            <source>Player buttons</source>
-            <translation>Botones del reproductor</translation>
-        </message>
-    </context>
-    <context>
-        <name>ArtistPicker</name>
-        <message>
-            <source>Pick artists</source>
-            <translation>Elegir artistas</translation>
-        </message>
-    </context>
-    <context>
-        <name>BookFind</name>
-        <message>
-            <source>Find in this book</source>
-            <translation>Buscar en este libro</translation>
-        </message>
-        <message>
-            <source>%1 of %2 chapters are here</source>
-            <translation>%1 de %2 capítulos están aquí</translation>
-        </message>
-    </context>
-    <context>
-        <name>ListPicture</name>
-        <message>
-            <source>List as a picture</source>
-            <translation>Lista como imagen</translation>
-        </message>
-    </context>
-    <context>
-        <name>JumpButton</name>
-        <message>
-            <source>Forward 20 seconds</source>
-            <translation>Adelantar 20 segundos</translation>
-        </message>
-        <message>
-            <source>Back 20 seconds</source>
-            <translation>Retroceder 20 segundos</translation>
-        </message>
-    </context>
-    <context>
-        <name>AudiobooksPage</name>
-        <message>
-            <source>Audiobooks</source>
-            <translation>Audiolibros</translation>
-        </message>
-    </context>
-    <context>
-        <name>sc::Audiobooks</name>
-        <message>
-            <source>%1 could not be played.</source>
-            <translation>No se pudo reproducir %1.</translation>
-        </message>
-    </context>
-    <context>
-        <name>TvRemoteSheet</name>
-        <message>
-            <source>TV remote</source>
-            <translation>Mando de la TV</translation>
-        </message>
-        <message>
-            <source>Enter the code shown on the TV</source>
-            <translation>Escribe el código que muestra la TV</translation>
-        </message>
-        <message>
-            <source>The TV does not answer</source>
-            <translation>La TV no responde</translation>
-        </message>
-        <message>
-            <source>Power</source>
-            <translation>Encendido</translation>
-        </message>
-        <message>
-            <source>Open on the TV</source>
-            <translation>Abrir en la TV</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharacterShelf</name>
-        <message>
-            <source>Characters</source>
-            <translation>Personajes</translation>
-        </message>
-        <message>
-            <source>Main</source>
-            <translation>Principal</translation>
-        </message>
-        <message>
-            <source>Supporting</source>
-            <translation>Secundario</translation>
-        </message>
-        <message>
-            <source>Add to profile</source>
-            <translation>Añadir al perfil</translation>
-        </message>
-        <message>
-            <source>Remove from profile</source>
-            <translation>Quitar del perfil</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharacterCard</name>
-        <message>
-            <source>Birthday: %1</source>
-            <translation>Cumpleaños: %1</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharactersSheet</name>
-        <message>
-            <source>Favourite characters</source>
-            <translation>Personajes favoritos</translation>
-        </message>
-        <message>
-            <source>%1 at most</source>
-            <translation>Máximo %1</translation>
-        </message>
-        <message>
-            <source>A line about %1</source>
-            <translation>Una frase sobre %1</translation>
-        </message>
-        <message>
-            <source>Show first</source>
-            <translation>Mostrar primero</translation>
-        </message>
-        <message>
-            <source>Search characters</source>
-            <translation>Buscar personajes</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>Quitar</translation>
-        </message>
-        <message>
-            <source>Nothing by that name</source>
-            <translation>Nada con ese nombre</translation>
-        </message>
-        <message>
-            <source>Save</source>
-            <translation>Guardar</translation>
-        </message>
-    </context>
-    <context>
-        <name>TvTracks</name>
-        <message>
-            <source>Adjust</source>
-            <translation>Ajustar</translation>
-        </message>
-    </context>
-    <context>
-        <name>AddonCard</name>
-        <message>
-            <source>Tell this add-on what you watch and save</source>
-            <translation>Contar a este complemento lo que ves y guardas</translation>
-        </message>
-        <message>
-            <source>Address</source>
-            <translation>Dirección</translation>
-        </message>
-        <message>
-            <source>Save</source>
-            <translation>Guardar</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>Quitar</translation>
-        </message>
-        <message>
-            <source>Streams</source>
-            <translation>Streams</translation>
-        </message>
-        <message>
-            <source>1 catalogue</source>
-            <translation>1 catálogo</translation>
-        </message>
-        <message>
-            <source>%1 catalogues</source>
-            <translation>%1 catálogos</translation>
-        </message>
-        <message>
-            <source>Has to be set up first</source>
-            <translation>Hay que configurarlo primero</translation>
-        </message>
-        <message>
-            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
-            <translation>Sus streams son peer-to-peer y SCANCORE no los reproduce</translation>
-        </message>
-        <message>
-            <source>Nothing in it that SCANCORE can use</source>
-            <translation>No tiene nada que SCANCORE pueda usar</translation>
-        </message>
-        <message>
-            <source>Version %1</source>
-            <translation>Versión %1</translation>
-        </message>
-        <message>
-            <source>Set it up on its own page</source>
-            <translation>Configurarlo en su página</translation>
-        </message>
-        <message>
-            <source>Then paste the address it gives you here.</source>
-            <translation>Después pega aquí la dirección que te dé.</translation>
-        </message>
-    </context>
-    <context>
-        <name>SourceHealth</name>
-        <message>
-            <source>Show all %1</source>
-            <translation>Ver todas (%1)</translation>
-        </message>
-        <message>
-            <source>Sources</source>
-            <translation>Fuentes</translation>
-        </message>
-        <message>
-            <source>Your sources work</source>
-            <translation>Tus fuentes funcionan</translation>
-        </message>
-        <message>
-            <source>1 source fails</source>
-            <translation>1 fuente falla</translation>
-        </message>
-        <message>
-            <source>%1 sources fail</source>
-            <translation>%1 fuentes fallan</translation>
-        </message>
-        <message>
-            <source>Testing %1 of %2</source>
-            <translation>Probando %1 de %2</translation>
-        </message>
-        <message>
-            <source>Test all</source>
-            <translation>Probar todas</translation>
-        </message>
-    </context>
-    <context>
-        <name>AddonsPage</name>
-        <message>
-            <source>%1 added</source>
-            <translation>%1 añadido</translation>
-        </message>
-        <message>
-            <source>Remove %1?</source>
-            <translation>¿Quitar %1?</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>Quitar</translation>
-        </message>
-        <message>
-            <source>Add</source>
-            <translation>Añadir</translation>
-        </message>
-        <message>
-            <source>Set it up</source>
-            <translation>Configurarlo</translation>
-        </message>
-        <message>
-            <source>You have this one already.</source>
-            <translation>Este ya lo tienes.</translation>
-        </message>
-        <message>
-            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
-            <translation>Configura primero %1 en su página y pega después la dirección que te dé.</translation>
-        </message>
-        <message>
-            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
-            <translation>%1 solo tiene streams peer-to-peer y SCANCORE no los reproduce.</translation>
-        </message>
-        <message>
-            <source>%1 has nothing SCANCORE can use.</source>
-            <translation>%1 no tiene nada que SCANCORE pueda usar.</translation>
-        </message>
-        <message>
-            <source>Titles you saved from it stay in your library.</source>
-            <translation>Los títulos que guardaste de él siguen en tu biblioteca.</translation>
-        </message>
-        <message>
-            <source>Add-ons</source>
-            <translation>Complementos</translation>
-        </message>
-        <message>
-            <source>Paste an add-on's address</source>
-            <translation>Pega la dirección de un complemento</translation>
-        </message>
-    </context>
-    <context>
-        <name>HealthBars</name>
-        <message>
-            <source>%1 of the last %2 worked</source>
-            <translation>%1 de las últimas %2 funcionaron</translation>
-        </message>
-    </context>
-    <context>
-        <name>SourceTester</name>
-        <message>
-            <source>Tested: works</source>
-            <translation>Probado: funciona</translation>
         </message>
     </context>
 </TS>

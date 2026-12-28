@@ -24,7 +24,14 @@ QVariant bestVideo(const QVariantList &hosters);
 
 // The episode numbered `number` (AniList's numbering) in a source's list
 // (oldest first): by its number, else by its place when the source numbers
-// none. Empty when it has no such episode.
-QString episodeNumbered(const QJsonArray &episodes, double number);
+// none. Empty when it has no such episode. Of one listed twice, subbed and
+// dubbed, the one with `audio` ("ja": the original; empty: the first).
+QString episodeNumbered(const QJsonArray &episodes, double number, const QString &audio = {});
+
+// How the name of a video, a server or a show fits the audio asked for ("ja"
+// for the original, "en", "hi", …): 1 it does, -1 it is the other kind (a
+// dub when the original was asked for, a subbed one when a dub was), 0 it
+// does not say. `from`: the language of the source, whose dubs are in it.
+int audioFit(const QString &text, const QString &audio, const QString &from = {});
 
 } // namespace sc::anime

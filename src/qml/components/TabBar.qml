@@ -307,13 +307,7 @@ Item {
     function searchIn(section, text) {
         remember(text)
         closeSearch()
-        Router.go(section)
-        Qt.callLater(() => {
-            const stack = Router.shell.stackFor(section)
-            if (stack && stack.depth > 1) stack.pop(null)
-            const page = stack ? stack.get(0) : null
-            if (page && page.search) page.search(text)
-        })
+        Router.searchFor(section, text)
     }
     function jump(key) {
         closeSearch()

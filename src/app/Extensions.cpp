@@ -2,6 +2,8 @@
 
 #include "App.h"
 #include "CrashLog.h"
+#include "Images.h"
+#include "WebBridge.h"
 #include "core/Http.h"
 #include "extensions/AppleHost.h"
 #include "extensions/ExtensionSource.h"
@@ -16,13 +18,16 @@
 #include "core/Parallel.h"
 #include "core/Text.h"
 #include "extensions/Runtime.h"
+#include "mana/ManaHost.h"
 #include "sources/SourceTest.h"
 #include "sources/anime/Registry.h"
 #include "sources/comics/Registry.h"
 #include "sources/novels/Registry.h"
 #include "sources/servers/Servers.h"
 
+#include <QBuffer>
 #include <QObject>
+#include <QPainter>
 #include <QThreadPool>
 
 #include <QTimer>
@@ -68,6 +73,36 @@ ext::ProcessHost::Launch hostLaunch() {
 
 std::shared_ptr<ext::ProcessHost> processHost() { return std::dynamic_pointer_cast<ext::ProcessHost>(ext::host(ext::Kind::Mihon)); }
 
+// A page that came cut into tiles, put together (mana::ManaHost::setPuzzle).
+QByteArray solvePuzzle(const QByteArray &picture, const mana::ManaHost::Tiles &where) {
+    const auto cut = decodeImage(picture);
+    const auto plan = where(cut.size());
+    const auto commands = plan.value("commands").toArray();
+    if (commands.isEmpty())
+        return picture;
+    const auto rect = [](const QJsonObject &o) {
+        const auto at = o.value("origin").toObject(), size = o.value("size").toObject();
+        return QRectF(at.value("x").toDouble(), at.value("y").toDouble(), size.value("width").toDouble(), size.value("height").toDouble());
+    };
+    const auto asked = plan.value("size").toObject();
+    const QSize size(asked.value("width").toInt(cut.width()), asked.value("height").toInt(cut.height()));
+    if (size.isEmpty() || size.width() > 20000 || size.height() > 60000)
+        return picture;
+    QImage whole(size, QImage::Format_RGB32);
+    // What no tile covers keeps the page's own picture.
+    whole.fill(Qt::white);
+    QPainter painter(&whole);
+    painter.drawImage(0, 0, cut);
+    for (const auto &command : commands)
+        painter.drawImage(rect(command.toObject().value("destination").toObject()), cut, rect(command.toObject().value("source").toObject()));
+    painter.end();
+    QByteArray out;
+    QBuffer buffer(&out);
+    buffer.open(QIODevice::WriteOnly);
+    whole.save(&buffer, "JPEG", 95);
+    return out.isEmpty() ? picture : out;
+}
+
 } // namespace
 
 Extensions::Extensions(QObject *parent) : QObject(parent) {
@@ -100,6 +135,11 @@ Extensions *Extensions::instance() {
 }
 
 void Extensions::startHost() {
+    // Mana's sources run in the app itself, on every system.
+    ext::setHost(ext::Kind::Mana, std::make_shared<mana::ManaHost>());
+    mana::ManaHost::setPuzzle(solvePuzzle);
+    serveSourcePages();
+    ext::ExtensionSource::installImageWriter();
     // One host runs comic (Mihon) and anime (Aniyomi, CloudStream) extensions.
 #if defined(SCANCORE_HAVE_ANDROID_HOST)
     // Built into the APK: nothing to download.
@@ -110,7 +150,6 @@ void Extensions::startHost() {
     ext::setHost(ext::Kind::Aniyomi, host);
     ext::setHost(ext::Kind::CloudStream, host);
     ext::setHost(ext::Kind::Echo, host);
-    ext::ExtensionSource::installImageWriter();
 #elif defined(Q_OS_IOS)
     // Its Java is in the package (tools/ios/extensions). A copy built without
     // it says of the extensions that need it that they cannot run.
@@ -124,7 +163,6 @@ void Extensions::startHost() {
     ext::setHost(ext::Kind::Aniyomi, host);
     ext::setHost(ext::Kind::CloudStream, host);
     ext::setHost(ext::Kind::Echo, host);
-    ext::ExtensionSource::installImageWriter();
 #elif !defined(Q_OS_ANDROID)
     ext::Runtime::setDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/extensions/runtime"));
     const auto host = std::make_shared<ext::ProcessHost>(hostLaunch());
@@ -132,7 +170,6 @@ void Extensions::startHost() {
     ext::setHost(ext::Kind::Aniyomi, host);
     ext::setHost(ext::Kind::CloudStream, host);
     ext::setHost(ext::Kind::Echo, host);
-    ext::ExtensionSource::installImageWriter();
     // A runtime from an older SCANCORE runs an older host (issue #14: lib
     // values it could not read, no anime): the user chose to have one, so
     // its replacement downloads by itself.
@@ -175,6 +212,7 @@ void Extensions::stopHost() {
     ext::setHost(ext::Kind::Aniyomi, nullptr);
     ext::setHost(ext::Kind::CloudStream, nullptr);
     ext::setHost(ext::Kind::Echo, nullptr);
+    ext::setHost(ext::Kind::Mana, nullptr);
 }
 
 bool Extensions::runtimeAvailable() const { return !ext::Runtime::platform().isEmpty(); }
@@ -296,7 +334,7 @@ QVariantMap packageMap(const ext::Package &p) {
     const auto site = !p.site.isEmpty() ? p.site : p.sources.isEmpty() ? QString() : p.sources.first().baseUrl;
     return QVariantMap{{"id", ext::kindName(p.kind) + QLatin1Char(':') + p.pkg},
                        {"kind", ext::kindName(p.kind)},
-                       {"media", ext::kindMedia(p.kind)},
+                       {"media", ext::mediaOf(p.kind, p.mediaTypes)},
                        {"pkg", p.pkg},
                        {"name", p.name},
                        {"version", p.versionName},
@@ -384,7 +422,7 @@ QVariantList Extensions::sourceHealth() const {
     QHash<QString, QVariantMap> known;
     for (const auto &s : ext::Manager::sources())
         if (s.enabled && (grown || !s.nsfw))
-            known.insert(s.key, {{"name", s.name}, {"language", extensionLanguage(s.lang)}, {"media", ext::kindMedia(s.kind)}});
+            known.insert(s.key, {{"name", s.name}, {"language", extensionLanguage(s.lang)}, {"media", ext::mediaOf(s.kind, s.mediaTypes)}});
     for (const auto &s : servers::load())
         if (servers::isVideoServer(s.kind) || s.kind == QLatin1String("addon"))
             known.insert(QStringLiteral("aniyomi:server-") + s.id, {{"name", s.label}, {"language", QString()}, {"media", QStringLiteral("anime")}});
@@ -888,7 +926,7 @@ QVariantList Extensions::pageRows(const QVariantMap &filter) const {
 QStringList Extensions::installedKinds() const {
     QStringList out;
     for (const auto &i : ext::Manager::installed(kindOf(QString())))
-        if (const auto media = ext::kindMedia(i.package.kind); !out.contains(media))
+        if (const auto media = ext::mediaOf(i.package.kind, i.package.mediaTypes); !out.contains(media))
             out.append(media);
     return out;
 }
@@ -972,6 +1010,7 @@ Task *Extensions::install(const QString &kind, const QString &pkg) {
                 ? QString()
                 : kind + QLatin1Char(':') + installed.package.sources.first().id;
             return QVariantMap{{"name", installed.package.name}, {"trusted", installed.trusted},
+                               {"media", ext::mediaOf(k, installed.package.mediaTypes)},
                                {"kind", kind}, {"pkg", pkg}, {"source", source},
                                {"signer", installed.signers.isEmpty() ? QString() : installed.signers.last().left(16)}};
         } catch (...) {

@@ -1212,18 +1212,56 @@ QVariantList comickCharacters(const QJsonObject &answer) {
     return (main + rest).mid(0, kCharacters);
 }
 
-QVariantList characters(const QString &media, int anilistId, const QString &title, const QString &hid, const QString &slug) {
+QString withoutSpoilers(const QString &text) {
+    static const QRegularExpression spoiler(QStringLiteral("~!.*?(?:!~|$)"), QRegularExpression::DotMatchesEverythingOption);
+    return QString(text).remove(spoiler).trimmed();
+}
+
+QString characterAbout(const QString &link) {
+    static const QRegularExpression page(QStringLiteral("^https://anilist\\.co/character/(\\d+)"));
+    const auto match = page.match(link);
+    if (!match.hasMatch())
+        return {};
+    const auto cacheKey = QStringLiteral("person:") + match.captured(1);
+    if (const auto cached = Database::cacheGet(cacheKey))
+        return QString::fromUtf8(*cached);
+    const auto data = anilist(QStringLiteral("query ($id: Int) { Character(id: $id) { description } }"), {{"id", match.captured(1).toInt()}});
+    const auto about = withoutSpoilers(data.value("Character").toObject().value("description").toString());
+    Database::cachePut(cacheKey, about.toUtf8(), 7 * 86400);
+    return about;
+}
+
+int anilistIdForMal(const QString &media, int malId) {
+    if (malId <= 0)
+        return 0;
+    const bool anime = media == QLatin1String("anime");
+    const auto cacheKey = QStringLiteral("anilist-of-mal:%1:%2").arg(anime ? QStringLiteral("anime") : QStringLiteral("manga")).arg(malId);
+    if (const auto cached = Database::cacheGet(cacheKey))
+        return cached->toInt();
+    int id = 0;
+    try {
+        id = anilist(QStringLiteral("query ($id: Int) { Media(idMal: $id, type: %1) { id } }").arg(anime ? QStringLiteral("ANIME") : QStringLiteral("MANGA")),
+                     {{"id", malId}}).value("Media").toObject().value("id").toInt();
+    } catch (const Error &e) {
+        if (e.status() != 404)
+            return 0;
+    }
+    Database::cachePut(cacheKey, QByteArray::number(id), 30 * 86400);
+    return id;
+}
+
+QVariantList characters(const QString &media, int anilistId, const QString &title, const QString &hid, const QString &slug, bool anilistFirst) {
     const auto name = title.simplified().left(100);
     if (hid.isEmpty() && anilistId <= 0 && name.isEmpty())
         return {};
-    const auto cacheKey = QStringLiteral("characters:%1:%2").arg(media, !hid.isEmpty()   ? QStringLiteral("comick:") + hid
-                                                                        : anilistId > 0 ? QString::number(anilistId)
-                                                                                        : QLatin1Char('=') + name.toLower());
+    const auto cacheKey = QStringLiteral("characters:%1:%2").arg(media, !hid.isEmpty() && !anilistFirst ? QStringLiteral("comick:") + hid
+                                                                        : anilistId > 0               ? QString::number(anilistId)
+                                                                                                      : QLatin1Char('=') + name.toLower());
     if (const auto cached = Database::cacheGet(cacheKey))
         return QJsonDocument::fromJson(*cached).toVariant().toList();
     QVariantList out;
     // Nobody there is an answer too, and kept; no answer is not.
-    bool answered = false;
+    bool answered = false, missed = false;
     const auto ask = [&](const std::function<QVariantList()> &from) {
         if (!out.isEmpty())
             return;
@@ -1234,13 +1272,20 @@ QVariantList characters(const QString &media, int anilistId, const QString &titl
             if (e.status() == 499)
                 throw;
             answered = answered || e.status() == 404;
+            missed = missed || e.status() != 404;
         }
     };
+    const auto askAniList = [&] {
+        if (anilistId > 0 || !name.isEmpty())
+            ask([&] { return fromAniList(media, anilistId, name); });
+    };
+    if (anilistFirst)
+        askAniList();
     if (!hid.isEmpty())
         ask([&] { return fromComick(hid, slug); });
-    if (anilistId > 0 || !name.isEmpty())
-        ask([&] { return fromAniList(media, anilistId, name); });
-    if (!answered) {
+    if (!anilistFirst)
+        askAniList();
+    if (!answered || (out.isEmpty() && missed)) {
         const auto stale = Database::cacheGet(cacheKey, true);
         return stale ? QJsonDocument::fromJson(*stale).toVariant().toList() : QVariantList();
     }

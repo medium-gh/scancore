@@ -51,6 +51,9 @@ QString text(const QJsonValue &value) {
 ExtensionSource::ExtensionSource(const SourceEntry &entry) : Source(configFor(entry)), m_entry(entry) {}
 
 bool ExtensionSource::owns(const QUrl &url) const {
+    // Mana's ids are not the paths of its site.
+    if (m_entry.kind == Kind::Mana)
+        return false;
     const QUrl base(m_entry.baseUrl);
     if (!url.isValid() || !url.userInfo().isEmpty() || url.host().isEmpty() ||
         (url.scheme() != QLatin1String("https") && url.scheme() != QLatin1String("http")) ||
@@ -282,6 +285,11 @@ std::optional<comics::Details> ExtensionSource::details(const QString &seriesUrl
     for (const auto &g : o.value("genres").toArray())
         if (!g.toString().trimmed().isEmpty())
             d.genres.append(g.toString().trimmed());
+    // The same title on the trackers, where the source knows it.
+    const auto trackers = o.value("trackers").toObject();
+    for (const auto *name : {"anilist", "mal"})
+        if (const int id = trackers.value(QLatin1String(name)).toString().toInt(); id > 0)
+            d.trackerIds.insert(QLatin1String(name), id);
     return d;
 }
 
@@ -289,8 +297,10 @@ std::optional<comics::Details> ExtensionSource::details(const QString &seriesUrl
 // (ImageCache's referer writer below).
 QString ExtensionSource::imageReferer() const { return QStringLiteral("extsource:") + key(); }
 
-QString ExtensionSource::webUrl(const QString &url) const {
+QString ExtensionSource::webUrl(const QString &url) {
     const auto path = unwrap(url);
+    if (m_entry.kind == Kind::Mana)
+        return call(QStringLiteral("webUrl"), {{"url", path}}).toString();
     if (path.startsWith(QLatin1String("http")))
         return path;
     const auto base = m_config.base.endsWith(QLatin1Char('/')) ? m_config.base : m_config.base + QLatin1Char('/');

@@ -69,15 +69,23 @@ QtObject {
     // Audio choices: mpv's language list for a stream's own tracks, and the
     // words a source's video names use for that language.
     readonly property var languages: [
-        { value: "", label: qsTr("As the source plays it"), alang: "", words: [] },
-        { value: "ja", label: qsTr("Japanese (original)"), alang: "jpn,ja,jp", words: ["japanese", "jap", "jpn"] },
-        { value: "en", label: qsTr("English dub"), alang: "eng,en", words: ["english", "eng"] },
-        { value: "es", label: qsTr("Spanish dub"), alang: "spa,es", words: ["spanish", "español", "espanol", "latino", "castellano", "esp"] },
-        { value: "pt", label: qsTr("Portuguese dub"), alang: "por,pt", words: ["portuguese", "português", "portugues", "dublado", "ptbr"] },
-        { value: "fr", label: qsTr("French dub"), alang: "fre,fra,fr", words: ["french", "français", "francais", "vf"] },
-        { value: "de", label: qsTr("German dub"), alang: "ger,deu,de", words: ["german", "deutsch", "ger"] },
-        { value: "it", label: qsTr("Italian dub"), alang: "ita,it", words: ["italian", "italiano", "ita"] },
-        { value: "hi", label: qsTr("Hindi dub"), alang: "hin,hi", words: ["hindi"] }]
+        { value: "", label: qsTr("As the source plays it"), alang: "" },
+        { value: "ja", label: qsTr("Japanese (original)"), alang: "jpn,ja,jp" },
+        { value: "en", label: qsTr("English dub"), alang: "eng,en" },
+        { value: "es", label: qsTr("Spanish dub"), alang: "spa,es" },
+        { value: "pt", label: qsTr("Portuguese dub"), alang: "por,pt" },
+        { value: "fr", label: qsTr("French dub"), alang: "fre,fra,fr" },
+        { value: "de", label: qsTr("German dub"), alang: "ger,deu,de" },
+        { value: "it", label: qsTr("Italian dub"), alang: "ita,it" },
+        { value: "hi", label: qsTr("Hindi dub"), alang: "hin,hi" }]
+    // Every voice the player offers, by its code, with mpv's list for it.
+    readonly property var voices: ({ ja: "jpn,ja,jp", en: "eng,en", es: "spa,es", pt: "por,pt", fr: "fre,fra,fr", de: "ger,deu,de", it: "ita,it",
+        hi: "hin,hi", ta: "tam,ta", te: "tel,te", ar: "ara,ar", ru: "rus,ru", tr: "tur,tr", pl: "pol,pl", id: "ind,id", ko: "kor,ko", zh: "chi,zho,zh" })
+    // The code of a track's language ("eng", "en-US"), or "".
+    function voiceOf(lang) {
+        const code = String(lang || "").toLowerCase().split(/[-_,]/)[0]
+        return code ? Object.keys(voices).find(v => voices[v].split(",").includes(code)) || "" : ""
+    }
     readonly property var heights: [{ value: 0, label: qsTr("Best available") }, { value: 1080, label: "1080p" },
         { value: 720, label: "720p" }, { value: 480, label: "480p" }, { value: 360, label: "360p" }]
 
@@ -139,32 +147,20 @@ QtObject {
         return 0
     }
 
-    // How a video's name fits the audio asked for: 1 it does, -1 it is the
-    // other kind (a dub when the original was asked for, or a subbed one
-    // when a dub was), 0 it does not say.
-    function audioFit(text) {
-        if (!audio) return 0
-        const w = words(text)
-        const dub = w.some(x => ["dub", "dubs", "dubbed", "dublado", "doblado", "doblaje", "vf"].indexOf(x) >= 0)
-        const sub = w.some(x => ["sub", "subs", "subbed", "softsub", "hardsub", "raw", "vostfr", "legendado", "subtitulado"].indexOf(x) >= 0)
-        if (audio === "ja") return dub ? -1 : sub ? 1 : 0
-        if (language.words.some(x => w.indexOf(x) >= 0)) return 1
-        if (dub) return audio === "en" ? 1 : 0
-        return sub ? -1 : 0
-    }
-
-    // Ranks a video by its name: the audio first, then the height (the
-    // tallest at or under the one asked for, else the closest above; with
-    // no height asked, the tallest).
-    function score(text, preferred) {
-        let s = audioFit(text) * 1000
+    // Ranks a video by its name: the audio first (Anime.audioFit), then the
+    // height (the tallest at or under the one asked for, else the closest
+    // above; with no height asked, the tallest). `voice`: the one picked for
+    // this title, which counts more than anything else about it; `from`: the
+    // source's language.
+    function score(text, preferred, voice, from) {
+        let s = voice ? Anime.audioFit(text, voice, from || "") * 3000 : Anime.audioFit(text, audio, from || "") * 1000
         const h = heightOf(text)
         if (h > 0)
             s += height > 0 ? (h <= height ? 500 - (height - h) / 10 : 400 - (h - height) / 10) : h / 10
         return s + wordScore(text) + (preferred ? 5 : 0)
     }
 
-    function rankVideos(state, failedIds, carryScore) {
+    function rankVideos(state, failedIds, carryScore, voice, from) {
         const wanted = App.settings.animeHoster || ""
         let top = null
         let topScore = -Infinity
@@ -172,7 +168,7 @@ QtObject {
             if (h.state !== "ready") continue
             for (const v of (h.videos || [])) {
                 if (v.localServer || v.id === undefined || v.id === null || v.id === "" || failedIds[v.id]) continue
-                const s = score((h.name || "") + " " + (v.title || "") + " " + (v.filename || ""), v.preferred) + (wanted && h.name === wanted ? 300 : 0)
+                const s = score((h.name || "") + " " + (v.title || "") + " " + (v.filename || ""), v.preferred, voice, from) + (wanted && h.name === wanted ? 300 : 0)
                     - (poor((v.title || "") + " " + (v.filename || ""), v.size || 0) ? 4000 : 0)
                     + (carryScore ? carryScore(h, v) : 0)
                 if (!top || s > topScore) {

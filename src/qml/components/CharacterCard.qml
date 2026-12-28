@@ -6,7 +6,7 @@ import Scancore
 // Somebody's favourite characters as a row of slim portraits. One stands
 // open, with what it is from and, in a speech bubble, what the reader says
 // of it (under the row where it is narrow). A press on another opens that
-// one, a press on the open one its page.
+// one, a press on the open one says more of them (CharacterSheet).
 Item {
     id: card
     // [{title, from, cover, link, note, born ("07-07")}], the best liked first.
@@ -34,11 +34,7 @@ Item {
     readonly property real slim: slots > 0 ? Math.min(face, (width - openWide - slots * gap) / slots) : 0
     // Some are not to be seen here.
     readonly property bool more: people.length > slots + 1
-    readonly property string birthday: {
-        const day = /^(\d\d)-(\d\d)$/.exec(one.born || "")
-        // (Of this year, or its year would be said.)
-        return day ? qsTr("Birthday: %1").arg(Router.dayText(new Date(new Date().getFullYear(), Number(day[1]) - 1, Number(day[2]), 12))) : ""
-    }
+    readonly property string birthday: Router.birthdayText(one.born)
     implicitHeight: tall + (wide ? 0 : under.height + 12)
     height: implicitHeight
 
@@ -104,7 +100,7 @@ Item {
                 Accessible.name: on ? [who.title, who.from, who.note].filter(Boolean).join(", ") : who.title || ""
                 onClicked: {
                     if (!on) card.show(index)
-                    else if (who.link) App.openUrl(who.link)
+                    else Router.showCharacter(who)
                 }
                 // The one that opens takes just what the other gives.
                 Behavior on width { enabled: card.turning; NumberAnimation { duration: Motion.hero; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.spring } }

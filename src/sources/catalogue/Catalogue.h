@@ -106,9 +106,18 @@ QList<Entry> related(const QString &media, int anilistId, const QString &title, 
 // Who is in a title, the main ones first: [{id, title (the name), cover,
 // role ("main", "supporting" or empty), link}]. A comic with a Comick entry
 // (`hid`, and its `slug` when known) is asked for there; else, and for novels
-// and anime, AniList is, by its id or by the very name. Cached for a day;
-// empty when nobody knows or answers.
-QVariantList characters(const QString &media, int anilistId, const QString &title, const QString &hid = {}, const QString &slug = {});
+// and anime, AniList is, by its id or by the very name. `anilistFirst` asks
+// AniList's entry before Comick's. Cached for a day; empty when nobody
+// knows or answers.
+QVariantList characters(const QString &media, int anilistId, const QString &title, const QString &hid = {}, const QString &slug = {},
+                        bool anilistFirst = false);
+// What AniList says of a character of its own, by their page there, without
+// what would spoil the story. Empty for others'. Kept for a week.
+QString characterAbout(const QString &link);
+QString withoutSpoilers(const QString &text);
+// A title's number on AniList by its number on MyAnimeList; 0 when it is not
+// there or did not answer.
+int anilistIdForMal(const QString &media, int malId);
 // The novels these comics were made from, as AniList answers them, by the
 // comic's number there: empty for one made from none. A week in the cache.
 QHash<int, QJsonObject> sourceNovels(const QList<int> &comics);

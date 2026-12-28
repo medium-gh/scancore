@@ -300,6 +300,12 @@ target_link_libraries(scancore_extension_tests PRIVATE scancore_core Qt6::Test Q
 add_test(NAME extensions COMMAND scancore_extension_tests)
 target_compile_definitions(scancore_extension_tests PRIVATE SCANCORE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 
+# Mana sources: ciphers, repositories, a small source run end to end.
+qt_add_executable(scancore_mana_tests tst_mana.cpp)
+target_link_libraries(scancore_mana_tests PRIVATE scancore_core Qt6::Test)
+add_test(NAME mana COMMAND scancore_mana_tests)
+target_compile_definitions(scancore_mana_tests PRIVATE SCANCORE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+
 if(SCANCORE_HAVE_EXTENSION_HOST)
     # The host's own tests (Kotlin): the test extension loaded, converted and
     # run against the fixture site.

@@ -9,6 +9,7 @@
 #include "core/Database.h"
 #include "core/Epub.h"
 #include "core/ImageCache.h"
+#include "core/Parallel.h"
 #include "core/Http.h"
 #include "core/Text.h"
 #include "core/VideoSave.h"
@@ -51,13 +52,22 @@
 #include <QThread>
 
 #include <algorithm>
+#include <cmath>
 #include <functional>
+#include <optional>
 
 namespace sc {
 
 namespace {
 
-constexpr int kConcurrent = 2;
+constexpr int kConcurrent = 3;
+// A chapter's pages fetched at once (a reader open on the same site still
+// has connections left there).
+constexpr int kPages = 4;
+QThreadPool &pagePool() {
+    static QThreadPool *pool = makePool(kConcurrent * kPages);
+    return *pool;
+}
 
 // Waits, waking often enough to notice a cancel. False when cancelled.
 bool pause(int ms) {
@@ -688,6 +698,43 @@ void Downloads::pump() {
     }
 }
 
+namespace {
+
+// Named the same whatever it is: Qt goes by what is in it.
+QString stillPath(const QString &folder) { return folder + QStringLiteral("/still.jpg"); }
+
+// The picture of a downloaded episode, beside it: the one it was shown with,
+// else the one known of its AniList entry.
+bool saveStill(const QString &seriesId, const QJsonObject &from, const QString &unitTitle, const QString &folder) {
+    if (QFileInfo(stillPath(folder)).size() > 0)
+        return false;
+    auto address = from.value("image").toString();
+    if (address.isEmpty()) {
+        int anilist = seriesId.startsWith(QLatin1String("anime:anilist:")) ? seriesId.section(QLatin1Char(':'), 2).toInt() : 0;
+        if (anilist <= 0)
+            anilist = Database::pref(QStringLiteral("tracker.links")).toMap().value(seriesId).toMap().value(QStringLiteral("anilist")).toMap()
+                          .value(QStringLiteral("id")).toInt();
+        if (anilist <= 0)
+            anilist = QJsonDocument::fromJson(Database::scalar(QStringLiteral("SELECT extra FROM series WHERE id = ?"), {seriesId}).toString().toUtf8())
+                          .object().value("anilist").toInt();
+        auto number = from.value("number").toDouble(-1);
+        static const QRegularExpression first(QStringLiteral("\\d+(?:\\.\\d+)?"));
+        if (number < 0)
+            number = first.match(unitTitle).captured().toDouble();
+        if (number == std::floor(number))
+            address = Anime::stillOf(anilist, int(number));
+    }
+    if (!address.startsWith(QLatin1String("http")))
+        return false;
+    const auto body = ImageCache::fetch(address, {});
+    if (!notAPicture(body, {}).isEmpty())
+        return false;
+    QSaveFile file(stillPath(folder));
+    return file.open(QIODevice::WriteOnly) && file.write(body) == body.size() && file.commit();
+}
+
+} // namespace
+
 void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
     CancelScope scope(flag);
     const int id = row.value(QStringLiteral("id")).toInt();
@@ -716,8 +763,10 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
                 throw Error(QObject::tr("This chapter has no readable pages."));
             const bool upscale = wantsUpscale(seriesId);
             Database::exec(QStringLiteral("UPDATE downloads SET total = ?, done = 0 WHERE id = ?"), {panels.size() * (upscale ? 2 : 1), id});
-            QJsonArray index;
-            for (int i = 0; i < panels.size(); ++i) {
+            const auto referer = source->imageReferer();
+            // One page, from what is here already or the site: how the
+            // reader's list of them has it.
+            const auto fetchPage = [&](int i) -> QJsonObject {
                 if (CancelScope::cancelled())
                     throw Error(QStringLiteral("Cancelled"), 499);
                 // Keep only a hash of the source URL, never its query string.
@@ -733,29 +782,14 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
                         QFileInfo(previous).fileName() == previous) {
                         QFile page(folder + '/' + previous);
                         if (page.open(QIODevice::ReadOnly) && page.size() > 0 && page.size() <= 40 * 1024 * 1024 &&
-                            record.value("digest").toString() == QString::fromLatin1(QCryptographicHash::hash(page.readAll(), QCryptographicHash::Sha256).toHex())) {
-                            index.append(QJsonObject{{"file", previous}, {"width", panels[i].width}, {"height", panels[i].height}});
-                            Database::exec(QStringLiteral("UPDATE downloads SET done = ? WHERE id = ?"), {i + 1, id});
-                            continue;
-                        }
+                            record.value("digest").toString() == QString::fromLatin1(QCryptographicHash::hash(page.readAll(), QCryptographicHash::Sha256).toHex()))
+                            return {{"file", previous}, {"width", panels[i].width}, {"height", panels[i].height}};
                     }
                 }
-                const auto referer = source->imageReferer();
                 Response response;
                 // Extension pages ("extimage:") and images an extension
                 // fetches itself come through the image cache's writers.
-                if (!panels[i].url.startsWith(QLatin1String("http")) || !referer.startsWith(QLatin1String("http"))) {
-                    for (int attempt = 0; attempt < 3 && !response.ok(); ++attempt) {
-                        try {
-                            response.body = ImageCache::fetch(panels[i].url, referer);
-                            response.status = 200;
-                            response.contentType = QMimeDatabase().mimeTypeForData(response.body).name().toLatin1();
-                        } catch (const Error &e) {
-                            if (attempt == 2 || e.status() == 499)
-                                throw;
-                        }
-                    }
-                }
+                const bool through = !panels[i].url.startsWith(QLatin1String("http")) || !referer.startsWith(QLatin1String("http"));
                 Request request;
                 request.url = QUrl(panels[i].url);
                 request.lane = Lane::Images;
@@ -764,17 +798,24 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
                 request.headers = {{"Referer", referer.toUtf8()},
                                    {"Accept", Http::ImageAccept}};
                 for (int attempt = 0; attempt < 3 && !response.ok(); ++attempt) {
+                    // (What failed a moment ago is given a moment.)
+                    if (attempt > 0 && !pause(700 * attempt))
+                        throw Error(QStringLiteral("Cancelled"), 499);
                     try {
-                        response = Http::send(request);
-                        if (response.ok())
-                            break;
+                        if (through) {
+                            response.body = ImageCache::fetch(panels[i].url, referer);
+                            response.status = 200;
+                            response.contentType = QMimeDatabase().mimeTypeForData(response.body).name().toLatin1();
+                        } else {
+                            response = Http::send(request);
+                        }
                     } catch (const Error &e) {
                         if (attempt == 2 || e.status() == 499)
                             throw;
                     }
                 }
                 if (!response.ok())
-                    throw Error(QObject::tr("Page %1 could not be downloaded (HTTP %2).").arg(i + 1).arg(response.status));
+                    throw Error(QObject::tr("Page %1 could not be downloaded (HTTP %2).").arg(i + 1).arg(response.status), response.status);
                 // A page is kept only once it is a picture: a site's error page
                 // sent with a 200 would otherwise be marked downloaded.
                 if (const auto why = notAPicture(response.body, response.contentType); !why.isEmpty())
@@ -786,10 +827,37 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
                     throw Error(QObject::tr("Could not write to the downloads folder."));
                 writeJson(checkpoint, QJsonDocument(QJsonObject{{"file", name}, {"url", QString::fromLatin1(token)},
                     {"digest", QString::fromLatin1(QCryptographicHash::hash(response.body, QCryptographicHash::Sha256).toHex())}}));
-                index.append(QJsonObject{{"file", name}, {"width", panels[i].width}, {"height", panels[i].height}});
-                Database::exec(QStringLiteral("UPDATE downloads SET done = ? WHERE id = ?"), {i + 1, id});
+                return {{"file", name}, {"width", panels[i].width}, {"height", panels[i].height}};
+            };
+            // A few at once, fewer when the site pushes back. Once one cannot
+            // be had, those not begun wait for another day.
+            const auto lost = std::make_shared<std::atomic_bool>(false);
+            QList<std::function<QJsonObject()>> jobs;
+            for (int i = 0; i < panels.size(); ++i)
+                jobs.append([&fetchPage, i, lost]() -> QJsonObject {
+                    if (*lost)
+                        throw Error(QStringLiteral("Skipped"), 499);
+                    return fetchPage(i);
+                });
+            QList<QJsonObject> pages(panels.size());
+            std::optional<Error> problem;
+            int here = 0;
+            parallelByKeyEach<QJsonObject>(jobs, QStringList(panels.size(), QStringLiteral("pages")), kPages, [&](int i, const Outcome<QJsonObject> &page) {
+                if (!page.ok()) {
+                    *lost = true;
+                    if (!problem || problem->status() == 499)
+                        problem = Error(page.error, page.status, page.verifyUrl);
+                    return;
+                }
+                pages[i] = *page.value;
+                Database::exec(QStringLiteral("UPDATE downloads SET done = ? WHERE id = ?"), {++here, id});
                 QMetaObject::invokeMethod(this, [this] { notify(); });
-            }
+            }, 0, kPages - 1, &pagePool());
+            if (problem)
+                throw *problem;
+            QJsonArray index;
+            for (const auto &page : std::as_const(pages))
+                index.append(page);
             // Enlarging is the second half of the progress bar.
             if (upscale)
                 upscalePages(folder, index, [&](int i) {
@@ -858,9 +926,16 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
             const auto from = QJsonDocument::fromJson(row.value(QStringLiteral("extra")).toByteArray()).object();
             if (from.value("source").toString().isEmpty())
                 throw Error(QStringLiteral("Only episodes from an anime source can be downloaded."));
+            // (Its picture is not worth failing for.)
+            try {
+                saveStill(seriesId, from, row.value(QStringLiteral("unit_title")).toString(), folder);
+            } catch (const Error &e) {
+                if (e.status() == 499)
+                    throw;
+            }
             const auto ask = [&] {
                 return Anime::videoForDownload(from.value("source").toString(), from.value("episodeUrl").toString(),
-                                               from.value("animeUrl").toString(), from.value("number").toDouble(-1));
+                                               from.value("animeUrl").toString(), from.value("number").toDouble(-1), from.value("audio").toString());
             };
             // The video the player had (same server, address already
             // resolved), else what the source gives now.
@@ -917,7 +992,7 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
                     const auto name = QStringLiteral("%1-%2.%3").arg(subtitles ? QStringLiteral("sub") : QStringLiteral("audio")).arg(++n).arg(suffix);
                     try {
                         const auto path = work + QLatin1Char('/') + name;
-                        const auto base = parts - QFileInfo(path + QStringLiteral(".part")).size() - QFileInfo(path).size();
+                        const auto base = parts - QFileInfo(path + QStringLiteral(".got")).size() - QFileInfo(path).size();
                         video::streamToFile(url, headers, path, [](qint64, qint64) {}, [&](qint64 have, qint64 total) {
                             space(base + have, base + std::max(have, total));
                         });
@@ -1014,6 +1089,24 @@ Task *Downloads::savedSeries(bool recentlyDownloaded) {
     });
 }
 
+Task *Downloads::fetchStills(const QString &seriesId) {
+    return Task::run([seriesId]() -> QVariant {
+        QList<std::function<bool()>> jobs;
+        for (const auto &value : Database::query(QStringLiteral("SELECT unit_key, unit_title, extra FROM downloads WHERE series_id = ? AND status = 'done'"), {seriesId})) {
+            const auto row = value.toMap();
+            const auto folder = unitFolder(seriesId, row.value(QStringLiteral("unit_key")).toString());
+            if (QFileInfo(stillPath(folder)).size() > 0 || !QFileInfo(folder).isDir())
+                continue;
+            jobs.append([=] { return saveStill(seriesId, QJsonDocument::fromJson(row.value(QStringLiteral("extra")).toByteArray()).object(),
+                                               row.value(QStringLiteral("unit_title")).toString(), folder); });
+        }
+        int came = 0;
+        parallelByKeyEach<bool>(jobs, QStringList(jobs.size(), QStringLiteral("stills")), 4,
+                                [&](int, const Outcome<bool> &one) { came += one.ok() && *one.value; }, 0, 3, &pagePool());
+        return came;
+    });
+}
+
 Task *Downloads::items() {
     return Task::run([]() -> QVariant {
         // SCANCORE's own downloads one by one; chapters read from Mihon's
@@ -1021,7 +1114,9 @@ Task *Downloads::items() {
         auto rows = Database::query(QStringLiteral(
             "SELECT d.id, d.series_id AS seriesId, d.unit_key AS unitKey, d.unit_title AS unitTitle, d.unit_url AS unitUrl, "
             "d.status, d.done, d.total, d.error, d.created_at AS createdAt, s.title AS seriesTitle, s.cover, s.media, "
-            "s.source_url AS sourceUrl, s.source, s.extra FROM downloads d LEFT JOIN series s ON s.id = d.series_id "
+            "s.source_url AS sourceUrl, s.source, s.extra, d.extra AS origin, p.percent, COALESCE(p.completed, 0) AS completed "
+            "FROM downloads d LEFT JOIN series s ON s.id = d.series_id "
+            "LEFT JOIN progress p ON p.series_id = d.series_id AND p.unit_key = d.unit_key "
             "WHERE d.status != 'done' OR d.path IS NULL OR d.path LIKE ? ESCAPE '\\' "
             "ORDER BY CASE d.status WHEN 'running' THEN 0 WHEN 'queued' THEN 1 WHEN 'failed' THEN 2 ELSE 3 END, "
             "CASE WHEN d.status = 'queued' THEN d.priority END DESC, "
@@ -1042,6 +1137,13 @@ Task *Downloads::items() {
             if (claim != spaceClaims.cend() && claim->estimate > 0)
                 row.insert("estimatedSize", sizeText(claim->estimate));
             row.insert(QStringLiteral("extra"), QJsonDocument::fromJson(row.value(QStringLiteral("extra")).toByteArray()).toVariant());
+            const auto origin = QJsonDocument::fromJson(row.take(QStringLiteral("origin")).toByteArray()).object();
+            if (row.value(QStringLiteral("media")).toString() == QLatin1String("anime") && !row.contains(QStringLiteral("linked"))) {
+                const auto still = stillPath(unitFolder(row.value(QStringLiteral("seriesId")).toString(), row.value(QStringLiteral("unitKey")).toString()));
+                row.insert(QStringLiteral("still"), QFileInfo(still).size() > 0 ? QUrl::fromLocalFile(still).toString() : QString());
+                row.insert(QStringLiteral("image"), origin.value("image").toString());
+                row.insert(QStringLiteral("number"), origin.value("number").toDouble(-1));
+            }
             value = row;
         }
         return rows;

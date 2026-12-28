@@ -71,7 +71,9 @@ Item {
         target: Extensions
         function onSetupOfferChanged() { page.offerRevision++ }
     }
+    // (Novel plugins and Mana's sources run in SCANCORE itself.)
     readonly property bool needsRuntime: !App.mobile && Extensions.runtimeAvailable && !Extensions.runtimeInstalled
+        && (repositories.length === 0 || repositories.some(r => !["lnreader", "music", "mana"].includes(r.kind)))
 
     function openRepository(url) {
         repo = url
@@ -104,7 +106,7 @@ Item {
         // Says where its titles now are, with a way straight there.
         task.finished.connect(r => {
             if (!r.trusted) return askTrust({ kind: r.kind, pkg: r.pkg, name: r.name, signer: r.signer })
-            const section = (kindLook[r.kind === "mihon" ? "comic" : r.kind === "lnreader" ? "novel" : r.kind === "music" || r.kind === "echo" ? "music" : "anime"])[0]
+            const section = (kindLook[r.media])[0]
             Router.toast(qsTr("%1 installed, under %2 → Sources").arg(r.name).arg(section), "success",
                          r.source ? { label: qsTr("Browse"), run: () => Router.openSource(r.source) } : undefined)
         })

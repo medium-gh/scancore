@@ -42,9 +42,9 @@ struct SavedSong {
 };
 SavedSong saveSong(const QUrl &url, const Headers &headers, const QString &path, qint64 most);
 
-// One file from `url` into `path`, written as it arrives (`path`.part until
-// complete), resuming a partial one with a Range request, as long as the file
-// there is still as large as it was (`path`.part.size).
+// One file from `url` into `path`, over as many connections as help
+// (swarm::file): what is here already is kept as long as the file there is
+// still as large as it was.
 void streamToFile(const QUrl &url, const Headers &headers, const QString &path,
                   const std::function<void(qint64 done, qint64 total)> &progress, const SizeCheck &check = {});
 

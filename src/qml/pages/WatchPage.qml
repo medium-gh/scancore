@@ -80,14 +80,19 @@ Rectangle {
     // An extension's own anime (opened from its source) plays from there;
     // an AniList anime from the extension picked for it.
     readonly property bool fromSource: Router.extensionAnime(media.source)
-    property var provider: fromSource ? { source: media.source, url: media.sourceUrl, sourceLabel: Anime.sourceLabel(media.source) }
-                                      : Anime.provider(media.anilistId || 0)
+    readonly property var ownPlace: ({ source: media.source, url: media.sourceUrl, sourceLabel: Anime.sourceLabel(media.source) })
+    property var provider: fromSource ? dubPlace() || ownPlace : Anime.provider(media.anilistId || 0)
+    // Where a source's show plays from in the language picked for it.
+    function dubPlace() {
+        const kept = media.id ? Library.seriesSettings(media.id).dubFrom : null
+        return kept && Anime.sources().some(s => s.key === kept.source && s.enabled) ? kept : null
+    }
     // A downloaded episode plays from its file, with SCANCORE's player.
     property bool offline: false
     readonly property bool nativeStream: !!provider.source || offline
     // A library from another device, or an extension removed since: any other
     // source can play it, by its name.
-    readonly property bool fromOwn: fromSource && provider.source === media.source
+    readonly property bool fromOwn: fromSource && provider.source === media.source && !provider.dub
     readonly property bool ownMissing: { App.dependOn(Extensions.revision); return fromOwn && !offline && !Anime.sources().some(s => s.key === media.source && s.enabled) }
     readonly property bool canPick: !fromOwn || ownMissing
     readonly property bool hasSources: { App.dependOn(Extensions.revision); return Anime.sources().some(s => s.enabled) }
@@ -449,9 +454,70 @@ Rectangle {
         aheadKey = ""
         nextCheckAt = 0
     }
+    // (Another source counts as the title does, not as this one's list.)
+    function numberOn(ep) {
+        return Number((fromSource && provider.source !== media.source && ep.entryNumber) || ep.number)
+    }
     function requestVideos(i) {
         const ep = episodes[i]
-        return Anime.videos(provider.source, fromOwn ? ep.url : "", fromOwn ? "" : provider.url, Number(ep.number))
+        return Anime.videos(provider.source, fromOwn ? ep.url : "", fromOwn ? "" : provider.url, numberOn(ep), voice || VideoPrefs.audio)
+    }
+
+    // ------------------------------------------------------------ voices
+    // The language picked for this title in the player's Audio menu: a video
+    // of this episode here that has it, else any source that does.
+    property string pickedVoice: ""
+    readonly property string voice: { App.dependOn(Library.revision); return pickedVoice || (series.id && Library.seriesSettings(series.id).voice) || "" }
+    readonly property string sourceLanguage: { App.dependOn(Extensions.revision); return (Anime.sources().find(s => s.key === provider.source) || {}).language || "" }
+    function voiceFit(stream, code) {
+        return Anime.audioFit([stream.hoster, stream.video.title, stream.video.filename].filter(Boolean).join(" "), code, sourceLanguage)
+    }
+    readonly property var voicesHere: {
+        const playable = streams.filter(s => s.type === "video" && !failedIds[s.id])
+        return Object.keys(VideoPrefs.voices).filter(code => playable.some(s => voiceFit(s, code) > 0))
+    }
+    readonly property bool canPickVoice: nativeStream && !offline && !casting && provider.source !== "aniyomi:local"
+    readonly property string voiceNow: stream && stream.type === "video" ? voicesHere.find(code => voiceFit(stream, code) > 0) || "" : ""
+    property var voiceTask: null
+    function pickVoice(code) {
+        const take = () => { pickedVoice = code; if (player.item?.wantVoice) player.item.wantVoice(code) }
+        const here = VideoPrefs.rankVideos({ hosters: (videoState ? videoState.hosters : []).map(h => Object.assign({}, h, {
+            videos: Array.from(h.videos || []).filter(v => voiceFit({ hoster: h.name, video: v }, code) > 0) })) }, failedIds, null, code, sourceLanguage)
+        if (here) {
+            take()
+            return pickServer(here)
+        }
+        if (voiceTask?.loading) voiceTask.cancel()
+        // The original again: where the show itself is from.
+        if (code === "ja" && fromSource && !fromOwn) {
+            voiceTask = null
+            take()
+            if (series.id) Library.setSeriesSetting(series.id, "dubFrom", null)
+            provider = ownPlace
+            load(index, true)
+            refreshedStream = false
+            return
+        }
+        const name = App.trackName({ lang: code })
+        const task = Anime.dubFrom(Object.assign({}, media, { anilistId: knownId, titles: Array.from(media.titles || []).concat((media.match || {}).title || []), now: { source: provider.source, url: provider.url || "", title: provider.title || media.title || "" } }),
+                                   code, fromSource && knownId ? knownNumber : Number(episode.number))
+        voiceTask = task
+        Router.toast(qsTr("Looking for this episode in %1…").arg(name))
+        const generation = playbackGeneration
+        task.finished.connect((found) => {
+            if (watch.voiceTask !== task) return
+            watch.voiceTask = null
+            // (Another episode by now.)
+            if (watch.playbackGeneration !== generation) return
+            if (!found.source) return Router.toast(qsTr("None of your sources has this episode in %1.").arg(name), "info")
+            take()
+            watch.provider = found
+            if (watch.media.anilistId) Anime.setProvider(watch.media.anilistId, found)
+            else if (watch.series.id && !App.settings.incognito) Library.setSeriesSetting(watch.series.id, "dubFrom", found)
+            watch.load(watch.index, true)
+            watch.refreshedStream = false
+        })
+        task.failed.connect((error) => { if (watch.voiceTask === task) { watch.voiceTask = null; Router.toast(error, "error") } })
     }
     function prepareNext() {
         if (!hasNext || !provider.source || offline || casting || following || film || aheadTask ||
@@ -647,7 +713,7 @@ Rectangle {
     // source marks a video as its preferred one; otherwise a few seconds
     // after the first video turns up.
     function rankVideos(state) {
-        return VideoPrefs.rankVideos(state, failedIds, (h, v) => carryScore(h, v))
+        return VideoPrefs.rankVideos(state, failedIds, (h, v) => carryScore(h, v), voice, sourceLanguage)
     }
     // The release this title was watched from last: the next episode plays
     // from the same one when the source has it (an add-on's binge group, and
@@ -699,7 +765,7 @@ Rectangle {
             }
             return
         }
-        const settled = done || (h >= 0 && top.hoster === wanted) || (top.video.preferred && !VideoPrefs.audio)
+        const settled = done || (h >= 0 && top.hoster === wanted) || (top.video.preferred && !VideoPrefs.audio && !voice)
         if (settled) {
             pickGrace.stop()
             playVideo(top)
@@ -895,8 +961,9 @@ Rectangle {
     function mark(ep, on) { Library.markUnits(series, [ep], on) }
     function downloadEpisode() {
         Downloads.enqueue(series, [{ key: episode.key, title: episode.title, url: episode.url || "",
-            download: Object.assign({ source: provider.source, video: currentVideo, played: episodeAddress },
-                                    fromOwn ? { episodeUrl: episode.url } : { animeUrl: provider.url, number: Number(episode.number) }) }])
+            download: Object.assign({ source: provider.source, video: currentVideo, played: episodeAddress, image: episode.image || "" },
+                                    fromOwn ? { episodeUrl: episode.url } : { animeUrl: provider.url, number: numberOn(episode) },
+                                    { audio: voice || VideoPrefs.audio }) }])
         Router.toast(qsTr("Downloading episode %1").arg(episode.number), "info")
     }
 
@@ -1081,6 +1148,7 @@ Rectangle {
         id: watchFrom
         onChosen: (picked) => {
             if (!picked.source) return
+            if (watch.fromSource && watch.series.id) Library.setSeriesSetting(watch.series.id, "dubFrom", null)
             watch.provider = picked
             watch.load(watch.index)
         }
@@ -1631,6 +1699,10 @@ Rectangle {
                 item.controlsLocked = Qt.binding(() => watch.controlsLocked)
                 item.subtitleLift = Qt.binding(() => tvControls.item ? tvControls.item.coverHeight : 0)
                 item.alternatives = Qt.binding(() => watch.alternatives)
+                item.anime = Qt.binding(() => watch.publishAnimeActivity)
+                item.voiceNow = Qt.binding(() => watch.voiceNow)
+                item.voicesHere = Qt.binding(() => watch.canPickVoice ? watch.voicesHere : [])
+                item.voicesElsewhere = Qt.binding(() => watch.canPickVoice ? Object.keys(VideoPrefs.voices) : [])
                 item.hasPrev = Qt.binding(() => watch.hasPrev)
                 item.hasNext = Qt.binding(() => watch.hasNext)
                 item.panelOpen = Qt.binding(() => panel.opened)
@@ -1658,6 +1730,7 @@ Rectangle {
                 function onFullScreenRequested() { watch.toggleFullScreen() }
                 function onTurnRequested() { watch.turnScreen() }
                 function onAlternativePicked(id) { watch.pickServer(watch.streams.find(s => s.id === id)) }
+                function onVoicePicked(voice) { watch.pickVoice(voice) }
                 function onStirred() { watch.autoPlays = 0; if (!watch.idle) watch.wake() }
                 function onSettingsRequested() { watch.openPanel() }
                 function onPanelRequested(section) { if (section === "episodes") watch.openEpisodes(); else watch.openPanel(section) }

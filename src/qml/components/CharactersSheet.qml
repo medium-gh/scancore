@@ -152,7 +152,7 @@ SheetDialog {
                 titleLines: 1
                 marked: sheet.edits && sheet.on[Social.starKey(modelData)] === true
                 width: (grid.width - (grid.columns - 1) * grid.columnSpacing) / grid.columns
-                onOpened: it => { if (sheet.edits) sheet.press(it); else if (it.link) App.openUrl(it.link) }
+                onOpened: it => { if (sheet.edits) sheet.press(it); else Router.showCharacter(it) }
             }
         }
     }

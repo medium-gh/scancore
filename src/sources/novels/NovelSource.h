@@ -81,6 +81,8 @@ public:
     const SourceConfig &config() const { return m_config; }
     QString key() const { return m_config.key; }
     QString label() const { return m_config.label; }
+    // From an installed extension (its engine is the extension kind).
+    bool isExtension() const { return m_config.engine == QLatin1String("lnreader") || m_config.engine == QLatin1String("mana"); }
     virtual bool owns(const QUrl &url) const;
 
     virtual QList<Book> search(const QString &query) = 0;

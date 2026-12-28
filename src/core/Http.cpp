@@ -686,6 +686,8 @@ bool Http::passedCheck(const QUrl &url) {
     return std::any_of(cookies.begin(), cookies.end(), [](const QNetworkCookie &c) { return c.name() == "cf_clearance"; });
 }
 
+bool Http::tested() { return g_hasTestHandler; }
+
 void Http::setTestHandler(TestHandler handler) {
     std::lock_guard lock(g_testMutex);
     g_testHandler = std::move(handler);

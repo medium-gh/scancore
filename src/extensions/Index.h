@@ -15,7 +15,8 @@ namespace sc::ext {
 //  - LNReader repositories: a JSON list of plugins;
 //  - CloudStream repositories: repo.json ({name, pluginLists: [...]}) and
 //    the plugins.json lists it links to;
-//  - Echo extension lists: [{id, name, iconUrl, updateUrl}].
+//  - Echo extension lists: [{id, name, iconUrl, updateUrl}];
+//  - Mana repositories: sources.json ({repositoryName, sources: [...]}).
 struct IndexDocument {
     enum class Type { Unknown, LegacyIndex, LegacyRepo, Store, ExtensionList, PluginList, CloudStreamRepo };
     Type type = Type::Unknown;

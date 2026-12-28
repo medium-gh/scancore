@@ -148,7 +148,7 @@ Item {
         if (relatedTask || local || !(series.title || (series.extra && series.extra.anilist))) return
         relatedTask = Comics.related(series, media === "novel" ? "novel" : "comic")
         relatedTask.finished.connect(() => findOrder())
-        charactersTask = Comics.characters(series, media === "novel" ? "novel" : "comic")
+        charactersTask = Trackers.characters(seriesId, series, media === "novel" ? "novel" : "comic")
     }
     property var charactersTask: null
     readonly property var related: relatedTask && relatedTask.ok ? relatedTask.result : []
@@ -349,8 +349,8 @@ Item {
     // else its title matched there. It ties the series to its comments and
     // reviews, shared by every source of it.
     readonly property string ownCatalogId: (series.extra && series.extra.hid) || summary.hid || ""
-    readonly property var comickTask: talkSeen && media === "comic" && !ownCatalogId && seriesId
-        ? Trackers.comickFor(seriesId, series.title || "") : null
+    readonly property var comickTask: talkSeen && media === "comic" && !ownCatalogId && !local && (seriesId || series.title)
+        ? Trackers.comickFor(seriesId, series.title || "", sourceless ? Number((summary.ids || {}).anilist || 0) : 0) : null
     readonly property string catalogId: ownCatalogId || (comickTask && comickTask.ok ? comickTask.result : "")
 
     // Where in a chapter reading stopped, in words.
@@ -670,13 +670,13 @@ Item {
         anchors.topMargin: page.side ? 0 : -page.inset
         anchors.bottom: parent.bottom
         flickDeceleration: Motion.flickDeceleration
-        WheelScroll { onWheel: list.touched = true }
+        WheelScroll { onWheel: list.letGo() }
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         maximumFlickVelocity: Motion.flickVelocity
         cacheBuffer: 1200
         reuseItems: true
-        ScrollBar.vertical: ScScrollBar { onPressedChanged: if (pressed) list.touched = true }
+        ScrollBar.vertical: ScScrollBar { onPressedChanged: if (pressed) list.letGo() }
         // Where the row of tabs belongs, in the content's coordinates (the
         // header is above the first row, which is at 0).
         readonly property real slotTop: headerItem ? headerItem.y + headerItem.slotY : 0
@@ -702,11 +702,26 @@ Item {
         property bool touched: false
         function staysAtTop() { if (!touched && contentY !== originY) contentY = originY }
         onOriginYChanged: staysAtTop()
-        onMovementStarted: {
+        // The reader scrolls: nothing is put back in its place from here on.
+        function letGo() {
             touched = true
             holdTabs = false
+        }
+        onMovementStarted: {
+            letGo()
             glide.stop()
         }
+        // What is above the rows ends where they begin, so it grows upwards:
+        // the page goes along in the same frame, or what is read jumps by
+        // what arrived. (The rows themselves stay where they are.)
+        readonly property real headTop: headerItem ? headerItem.y : 0
+        property real headWas: 0
+        onHeadTopChanged: {
+            const by = headTop - headWas
+            headWas = headTop
+            if (touched && !holdTabs && !dragging && contentY < headTop + headerItem.height - 1) contentY += by
+        }
+        onSlotTopChanged: placeTabs()
         property bool shown: false
         // Another tab: the tab row stays where it was on screen, under the
         // bar if the reader had scrolled past it, instead of the page jumping
@@ -724,8 +739,8 @@ Item {
             placeTabs()
             Qt.callLater(placeTabs)
         }
-        // Where the tab row stays until the reader scrolls: the tab's content
-        // arriving changes the header's height and moves it.
+        // Where the tab row stays until the reader scrolls: another tab has
+        // more or less above its rows, which moves it.
         property bool holdTabs: false
         property real tabsOnScreen: 0
         function placeTabs() {
@@ -776,7 +791,6 @@ Item {
                 // by what arrived; and again when the rest is laid out.
                 list.staysAtTop()
                 if (!list.touched) Qt.callLater(() => { if (!list.touched) list.positionViewAtBeginning() })
-                else if (list.holdTabs) Qt.callLater(list.placeTabs)
             }
 
             Loader {
@@ -943,91 +957,6 @@ Item {
                 }
             }
 
-            // ---------------------------------------------- what to read when
-            Loader {
-                width: parent.width
-                active: page.orderSeen
-                visible: page.tab === "order"
-                opacity: arrive.shown
-                transform: Translate { x: arrive.dx; y: arrive.dy }
-                sourceComponent: Item {
-                    implicitHeight: rows.height
-                    WatchOrderList {
-                        id: rows
-                        width: Math.min(parent.width, 820 + 2 * sides)
-                        order: family
-                        onHere: if (!page.sourceless) list.switchTab("chapters")
-                    }
-                }
-            }
-
-            // ----------------------------------------------------- about it
-            Loader {
-                width: parent.width
-                active: page.aboutSeen
-                visible: page.tab === "about"
-                opacity: arrive.shown
-                transform: Translate { x: arrive.dx; y: arrive.dy }
-                sourceComponent: AboutPanel {
-                    series: page.shown
-                    // (Said at the top already.)
-                    summary: !page.side && !page.fresh
-                    facts: page.side ? [] : page.facts
-                    rows: [
-                        { visible: !page.local && !page.sourceless && Trackers.anyConnected, icon: "link", label: qsTr("Tracking"), value: Router.trackedOn(page.seriesId) || qsTr("Off"), run: () => tracking.open() },
-                        Router.friendsRow(page.media, [page.series.title]),
-                        { visible: !page.sourceless, icon: "pencil", label: qsTranslate("SeriesNotes", "Your notes"), value: page.noteCount > 0 ? String(page.noteCount) : "",
-                          run: () => Router.push("pages/NotesPage.qml", { seriesId: page.seriesId, media: page.media, chapters: page.chapters,
-                                                                         series: Object.assign({}, page.shown, { id: page.seriesId, media: page.media, sourceUrl: page.url }) }) },
-                        { visible: page.saved, icon: "arrow-right-left", label: qsTr("Other editions"), value: page.editions > 0 ? String(page.editions) : "",
-                          run: () => Router.push("pages/ReadingIndex.qml", { origin: Object.assign({}, page.shown, { id: page.seriesId, media: page.media }) }) }
-                    ]
-
-                    // The same story as an anime or a novel, and where each
-                    // season leaves off here.
-                    StoryPanel {
-                        visible: !page.local && forms.length > 0
-                        width: parent.width
-                        seriesId: page.local ? "" : page.seriesId
-                        media: page.media
-                        title: page.series.title || ""
-                        onInfoChanged: if (info) page.findOrder()
-                        onOpenChapter: (number) => {
-                            const index = page.chapters.findIndex(c => Number(c.number) === number)
-                            if (index >= 0) page.openAt(index)
-                            else Router.toast(qsTr("Chapter %1 is not on this source yet").arg(number))
-                        }
-                    }
-                    CharacterShelf { task: page.charactersTask; from: page.series.title || "" }
-                    Shelf {
-                        visible: page.related.length > 0
-                        title: qsTranslate("ShowDetails", "More like this")
-                        items: page.related
-                        subtitleFor: (it) => [it.type, it.year || ""].filter(s => s).join(" · ")
-                        onOpened: (it, cover) => readFrom.get().start(it)
-                    }
-                }
-            }
-
-            // ------------------------------------------------ what is said
-            Loader {
-                id: talk
-                x: Theme.gutter
-                width: parent.width - 2 * x
-                active: page.talkSeen
-                Binding { target: page; property: "talkCount"; value: talk.item ? talk.item.count : 0 }
-                visible: page.tab === "talk"
-                opacity: arrive.shown
-                transform: Translate { x: arrive.dx; y: arrive.dy }
-                sourceComponent: TalkPanel {
-                    width: Math.min(parent.width, 820)
-                    media: page.media
-                    title: page.series.title || ""
-                    friends: true
-                    comickHid: page.catalogId
-                    url: page.url
-                }
-            }
         }
 
         delegate: Item {
@@ -1037,7 +966,7 @@ Item {
             // A row, or a line of cells.
             readonly property var cells: modelData.spacer || folds ? [] : modelData.cells || [modelData]
             width: list.width
-            height: modelData.spacer ? 0 : folds ? 44 : lineHeight
+            height: modelData.spacer ? panels.height : folds ? 44 : lineHeight
             opacity: arrive.shown
             transform: Translate { x: arrive.dx; y: arrive.dy }
             // As tall as its tallest cell (titles take one or two lines).
@@ -1178,6 +1107,106 @@ Item {
         }
     }
 
+    // The other tabs, in the place of the rows (the one empty line is as tall
+    // as they are). Not in the header: that one grows upwards, and everything
+    // that came late (who is in it, what else is like it, what is said of it)
+    // moved the page under the reader.
+    Item {
+        id: panels
+        parent: list.contentItem
+        y: list.headTop + (list.headerItem ? list.headerItem.height : 0)
+        width: list.width
+        height: page.tab === "order" ? orderPanel.height : page.tab === "about" ? aboutPanel.height : page.tab === "talk" ? talk.height : 0
+
+        // ---------------------------------------------- what to read when
+        Loader {
+            id: orderPanel
+            width: parent.width
+            active: page.orderSeen
+            visible: page.tab === "order"
+            opacity: arrive.shown
+            transform: Translate { x: arrive.dx; y: arrive.dy }
+            sourceComponent: Item {
+                implicitHeight: rows.height
+                WatchOrderList {
+                    id: rows
+                    width: Math.min(parent.width, 820 + 2 * sides)
+                    order: family
+                    onHere: if (!page.sourceless) list.switchTab("chapters")
+                }
+            }
+        }
+
+        // ----------------------------------------------------- about it
+        Loader {
+            id: aboutPanel
+            width: parent.width
+            active: page.aboutSeen
+            visible: page.tab === "about"
+            opacity: arrive.shown
+            transform: Translate { x: arrive.dx; y: arrive.dy }
+            sourceComponent: AboutPanel {
+                series: page.shown
+                // (Said at the top already.)
+                summary: !page.side && !page.fresh
+                facts: page.side ? [] : page.facts
+                rows: [
+                    { visible: !page.local && !page.sourceless && Trackers.anyConnected, icon: "link", label: qsTr("Tracking"), value: Router.trackedOn(page.seriesId) || qsTr("Off"), run: () => tracking.open() },
+                    Router.friendsRow(page.media, [page.series.title]),
+                    { visible: !page.sourceless, icon: "pencil", label: qsTranslate("SeriesNotes", "Your notes"), value: page.noteCount > 0 ? String(page.noteCount) : "",
+                      run: () => Router.push("pages/NotesPage.qml", { seriesId: page.seriesId, media: page.media, chapters: page.chapters,
+                                                                     series: Object.assign({}, page.shown, { id: page.seriesId, media: page.media, sourceUrl: page.url }) }) },
+                    { visible: page.saved, icon: "arrow-right-left", label: qsTr("Other editions"), value: page.editions > 0 ? String(page.editions) : "",
+                      run: () => Router.push("pages/ReadingIndex.qml", { origin: Object.assign({}, page.shown, { id: page.seriesId, media: page.media }) }) }
+                ]
+
+                // The same story as an anime or a novel, and where each
+                // season leaves off here.
+                StoryPanel {
+                    visible: !page.local && forms.length > 0
+                    width: parent.width
+                    seriesId: page.local ? "" : page.seriesId
+                    media: page.media
+                    title: page.series.title || ""
+                    onInfoChanged: if (info) page.findOrder()
+                    onOpenChapter: (number) => {
+                        const index = page.chapters.findIndex(c => Number(c.number) === number)
+                        if (index >= 0) page.openAt(index)
+                        else Router.toast(qsTr("Chapter %1 is not on this source yet").arg(number))
+                    }
+                }
+                CharacterShelf { task: page.charactersTask; from: page.series.title || "" }
+                Shelf {
+                    visible: page.related.length > 0
+                    title: qsTranslate("ShowDetails", "More like this")
+                    items: page.related
+                    subtitleFor: (it) => [it.type, it.year || ""].filter(s => s).join(" · ")
+                    onOpened: (it, cover) => readFrom.get().start(it)
+                }
+            }
+        }
+
+        // ------------------------------------------------ what is said
+        Loader {
+            id: talk
+            x: Theme.gutter
+            width: parent.width - 2 * x
+            active: page.talkSeen
+            Binding { target: page; property: "talkCount"; value: talk.item ? talk.item.count : 0 }
+            visible: page.tab === "talk"
+            opacity: arrive.shown
+            transform: Translate { x: arrive.dx; y: arrive.dy }
+            sourceComponent: TalkPanel {
+                width: Math.min(parent.width, 820)
+                media: page.media
+                title: page.series.title || ""
+                friends: true
+                comickHid: page.catalogId
+                url: page.url
+            }
+        }
+    }
+
     // One row of what there is of it, in sight under the bar as the page
     // scrolls (in the list's content, over its rows).
     DetailsTabs {
@@ -1287,5 +1316,5 @@ Item {
         onMore: (anchor) => page.openMore(anchor)
     }
 
-    BackToTop { flick: list }
+    BackToTop { flick: list; onClicked: list.letGo() }
 }

@@ -256,9 +256,10 @@ Item {
             downloadFrom.start(Object.assign({ anilistId: anilistId }, media), false, true)
             return
         }
+        const audio = Library.seriesSettings(seriesId).voice || VideoPrefs.audio
         Downloads.enqueue(Object.assign({}, series, { id: seriesId }), list.map(ep => ({
             key: ep.key, title: ep.title, url: ep.url || "",
-            download: Object.assign({}, downloadSource, fromSource ? { episodeUrl: ep.url } : { number: Number(ep.number) })
+            download: Object.assign({ image: ep.image || "", audio: audio }, downloadSource, fromSource ? { episodeUrl: ep.url } : { number: Number(ep.number) })
         })))
         Router.toast(list.length === 1 ? qsTr("Downloading episode %1").arg(list[0].number) : qsTr("Downloading %1 episodes").arg(list.length), "info")
     }

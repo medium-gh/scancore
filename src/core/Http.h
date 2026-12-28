@@ -170,6 +170,7 @@ public:
     // request go to the network; an empty handler removes it.
     using TestHandler = std::function<std::optional<Response>(const Request &)>;
     static void setTestHandler(TestHandler handler);
+    static bool tested();
 };
 
 QUrl withQuery(QUrl url, std::initializer_list<QPair<QString, QString>> params);

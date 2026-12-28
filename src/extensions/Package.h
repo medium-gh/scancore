@@ -13,12 +13,13 @@ namespace sc::ext {
 // (comics), Aniyomi extensions (anime), LNReader plugins (novels),
 // SCANCORE's own music plugins (JavaScript like LNReader's; see
 // docs/music-plugins.md), CloudStream plugins (.cs3 files, shown as
-// anime; run by the host's CloudStream runtime) and Echo extensions (.eapk
-// files, shown as music; run by the host's Echo runtime).
-enum class Kind { Mihon, Aniyomi, LNReader, Music, CloudStream, Echo };
+// anime; run by the host's CloudStream runtime), Echo extensions (.eapk
+// files, shown as music; run by the host's Echo runtime) and Mana sources
+// (.mana files, comics and novels; JavaScript, run by mana/ManaHost.h).
+enum class Kind { Mihon, Aniyomi, LNReader, Music, CloudStream, Echo, Mana };
 
-// JavaScript plugins (no APK, no signing key): LNReader and music.
-inline bool isPluginKind(Kind kind) { return kind == Kind::LNReader || kind == Kind::Music; }
+// JavaScript plugins (no APK, no signing key): LNReader, music and Mana.
+inline bool isPluginKind(Kind kind) { return kind == Kind::LNReader || kind == Kind::Music || kind == Kind::Mana; }
 // Trusted for the repository the reader added, which has no signing key:
 // the JavaScript plugins, CloudStream's and Echo's (each Echo extension is
 // signed by its own author: an update must keep the key it came with).
@@ -37,6 +38,9 @@ QString echoSourceId(const QString &pkg);
 QString kindName(Kind kind);           // "mihon", "aniyomi", "lnreader", "music"
 std::optional<Kind> kindFrom(const QString &name);
 QString kindMedia(Kind kind);          // "comic", "anime", "novel", "music"
+// What a package is shown under: its kind's medium, but a Mana source of
+// novels only is a novel one (`types`: its media types).
+QString mediaOf(Kind kind, const QStringList &types);
 QString extensionErrorText(const QString &message);
 
 enum class ContentWarning { Safe = 0, Mixed = 1, Nsfw = 2 };

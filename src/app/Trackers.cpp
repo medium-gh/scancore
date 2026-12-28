@@ -1326,53 +1326,99 @@ void Trackers::signOut(const QString &service) {
     emit changed();
 }
 
-Task *Trackers::comickFor(const QString &seriesId, const QString &title) {
-    return Task::run([seriesId, title]() -> QVariant {
-        if (seriesId.isEmpty())
-            return QString();
-        if (const auto linked = allLinks().value(seriesId).toMap().value("comick").toMap().value("id").toString(); !linked.isEmpty())
-            return linked;
-        if (const auto own = seriesExtra(seriesId).value("hid").toString(); !own.isEmpty())
-            return own;
-        const auto pref = QStringLiteral("comments.comick");
-        const auto known = Database::pref(pref).toMap().value(seriesId).toMap();
-        if (!known.value("hid").toString().isEmpty())
-            return known.value("hid").toString();
-        // A miss waits a week; a catalogue that could not be reached, an hour.
-        const auto wait = known.value("failed").toBool() ? 3600 : 7 * 86400;
-        if (known.contains("at") && Database::now() - known.value("at").toLongLong() < wait)
-            return QString();
-        const auto catalogue = catalogue::byKey(QStringLiteral("comick"));
-        if (!catalogue)
-            return QString();
-        const auto anilistId = anilistIdOf(seriesId);
-        const auto names = lookupTitles(seriesId, title);
-        QVariantMap match;
-        bool failed = false;
-        try {
-            for (const auto &name : names) {
-                QVariantList candidates;
-                for (const auto &entry : catalogue->search(QStringLiteral("comic"), name, true, {})) {
-                    if (anilistId > 0 && entry.ids.value("anilist").toInt() == anilistId) {
-                        match = QVariantMap{{"id", entry.id}};
-                        break;
-                    }
-                    candidates.append(QVariantMap{{"id", entry.id}, {"titles", entry.titles}});
-                }
-                for (int i = 0; match.isEmpty() && i < names.size(); ++i)
-                    match = exactMatch(candidates, names[i]);
-                if (!match.isEmpty())
+namespace {
+
+// A comic's Comick entry, as Trackers::comickFor has it.
+QString comickEntryFor(const QString &seriesId, const QString &title, int anilistId) {
+    if (const auto linked = allLinks().value(seriesId).toMap().value("comick").toMap().value("id").toString(); !linked.isEmpty())
+        return linked;
+    if (const auto own = seriesExtra(seriesId).value("hid").toString(); !own.isEmpty())
+        return own;
+    const auto key = !seriesId.isEmpty() ? seriesId : titleKey(title).isEmpty() ? QString() : QLatin1Char('=') + titleKey(title);
+    if (key.isEmpty())
+        return {};
+    const auto pref = QStringLiteral("comments.comick");
+    const auto known = Database::pref(pref).toMap().value(key).toMap();
+    if (!known.value("hid").toString().isEmpty())
+        return known.value("hid").toString();
+    // A miss waits a week; a catalogue that could not be reached, an hour.
+    const auto wait = known.value("failed").toBool() ? 3600 : 7 * 86400;
+    if (known.contains("at") && Database::now() - known.value("at").toLongLong() < wait)
+        return {};
+    const auto catalogue = catalogue::byKey(QStringLiteral("comick"));
+    if (!catalogue)
+        return {};
+    if (anilistId <= 0)
+        anilistId = anilistIdOf(seriesId);
+    const auto names = lookupTitles(seriesId, title);
+    QVariantMap match;
+    bool failed = false;
+    try {
+        for (const auto &name : names) {
+            QVariantList candidates;
+            for (const auto &entry : catalogue->search(QStringLiteral("comic"), name, true, {})) {
+                if (anilistId > 0 && entry.ids.value("anilist").toInt() == anilistId) {
+                    match = QVariantMap{{"id", entry.id}};
                     break;
+                }
+                candidates.append(QVariantMap{{"id", entry.id}, {"titles", entry.titles}});
             }
-        } catch (...) {
-            failed = true;
+            for (int i = 0; match.isEmpty() && i < names.size(); ++i)
+                match = exactMatch(candidates, names[i]);
+            if (!match.isEmpty())
+                break;
         }
-        const auto hid = match.value("id").toString();
-        QMutexLocker lock(&g_linksMutex);
-        auto all = Database::pref(pref).toMap();
-        all.insert(seriesId, QVariantMap{{"hid", hid}, {"at", Database::now()}, {"failed", failed}});
-        Database::setPref(pref, all);
-        return hid;
+    } catch (...) {
+        failed = true;
+    }
+    const auto hid = match.value("id").toString();
+    QMutexLocker lock(&g_linksMutex);
+    auto all = Database::pref(pref).toMap();
+    all.insert(key, QVariantMap{{"hid", hid}, {"at", Database::now()}, {"failed", failed}});
+    Database::setPref(pref, all);
+    return hid;
+}
+
+} // namespace
+
+Task *Trackers::comickFor(const QString &seriesId, const QString &title, int anilistId) {
+    return Task::run([seriesId, title, anilistId]() -> QVariant { return comickEntryFor(seriesId, title, anilistId); });
+}
+
+Task *Trackers::characters(const QString &seriesId, const QVariantMap &series, const QString &media) {
+    const auto extra = series.value(QStringLiteral("extra")).toMap(), ids = series.value(QStringLiteral("ids")).toMap();
+    const auto catalogue = series.value(QStringLiteral("catalog")).toString();
+    auto title = extra.value(QStringLiteral("catalogTitle")).toString();
+    if (title.isEmpty())
+        title = series.value(QStringLiteral("title")).toString();
+    int known = extra.value(QStringLiteral("anilist")).toInt();
+    if (!known && extra.value(QStringLiteral("catalog")).toString() == QLatin1String("anilist"))
+        known = extra.value(QStringLiteral("catalogId")).toInt();
+    if (!known)
+        known = ids.value(QStringLiteral("anilist")).toInt();
+    const bool comic = media == QLatin1String("comic");
+    auto hid = comic ? extra.value(QStringLiteral("hid")).toString() : QString();
+    if (hid.isEmpty() && comic)
+        hid = ids.value(QStringLiteral("comick")).toString();
+    const auto slug = catalogue == QLatin1String("comick") ? series.value(QStringLiteral("slug")).toString() : QString();
+    const bool ownFile = series.value(QStringLiteral("source")).toString() == QLatin1String("local");
+    return Task::run([=]() -> QVariant {
+        const auto linked = seriesId.isEmpty() ? QVariantMap() : allLinks().value(seriesId).toMap();
+        const auto idOn = [&linked](const char *service) { return linked.value(QLatin1String(service)).toMap().value(QStringLiteral("id")); };
+        auto entry = idOn("comick").toString();
+        int anilist = idOn("anilist").toInt();
+        if (anilist <= 0)
+            anilist = catalogue::anilistIdForMal(media, idOn("mal").toInt());
+        const bool there = anilist > 0 && entry.isEmpty();
+        const auto name = entry.isEmpty() ? slug : QString();
+        if (anilist <= 0)
+            anilist = known;
+        // Not for a file of one's own: its name is rarely the series'.
+        if (ownFile && anilist <= 0 && entry.isEmpty() && hid.isEmpty())
+            return QVariantList();
+        if (comic && entry.isEmpty())
+            entry = !hid.isEmpty() ? hid : ownFile ? QString() : comickEntryFor(seriesId, title, anilist);
+        return catalogue::characters(media, anilist, title, comic ? entry : QString(), name, there);
     });
 }
 

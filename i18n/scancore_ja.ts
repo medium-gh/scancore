@@ -760,6 +760,112 @@
         </message>
     </context>
     <context>
+        <name>AddonCard</name>
+        <message>
+            <source>Tell this add-on what you watch and save</source>
+            <translation>視聴と保存の内容をこのアドオンに伝える</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>アドレス</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>保存</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>削除</translation>
+        </message>
+        <message>
+            <source>Streams</source>
+            <translation>ストリーム</translation>
+        </message>
+        <message>
+            <source>1 catalogue</source>
+            <translation>カタログ1件</translation>
+        </message>
+        <message>
+            <source>%1 catalogues</source>
+            <translation>カタログ%1件</translation>
+        </message>
+        <message>
+            <source>Has to be set up first</source>
+            <translation>先に設定が必要です</translation>
+        </message>
+        <message>
+            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
+            <translation>ストリームはP2P方式で、SCANCOREでは再生できません</translation>
+        </message>
+        <message>
+            <source>Nothing in it that SCANCORE can use</source>
+            <translation>SCANCOREで使えるものがありません</translation>
+        </message>
+        <message>
+            <source>Version %1</source>
+            <translation>バージョン %1</translation>
+        </message>
+        <message>
+            <source>Set it up on its own page</source>
+            <translation>専用ページで設定する</translation>
+        </message>
+        <message>
+            <source>Then paste the address it gives you here.</source>
+            <translation>そこで表示されたアドレスをここに貼り付けてください。</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonsPage</name>
+        <message>
+            <source>%1 added</source>
+            <translation>%1 を追加しました</translation>
+        </message>
+        <message>
+            <source>Remove %1?</source>
+            <translation>%1 を削除しますか？</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>削除</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>追加</translation>
+        </message>
+        <message>
+            <source>Set it up</source>
+            <translation>設定する</translation>
+        </message>
+        <message>
+            <source>You have this one already.</source>
+            <translation>すでに追加されています。</translation>
+        </message>
+        <message>
+            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
+            <translation>先に%1の専用ページで設定し、表示されたアドレスを貼り付けてください。</translation>
+        </message>
+        <message>
+            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>%1にはP2Pのストリームしかなく、SCANCOREでは再生できません。</translation>
+        </message>
+        <message>
+            <source>%1 has nothing SCANCORE can use.</source>
+            <translation>%1にはSCANCOREで使えるものがありません。</translation>
+        </message>
+        <message>
+            <source>Titles you saved from it stay in your library.</source>
+            <translation>保存した作品はライブラリに残ります。</translation>
+        </message>
+        <message>
+            <source>Add-ons</source>
+            <translation>アドオン</translation>
+        </message>
+        <message>
+            <source>Paste an add-on's address</source>
+            <translation>アドオンのアドレスを貼り付け</translation>
+        </message>
+    </context>
+    <context>
         <name>AniListSignIn</name>
         <message>
             <source>Connected to %1 as %2</source>
@@ -1699,6 +1805,20 @@
         </message>
     </context>
     <context>
+        <name>ArtistPicker</name>
+        <message>
+            <source>Pick artists</source>
+            <translation>アーティストを選ぶ</translation>
+        </message>
+    </context>
+    <context>
+        <name>AudiobooksPage</name>
+        <message>
+            <source>Audiobooks</source>
+            <translation>オーディオブック</translation>
+        </message>
+    </context>
+    <context>
         <name>AuthForm</name>
         <message>
             <source>Sign in</source>
@@ -2003,6 +2123,17 @@
         <message>
             <source>More</source>
             <translation>もっと見る</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookFind</name>
+        <message>
+            <source>Find in this book</source>
+            <translation>この本の中を検索</translation>
+        </message>
+        <message>
+            <source>%1 of %2 chapters are here</source>
+            <translation>%2章中%1章がここにあります</translation>
         </message>
     </context>
     <context>
@@ -2560,6 +2691,71 @@
         <message>
             <source>Clear filters</source>
             <translation>フィルターをクリア</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterCard</name>
+        <message>
+            <source>Birthday: %1</source>
+            <translation>誕生日：%1</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterShelf</name>
+        <message>
+            <source>Characters</source>
+            <translation>キャラクター</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>メイン</translation>
+        </message>
+        <message>
+            <source>Supporting</source>
+            <translation>サブ</translation>
+        </message>
+        <message>
+            <source>Add to profile</source>
+            <translation>プロフィールに追加</translation>
+        </message>
+        <message>
+            <source>Remove from profile</source>
+            <translation>プロフィールから削除</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharactersSheet</name>
+        <message>
+            <source>Favourite characters</source>
+            <translation>好きなキャラクター</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>%1人まで</translation>
+        </message>
+        <message>
+            <source>A line about %1</source>
+            <translation>%1について一言</translation>
+        </message>
+        <message>
+            <source>Show first</source>
+            <translation>最初に表示</translation>
+        </message>
+        <message>
+            <source>Search characters</source>
+            <translation>キャラクターを検索</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>削除</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>その名前のものはありません</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>保存</translation>
         </message>
     </context>
     <context>
@@ -4309,6 +4505,10 @@
             <translation>すべて表示（%1）</translation>
         </message>
         <message>
+            <source>Play</source>
+            <translation>再生</translation>
+        </message>
+        <message>
             <source>Clear failed</source>
             <translation>失敗分を消去</translation>
         </message>
@@ -4607,6 +4807,10 @@
             <translation>ダウンロード済み · 管理</translation>
         </message>
         <message>
+            <source>Delete</source>
+            <translation>削除</translation>
+        </message>
+        <message>
             <source>Download failed: try again</source>
             <translation>ダウンロードに失敗しました：再試行</translation>
         </message>
@@ -4815,14 +5019,6 @@
     <context>
         <name>ExtensionsDiagnostics</name>
         <message>
-            <source>Answered in %1 s with %2 titles.</source>
-            <translation>%1 秒で %2 作品を返しました。</translation>
-        </message>
-        <message>
-            <source>Failed after %1 s: %2</source>
-            <translation>%1 秒後に失敗: %2</translation>
-        </message>
-        <message>
             <source>Diagnostics</source>
             <translation>診断</translation>
         </message>
@@ -4849,10 +5045,6 @@
         <message>
             <source>No runtime for this system</source>
             <translation>このシステム用のランタイムはありません</translation>
-        </message>
-        <message>
-            <source>Asking the host…</source>
-            <translation>ホストに問い合わせ中…</translation>
         </message>
         <message>
             <source>Host %1 answered in %2 ms</source>
@@ -4903,16 +5095,8 @@
             <translation>ソースをテスト</translation>
         </message>
         <message>
-            <source>Loads the source's popular titles once and times it.</source>
-            <translation>ソースの人気作品を一度読み込んで時間を測ります。</translation>
-        </message>
-        <message>
             <source>Source</source>
             <translation>ソース</translation>
-        </message>
-        <message>
-            <source>Testing…</source>
-            <translation>テスト中…</translation>
         </message>
         <message>
             <source>Test</source>
@@ -4980,10 +5164,6 @@
         <message>
             <source>Share this setup</source>
             <translation>この構成を共有</translation>
-        </message>
-        <message>
-            <source>Add-ons and servers</source>
-            <translation>アドオンとサーバー</translation>
         </message>
         <message>
             <source>Add repository</source>
@@ -5481,6 +5661,13 @@
         <message>
             <source>from %1</source>
             <translation>%1 から</translation>
+        </message>
+    </context>
+    <context>
+        <name>HealthBars</name>
+        <message>
+            <source>%1 of the last %2 worked</source>
+            <translation>直近%2回のうち%1回成功</translation>
         </message>
     </context>
     <context>
@@ -6165,6 +6352,17 @@
         <message>
             <source>Font</source>
             <translation>フォント</translation>
+        </message>
+    </context>
+    <context>
+        <name>JumpButton</name>
+        <message>
+            <source>Forward 20 seconds</source>
+            <translation>20秒進む</translation>
+        </message>
+        <message>
+            <source>Back 20 seconds</source>
+            <translation>20秒戻る</translation>
         </message>
     </context>
     <context>
@@ -7424,6 +7622,13 @@
         </message>
     </context>
     <context>
+        <name>ListPicture</name>
+        <message>
+            <source>List as a picture</source>
+            <translation>リストを画像に</translation>
+        </message>
+    </context>
+    <context>
         <name>ListTile</name>
         <message>
             <source>1 title</source>
@@ -8556,10 +8761,6 @@
             <translation>オフ</translation>
         </message>
         <message>
-            <source>Track </source>
-            <translation>トラック </translation>
-        </message>
-        <message>
             <source>Audio</source>
             <translation>音声</translation>
         </message>
@@ -8574,6 +8775,10 @@
         <message>
             <source>Normal</source>
             <translation>標準</translation>
+        </message>
+        <message>
+            <source>Another language</source>
+            <translation>別の言語</translation>
         </message>
         <message>
             <source>Chapters</source>
@@ -8658,6 +8863,10 @@
         <message>
             <source>That is not a subtitle file.</source>
             <translation>字幕ファイルではありません。</translation>
+        </message>
+        <message>
+            <source>%1 (original)</source>
+            <translation>%1（オリジナル）</translation>
         </message>
         <message>
             <source>Volume %1%</source>
@@ -10471,6 +10680,13 @@
         </message>
     </context>
     <context>
+        <name>PlayerButtonsSheet</name>
+        <message>
+            <source>Player buttons</source>
+            <translation>プレーヤーのボタン</translation>
+        </message>
+    </context>
+    <context>
         <name>PlayerGestures</name>
         <message>
             <source>%1 seconds</source>
@@ -10880,6 +11096,29 @@
         <message>
             <source>Your profile name will be public.</source>
             <translation>プロフィール名が公開されます。</translation>
+        </message>
+    </context>
+    <context>
+        <name>PresetPicker</name>
+        <message>
+            <source>Preset</source>
+            <translation>プリセット</translation>
+        </message>
+        <message>
+            <source>New preset…</source>
+            <translation>新しいプリセット…</translation>
+        </message>
+        <message>
+            <source>New preset</source>
+            <translation>新しいプリセット</translation>
+        </message>
+        <message>
+            <source>For every webtoon</source>
+            <translation>すべてのウェブトゥーンに使う</translation>
+        </message>
+        <message>
+            <source>For every manga</source>
+            <translation>すべてのマンガに使う</translation>
         </message>
     </context>
     <context>
@@ -12381,10 +12620,6 @@
             <translation>AniList が応答しませんでした。</translation>
         </message>
         <message>
-            <source>Your session ended. Sign in again.</source>
-            <translation>セッションが終了しました。もう一度サインインしてください。</translation>
-        </message>
-        <message>
             <source>Kitsu did not accept that email and password.</source>
             <translation>Kitsu がそのメールアドレスとパスワードを受け付けませんでした。</translation>
         </message>
@@ -12503,10 +12738,6 @@
         <message>
             <source>No songs in that file.</source>
             <translation>そのファイルに曲がありません。</translation>
-        </message>
-        <message>
-            <source>The sources did not respond. Try again.</source>
-            <translation>ソースが応答しませんでした。もう一度お試しください。</translation>
         </message>
         <message>
             <source>Could not use the folder %1.</source>
@@ -12651,10 +12882,6 @@
         <message>
             <source>The new source lists no chapters for this series.</source>
             <translation>新しいソースにはこのシリーズのチャプターがありません。</translation>
-        </message>
-        <message>
-            <source>It took too long to answer.</source>
-            <translation>応答に時間がかかりすぎました。</translation>
         </message>
         <message>
             <source>The video server answered %1.</source>
@@ -12863,6 +13090,22 @@
         <message>
             <source>What the video's server sent is not a video.</source>
             <translation>サーバーから届いたものは動画ではありません。</translation>
+        </message>
+        <message>
+            <source>The extension failed.</source>
+            <translation>拡張機能でエラーが発生しました。</translation>
+        </message>
+        <message>
+            <source>Your session ended. Sign in again.</source>
+            <translation>セッションが終了しました。もう一度サインインしてください。</translation>
+        </message>
+        <message>
+            <source>The sources did not respond. Try again.</source>
+            <translation>ソースが応答しませんでした。もう一度お試しください。</translation>
+        </message>
+        <message>
+            <source>It took too long to answer.</source>
+            <translation>応答に時間がかかりすぎました。</translation>
         </message>
     </context>
     <context>
@@ -15674,10 +15917,6 @@
             <translation>試しています…</translation>
         </message>
         <message>
-            <source>Connected: %1.</source>
-            <translation>接続しました：%1。</translation>
-        </message>
-        <message>
             <source>Connected: 1 series found.</source>
             <translation>接続しました: 1 作品が見つかりました。</translation>
         </message>
@@ -15698,20 +15937,12 @@
             <translation>OPDS アドレスを貼り付けてください。</translation>
         </message>
         <message>
-            <source>Paste an add-on address (manifest.json).</source>
-            <translation>アドオンのアドレスを貼り付けてください（manifest.json）。</translation>
-        </message>
-        <message>
             <source>Your Jellyfin shows and films.</source>
             <translation>あなたの Jellyfin の番組と映画。</translation>
         </message>
         <message>
             <source>Your Komga, Kavita or Suwayomi comics.</source>
             <translation>あなたの Komga、Kavita、Suwayomi のコミック。</translation>
-        </message>
-        <message>
-            <source>Add-on</source>
-            <translation>アドオン</translation>
         </message>
         <message>
             <source>Name (optional)</source>
@@ -15744,14 +15975,6 @@
         <message>
             <source>Or an API key, instead of the login</source>
             <translation>またはログインの代わりに API キー</translation>
-        </message>
-        <message>
-            <source>Set it up</source>
-            <translation>設定する</translation>
-        </message>
-        <message>
-            <source>Tell this add-on what you watch and save</source>
-            <translation>視聴と保存の内容をこのアドオンに伝える</translation>
         </message>
         <message>
             <source>Close</source>
@@ -17325,6 +17548,37 @@
         </message>
     </context>
     <context>
+        <name>SourceHealth</name>
+        <message>
+            <source>Show all %1</source>
+            <translation>すべて表示（%1）</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>ソース</translation>
+        </message>
+        <message>
+            <source>Your sources work</source>
+            <translation>ソースは正常です</translation>
+        </message>
+        <message>
+            <source>1 source fails</source>
+            <translation>1件のソースが失敗しています</translation>
+        </message>
+        <message>
+            <source>%1 sources fail</source>
+            <translation>%1件のソースが失敗しています</translation>
+        </message>
+        <message>
+            <source>Testing %1 of %2</source>
+            <translation>%2件中%1件目をテスト中</translation>
+        </message>
+        <message>
+            <source>Test all</source>
+            <translation>すべてテスト</translation>
+        </message>
+    </context>
+    <context>
         <name>SourcePage</name>
         <message>
             <source>Source settings</source>
@@ -17552,6 +17806,13 @@
         </message>
     </context>
     <context>
+        <name>SourceTester</name>
+        <message>
+            <source>Tested: works</source>
+            <translation>テスト済み：動作します</translation>
+        </message>
+    </context>
+    <context>
         <name>SourcesSettings</name>
         <message>
             <source>Sources</source>
@@ -17600,10 +17861,6 @@
         <message>
             <source>English only</source>
             <translation>英語のみ</translation>
-        </message>
-        <message>
-            <source>Add-on</source>
-            <translation>アドオン</translation>
         </message>
         <message>
             <source>Update extensions automatically</source>
@@ -19532,14 +19789,6 @@
             <translation>%1チャプター</translation>
         </message>
         <message>
-            <source>Novel</source>
-            <translation>小説</translation>
-        </message>
-        <message>
-            <source>Comic</source>
-            <translation>コミック</translation>
-        </message>
-        <message>
             <source>Find a source</source>
             <translation>ソースを探す</translation>
         </message>
@@ -19908,10 +20157,6 @@
             <translation>似た作品</translation>
         </message>
         <message>
-            <source>Open on the website</source>
-            <translation>ウェブサイトで開く</translation>
-        </message>
-        <message>
             <source>More</source>
             <translation>もっと見る</translation>
         </message>
@@ -19921,14 +20166,6 @@
         <message>
             <source>Diagnostics</source>
             <translation>診断</translation>
-        </message>
-        <message>
-            <source>Answered in %1 s with %2 titles.</source>
-            <translation>%1 秒で %2 作品を返しました。</translation>
-        </message>
-        <message>
-            <source>Failed after %1 s: %2</source>
-            <translation>%1 秒後に失敗: %2</translation>
         </message>
         <message>
             <source>Extensions runtime</source>
@@ -21310,10 +21547,6 @@
             <translation>%1 に終了</translation>
         </message>
         <message>
-            <source>Play next</source>
-            <translation>次に再生</translation>
-        </message>
-        <message>
             <source>Next episode</source>
             <translation>次のエピソード</translation>
         </message>
@@ -21619,6 +21852,29 @@
         <message>
             <source>Look in another language</source>
             <translation>別の言語で探す</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvRemoteSheet</name>
+        <message>
+            <source>TV remote</source>
+            <translation>テレビのリモコン</translation>
+        </message>
+        <message>
+            <source>Enter the code shown on the TV</source>
+            <translation>テレビに表示されたコードを入力</translation>
+        </message>
+        <message>
+            <source>The TV does not answer</source>
+            <translation>テレビが応答しません</translation>
+        </message>
+        <message>
+            <source>Power</source>
+            <translation>電源</translation>
+        </message>
+        <message>
+            <source>Open on the TV</source>
+            <translation>テレビで開く</translation>
         </message>
     </context>
     <context>
@@ -22377,10 +22633,6 @@
             <translation>すべての言語</translation>
         </message>
         <message>
-            <source>Add-on</source>
-            <translation>アドオン</translation>
-        </message>
-        <message>
             <source>English only</source>
             <translation>英語のみ</translation>
         </message>
@@ -22451,10 +22703,6 @@
         <message>
             <source>Trying it…</source>
             <translation>試しています…</translation>
-        </message>
-        <message>
-            <source>Connected: %1.</source>
-            <translation>接続しました：%1。</translation>
         </message>
         <message>
             <source>Connected: %1 shows and films found.</source>
@@ -22728,6 +22976,13 @@
         <message>
             <source>Library</source>
             <translation>ライブラリ</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvTracks</name>
+        <message>
+            <source>Adjust</source>
+            <translation>調整</translation>
         </message>
     </context>
     <context>
@@ -23470,6 +23725,25 @@
         </message>
     </context>
     <context>
+        <name>WatchOrder</name>
+        <message>
+            <source>Watch Order</source>
+            <translation>視聴順</translation>
+        </message>
+        <message>
+            <source>Release order</source>
+            <translation>公開順</translation>
+        </message>
+        <message>
+            <source>Story order</source>
+            <translation>物語の順</translation>
+        </message>
+        <message>
+            <source>Reading Order</source>
+            <translation>読む順番</translation>
+        </message>
+    </context>
+    <context>
         <name>WatchPage</name>
         <message>
             <source>Video</source>
@@ -23510,6 +23784,14 @@
         <message>
             <source> · Incognito</source>
             <translation> · シークレット</translation>
+        </message>
+        <message>
+            <source>Looking for this episode in %1…</source>
+            <translation>%1のこのエピソードを探しています…</translation>
+        </message>
+        <message>
+            <source>None of your sources has this episode in %1.</source>
+            <translation>%1のこのエピソードはどのソースにもありません。</translation>
         </message>
         <message>
             <source>Empty video address</source>
@@ -24831,6 +25113,10 @@
             <translation>%1 を更新しました</translation>
         </message>
         <message>
+            <source>Track %1</source>
+            <translation>トラック %1</translation>
+        </message>
+        <message>
             <source>Could not open the selected book. Choose it again.</source>
             <translation>選択した本を開けませんでした。もう一度選んでください。</translation>
         </message>
@@ -24857,6 +25143,13 @@
         <message>
             <source>The page could not be saved for copying.</source>
             <translation>コピー用にページを保存できませんでした。</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Audiobooks</name>
+        <message>
+            <source>%1 could not be played.</source>
+            <translation>%1を再生できませんでした。</translation>
         </message>
     </context>
     <context>
@@ -25214,351 +25507,6 @@
         <message>
             <source>YouTube Music didn't accept the sign-in. Try again.</source>
             <translation>YouTube Music がサインインを受け付けませんでした。もう一度お試しください。</translation>
-        </message>
-    </context>
-    <context>
-        <name>WatchOrder</name>
-        <message>
-            <source>Watch Order</source>
-            <translation>視聴順</translation>
-        </message>
-        <message>
-            <source>Release order</source>
-            <translation>公開順</translation>
-        </message>
-        <message>
-            <source>Story order</source>
-            <translation>物語の順</translation>
-        </message>
-        <message>
-            <source>Reading Order</source>
-            <translation>読む順番</translation>
-        </message>
-    </context>
-    <context>
-        <name>PresetPicker</name>
-        <message>
-            <source>Preset</source>
-            <translation>プリセット</translation>
-        </message>
-        <message>
-            <source>New preset…</source>
-            <translation>新しいプリセット…</translation>
-        </message>
-        <message>
-            <source>New preset</source>
-            <translation>新しいプリセット</translation>
-        </message>
-        <message>
-            <source>For every webtoon</source>
-            <translation>すべてのウェブトゥーンに使う</translation>
-        </message>
-        <message>
-            <source>For every manga</source>
-            <translation>すべてのマンガに使う</translation>
-        </message>
-    </context>
-    <context>
-        <name>PlayerButtonsSheet</name>
-        <message>
-            <source>Player buttons</source>
-            <translation>プレーヤーのボタン</translation>
-        </message>
-    </context>
-    <context>
-        <name>ArtistPicker</name>
-        <message>
-            <source>Pick artists</source>
-            <translation>アーティストを選ぶ</translation>
-        </message>
-    </context>
-    <context>
-        <name>BookFind</name>
-        <message>
-            <source>Find in this book</source>
-            <translation>この本の中を検索</translation>
-        </message>
-        <message>
-            <source>%1 of %2 chapters are here</source>
-            <translation>%2章中%1章がここにあります</translation>
-        </message>
-    </context>
-    <context>
-        <name>ListPicture</name>
-        <message>
-            <source>List as a picture</source>
-            <translation>リストを画像に</translation>
-        </message>
-    </context>
-    <context>
-        <name>JumpButton</name>
-        <message>
-            <source>Forward 20 seconds</source>
-            <translation>20秒進む</translation>
-        </message>
-        <message>
-            <source>Back 20 seconds</source>
-            <translation>20秒戻る</translation>
-        </message>
-    </context>
-    <context>
-        <name>AudiobooksPage</name>
-        <message>
-            <source>Audiobooks</source>
-            <translation>オーディオブック</translation>
-        </message>
-    </context>
-    <context>
-        <name>sc::Audiobooks</name>
-        <message>
-            <source>%1 could not be played.</source>
-            <translation>%1を再生できませんでした。</translation>
-        </message>
-    </context>
-    <context>
-        <name>TvRemoteSheet</name>
-        <message>
-            <source>TV remote</source>
-            <translation>テレビのリモコン</translation>
-        </message>
-        <message>
-            <source>Enter the code shown on the TV</source>
-            <translation>テレビに表示されたコードを入力</translation>
-        </message>
-        <message>
-            <source>The TV does not answer</source>
-            <translation>テレビが応答しません</translation>
-        </message>
-        <message>
-            <source>Power</source>
-            <translation>電源</translation>
-        </message>
-        <message>
-            <source>Open on the TV</source>
-            <translation>テレビで開く</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharacterShelf</name>
-        <message>
-            <source>Characters</source>
-            <translation>キャラクター</translation>
-        </message>
-        <message>
-            <source>Main</source>
-            <translation>メイン</translation>
-        </message>
-        <message>
-            <source>Supporting</source>
-            <translation>サブ</translation>
-        </message>
-        <message>
-            <source>Add to profile</source>
-            <translation>プロフィールに追加</translation>
-        </message>
-        <message>
-            <source>Remove from profile</source>
-            <translation>プロフィールから削除</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharacterCard</name>
-        <message>
-            <source>Birthday: %1</source>
-            <translation>誕生日：%1</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharactersSheet</name>
-        <message>
-            <source>Favourite characters</source>
-            <translation>好きなキャラクター</translation>
-        </message>
-        <message>
-            <source>%1 at most</source>
-            <translation>%1人まで</translation>
-        </message>
-        <message>
-            <source>A line about %1</source>
-            <translation>%1について一言</translation>
-        </message>
-        <message>
-            <source>Show first</source>
-            <translation>最初に表示</translation>
-        </message>
-        <message>
-            <source>Search characters</source>
-            <translation>キャラクターを検索</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>削除</translation>
-        </message>
-        <message>
-            <source>Nothing by that name</source>
-            <translation>その名前のものはありません</translation>
-        </message>
-        <message>
-            <source>Save</source>
-            <translation>保存</translation>
-        </message>
-    </context>
-    <context>
-        <name>TvTracks</name>
-        <message>
-            <source>Adjust</source>
-            <translation>調整</translation>
-        </message>
-    </context>
-    <context>
-        <name>AddonCard</name>
-        <message>
-            <source>Tell this add-on what you watch and save</source>
-            <translation>視聴と保存の内容をこのアドオンに伝える</translation>
-        </message>
-        <message>
-            <source>Address</source>
-            <translation>アドレス</translation>
-        </message>
-        <message>
-            <source>Save</source>
-            <translation>保存</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>削除</translation>
-        </message>
-        <message>
-            <source>Streams</source>
-            <translation>ストリーム</translation>
-        </message>
-        <message>
-            <source>1 catalogue</source>
-            <translation>カタログ1件</translation>
-        </message>
-        <message>
-            <source>%1 catalogues</source>
-            <translation>カタログ%1件</translation>
-        </message>
-        <message>
-            <source>Has to be set up first</source>
-            <translation>先に設定が必要です</translation>
-        </message>
-        <message>
-            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
-            <translation>ストリームはP2P方式で、SCANCOREでは再生できません</translation>
-        </message>
-        <message>
-            <source>Nothing in it that SCANCORE can use</source>
-            <translation>SCANCOREで使えるものがありません</translation>
-        </message>
-        <message>
-            <source>Version %1</source>
-            <translation>バージョン %1</translation>
-        </message>
-        <message>
-            <source>Set it up on its own page</source>
-            <translation>専用ページで設定する</translation>
-        </message>
-        <message>
-            <source>Then paste the address it gives you here.</source>
-            <translation>そこで表示されたアドレスをここに貼り付けてください。</translation>
-        </message>
-    </context>
-    <context>
-        <name>SourceHealth</name>
-        <message>
-            <source>Show all %1</source>
-            <translation>すべて表示（%1）</translation>
-        </message>
-        <message>
-            <source>Sources</source>
-            <translation>ソース</translation>
-        </message>
-        <message>
-            <source>Your sources work</source>
-            <translation>ソースは正常です</translation>
-        </message>
-        <message>
-            <source>1 source fails</source>
-            <translation>1件のソースが失敗しています</translation>
-        </message>
-        <message>
-            <source>%1 sources fail</source>
-            <translation>%1件のソースが失敗しています</translation>
-        </message>
-        <message>
-            <source>Testing %1 of %2</source>
-            <translation>%2件中%1件目をテスト中</translation>
-        </message>
-        <message>
-            <source>Test all</source>
-            <translation>すべてテスト</translation>
-        </message>
-    </context>
-    <context>
-        <name>AddonsPage</name>
-        <message>
-            <source>%1 added</source>
-            <translation>%1 を追加しました</translation>
-        </message>
-        <message>
-            <source>Remove %1?</source>
-            <translation>%1 を削除しますか？</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>削除</translation>
-        </message>
-        <message>
-            <source>Add</source>
-            <translation>追加</translation>
-        </message>
-        <message>
-            <source>Set it up</source>
-            <translation>設定する</translation>
-        </message>
-        <message>
-            <source>You have this one already.</source>
-            <translation>すでに追加されています。</translation>
-        </message>
-        <message>
-            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
-            <translation>先に%1の専用ページで設定し、表示されたアドレスを貼り付けてください。</translation>
-        </message>
-        <message>
-            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
-            <translation>%1にはP2Pのストリームしかなく、SCANCOREでは再生できません。</translation>
-        </message>
-        <message>
-            <source>%1 has nothing SCANCORE can use.</source>
-            <translation>%1にはSCANCOREで使えるものがありません。</translation>
-        </message>
-        <message>
-            <source>Titles you saved from it stay in your library.</source>
-            <translation>保存した作品はライブラリに残ります。</translation>
-        </message>
-        <message>
-            <source>Add-ons</source>
-            <translation>アドオン</translation>
-        </message>
-        <message>
-            <source>Paste an add-on's address</source>
-            <translation>アドオンのアドレスを貼り付け</translation>
-        </message>
-    </context>
-    <context>
-        <name>HealthBars</name>
-        <message>
-            <source>%1 of the last %2 worked</source>
-            <translation>直近%2回のうち%1回成功</translation>
-        </message>
-    </context>
-    <context>
-        <name>SourceTester</name>
-        <message>
-            <source>Tested: works</source>
-            <translation>テスト済み：動作します</translation>
         </message>
     </context>
 </TS>

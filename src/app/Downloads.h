@@ -13,7 +13,7 @@ namespace sc {
 
 // Offline copies of comic chapters (images), novel chapters (text) and anime
 // episodes (video, with subtitles), kept in the app data folder and
-// processed two at a time.
+// processed three at a time, each source one.
 class Downloads : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -58,6 +58,9 @@ public:
     static bool queue(const QVariantMap &series, const QVariantList &units);
     Q_INVOKABLE sc::Task *items();
     Q_INVOKABLE sc::Task *savedSeries(bool recentlyDownloaded);
+    // Fetches the pictures of a show's downloaded episodes that have none
+    // here yet: how many came.
+    Q_INVOKABLE sc::Task *fetchStills(const QString &seriesId);
     Q_INVOKABLE QVariantMap states(const QString &seriesId) const;
     Q_INVOKABLE void remove(int id);
     Q_INVOKABLE void removeUnit(const QString &seriesId, const QString &unitKey);

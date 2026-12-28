@@ -5,7 +5,8 @@
 
 namespace sc::ext {
 
-// A Mihon extension's source, run by the extension host. Its links are the
+// A Mihon extension's source, run by the extension host, or a Mana source,
+// which mana/ManaHost.h answers for in the same words. Its links are the
 // extension's own, wrapped with the source key (see wrapUrl).
 //
 // Host calls (JSON in, JSON out; `source` is the source id as text):
@@ -32,8 +33,9 @@ public:
     QList<comics::Panel> panels(const QString &chapterUrl, const QString &chapterName) override;
     std::optional<comics::Details> details(const QString &seriesUrl) override;
     QString imageReferer() const override;
-    // A series' page on its site: the source's base joined with the path.
-    QString webUrl(const QString &url) const;
+    // A series' page on its site: the source's base joined with the path, or
+    // what a Mana source says. Blocking.
+    QString webUrl(const QString &url);
 
     bool canBrowse() const override { return true; }
     bool hasLatestListing() const override { return true; }

@@ -77,7 +77,6 @@ TvStage {
         }
     }
     readonly property bool searching: Object.keys(tasks).some(k => landed[k] === undefined)
-    function strip(html) { return String(html || "").replace(/<[^>]*>/g, "").trim() }
     readonly property var results: {
         const f = found
         const out = []

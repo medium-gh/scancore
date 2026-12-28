@@ -760,6 +760,112 @@
         </message>
     </context>
     <context>
+        <name>AddonCard</name>
+        <message>
+            <source>Tell this add-on what you watch and save</source>
+            <translation>İzlediklerini ve kaydettiklerini bu eklentiye bildir</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>Adres</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>Kaydet</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Kaldır</translation>
+        </message>
+        <message>
+            <source>Streams</source>
+            <translation>Yayınlar</translation>
+        </message>
+        <message>
+            <source>1 catalogue</source>
+            <translation>1 katalog</translation>
+        </message>
+        <message>
+            <source>%1 catalogues</source>
+            <translation>%1 katalog</translation>
+        </message>
+        <message>
+            <source>Has to be set up first</source>
+            <translation>Önce ayarlanması gerekiyor</translation>
+        </message>
+        <message>
+            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
+            <translation>Yayınları eşler arası, SCANCORE bunları oynatmaz</translation>
+        </message>
+        <message>
+            <source>Nothing in it that SCANCORE can use</source>
+            <translation>İçinde SCANCORE'un kullanabileceği bir şey yok</translation>
+        </message>
+        <message>
+            <source>Version %1</source>
+            <translation>Sürüm %1</translation>
+        </message>
+        <message>
+            <source>Set it up on its own page</source>
+            <translation>Kendi sayfasında ayarla</translation>
+        </message>
+        <message>
+            <source>Then paste the address it gives you here.</source>
+            <translation>Sonra verdiği adresi buraya yapıştır.</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonsPage</name>
+        <message>
+            <source>%1 added</source>
+            <translation>%1 eklendi</translation>
+        </message>
+        <message>
+            <source>Remove %1?</source>
+            <translation>%1 kaldırılsın mı?</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Kaldır</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>Ekle</translation>
+        </message>
+        <message>
+            <source>Set it up</source>
+            <translation>Kur</translation>
+        </message>
+        <message>
+            <source>You have this one already.</source>
+            <translation>Bu sende zaten var.</translation>
+        </message>
+        <message>
+            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
+            <translation>Önce %1 eklentisini kendi sayfasında ayarla, sonra verdiği adresi yapıştır.</translation>
+        </message>
+        <message>
+            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>%1 yalnızca eşler arası yayın sunuyor, SCANCORE bunları oynatmaz.</translation>
+        </message>
+        <message>
+            <source>%1 has nothing SCANCORE can use.</source>
+            <translation>%1 içinde SCANCORE'un kullanabileceği bir şey yok.</translation>
+        </message>
+        <message>
+            <source>Titles you saved from it stay in your library.</source>
+            <translation>Ondan kaydettiklerin kitaplığında kalır.</translation>
+        </message>
+        <message>
+            <source>Add-ons</source>
+            <translation>Eklentiler</translation>
+        </message>
+        <message>
+            <source>Paste an add-on's address</source>
+            <translation>Bir eklentinin adresini yapıştır</translation>
+        </message>
+    </context>
+    <context>
         <name>AniListSignIn</name>
         <message>
             <source>Connected to %1 as %2</source>
@@ -1699,6 +1805,20 @@
         </message>
     </context>
     <context>
+        <name>ArtistPicker</name>
+        <message>
+            <source>Pick artists</source>
+            <translation>Sanatçı seç</translation>
+        </message>
+    </context>
+    <context>
+        <name>AudiobooksPage</name>
+        <message>
+            <source>Audiobooks</source>
+            <translation>Sesli kitaplar</translation>
+        </message>
+    </context>
+    <context>
         <name>AuthForm</name>
         <message>
             <source>Sign in</source>
@@ -2003,6 +2123,17 @@
         <message>
             <source>More</source>
             <translation>Daha fazla</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookFind</name>
+        <message>
+            <source>Find in this book</source>
+            <translation>Bu kitapta bul</translation>
+        </message>
+        <message>
+            <source>%1 of %2 chapters are here</source>
+            <translation>%2 bölümden %1 tanesi burada</translation>
         </message>
     </context>
     <context>
@@ -2560,6 +2691,71 @@
         <message>
             <source>Clear filters</source>
             <translation>Filtreleri temizle</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterCard</name>
+        <message>
+            <source>Birthday: %1</source>
+            <translation>Doğum günü: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterShelf</name>
+        <message>
+            <source>Characters</source>
+            <translation>Karakterler</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>Ana karakter</translation>
+        </message>
+        <message>
+            <source>Supporting</source>
+            <translation>Yan karakter</translation>
+        </message>
+        <message>
+            <source>Add to profile</source>
+            <translation>Profile ekle</translation>
+        </message>
+        <message>
+            <source>Remove from profile</source>
+            <translation>Profilden kaldır</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharactersSheet</name>
+        <message>
+            <source>Favourite characters</source>
+            <translation>Favori karakterler</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>En fazla %1</translation>
+        </message>
+        <message>
+            <source>A line about %1</source>
+            <translation>%1 hakkında bir cümle</translation>
+        </message>
+        <message>
+            <source>Show first</source>
+            <translation>İlk sırada göster</translation>
+        </message>
+        <message>
+            <source>Search characters</source>
+            <translation>Karakter ara</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Kaldır</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>Bu adla bir şey yok</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>Kaydet</translation>
         </message>
     </context>
     <context>
@@ -4309,6 +4505,10 @@
             <translation>Tümünü göster (%1)</translation>
         </message>
         <message>
+            <source>Play</source>
+            <translation>Oynat</translation>
+        </message>
+        <message>
             <source>Clear failed</source>
             <translation>Başarısızları temizle</translation>
         </message>
@@ -4607,6 +4807,10 @@
             <translation>İndirildi · indirmeyi yönet</translation>
         </message>
         <message>
+            <source>Delete</source>
+            <translation>Sil</translation>
+        </message>
+        <message>
             <source>Download failed: try again</source>
             <translation>İndirme başarısız: tekrar dene</translation>
         </message>
@@ -4815,14 +5019,6 @@
     <context>
         <name>ExtensionsDiagnostics</name>
         <message>
-            <source>Answered in %1 s with %2 titles.</source>
-            <translation>%1 sn'de %2 başlıkla yanıt verdi.</translation>
-        </message>
-        <message>
-            <source>Failed after %1 s: %2</source>
-            <translation>%1 sn sonra başarısız: %2</translation>
-        </message>
-        <message>
             <source>Diagnostics</source>
             <translation>Tanılama</translation>
         </message>
@@ -4849,10 +5045,6 @@
         <message>
             <source>No runtime for this system</source>
             <translation>Bu sistem için çalışma ortamı yok</translation>
-        </message>
-        <message>
-            <source>Asking the host…</source>
-            <translation>Ev sahibine soruluyor…</translation>
         </message>
         <message>
             <source>Host %1 answered in %2 ms</source>
@@ -4903,16 +5095,8 @@
             <translation>Bir kaynağı dene</translation>
         </message>
         <message>
-            <source>Loads the source's popular titles once and times it.</source>
-            <translation>Kaynağın popüler başlıklarını bir kez yükler ve süreyi ölçer.</translation>
-        </message>
-        <message>
             <source>Source</source>
             <translation>Kaynak</translation>
-        </message>
-        <message>
-            <source>Testing…</source>
-            <translation>Deneniyor…</translation>
         </message>
         <message>
             <source>Test</source>
@@ -4980,10 +5164,6 @@
         <message>
             <source>Share this setup</source>
             <translation>Bu kurulumu paylaş</translation>
-        </message>
-        <message>
-            <source>Add-ons and servers</source>
-            <translation>Eklentiler ve sunucular</translation>
         </message>
         <message>
             <source>Add repository</source>
@@ -5481,6 +5661,13 @@
         <message>
             <source>from %1</source>
             <translation>gönderen: %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>HealthBars</name>
+        <message>
+            <source>%1 of the last %2 worked</source>
+            <translation>Son %2 denemenin %1 tanesi başarılı</translation>
         </message>
     </context>
     <context>
@@ -6165,6 +6352,17 @@
         <message>
             <source>Font</source>
             <translation>Yazı tipi</translation>
+        </message>
+    </context>
+    <context>
+        <name>JumpButton</name>
+        <message>
+            <source>Forward 20 seconds</source>
+            <translation>20 saniye ileri</translation>
+        </message>
+        <message>
+            <source>Back 20 seconds</source>
+            <translation>20 saniye geri</translation>
         </message>
     </context>
     <context>
@@ -7424,6 +7622,13 @@
         </message>
     </context>
     <context>
+        <name>ListPicture</name>
+        <message>
+            <source>List as a picture</source>
+            <translation>Listeyi resim yap</translation>
+        </message>
+    </context>
+    <context>
         <name>ListTile</name>
         <message>
             <source>1 title</source>
@@ -8556,10 +8761,6 @@
             <translation>Kapalı</translation>
         </message>
         <message>
-            <source>Track </source>
-            <translation>Parça </translation>
-        </message>
-        <message>
             <source>Audio</source>
             <translation>Ses</translation>
         </message>
@@ -8574,6 +8775,10 @@
         <message>
             <source>Normal</source>
             <translation>Normal</translation>
+        </message>
+        <message>
+            <source>Another language</source>
+            <translation>Başka bir dil</translation>
         </message>
         <message>
             <source>Chapters</source>
@@ -8658,6 +8863,10 @@
         <message>
             <source>That is not a subtitle file.</source>
             <translation>Bu bir altyazı dosyası değil.</translation>
+        </message>
+        <message>
+            <source>%1 (original)</source>
+            <translation>%1 (orijinal)</translation>
         </message>
         <message>
             <source>Volume %1%</source>
@@ -10471,6 +10680,13 @@
         </message>
     </context>
     <context>
+        <name>PlayerButtonsSheet</name>
+        <message>
+            <source>Player buttons</source>
+            <translation>Oynatıcı düğmeleri</translation>
+        </message>
+    </context>
+    <context>
         <name>PlayerGestures</name>
         <message>
             <source>%1 seconds</source>
@@ -10880,6 +11096,29 @@
         <message>
             <source>Your profile name will be public.</source>
             <translation>Profil adın herkese açık olacak.</translation>
+        </message>
+    </context>
+    <context>
+        <name>PresetPicker</name>
+        <message>
+            <source>Preset</source>
+            <translation>Hazır ayar</translation>
+        </message>
+        <message>
+            <source>New preset…</source>
+            <translation>Yeni hazır ayar…</translation>
+        </message>
+        <message>
+            <source>New preset</source>
+            <translation>Yeni hazır ayar</translation>
+        </message>
+        <message>
+            <source>For every webtoon</source>
+            <translation>Tüm webtoonlar için</translation>
+        </message>
+        <message>
+            <source>For every manga</source>
+            <translation>Tüm mangalar için</translation>
         </message>
     </context>
     <context>
@@ -12381,10 +12620,6 @@
             <translation>AniList yanıt vermedi.</translation>
         </message>
         <message>
-            <source>Your session ended. Sign in again.</source>
-            <translation>Oturumun sona erdi. Yeniden giriş yap.</translation>
-        </message>
-        <message>
             <source>Kitsu did not accept that email and password.</source>
             <translation>Kitsu bu e-posta ve şifreyi kabul etmedi.</translation>
         </message>
@@ -12503,10 +12738,6 @@
         <message>
             <source>No songs in that file.</source>
             <translation>Bu dosyada şarkı yok.</translation>
-        </message>
-        <message>
-            <source>The sources did not respond. Try again.</source>
-            <translation>Kaynaklar yanıt vermedi. Yeniden dene.</translation>
         </message>
         <message>
             <source>Could not use the folder %1.</source>
@@ -12651,10 +12882,6 @@
         <message>
             <source>The new source lists no chapters for this series.</source>
             <translation>Yeni kaynakta bu serinin bölümü yok.</translation>
-        </message>
-        <message>
-            <source>It took too long to answer.</source>
-            <translation>Yanıt çok uzun sürdü.</translation>
         </message>
         <message>
             <source>The video server answered %1.</source>
@@ -12863,6 +13090,22 @@
         <message>
             <source>What the video's server sent is not a video.</source>
             <translation>Sunucunun gönderdiği şey video değil.</translation>
+        </message>
+        <message>
+            <source>The extension failed.</source>
+            <translation>Uzantı başarısız oldu.</translation>
+        </message>
+        <message>
+            <source>Your session ended. Sign in again.</source>
+            <translation>Oturumun sona erdi. Yeniden giriş yap.</translation>
+        </message>
+        <message>
+            <source>The sources did not respond. Try again.</source>
+            <translation>Kaynaklar yanıt vermedi. Yeniden dene.</translation>
+        </message>
+        <message>
+            <source>It took too long to answer.</source>
+            <translation>Yanıt çok uzun sürdü.</translation>
         </message>
     </context>
     <context>
@@ -15674,10 +15917,6 @@
             <translation>Deneniyor…</translation>
         </message>
         <message>
-            <source>Connected: %1.</source>
-            <translation>Bağlandı: %1.</translation>
-        </message>
-        <message>
             <source>Connected: 1 series found.</source>
             <translation>Bağlandı: 1 seri bulundu.</translation>
         </message>
@@ -15698,20 +15937,12 @@
             <translation>Bir OPDS adresi yapıştır.</translation>
         </message>
         <message>
-            <source>Paste an add-on address (manifest.json).</source>
-            <translation>Bir eklenti adresi yapıştır (manifest.json).</translation>
-        </message>
-        <message>
             <source>Your Jellyfin shows and films.</source>
             <translation>Jellyfin dizilerin ve filmlerin.</translation>
         </message>
         <message>
             <source>Your Komga, Kavita or Suwayomi comics.</source>
             <translation>Komga, Kavita veya Suwayomi çizgi romanların.</translation>
-        </message>
-        <message>
-            <source>Add-on</source>
-            <translation>Eklenti</translation>
         </message>
         <message>
             <source>Name (optional)</source>
@@ -15744,14 +15975,6 @@
         <message>
             <source>Or an API key, instead of the login</source>
             <translation>Ya da girişin yerine bir API anahtarı</translation>
-        </message>
-        <message>
-            <source>Set it up</source>
-            <translation>Kur</translation>
-        </message>
-        <message>
-            <source>Tell this add-on what you watch and save</source>
-            <translation>İzlediklerini ve kaydettiklerini bu eklentiye bildir</translation>
         </message>
         <message>
             <source>Close</source>
@@ -17325,6 +17548,37 @@
         </message>
     </context>
     <context>
+        <name>SourceHealth</name>
+        <message>
+            <source>Show all %1</source>
+            <translation>Tümünü göster (%1)</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>Kaynaklar</translation>
+        </message>
+        <message>
+            <source>Your sources work</source>
+            <translation>Kaynakların çalışıyor</translation>
+        </message>
+        <message>
+            <source>1 source fails</source>
+            <translation>1 kaynak çalışmıyor</translation>
+        </message>
+        <message>
+            <source>%1 sources fail</source>
+            <translation>%1 kaynak çalışmıyor</translation>
+        </message>
+        <message>
+            <source>Testing %1 of %2</source>
+            <translation>%1/%2 sınanıyor</translation>
+        </message>
+        <message>
+            <source>Test all</source>
+            <translation>Tümünü sına</translation>
+        </message>
+    </context>
+    <context>
         <name>SourcePage</name>
         <message>
             <source>Source settings</source>
@@ -17552,6 +17806,13 @@
         </message>
     </context>
     <context>
+        <name>SourceTester</name>
+        <message>
+            <source>Tested: works</source>
+            <translation>Sınandı: çalışıyor</translation>
+        </message>
+    </context>
+    <context>
         <name>SourcesSettings</name>
         <message>
             <source>Sources</source>
@@ -17600,10 +17861,6 @@
         <message>
             <source>English only</source>
             <translation>Yalnızca İngilizce</translation>
-        </message>
-        <message>
-            <source>Add-on</source>
-            <translation>Eklenti</translation>
         </message>
         <message>
             <source>Update extensions automatically</source>
@@ -19532,14 +19789,6 @@
             <translation>%1 bölüm</translation>
         </message>
         <message>
-            <source>Novel</source>
-            <translation>Roman</translation>
-        </message>
-        <message>
-            <source>Comic</source>
-            <translation>Çizgi roman</translation>
-        </message>
-        <message>
             <source>Find a source</source>
             <translation>Kaynak bul</translation>
         </message>
@@ -19908,10 +20157,6 @@
             <translation>Benzerleri</translation>
         </message>
         <message>
-            <source>Open on the website</source>
-            <translation>Web sitesinde aç</translation>
-        </message>
-        <message>
             <source>More</source>
             <translation>Daha fazla</translation>
         </message>
@@ -19921,14 +20166,6 @@
         <message>
             <source>Diagnostics</source>
             <translation>Tanılama</translation>
-        </message>
-        <message>
-            <source>Answered in %1 s with %2 titles.</source>
-            <translation>%1 sn'de %2 başlıkla yanıt verdi.</translation>
-        </message>
-        <message>
-            <source>Failed after %1 s: %2</source>
-            <translation>%1 sn sonra başarısız: %2</translation>
         </message>
         <message>
             <source>Extensions runtime</source>
@@ -21310,10 +21547,6 @@
             <translation>Bitiş: %1</translation>
         </message>
         <message>
-            <source>Play next</source>
-            <translation>Sonra çal</translation>
-        </message>
-        <message>
             <source>Next episode</source>
             <translation>Sonraki bölüm</translation>
         </message>
@@ -21619,6 +21852,29 @@
         <message>
             <source>Look in another language</source>
             <translation>Başka bir dilde ara</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvRemoteSheet</name>
+        <message>
+            <source>TV remote</source>
+            <translation>TV kumandası</translation>
+        </message>
+        <message>
+            <source>Enter the code shown on the TV</source>
+            <translation>TV'de görünen kodu gir</translation>
+        </message>
+        <message>
+            <source>The TV does not answer</source>
+            <translation>TV yanıt vermiyor</translation>
+        </message>
+        <message>
+            <source>Power</source>
+            <translation>Güç</translation>
+        </message>
+        <message>
+            <source>Open on the TV</source>
+            <translation>TV'de aç</translation>
         </message>
     </context>
     <context>
@@ -22377,10 +22633,6 @@
             <translation>Tüm diller</translation>
         </message>
         <message>
-            <source>Add-on</source>
-            <translation>Eklenti</translation>
-        </message>
-        <message>
             <source>English only</source>
             <translation>Yalnızca İngilizce</translation>
         </message>
@@ -22451,10 +22703,6 @@
         <message>
             <source>Trying it…</source>
             <translation>Deneniyor…</translation>
-        </message>
-        <message>
-            <source>Connected: %1.</source>
-            <translation>Bağlandı: %1.</translation>
         </message>
         <message>
             <source>Connected: %1 shows and films found.</source>
@@ -22728,6 +22976,13 @@
         <message>
             <source>Library</source>
             <translation>Kitaplık</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvTracks</name>
+        <message>
+            <source>Adjust</source>
+            <translation>Ayarla</translation>
         </message>
     </context>
     <context>
@@ -23470,6 +23725,25 @@
         </message>
     </context>
     <context>
+        <name>WatchOrder</name>
+        <message>
+            <source>Watch Order</source>
+            <translation>İzleme sırası</translation>
+        </message>
+        <message>
+            <source>Release order</source>
+            <translation>Yayın sırası</translation>
+        </message>
+        <message>
+            <source>Story order</source>
+            <translation>Hikâye sırası</translation>
+        </message>
+        <message>
+            <source>Reading Order</source>
+            <translation>Okuma sırası</translation>
+        </message>
+    </context>
+    <context>
         <name>WatchPage</name>
         <message>
             <source>Video</source>
@@ -23510,6 +23784,14 @@
         <message>
             <source> · Incognito</source>
             <translation> · Gizli mod</translation>
+        </message>
+        <message>
+            <source>Looking for this episode in %1…</source>
+            <translation>Bu bölüm %1 dilinde aranıyor…</translation>
+        </message>
+        <message>
+            <source>None of your sources has this episode in %1.</source>
+            <translation>Kaynaklarının hiçbirinde bu bölüm %1 dilinde yok.</translation>
         </message>
         <message>
             <source>Empty video address</source>
@@ -24831,6 +25113,10 @@
             <translation>%1 güncellendi</translation>
         </message>
         <message>
+            <source>Track %1</source>
+            <translation>Parça %1</translation>
+        </message>
+        <message>
             <source>Could not open the selected book. Choose it again.</source>
             <translation>Seçilen kitap açılamadı. Yeniden seç.</translation>
         </message>
@@ -24857,6 +25143,13 @@
         <message>
             <source>The page could not be saved for copying.</source>
             <translation>Sayfa kopyalamak için kaydedilemedi.</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Audiobooks</name>
+        <message>
+            <source>%1 could not be played.</source>
+            <translation>%1 oynatılamadı.</translation>
         </message>
     </context>
     <context>
@@ -25214,351 +25507,6 @@
         <message>
             <source>YouTube Music didn't accept the sign-in. Try again.</source>
             <translation>YouTube Music oturum açmayı kabul etmedi. Yeniden dene.</translation>
-        </message>
-    </context>
-    <context>
-        <name>WatchOrder</name>
-        <message>
-            <source>Watch Order</source>
-            <translation>İzleme sırası</translation>
-        </message>
-        <message>
-            <source>Release order</source>
-            <translation>Yayın sırası</translation>
-        </message>
-        <message>
-            <source>Story order</source>
-            <translation>Hikâye sırası</translation>
-        </message>
-        <message>
-            <source>Reading Order</source>
-            <translation>Okuma sırası</translation>
-        </message>
-    </context>
-    <context>
-        <name>PresetPicker</name>
-        <message>
-            <source>Preset</source>
-            <translation>Hazır ayar</translation>
-        </message>
-        <message>
-            <source>New preset…</source>
-            <translation>Yeni hazır ayar…</translation>
-        </message>
-        <message>
-            <source>New preset</source>
-            <translation>Yeni hazır ayar</translation>
-        </message>
-        <message>
-            <source>For every webtoon</source>
-            <translation>Tüm webtoonlar için</translation>
-        </message>
-        <message>
-            <source>For every manga</source>
-            <translation>Tüm mangalar için</translation>
-        </message>
-    </context>
-    <context>
-        <name>PlayerButtonsSheet</name>
-        <message>
-            <source>Player buttons</source>
-            <translation>Oynatıcı düğmeleri</translation>
-        </message>
-    </context>
-    <context>
-        <name>ArtistPicker</name>
-        <message>
-            <source>Pick artists</source>
-            <translation>Sanatçı seç</translation>
-        </message>
-    </context>
-    <context>
-        <name>BookFind</name>
-        <message>
-            <source>Find in this book</source>
-            <translation>Bu kitapta bul</translation>
-        </message>
-        <message>
-            <source>%1 of %2 chapters are here</source>
-            <translation>%2 bölümden %1 tanesi burada</translation>
-        </message>
-    </context>
-    <context>
-        <name>ListPicture</name>
-        <message>
-            <source>List as a picture</source>
-            <translation>Listeyi resim yap</translation>
-        </message>
-    </context>
-    <context>
-        <name>JumpButton</name>
-        <message>
-            <source>Forward 20 seconds</source>
-            <translation>20 saniye ileri</translation>
-        </message>
-        <message>
-            <source>Back 20 seconds</source>
-            <translation>20 saniye geri</translation>
-        </message>
-    </context>
-    <context>
-        <name>AudiobooksPage</name>
-        <message>
-            <source>Audiobooks</source>
-            <translation>Sesli kitaplar</translation>
-        </message>
-    </context>
-    <context>
-        <name>sc::Audiobooks</name>
-        <message>
-            <source>%1 could not be played.</source>
-            <translation>%1 oynatılamadı.</translation>
-        </message>
-    </context>
-    <context>
-        <name>TvRemoteSheet</name>
-        <message>
-            <source>TV remote</source>
-            <translation>TV kumandası</translation>
-        </message>
-        <message>
-            <source>Enter the code shown on the TV</source>
-            <translation>TV&apos;de görünen kodu gir</translation>
-        </message>
-        <message>
-            <source>The TV does not answer</source>
-            <translation>TV yanıt vermiyor</translation>
-        </message>
-        <message>
-            <source>Power</source>
-            <translation>Güç</translation>
-        </message>
-        <message>
-            <source>Open on the TV</source>
-            <translation>TV&apos;de aç</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharacterShelf</name>
-        <message>
-            <source>Characters</source>
-            <translation>Karakterler</translation>
-        </message>
-        <message>
-            <source>Main</source>
-            <translation>Ana karakter</translation>
-        </message>
-        <message>
-            <source>Supporting</source>
-            <translation>Yan karakter</translation>
-        </message>
-        <message>
-            <source>Add to profile</source>
-            <translation>Profile ekle</translation>
-        </message>
-        <message>
-            <source>Remove from profile</source>
-            <translation>Profilden kaldır</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharacterCard</name>
-        <message>
-            <source>Birthday: %1</source>
-            <translation>Doğum günü: %1</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharactersSheet</name>
-        <message>
-            <source>Favourite characters</source>
-            <translation>Favori karakterler</translation>
-        </message>
-        <message>
-            <source>%1 at most</source>
-            <translation>En fazla %1</translation>
-        </message>
-        <message>
-            <source>A line about %1</source>
-            <translation>%1 hakkında bir cümle</translation>
-        </message>
-        <message>
-            <source>Show first</source>
-            <translation>İlk sırada göster</translation>
-        </message>
-        <message>
-            <source>Search characters</source>
-            <translation>Karakter ara</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>Kaldır</translation>
-        </message>
-        <message>
-            <source>Nothing by that name</source>
-            <translation>Bu adla bir şey yok</translation>
-        </message>
-        <message>
-            <source>Save</source>
-            <translation>Kaydet</translation>
-        </message>
-    </context>
-    <context>
-        <name>TvTracks</name>
-        <message>
-            <source>Adjust</source>
-            <translation>Ayarla</translation>
-        </message>
-    </context>
-    <context>
-        <name>AddonCard</name>
-        <message>
-            <source>Tell this add-on what you watch and save</source>
-            <translation>İzlediklerini ve kaydettiklerini bu eklentiye bildir</translation>
-        </message>
-        <message>
-            <source>Address</source>
-            <translation>Adres</translation>
-        </message>
-        <message>
-            <source>Save</source>
-            <translation>Kaydet</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>Kaldır</translation>
-        </message>
-        <message>
-            <source>Streams</source>
-            <translation>Yayınlar</translation>
-        </message>
-        <message>
-            <source>1 catalogue</source>
-            <translation>1 katalog</translation>
-        </message>
-        <message>
-            <source>%1 catalogues</source>
-            <translation>%1 katalog</translation>
-        </message>
-        <message>
-            <source>Has to be set up first</source>
-            <translation>Önce ayarlanması gerekiyor</translation>
-        </message>
-        <message>
-            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
-            <translation>Yayınları eşler arası, SCANCORE bunları oynatmaz</translation>
-        </message>
-        <message>
-            <source>Nothing in it that SCANCORE can use</source>
-            <translation>İçinde SCANCORE'un kullanabileceği bir şey yok</translation>
-        </message>
-        <message>
-            <source>Version %1</source>
-            <translation>Sürüm %1</translation>
-        </message>
-        <message>
-            <source>Set it up on its own page</source>
-            <translation>Kendi sayfasında ayarla</translation>
-        </message>
-        <message>
-            <source>Then paste the address it gives you here.</source>
-            <translation>Sonra verdiği adresi buraya yapıştır.</translation>
-        </message>
-    </context>
-    <context>
-        <name>SourceHealth</name>
-        <message>
-            <source>Show all %1</source>
-            <translation>Tümünü göster (%1)</translation>
-        </message>
-        <message>
-            <source>Sources</source>
-            <translation>Kaynaklar</translation>
-        </message>
-        <message>
-            <source>Your sources work</source>
-            <translation>Kaynakların çalışıyor</translation>
-        </message>
-        <message>
-            <source>1 source fails</source>
-            <translation>1 kaynak çalışmıyor</translation>
-        </message>
-        <message>
-            <source>%1 sources fail</source>
-            <translation>%1 kaynak çalışmıyor</translation>
-        </message>
-        <message>
-            <source>Testing %1 of %2</source>
-            <translation>%1/%2 sınanıyor</translation>
-        </message>
-        <message>
-            <source>Test all</source>
-            <translation>Tümünü sına</translation>
-        </message>
-    </context>
-    <context>
-        <name>AddonsPage</name>
-        <message>
-            <source>%1 added</source>
-            <translation>%1 eklendi</translation>
-        </message>
-        <message>
-            <source>Remove %1?</source>
-            <translation>%1 kaldırılsın mı?</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>Kaldır</translation>
-        </message>
-        <message>
-            <source>Add</source>
-            <translation>Ekle</translation>
-        </message>
-        <message>
-            <source>Set it up</source>
-            <translation>Kur</translation>
-        </message>
-        <message>
-            <source>You have this one already.</source>
-            <translation>Bu sende zaten var.</translation>
-        </message>
-        <message>
-            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
-            <translation>Önce %1 eklentisini kendi sayfasında ayarla, sonra verdiği adresi yapıştır.</translation>
-        </message>
-        <message>
-            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
-            <translation>%1 yalnızca eşler arası yayın sunuyor, SCANCORE bunları oynatmaz.</translation>
-        </message>
-        <message>
-            <source>%1 has nothing SCANCORE can use.</source>
-            <translation>%1 içinde SCANCORE'un kullanabileceği bir şey yok.</translation>
-        </message>
-        <message>
-            <source>Titles you saved from it stay in your library.</source>
-            <translation>Ondan kaydettiklerin kitaplığında kalır.</translation>
-        </message>
-        <message>
-            <source>Add-ons</source>
-            <translation>Eklentiler</translation>
-        </message>
-        <message>
-            <source>Paste an add-on's address</source>
-            <translation>Bir eklentinin adresini yapıştır</translation>
-        </message>
-    </context>
-    <context>
-        <name>HealthBars</name>
-        <message>
-            <source>%1 of the last %2 worked</source>
-            <translation>Son %2 denemenin %1 tanesi başarılı</translation>
-        </message>
-    </context>
-    <context>
-        <name>SourceTester</name>
-        <message>
-            <source>Tested: works</source>
-            <translation>Sınandı: çalışıyor</translation>
         </message>
     </context>
 </TS>

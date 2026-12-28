@@ -107,10 +107,11 @@ constexpr qint64 kQuickAnswerMs = 5000;
 //   waiting for that site report 499 ("Skipped") without asking it, since
 //   each would only meet the same check.
 // Sites take turns for free threads. Once cancelled, jobs not begun report
-// 499.
+// 499. `begin`: that many at a time from the start; `pool`: other threads.
 template <typename T>
 void parallelByKeyEach(const QList<std::function<T()>> &jobs, const QStringList &keys, int perKey,
-                       const std::function<void(int, const Outcome<T> &)> &each, int maxWorkers = 0) {
+                       const std::function<void(int, const Outcome<T> &)> &each, int maxWorkers = 0, int begin = 1, QThreadPool *pool = nullptr) {
+    auto &workers = pool ? *pool : batchPool();
     struct Done {
         int index;
         Outcome<T> outcome;
@@ -138,12 +139,13 @@ void parallelByKeyEach(const QList<std::function<T()>> &jobs, const QStringList 
         if (!sites.contains(key))
             order.append(key);
         sites[key].waiting.append(i);
+        sites[key].limit = std::max(1, begin);
     }
     QList<int> tries(jobs.size(), 0);
     int remaining = int(jobs.size());
     int running = 0;
     int turn = 0;
-    const int available = std::max(1, batchPool().maxThreadCount());
+    const int available = std::max(1, workers.maxThreadCount());
     const int threads = maxWorkers > 0 ? std::min(available, maxWorkers) : available;
     QElapsedTimer clock;
     clock.start();
@@ -175,7 +177,7 @@ void parallelByKeyEach(const QList<std::function<T()>> &jobs, const QStringList 
                 ++site.running;
                 ++running;
                 pass = -1;
-                batchPool().start([job = jobs[i], i, shared, parent] {
+                workers.start([job = jobs[i], i, shared, parent] {
                     CancelScope scope(parent);
                     QElapsedTimer took;
                     took.start();
@@ -232,10 +234,11 @@ void parallelByKeyEach(const QList<std::function<T()>> &jobs, const QStringList 
 // Like parallel(), but hands each outcome to `each(index, outcome)` on the
 // calling thread as soon as it is ready, fastest first. Jobs still running
 // after `timeoutMs` are cancelled and reported as timed out (status 504), so
-// one slow source cannot hold the rest back.
+// one slow source cannot hold the rest back. Once `enough` says so, the rest
+// is cancelled and not reported.
 template <typename T>
 void parallelEach(const QList<std::function<T()>> &jobs, int timeoutMs,
-                  const std::function<void(int, const Outcome<T> &)> &each) {
+                  const std::function<void(int, const Outcome<T> &)> &each, const std::function<bool()> &enough = {}) {
     struct Shared {
         QMutex mutex;
         QWaitCondition ready;
@@ -280,6 +283,12 @@ void parallelEach(const QList<std::function<T()>> &jobs, int timeoutMs,
             reported[index] = true;
             --remaining;
             each(index, outcome);
+        }
+        if (enough && enough()) {
+            for (int i = 0; i < jobs.size(); ++i)
+                if (!reported[i])
+                    flags[i]->store(true);
+            return;
         }
         const bool cancelled = parent && parent->load();
         if (remaining > 0 && (cancelled || deadline.hasExpired())) {

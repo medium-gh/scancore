@@ -32,6 +32,10 @@ QString chapterNumber(const QString &number, const QString &title = QString());
 // A content language's name in that language, for source lists: "en" ->
 // "English", "es" -> "Español".
 QString languageName(const QString &code);
+// The same in the language `in` ("de", "pt_BR"; the app's when empty), from
+// CLDR (resources/languages.json): "Japanese", "Japanisch". Three letters
+// and regions too ("jpn", "es-419"). Empty for a code nobody knows.
+QString languageNameIn(const QString &code, const QString &in = {});
 
 // The code of a language written by name, in English or in itself
 // ("Español", "Spanish" -> "es"), as LNReader plugin lists write them; a
@@ -53,6 +57,14 @@ QString contentLanguage();
 // around them and without runs of punctuation alone (reading aloud).
 // Follows Unicode's sentence rules, so 。！？ end sentences too.
 QList<QPair<int, int>> sentenceSpans(const QString &text);
+
+// What a title is about, as Qt's styled text. Sources write it as HTML, as
+// Markdown or as plain text, some as two of them at once: bold, italics and
+// line breaks are kept, links and headings become their words, and anything
+// else that only is markup goes.
+QString styledSummary(const QString &text);
+// The same as words alone, its lines kept.
+QString plainSummary(const QString &text);
 
 // A size as people write it: "3.4 MB", "28 MB", "1.2 GB", "512 bytes".
 QString sizeText(qint64 bytes);

@@ -21,7 +21,7 @@ Item {
     property string tab: "episodes"
     property bool talkSeen: false
     readonly property bool several: !watch.film && watch.episodes.length > 1
-    readonly property string about: watch.film ? String(watch.media.description || watch.series.description || "").replace(/<[^>]*>/g, "") : ""
+    readonly property string about: watch.film ? App.plain(String(watch.media.description || watch.series.description || "")) : ""
     readonly property var kinds: bare ? [] : [several ? "episodes" : "", about ? "about" : "", watch.talks ? "talk" : ""].filter(Boolean)
     // The one showing: the first there is, when its own is not there.
     readonly property string shown: bare ? "episodes" : kinds.includes(tab) ? tab : kinds[0] || ""

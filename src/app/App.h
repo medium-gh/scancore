@@ -179,6 +179,13 @@ public:
     // A video track's language ("eng", "pt-BR") by its own name, or the
     // code when it is not known.
     Q_INVOKABLE QString languageName(const QString &code) const;
+    // An audio or subtitle track as the player lists it, its language in the
+    // app's own: "Japanese", "English · Signs & Songs", "Track 2".
+    Q_INVOKABLE QString trackName(const QVariantMap &track) const;
+    // What a title is about, from whatever markup its source wrote it in:
+    // as styled text, and as words alone.
+    Q_INVOKABLE static QString styled(const QString &text);
+    Q_INVOKABLE static QString plain(const QString &text);
     // A site's check window: open (ad networks blocked meanwhile) or
     // closed, and whether an address is on the checked site.
     // A chapter's number as every source shares it (sc::chapterNumber).

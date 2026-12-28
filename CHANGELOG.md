@@ -2,6 +2,22 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 4.4.1 — 2026-12-28
+
+Mana’s sources run on every device, iPhone included. Characters stay inside SCANCORE, downloads are faster, and you can say which dub you want.
+
+- **Mana extensions.** Add a Mana repository under Extensions and its sources of comics and novels work like any other, on iPhones and iPads too. They run in SCANCORE itself, so there is nothing else to install.
+- **Characters open in SCANCORE,** not on AniList. Press one in About to read about them and add them to your profile. A comic matched to Comick shows the characters Comick has for it.
+- **Faster downloads.** Several parts of a chapter, a video or a song are fetched at once, as many as the site can take. A part that hangs is asked for again elsewhere, and a download that was cut off goes on where it was. While you watch something from the internet, downloads leave it room.
+- **Downloads** show each episode with its picture. Press it to play.
+- **Dubs in the language you want.** The audio menu has the other languages too. If the source you watch does not have one, SCANCORE looks for the episode in your other sources and goes on where you were.
+- **The player names languages in your own:** “Japanese”, not “日本語”.
+- **Volume and brightness** show at the top in the middle, where your finger does not cover them.
+- **The page of a comic** no longer jumps or shows two tabs over each other when you go from one tab to another.
+- **About texts** show bold, italics and links instead of the signs for them.
+- **Search from another section** works the first time. Looking for a comic while in Shows only opened Comics before.
+- **Comments on a comic** are in one place, whether it is matched to AniList or to Comick.
+
 ## 4.4.0 — 2026-12-28
 
 Extensions run on iPhones and iPads, Android TV has new pages and a new player, SCANCORE runs on Windows computers with an ARM processor, comics, novels and anime show who is in them, profiles have favourite characters, and speech bubbles are found in many more comics.

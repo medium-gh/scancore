@@ -1005,6 +1005,35 @@ QString App::languageName(const QString &code) const {
     return name.left(1).toUpper() + name.mid(1);
 }
 
+QString App::trackName(const QVariantMap &track) const {
+    const auto title = track.value(QStringLiteral("title")).toString().trimmed();
+    auto lang = track.value(QStringLiteral("lang")).toString();
+    // "日本語", "Español" and "eng" as a title are only the language again.
+    const auto said = languageCode(title);
+    if (lang.isEmpty() || lang == QLatin1String("und"))
+        lang = said;
+    const auto name = languageNameIn(lang);
+    if (title.isEmpty() || (!said.isEmpty() && !title.contains(QLatin1Char('('))))
+        return !name.isEmpty() ? name : !title.isEmpty() ? title : tr("Track %1").arg(track.value(QStringLiteral("id")).toInt());
+    const auto native = sc::languageName(baseLanguage(lang));
+    if (name.isEmpty() || title.contains(name, Qt::CaseInsensitive) || title.contains(languageNameIn(lang, QStringLiteral("en")), Qt::CaseInsensitive)
+        || title.startsWith(native, Qt::CaseInsensitive)) {
+        // "日本語 (Original)": the language in the app's own words.
+        if (!name.isEmpty() && title.startsWith(native, Qt::CaseInsensitive))
+            return name + title.mid(native.size());
+        return title;
+    }
+    return name + QStringLiteral(" · ") + title;
+}
+
+QString App::styled(const QString &text) {
+    return styledSummary(text);
+}
+
+QString App::plain(const QString &text) {
+    return plainSummary(text);
+}
+
 QString App::image(const QString &url, const QString &referer) const {
     if (url.isEmpty())
         return {};

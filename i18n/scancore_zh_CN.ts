@@ -760,6 +760,112 @@
         </message>
     </context>
     <context>
+        <name>AddonCard</name>
+        <message>
+            <source>Tell this add-on what you watch and save</source>
+            <translation>告诉此附加组件你观看和保存的内容</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>地址</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>保存</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>移除</translation>
+        </message>
+        <message>
+            <source>Streams</source>
+            <translation>视频源</translation>
+        </message>
+        <message>
+            <source>1 catalogue</source>
+            <translation>1 个目录</translation>
+        </message>
+        <message>
+            <source>%1 catalogues</source>
+            <translation>%1 个目录</translation>
+        </message>
+        <message>
+            <source>Has to be set up first</source>
+            <translation>需要先设置</translation>
+        </message>
+        <message>
+            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
+            <translation>它的视频源是点对点的，SCANCORE 不播放</translation>
+        </message>
+        <message>
+            <source>Nothing in it that SCANCORE can use</source>
+            <translation>其中没有 SCANCORE 可用的内容</translation>
+        </message>
+        <message>
+            <source>Version %1</source>
+            <translation>版本 %1</translation>
+        </message>
+        <message>
+            <source>Set it up on its own page</source>
+            <translation>在它自己的页面上设置</translation>
+        </message>
+        <message>
+            <source>Then paste the address it gives you here.</source>
+            <translation>然后把它给你的地址粘贴到这里。</translation>
+        </message>
+    </context>
+    <context>
+        <name>AddonsPage</name>
+        <message>
+            <source>%1 added</source>
+            <translation>已添加 %1</translation>
+        </message>
+        <message>
+            <source>Remove %1?</source>
+            <translation>要移除 %1 吗？</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>移除</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>添加</translation>
+        </message>
+        <message>
+            <source>Set it up</source>
+            <translation>进行设置</translation>
+        </message>
+        <message>
+            <source>You have this one already.</source>
+            <translation>你已经有这个了。</translation>
+        </message>
+        <message>
+            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
+            <translation>请先在 %1 自己的页面上设置，然后粘贴它给你的地址。</translation>
+        </message>
+        <message>
+            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>%1 只有点对点视频源，SCANCORE 不播放。</translation>
+        </message>
+        <message>
+            <source>%1 has nothing SCANCORE can use.</source>
+            <translation>%1 没有 SCANCORE 可用的内容。</translation>
+        </message>
+        <message>
+            <source>Titles you saved from it stay in your library.</source>
+            <translation>从中保存的作品会留在你的书库里。</translation>
+        </message>
+        <message>
+            <source>Add-ons</source>
+            <translation>附加组件</translation>
+        </message>
+        <message>
+            <source>Paste an add-on's address</source>
+            <translation>粘贴附加组件的地址</translation>
+        </message>
+    </context>
+    <context>
         <name>AniListSignIn</name>
         <message>
             <source>Connected to %1 as %2</source>
@@ -1699,6 +1805,20 @@
         </message>
     </context>
     <context>
+        <name>ArtistPicker</name>
+        <message>
+            <source>Pick artists</source>
+            <translation>选择艺人</translation>
+        </message>
+    </context>
+    <context>
+        <name>AudiobooksPage</name>
+        <message>
+            <source>Audiobooks</source>
+            <translation>有声书</translation>
+        </message>
+    </context>
+    <context>
         <name>AuthForm</name>
         <message>
             <source>Sign in</source>
@@ -2003,6 +2123,17 @@
         <message>
             <source>More</source>
             <translation>更多</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookFind</name>
+        <message>
+            <source>Find in this book</source>
+            <translation>在本书中查找</translation>
+        </message>
+        <message>
+            <source>%1 of %2 chapters are here</source>
+            <translation>%2 章中有 %1 章在此设备上</translation>
         </message>
     </context>
     <context>
@@ -2560,6 +2691,71 @@
         <message>
             <source>Clear filters</source>
             <translation>清除筛选</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterCard</name>
+        <message>
+            <source>Birthday: %1</source>
+            <translation>生日：%1</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharacterShelf</name>
+        <message>
+            <source>Characters</source>
+            <translation>角色</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>主角</translation>
+        </message>
+        <message>
+            <source>Supporting</source>
+            <translation>配角</translation>
+        </message>
+        <message>
+            <source>Add to profile</source>
+            <translation>添加到个人资料</translation>
+        </message>
+        <message>
+            <source>Remove from profile</source>
+            <translation>从个人资料移除</translation>
+        </message>
+    </context>
+    <context>
+        <name>CharactersSheet</name>
+        <message>
+            <source>Favourite characters</source>
+            <translation>喜欢的角色</translation>
+        </message>
+        <message>
+            <source>%1 at most</source>
+            <translation>最多 %1 个</translation>
+        </message>
+        <message>
+            <source>A line about %1</source>
+            <translation>用一句话说说 %1</translation>
+        </message>
+        <message>
+            <source>Show first</source>
+            <translation>排在最前</translation>
+        </message>
+        <message>
+            <source>Search characters</source>
+            <translation>搜索角色</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>移除</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>没有这个名称</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>保存</translation>
         </message>
     </context>
     <context>
@@ -4309,6 +4505,10 @@
             <translation>显示全部 %1</translation>
         </message>
         <message>
+            <source>Play</source>
+            <translation>播放</translation>
+        </message>
+        <message>
             <source>Clear failed</source>
             <translation>清除失败项</translation>
         </message>
@@ -4607,6 +4807,10 @@
             <translation>已下载 · 管理下载</translation>
         </message>
         <message>
+            <source>Delete</source>
+            <translation>删除</translation>
+        </message>
+        <message>
             <source>Download failed: try again</source>
             <translation>下载失败：重试</translation>
         </message>
@@ -4815,14 +5019,6 @@
     <context>
         <name>ExtensionsDiagnostics</name>
         <message>
-            <source>Answered in %1 s with %2 titles.</source>
-            <translation>%1 秒内返回了 %2 部作品。</translation>
-        </message>
-        <message>
-            <source>Failed after %1 s: %2</source>
-            <translation>%1 秒后失败：%2</translation>
-        </message>
-        <message>
             <source>Diagnostics</source>
             <translation>诊断</translation>
         </message>
@@ -4849,10 +5045,6 @@
         <message>
             <source>No runtime for this system</source>
             <translation>没有适用于此系统的运行环境</translation>
-        </message>
-        <message>
-            <source>Asking the host…</source>
-            <translation>正在询问房主…</translation>
         </message>
         <message>
             <source>Host %1 answered in %2 ms</source>
@@ -4903,16 +5095,8 @@
             <translation>测试来源</translation>
         </message>
         <message>
-            <source>Loads the source's popular titles once and times it.</source>
-            <translation>加载一次来源的热门作品并计时。</translation>
-        </message>
-        <message>
             <source>Source</source>
             <translation>来源</translation>
-        </message>
-        <message>
-            <source>Testing…</source>
-            <translation>正在测试…</translation>
         </message>
         <message>
             <source>Test</source>
@@ -4980,10 +5164,6 @@
         <message>
             <source>Share this setup</source>
             <translation>分享这套配置</translation>
-        </message>
-        <message>
-            <source>Add-ons and servers</source>
-            <translation>附加组件和服务器</translation>
         </message>
         <message>
             <source>Add repository</source>
@@ -5481,6 +5661,13 @@
         <message>
             <source>from %1</source>
             <translation>来自 %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>HealthBars</name>
+        <message>
+            <source>%1 of the last %2 worked</source>
+            <translation>最近 %2 次中 %1 次成功</translation>
         </message>
     </context>
     <context>
@@ -6165,6 +6352,17 @@
         <message>
             <source>Font</source>
             <translation>字体</translation>
+        </message>
+    </context>
+    <context>
+        <name>JumpButton</name>
+        <message>
+            <source>Forward 20 seconds</source>
+            <translation>快进 20 秒</translation>
+        </message>
+        <message>
+            <source>Back 20 seconds</source>
+            <translation>后退 20 秒</translation>
         </message>
     </context>
     <context>
@@ -7424,6 +7622,13 @@
         </message>
     </context>
     <context>
+        <name>ListPicture</name>
+        <message>
+            <source>List as a picture</source>
+            <translation>列表图片</translation>
+        </message>
+    </context>
+    <context>
         <name>ListTile</name>
         <message>
             <source>1 title</source>
@@ -8556,10 +8761,6 @@
             <translation>关闭</translation>
         </message>
         <message>
-            <source>Track </source>
-            <translation>音轨 </translation>
-        </message>
-        <message>
             <source>Audio</source>
             <translation>音频</translation>
         </message>
@@ -8574,6 +8775,10 @@
         <message>
             <source>Normal</source>
             <translation>正常</translation>
+        </message>
+        <message>
+            <source>Another language</source>
+            <translation>其他语言</translation>
         </message>
         <message>
             <source>Chapters</source>
@@ -8658,6 +8863,10 @@
         <message>
             <source>That is not a subtitle file.</source>
             <translation>这不是字幕文件。</translation>
+        </message>
+        <message>
+            <source>%1 (original)</source>
+            <translation>%1（原声）</translation>
         </message>
         <message>
             <source>Volume %1%</source>
@@ -10471,6 +10680,13 @@
         </message>
     </context>
     <context>
+        <name>PlayerButtonsSheet</name>
+        <message>
+            <source>Player buttons</source>
+            <translation>播放器按钮</translation>
+        </message>
+    </context>
+    <context>
         <name>PlayerGestures</name>
         <message>
             <source>%1 seconds</source>
@@ -10880,6 +11096,29 @@
         <message>
             <source>Your profile name will be public.</source>
             <translation>你的个人资料名称将公开。</translation>
+        </message>
+    </context>
+    <context>
+        <name>PresetPicker</name>
+        <message>
+            <source>Preset</source>
+            <translation>预设</translation>
+        </message>
+        <message>
+            <source>New preset…</source>
+            <translation>新建预设…</translation>
+        </message>
+        <message>
+            <source>New preset</source>
+            <translation>新建预设</translation>
+        </message>
+        <message>
+            <source>For every webtoon</source>
+            <translation>用于所有条漫</translation>
+        </message>
+        <message>
+            <source>For every manga</source>
+            <translation>用于所有日漫</translation>
         </message>
     </context>
     <context>
@@ -12381,10 +12620,6 @@
             <translation>AniList 没有响应。</translation>
         </message>
         <message>
-            <source>Your session ended. Sign in again.</source>
-            <translation>登录已过期，请重新登录。</translation>
-        </message>
-        <message>
             <source>Kitsu did not accept that email and password.</source>
             <translation>Kitsu 没有接受该邮箱和密码。</translation>
         </message>
@@ -12503,10 +12738,6 @@
         <message>
             <source>No songs in that file.</source>
             <translation>该文件中没有歌曲。</translation>
-        </message>
-        <message>
-            <source>The sources did not respond. Try again.</source>
-            <translation>来源没有响应，请重试。</translation>
         </message>
         <message>
             <source>Could not use the folder %1.</source>
@@ -12651,10 +12882,6 @@
         <message>
             <source>The new source lists no chapters for this series.</source>
             <translation>新来源没有此系列的章节。</translation>
-        </message>
-        <message>
-            <source>It took too long to answer.</source>
-            <translation>响应时间过长。</translation>
         </message>
         <message>
             <source>The video server answered %1.</source>
@@ -12863,6 +13090,22 @@
         <message>
             <source>What the video's server sent is not a video.</source>
             <translation>服务器发来的不是视频。</translation>
+        </message>
+        <message>
+            <source>The extension failed.</source>
+            <translation>扩展出错了。</translation>
+        </message>
+        <message>
+            <source>Your session ended. Sign in again.</source>
+            <translation>登录已过期，请重新登录。</translation>
+        </message>
+        <message>
+            <source>The sources did not respond. Try again.</source>
+            <translation>来源没有响应，请重试。</translation>
+        </message>
+        <message>
+            <source>It took too long to answer.</source>
+            <translation>响应时间过长。</translation>
         </message>
     </context>
     <context>
@@ -15674,10 +15917,6 @@
             <translation>正在尝试…</translation>
         </message>
         <message>
-            <source>Connected: %1.</source>
-            <translation>已连接：%1。</translation>
-        </message>
-        <message>
             <source>Connected: 1 series found.</source>
             <translation>已连接：找到 1 部作品。</translation>
         </message>
@@ -15698,20 +15937,12 @@
             <translation>粘贴 OPDS 地址。</translation>
         </message>
         <message>
-            <source>Paste an add-on address (manifest.json).</source>
-            <translation>粘贴附加组件地址（manifest.json）。</translation>
-        </message>
-        <message>
             <source>Your Jellyfin shows and films.</source>
             <translation>你的 Jellyfin 剧集和电影。</translation>
         </message>
         <message>
             <source>Your Komga, Kavita or Suwayomi comics.</source>
             <translation>你的 Komga、Kavita 或 Suwayomi 漫画。</translation>
-        </message>
-        <message>
-            <source>Add-on</source>
-            <translation>附加组件</translation>
         </message>
         <message>
             <source>Name (optional)</source>
@@ -15744,14 +15975,6 @@
         <message>
             <source>Or an API key, instead of the login</source>
             <translation>或者用 API 密钥代替登录</translation>
-        </message>
-        <message>
-            <source>Set it up</source>
-            <translation>进行设置</translation>
-        </message>
-        <message>
-            <source>Tell this add-on what you watch and save</source>
-            <translation>告诉此附加组件你观看和保存的内容</translation>
         </message>
         <message>
             <source>Close</source>
@@ -17325,6 +17548,37 @@
         </message>
     </context>
     <context>
+        <name>SourceHealth</name>
+        <message>
+            <source>Show all %1</source>
+            <translation>显示全部 %1</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>来源</translation>
+        </message>
+        <message>
+            <source>Your sources work</source>
+            <translation>你的来源正常</translation>
+        </message>
+        <message>
+            <source>1 source fails</source>
+            <translation>1 个来源失败</translation>
+        </message>
+        <message>
+            <source>%1 sources fail</source>
+            <translation>%1 个来源失败</translation>
+        </message>
+        <message>
+            <source>Testing %1 of %2</source>
+            <translation>正在测试 %1/%2</translation>
+        </message>
+        <message>
+            <source>Test all</source>
+            <translation>全部测试</translation>
+        </message>
+    </context>
+    <context>
         <name>SourcePage</name>
         <message>
             <source>Source settings</source>
@@ -17552,6 +17806,13 @@
         </message>
     </context>
     <context>
+        <name>SourceTester</name>
+        <message>
+            <source>Tested: works</source>
+            <translation>已测试：可用</translation>
+        </message>
+    </context>
+    <context>
         <name>SourcesSettings</name>
         <message>
             <source>Sources</source>
@@ -17600,10 +17861,6 @@
         <message>
             <source>English only</source>
             <translation>仅英文</translation>
-        </message>
-        <message>
-            <source>Add-on</source>
-            <translation>附加组件</translation>
         </message>
         <message>
             <source>Update extensions automatically</source>
@@ -19532,14 +19789,6 @@
             <translation>%1 章</translation>
         </message>
         <message>
-            <source>Novel</source>
-            <translation>小说</translation>
-        </message>
-        <message>
-            <source>Comic</source>
-            <translation>漫画</translation>
-        </message>
-        <message>
             <source>Find a source</source>
             <translation>查找来源</translation>
         </message>
@@ -19908,10 +20157,6 @@
             <translation>类似作品</translation>
         </message>
         <message>
-            <source>Open on the website</source>
-            <translation>在网站上打开</translation>
-        </message>
-        <message>
             <source>More</source>
             <translation>更多</translation>
         </message>
@@ -19921,14 +20166,6 @@
         <message>
             <source>Diagnostics</source>
             <translation>诊断</translation>
-        </message>
-        <message>
-            <source>Answered in %1 s with %2 titles.</source>
-            <translation>%1 秒内返回了 %2 部作品。</translation>
-        </message>
-        <message>
-            <source>Failed after %1 s: %2</source>
-            <translation>%1 秒后失败：%2</translation>
         </message>
         <message>
             <source>Extensions runtime</source>
@@ -21310,10 +21547,6 @@
             <translation>%1 结束</translation>
         </message>
         <message>
-            <source>Play next</source>
-            <translation>下一首播放</translation>
-        </message>
-        <message>
             <source>Next episode</source>
             <translation>下一集</translation>
         </message>
@@ -21619,6 +21852,29 @@
         <message>
             <source>Look in another language</source>
             <translation>查找其他语言</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvRemoteSheet</name>
+        <message>
+            <source>TV remote</source>
+            <translation>电视遥控器</translation>
+        </message>
+        <message>
+            <source>Enter the code shown on the TV</source>
+            <translation>输入电视上显示的代码</translation>
+        </message>
+        <message>
+            <source>The TV does not answer</source>
+            <translation>电视没有响应</translation>
+        </message>
+        <message>
+            <source>Power</source>
+            <translation>电源</translation>
+        </message>
+        <message>
+            <source>Open on the TV</source>
+            <translation>在电视上打开</translation>
         </message>
     </context>
     <context>
@@ -22377,10 +22633,6 @@
             <translation>所有语言</translation>
         </message>
         <message>
-            <source>Add-on</source>
-            <translation>附加组件</translation>
-        </message>
-        <message>
             <source>English only</source>
             <translation>仅英文</translation>
         </message>
@@ -22451,10 +22703,6 @@
         <message>
             <source>Trying it…</source>
             <translation>正在尝试…</translation>
-        </message>
-        <message>
-            <source>Connected: %1.</source>
-            <translation>已连接：%1。</translation>
         </message>
         <message>
             <source>Connected: %1 shows and films found.</source>
@@ -22728,6 +22976,13 @@
         <message>
             <source>Library</source>
             <translation>书库</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvTracks</name>
+        <message>
+            <source>Adjust</source>
+            <translation>调整</translation>
         </message>
     </context>
     <context>
@@ -23470,6 +23725,25 @@
         </message>
     </context>
     <context>
+        <name>WatchOrder</name>
+        <message>
+            <source>Watch Order</source>
+            <translation>观看顺序</translation>
+        </message>
+        <message>
+            <source>Release order</source>
+            <translation>按发行顺序</translation>
+        </message>
+        <message>
+            <source>Story order</source>
+            <translation>按剧情顺序</translation>
+        </message>
+        <message>
+            <source>Reading Order</source>
+            <translation>阅读顺序</translation>
+        </message>
+    </context>
+    <context>
         <name>WatchPage</name>
         <message>
             <source>Video</source>
@@ -23510,6 +23784,14 @@
         <message>
             <source> · Incognito</source>
             <translation> · 无痕</translation>
+        </message>
+        <message>
+            <source>Looking for this episode in %1…</source>
+            <translation>正在查找本集的%1版本…</translation>
+        </message>
+        <message>
+            <source>None of your sources has this episode in %1.</source>
+            <translation>你的来源中没有本集的%1版本。</translation>
         </message>
         <message>
             <source>Empty video address</source>
@@ -24831,6 +25113,10 @@
             <translation>%1 已更新</translation>
         </message>
         <message>
+            <source>Track %1</source>
+            <translation>音轨 %1</translation>
+        </message>
+        <message>
             <source>Could not open the selected book. Choose it again.</source>
             <translation>无法打开所选图书。请重新选择。</translation>
         </message>
@@ -24857,6 +25143,13 @@
         <message>
             <source>The page could not be saved for copying.</source>
             <translation>无法保存页面以供复制。</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Audiobooks</name>
+        <message>
+            <source>%1 could not be played.</source>
+            <translation>无法播放 %1。</translation>
         </message>
     </context>
     <context>
@@ -25214,351 +25507,6 @@
         <message>
             <source>YouTube Music didn't accept the sign-in. Try again.</source>
             <translation>YouTube Music 未接受登录。请重试。</translation>
-        </message>
-    </context>
-    <context>
-        <name>WatchOrder</name>
-        <message>
-            <source>Watch Order</source>
-            <translation>观看顺序</translation>
-        </message>
-        <message>
-            <source>Release order</source>
-            <translation>按发行顺序</translation>
-        </message>
-        <message>
-            <source>Story order</source>
-            <translation>按剧情顺序</translation>
-        </message>
-        <message>
-            <source>Reading Order</source>
-            <translation>阅读顺序</translation>
-        </message>
-    </context>
-    <context>
-        <name>PresetPicker</name>
-        <message>
-            <source>Preset</source>
-            <translation>预设</translation>
-        </message>
-        <message>
-            <source>New preset…</source>
-            <translation>新建预设…</translation>
-        </message>
-        <message>
-            <source>New preset</source>
-            <translation>新建预设</translation>
-        </message>
-        <message>
-            <source>For every webtoon</source>
-            <translation>用于所有条漫</translation>
-        </message>
-        <message>
-            <source>For every manga</source>
-            <translation>用于所有日漫</translation>
-        </message>
-    </context>
-    <context>
-        <name>PlayerButtonsSheet</name>
-        <message>
-            <source>Player buttons</source>
-            <translation>播放器按钮</translation>
-        </message>
-    </context>
-    <context>
-        <name>ArtistPicker</name>
-        <message>
-            <source>Pick artists</source>
-            <translation>选择艺人</translation>
-        </message>
-    </context>
-    <context>
-        <name>BookFind</name>
-        <message>
-            <source>Find in this book</source>
-            <translation>在本书中查找</translation>
-        </message>
-        <message>
-            <source>%1 of %2 chapters are here</source>
-            <translation>%2 章中有 %1 章在此设备上</translation>
-        </message>
-    </context>
-    <context>
-        <name>ListPicture</name>
-        <message>
-            <source>List as a picture</source>
-            <translation>列表图片</translation>
-        </message>
-    </context>
-    <context>
-        <name>JumpButton</name>
-        <message>
-            <source>Forward 20 seconds</source>
-            <translation>快进 20 秒</translation>
-        </message>
-        <message>
-            <source>Back 20 seconds</source>
-            <translation>后退 20 秒</translation>
-        </message>
-    </context>
-    <context>
-        <name>AudiobooksPage</name>
-        <message>
-            <source>Audiobooks</source>
-            <translation>有声书</translation>
-        </message>
-    </context>
-    <context>
-        <name>sc::Audiobooks</name>
-        <message>
-            <source>%1 could not be played.</source>
-            <translation>无法播放 %1。</translation>
-        </message>
-    </context>
-    <context>
-        <name>TvRemoteSheet</name>
-        <message>
-            <source>TV remote</source>
-            <translation>电视遥控器</translation>
-        </message>
-        <message>
-            <source>Enter the code shown on the TV</source>
-            <translation>输入电视上显示的代码</translation>
-        </message>
-        <message>
-            <source>The TV does not answer</source>
-            <translation>电视没有响应</translation>
-        </message>
-        <message>
-            <source>Power</source>
-            <translation>电源</translation>
-        </message>
-        <message>
-            <source>Open on the TV</source>
-            <translation>在电视上打开</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharacterShelf</name>
-        <message>
-            <source>Characters</source>
-            <translation>角色</translation>
-        </message>
-        <message>
-            <source>Main</source>
-            <translation>主角</translation>
-        </message>
-        <message>
-            <source>Supporting</source>
-            <translation>配角</translation>
-        </message>
-        <message>
-            <source>Add to profile</source>
-            <translation>添加到个人资料</translation>
-        </message>
-        <message>
-            <source>Remove from profile</source>
-            <translation>从个人资料移除</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharacterCard</name>
-        <message>
-            <source>Birthday: %1</source>
-            <translation>生日：%1</translation>
-        </message>
-    </context>
-    <context>
-        <name>CharactersSheet</name>
-        <message>
-            <source>Favourite characters</source>
-            <translation>喜欢的角色</translation>
-        </message>
-        <message>
-            <source>%1 at most</source>
-            <translation>最多 %1 个</translation>
-        </message>
-        <message>
-            <source>A line about %1</source>
-            <translation>用一句话说说 %1</translation>
-        </message>
-        <message>
-            <source>Show first</source>
-            <translation>排在最前</translation>
-        </message>
-        <message>
-            <source>Search characters</source>
-            <translation>搜索角色</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>移除</translation>
-        </message>
-        <message>
-            <source>Nothing by that name</source>
-            <translation>没有这个名称</translation>
-        </message>
-        <message>
-            <source>Save</source>
-            <translation>保存</translation>
-        </message>
-    </context>
-    <context>
-        <name>TvTracks</name>
-        <message>
-            <source>Adjust</source>
-            <translation>调整</translation>
-        </message>
-    </context>
-    <context>
-        <name>AddonCard</name>
-        <message>
-            <source>Tell this add-on what you watch and save</source>
-            <translation>告诉此附加组件你观看和保存的内容</translation>
-        </message>
-        <message>
-            <source>Address</source>
-            <translation>地址</translation>
-        </message>
-        <message>
-            <source>Save</source>
-            <translation>保存</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>移除</translation>
-        </message>
-        <message>
-            <source>Streams</source>
-            <translation>视频源</translation>
-        </message>
-        <message>
-            <source>1 catalogue</source>
-            <translation>1 个目录</translation>
-        </message>
-        <message>
-            <source>%1 catalogues</source>
-            <translation>%1 个目录</translation>
-        </message>
-        <message>
-            <source>Has to be set up first</source>
-            <translation>需要先设置</translation>
-        </message>
-        <message>
-            <source>Its streams are peer-to-peer, which SCANCORE does not play</source>
-            <translation>它的视频源是点对点的，SCANCORE 不播放</translation>
-        </message>
-        <message>
-            <source>Nothing in it that SCANCORE can use</source>
-            <translation>其中没有 SCANCORE 可用的内容</translation>
-        </message>
-        <message>
-            <source>Version %1</source>
-            <translation>版本 %1</translation>
-        </message>
-        <message>
-            <source>Set it up on its own page</source>
-            <translation>在它自己的页面上设置</translation>
-        </message>
-        <message>
-            <source>Then paste the address it gives you here.</source>
-            <translation>然后把它给你的地址粘贴到这里。</translation>
-        </message>
-    </context>
-    <context>
-        <name>SourceHealth</name>
-        <message>
-            <source>Show all %1</source>
-            <translation>显示全部 %1</translation>
-        </message>
-        <message>
-            <source>Sources</source>
-            <translation>来源</translation>
-        </message>
-        <message>
-            <source>Your sources work</source>
-            <translation>你的来源正常</translation>
-        </message>
-        <message>
-            <source>1 source fails</source>
-            <translation>1 个来源失败</translation>
-        </message>
-        <message>
-            <source>%1 sources fail</source>
-            <translation>%1 个来源失败</translation>
-        </message>
-        <message>
-            <source>Testing %1 of %2</source>
-            <translation>正在测试 %1/%2</translation>
-        </message>
-        <message>
-            <source>Test all</source>
-            <translation>全部测试</translation>
-        </message>
-    </context>
-    <context>
-        <name>AddonsPage</name>
-        <message>
-            <source>%1 added</source>
-            <translation>已添加 %1</translation>
-        </message>
-        <message>
-            <source>Remove %1?</source>
-            <translation>要移除 %1 吗？</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>移除</translation>
-        </message>
-        <message>
-            <source>Add</source>
-            <translation>添加</translation>
-        </message>
-        <message>
-            <source>Set it up</source>
-            <translation>进行设置</translation>
-        </message>
-        <message>
-            <source>You have this one already.</source>
-            <translation>你已经有这个了。</translation>
-        </message>
-        <message>
-            <source>Set %1 up on its own page first, then paste the address it gives you.</source>
-            <translation>请先在 %1 自己的页面上设置，然后粘贴它给你的地址。</translation>
-        </message>
-        <message>
-            <source>%1 only has peer-to-peer streams, which SCANCORE does not play.</source>
-            <translation>%1 只有点对点视频源，SCANCORE 不播放。</translation>
-        </message>
-        <message>
-            <source>%1 has nothing SCANCORE can use.</source>
-            <translation>%1 没有 SCANCORE 可用的内容。</translation>
-        </message>
-        <message>
-            <source>Titles you saved from it stay in your library.</source>
-            <translation>从中保存的作品会留在你的书库里。</translation>
-        </message>
-        <message>
-            <source>Add-ons</source>
-            <translation>附加组件</translation>
-        </message>
-        <message>
-            <source>Paste an add-on's address</source>
-            <translation>粘贴附加组件的地址</translation>
-        </message>
-    </context>
-    <context>
-        <name>HealthBars</name>
-        <message>
-            <source>%1 of the last %2 worked</source>
-            <translation>最近 %2 次中 %1 次成功</translation>
-        </message>
-    </context>
-    <context>
-        <name>SourceTester</name>
-        <message>
-            <source>Tested: works</source>
-            <translation>已测试：可用</translation>
         </message>
     </context>
 </TS>

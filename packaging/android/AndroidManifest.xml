@@ -131,6 +131,7 @@
                 <data android:scheme="aniyomi" />
                 <data android:scheme="lnreader" />
                 <data android:scheme="cloudstreamrepo" />
+                <data android:scheme="mana" />
             </intent-filter>
 
           <meta-data

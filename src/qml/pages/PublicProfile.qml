@@ -144,6 +144,11 @@ Item {
     }
 
     LazyPanel { id: favourites; FavouritesSheet { onSaved: list => { page.profile = Object.assign({}, page.profile, { favourites: list }) } } }
+    // One's own as they are changed anywhere (a character's sheet).
+    Connections {
+        target: Social
+        function onStarsChanged() { if (page.self && page.profile && Social.stars) page.profile = Object.assign({}, page.profile, { characters: Social.stars }) }
+    }
     LazyPanel { id: characters; CharactersSheet { onSaved: list => { page.profile = Object.assign({}, page.profile, { characters: list }) } } }
 
     component Figure: Column {

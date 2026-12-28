@@ -10,6 +10,7 @@
 #include "core/ShaderPasses.h"
 #include "core/StreamRelay.h"
 #include "core/SubtitleSync.h"
+#include "core/Swarm.h"
 #include "core/Task.h"
 #include "extensions/Health.h"
 #include "extensions/Host.h"
@@ -664,6 +665,8 @@ void MpvPlayer::markTvStartup(bool pending) {
 
 MpvPlayer::MpvPlayer(QQuickItem *parent) : QQuickFramebufferObject(parent), m_core(std::make_shared<MpvCore>()) {
     m_core->item = this;
+    for (const auto changed : {&MpvPlayer::bufferedChanged, &MpvPlayer::errorChanged, &MpvPlayer::endedChanged, &MpvPlayer::loadedChanged})
+        connect(this, changed, this, [this] { leaveRoom(); });
 #ifdef SCANCORE_HAVE_MPV
     if (!supported())
         return;
@@ -846,6 +849,7 @@ void MpvPlayer::tellFocus() {
 }
 
 MpvPlayer::~MpvPlayer() {
+    leaveRoom(true);
     markTvStartup(false);
     SoundFocus::instance()->gone(this);
 #ifdef Q_OS_ANDROID
@@ -1009,6 +1013,22 @@ static bool isDocument(const QString &address) {
     Q_UNUSED(address)
     return false;
 #endif
+}
+
+// Downloads keep to a few connections while a video from the internet has
+// less than half a minute ahead, and go on in full once it has a minute.
+void MpvPlayer::leaveRoom(bool gone) {
+    static int waiting = 0;
+    const bool online = !gone && !m_source.isEmpty() && m_error.isEmpty() && !m_ended && !QUrl(m_source).isLocalFile() && !isDocument(m_source);
+    double enough = m_needsRoom ? 60 : 30;
+    if (m_duration > 0)
+        enough = std::min(enough, m_duration - m_position - 5);
+    const bool needs = online && m_buffered < enough;
+    if (needs == m_needsRoom)
+        return;
+    m_needsRoom = needs;
+    waiting += needs ? 1 : -1;
+    swarm::setGentle(waiting > 0);
 }
 static QString opened(const QString &address) {
 #ifdef Q_OS_ANDROID

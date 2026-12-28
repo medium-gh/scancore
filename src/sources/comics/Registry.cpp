@@ -19,9 +19,12 @@ QList<std::shared_ptr<Source>> g_sources;
 
 void Registry::rebuild() {
     QList<std::shared_ptr<Source>> sources;
-    // Sources of installed Mihon extensions.
+    // Sources of installed extensions.
     for (const auto &entry : ext::Manager::sources(ext::Kind::Mihon))
         sources.append(std::make_shared<ext::ExtensionSource>(entry));
+    for (const auto &entry : ext::Manager::sources(ext::Kind::Mana))
+        if (entry.mediaTypes.isEmpty() || entry.mediaTypes.contains(QStringLiteral("comic")))
+            sources.append(std::make_shared<ext::ExtensionSource>(entry));
     // The reader's own servers (Komga, Kavita, Suwayomi).
     servers::registerImages();
     for (const auto &server : servers::load())
@@ -62,7 +65,7 @@ std::shared_ptr<Source> Registry::forUrl(const QString &url) {
     for (const auto &source : all()) {
         if (!source->owns(parsed))
             continue;
-        if (source->config().engine != QLatin1String("mihon"))
+        if (!source->isExtension())
             return source;
         if (match && match->enabled() && source->enabled())
             ambiguous = true;

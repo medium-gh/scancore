@@ -97,7 +97,7 @@ TvStage {
     }
 
     // ------------------------------------------------------------ what shows
-    function strip(html) { return String(html || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() }
+    function strip(text) { return App.plain(String(text || "")).replace(/\s+/g, " ").trim() }
     readonly property string title: tmdb ? show.title || "" : media.title || summary.title || summary.catalogTitle || ""
     // What its logo is known by (a source's show: as of opening, so that it
     // does not come in place of a name that has been read).
@@ -164,13 +164,13 @@ TvStage {
         key: "p" + (p.personId || p.id || i), title: p.title, poster: p.cover, person: p,
         sub: tmdb ? p.role || "" : p.role === "main" ? qsTranslate("CharacterShelf", "Main") : p.role === "supporting" ? qsTranslate("CharacterShelf", "Supporting") : "" }))
     function openPerson(card) {
-        const p = card.person, address = tmdb ? "https://www.themoviedb.org/person/" + p.personId : p.link || ""
-        const mine = !tmdb && Social.stars !== null, on = mine && Social.starred(p)
-        if (!mine) { if (address) tv.link(card.title, address); return }
+        const p = card.person, on = !tmdb && Social.starred(p)
+        // (Actors have a page of their own, on the website the show is from.)
+        if (tmdb) return tv.link(card.title, "https://www.themoviedb.org/person/" + p.personId)
+        if (Social.stars === null) return
         tv.ask({ kicker: card.sub, title: card.title, options: [
-            { value: "star", label: on ? qsTranslate("CharacterShelf", "Remove from profile") : qsTranslate("CharacterShelf", "Add to profile"), icon: on ? "x" : "heart" },
-            address ? { value: "link", label: qsTr("Open on the website"), icon: "external-link" } : null
-        ].filter(Boolean), onPick: (v) => { if (v === "star") Social.star(p, title); else tv.link(card.title, address) } })
+            { value: "star", label: on ? qsTranslate("CharacterShelf", "Remove from profile") : qsTranslate("CharacterShelf", "Add to profile"), icon: on ? "x" : "heart" }
+        ], onPick: () => Social.star(p, title) })
     }
     onTabChanged: {
         if (tab === "people" && !tmdb && Social.who) Social.needStars()

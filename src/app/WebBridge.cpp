@@ -7,10 +7,14 @@
 
 #ifdef SCANCORE_HAVE_NATIVE_BROWSER
 #include "NativeBrowser.h"
+#include "mana/Script.h"
 
 #include <QCoreApplication>
+#include <QHash>
+#include <QJsonDocument>
 #include <QPointer>
 #include <QTimer>
+#include <QUuid>
 
 #include <deque>
 #endif
@@ -413,8 +417,137 @@ addEventListener("message", (e) => {
     QTimer m_poll;
 };
 
+// The pages Mana's sources open (mana::Script::setPages): each in the app's
+// browser profile, where the site's check may be passed already, with no ads,
+// closed a minute after its last use.
+class SourcePages : public QObject {
+public:
+    SourcePages() : QObject(QCoreApplication::instance()) {}
+
+    void ask(const QJsonObject &what, mana::Script::PageAnswer done) {
+        const auto name = what.value("page").toString(), action = what.value("do").toString();
+        auto *page = m_pages.value(name);
+        if (action == QLatin1String("close")) {
+            close(name);
+            return done(true, {});
+        }
+        if (!page) {
+            if (action != QLatin1String("goto"))
+                return done({}, QStringLiteral("The page is closed."));
+            page = open(name);
+        }
+        answer(page, {}, QStringLiteral("The page was asked for something else."));
+        page->done = std::move(done);
+        page->token = QUuid::createUuid().toString(QUuid::Id128);
+        page->idle.stop();
+        page->timeout.start(std::clamp(what.value("timeoutMs").toInt(30000), 1000, 120000));
+        if (action == QLatin1String("goto")) {
+            page->waitsFor = what.value("wait").toString() == QLatin1String("domcontentloaded") ? Page::Document : Page::Load;
+            page->browser->load(QUrl(what.value("url").toString()), {});
+            return;
+        }
+        page->waitsFor = Page::Script;
+        const auto args = QString::fromUtf8(QJsonDocument(what.value("args").toArray()).toJson(QJsonDocument::Compact));
+        // Its answer comes as a message, as neither engine waits for a promise.
+        const auto script = QStringLiteral(R"((function () {
+    var post = window.__scancorePost, say = function (o) { post("scancore-page:%1:" + JSON.stringify(o)); };
+    try {
+        Promise.resolve((function (args) { %2
+        })(%3)).then(function (v) { say({ value: v === undefined ? null : v }); }, function (e) { say({ error: String(e && e.message || e) }); });
+    } catch (e) { say({ error: String(e && e.message || e) }); }
+    return 1;
+})())").replace(QLatin1String("%1"), page->token).replace(QLatin1String("%3"), args).replace(QLatin1String("%2"), what.value("script").toString());
+        page->browser->runJavaScript(script, [this, name, token = page->token](const QString &ran) {
+            auto *still = m_pages.value(name);
+            if (still && still->token == token && ran.trimmed() != QLatin1String("1"))
+                answer(still, {}, QStringLiteral("The page could not run the source's script."));
+        });
+    }
+
+private:
+    struct Page {
+        enum Wait { Nothing, Document, Load, Script };
+        NativeBrowser *browser = nullptr;
+        Wait waitsFor = Nothing;
+        mana::Script::PageAnswer done;
+        QString token;
+        QTimer timeout, idle;
+    };
+
+    Page *open(const QString &name) {
+        BrowserOptions options;
+        options.hidden = true;
+        options.blockAds = true;
+        options.startScripts = {QStringLiteral("if (window === window.top) document.addEventListener('DOMContentLoaded', () => __scancorePost('scancore-page:document'));")};
+        auto *page = new Page;
+        page->browser = new NativeBrowser(options, this);
+        page->browser->setUserAgent(QString::fromUtf8(Http::checkAgent()));
+        page->timeout.setSingleShot(true);
+        page->idle.setSingleShot(true);
+        page->idle.setInterval(60000);
+        connect(&page->timeout, &QTimer::timeout, this, [this, page] { answer(page, {}, QStringLiteral("The page timed out.")); });
+        connect(&page->idle, &QTimer::timeout, this, [this, name] { close(name); });
+        connect(page->browser, &NativeBrowser::errorChanged, this, [this, page] {
+            if (!page->browser->error().isEmpty())
+                answer(page, {}, page->browser->error());
+        });
+        // (A page the site answers with an error is a page still.)
+        connect(page->browser, &NativeBrowser::loadFinished, this, [this, page](bool ok) {
+            if (page->waitsFor != Page::Document && page->waitsFor != Page::Load)
+                return;
+            const auto scheme = page->browser->currentUrl().scheme();
+            answer(page, true, ok || scheme.startsWith(QLatin1String("http")) ? QString() : QStringLiteral("The page did not load."));
+        });
+        connect(page->browser, &NativeBrowser::message, this, [this, page](const QString &text) {
+            if (text == QLatin1String("scancore-page:document")) {
+                if (page->waitsFor == Page::Document)
+                    answer(page, true, {});
+                return;
+            }
+            const auto mine = QStringLiteral("scancore-page:%1:").arg(page->token);
+            if (page->waitsFor != Page::Script || !text.startsWith(mine))
+                return;
+            const auto said = QJsonDocument::fromJson(text.mid(mine.size()).toUtf8()).object();
+            answer(page, said.value("value"), said.contains("error") ? said.value("error").toString() : QString());
+        });
+        m_pages.insert(name, page);
+        return page;
+    }
+
+    static void answer(Page *page, const QJsonValue &value, const QString &error) {
+        page->timeout.stop();
+        page->idle.start();
+        page->waitsFor = Page::Nothing;
+        if (const auto done = std::exchange(page->done, {}))
+            done(value, error);
+    }
+
+    void close(const QString &name) {
+        auto *page = m_pages.take(name);
+        if (!page)
+            return;
+        answer(page, {}, QStringLiteral("The page is closed."));
+        page->browser->disconnect(this);
+        page->browser->deleteLater();
+        // (Not from within one of its own timers.)
+        page->idle.stop();
+        QTimer::singleShot(0, this, [page] { delete page; });
+    }
+
+    QHash<QString, Page *> m_pages;
+};
+
 } // namespace
 #endif
+
+void serveSourcePages() {
+#ifdef SCANCORE_HAVE_NATIVE_BROWSER
+    static auto *pages = new SourcePages;
+    mana::Script::setPages([](const QJsonObject &what, mana::Script::PageAnswer done) {
+        QMetaObject::invokeMethod(pages, [what, done] { pages->ask(what, done); });
+    });
+#endif
+}
 
 void solveBrowserCheck(const QUrl &url, const QString &userAgent, const QJsonObject &headers, std::function<void(const QJsonArray &cookies)> done) {
 #if defined(SCANCORE_HAVE_WEBENGINE) || defined(SCANCORE_HAVE_NATIVE_BROWSER)

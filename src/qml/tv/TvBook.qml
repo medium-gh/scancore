@@ -48,7 +48,7 @@ TvStage {
     function loadRelated() {
         if (relatedTask || local || !(series.title || (series.extra && series.extra.anilist))) return
         relatedTask = Comics.related(series, media === "novel" ? "novel" : "comic")
-        peopleTask = Comics.characters(series, media === "novel" ? "novel" : "comic")
+        peopleTask = Trackers.characters(seriesId, series, media === "novel" ? "novel" : "comic")
         relatedTask.finished.connect(() => findOrder())
     }
     Timer { id: relatedWait; interval: 3000; onTriggered: page.loadRelated() }
@@ -334,7 +334,7 @@ TvStage {
     readonly property var extra: series.extra || ({})
     readonly property string poster: shown.cover || series.cover || summary.cover || ""
     readonly property string referer: media === "comic" ? Comics.imageReferer(url) : ""
-    readonly property string words: String(shown.description || series.description || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
+    readonly property string words: App.plain(String(shown.description || series.description || "")).replace(/\s+/g, " ").trim()
     readonly property string source: local || sourceless ? "" : series.sourceLabel || summary.sourceLabel || (series.source ? Comics.sourceLabel(series.source) : "")
     readonly property string rated: series.rating ? String(series.rating) : ""
     readonly property var genres: (Array.isArray(series.genres) ? series.genres : series.genres ? String(series.genres).split(",") : []).map(g => Router.word(String(g).trim())).filter(Boolean)
@@ -365,12 +365,11 @@ TvStage {
         key: "p" + (c.id || i), title: c.title, poster: c.cover, person: c,
         sub: c.role === "main" ? qsTranslate("CharacterShelf", "Main") : c.role === "supporting" ? qsTranslate("CharacterShelf", "Supporting") : "" }))
     function openPerson(card) {
-        const c = card.person, mine = Social.stars !== null, on = mine && Social.starred(c)
-        if (!mine) { if (c.link) tv.link(card.title, c.link); return }
+        const c = card.person, on = Social.starred(c)
+        if (Social.stars === null) return
         tv.ask({ kicker: card.sub, title: card.title, options: [
-            { value: "star", label: on ? qsTranslate("CharacterShelf", "Remove from profile") : qsTranslate("CharacterShelf", "Add to profile"), icon: on ? "x" : "heart" },
-            c.link ? { value: "link", label: qsTr("Open on the website"), icon: "external-link" } : null
-        ].filter(Boolean), onPick: (v) => { if (v === "star") Social.star(c, shown.title || ""); else tv.link(card.title, c.link) } })
+            { value: "star", label: on ? qsTranslate("CharacterShelf", "Remove from profile") : qsTranslate("CharacterShelf", "Add to profile"), icon: on ? "x" : "heart" }
+        ], onPick: () => Social.star(c, shown.title || "") })
     }
 
     // Its own colours over the whole screen, and its cover beside the name,

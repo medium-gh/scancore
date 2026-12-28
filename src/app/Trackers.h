@@ -88,7 +88,13 @@ public:
     // every source of it shares: the series' own, its Comick tracker link,
     // else its titles matched in Comick's catalogue (no sign-in needed;
     // remembered, and a miss tried again after a week).
-    Q_INVOKABLE sc::Task *comickFor(const QString &seriesId, const QString &title);
+    // A page of a catalogue's own, on no source, has no `seriesId`: it goes by
+    // its title and its number on AniList.
+    Q_INVOKABLE sc::Task *comickFor(const QString &seriesId, const QString &title, int anilistId = 0);
+    // Who is in a series (catalogue::characters), as the tracker it is linked
+    // to has them: Comick, AniList or MyAnimeList, else a comic's Comick
+    // entry, else AniList by the title.
+    Q_INVOKABLE sc::Task *characters(const QString &seriesId, const QVariantMap &series, const QString &media);
     // {anilist: {id, title}, mal: {id, title}, comick: {id, title}} for a
     // series. Comick's ids are short text.
     Q_INVOKABLE QVariantMap links(const QString &seriesId) const;
