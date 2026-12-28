@@ -117,17 +117,23 @@ Presence::Presence(QObject *parent) : QObject(parent) {
             publish();
     });
 #ifdef Q_OS_ANDROID
-    // Out of sight Android may stop SCANCORE at any moment, and what was
-    // read would stand on Discord for hours: only what still plays stays.
+    // Out of sight Android puts SCANCORE to sleep, and what was read would
+    // stand on Discord for hours: it stays for five minutes (long enough to
+    // look at it there), and what still plays as long as it plays.
     m_leave.setSingleShot(true);
     m_leave.setInterval(1500);
     connect(&m_leave, &QTimer::timeout, this, [this] {
-        if (linked() && !playing())
+        if (!linked() || playing())
+            return;
+        if (m_current.isEmpty() && m_song.isEmpty())
             unlink();
+        else
+            platform::closeDiscordLater(5 * 60 * 1000);
     });
     connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
         if (state == Qt::ApplicationActive) {
             m_leave.stop();
+            platform::closeDiscordLater(0);
             emit changed();
             connectToDiscord();
         } else if (state != Qt::ApplicationInactive)
@@ -327,10 +333,13 @@ void Presence::publish() {
     if (m_ready && !m_soon.isActive())
         m_soon.start();
 #ifdef Q_OS_ANDROID
-    // (Paused out of sight.)
+    // (Paused out of sight, or going on there.)
     const auto state = QGuiApplication::applicationState();
-    if (state == Qt::ApplicationSuspended || state == Qt::ApplicationHidden)
+    if (state == Qt::ApplicationSuspended || state == Qt::ApplicationHidden) {
+        if (playing())
+            platform::closeDiscordLater(0);
         m_leave.start();
+    }
 #endif
 }
 

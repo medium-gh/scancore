@@ -24,6 +24,7 @@
 #include "core/Cookies.h"
 #include "core/Database.h"
 #include "core/Profiles.h"
+#include "core/Rescue.h"
 #include "Profiles.h"
 #include "sources/catalogue/Tmdb.h"
 #include "core/Http.h"
@@ -182,6 +183,8 @@ const QVariantMap kDefaults{
     {"ttsPitch", 1},
     {"ttsContinue", true},
     {"ttsFollow", true},
+    // Names said another way than they are written: [{word, said}].
+    {"ttsWords", QVariantList()},
     {"autoNext", true},
     // The video player's volume (0-130) and speed, kept between episodes.
     {"playerVolume", 100},
@@ -198,6 +201,9 @@ const QVariantMap kDefaults{
     {"playerSmooth", false},
     // So many times as loud as the video is.
     {"playerBoost", 1},
+    {"playerVoices", false},
+    {"playerAdapt", true},
+    {"mobileQuality", -1}, // -1: animeQuality there too
     // Android's video decoding: "copy" (MediaCodec, frames copied back),
     // "direct" (into OpenGL; faster, froze on some phones), "off", or
     // "auto": direct on a TV, copy on a phone.
@@ -252,8 +258,13 @@ const QVariantMap kDefaults{
     {"autoDownloadEpisodeLists", QVariantList{}},
     {"autoDownloadAudio", QString()},
     {"downloadHeight", 0},
-    // A downloaded chapter is deleted once read.
+    // A downloaded chapter is deleted once read, but for the last few.
     {"deleteAfterRead", false},
+    {"keepFinished", 1},
+    // How many download side by side (1 to 5), and how fast all of them may
+    // go together, in MB a second (0: no limit).
+    {"downloadsAtOnce", 3},
+    {"downloadSpeed", 0},
     // What the shows whose next episodes stay downloaded may take together.
     {"keptEpisodesGB", 5},
     // Comic reader: colour filter, wide pages, taps and volume keys (the
@@ -364,6 +375,9 @@ const QVariantMap kDefaults{
     {"flingGlide", "default"},
     // Android: draw at the screen's fastest refresh rate (Platform).
     {"highRefresh", true},
+    // For a slow device, all in one: no motion, no glass, fewer pages ahead
+    // and 60 pictures a second. The settings for each stay as they are.
+    {"lighter", false},
     {"novelSource", "all"},
     // How each page searches: "catalogue" (the page's catalogue: Comick,
     // AniList, MyAnimeList; a title opens on your sources), "global" (every
@@ -473,23 +487,24 @@ bool App::idleFinger() { return touch::fingers().idle; }
 App::App(QObject *parent) : QObject(parent) {
     if (const auto script = startAction().value(QStringLiteral("script")).toList(); !script.isEmpty())
         runStartScript(this, script);
+    const auto fastest = [this] { return m_settings.value(QStringLiteral("highRefresh"), true).toBool() && !m_settings.value(QStringLiteral("lighter")).toBool(); };
     const auto flings = [this] {
         const auto on = [this](const char *key) { return m_settings.value(QLatin1String(key)).toBool(); };
         const auto glide = m_settings.value(QStringLiteral("flingGlide")).toString();
-        touch::setFriction(on("reducedMotion") || on("eink") ? 0 : glide == QLatin1String("short") ? 0.022 : glide == QLatin1String("long") ? 0.010 : 0.015);
+        touch::setFriction(on("reducedMotion") || on("lighter") || on("eink") ? 0 : glide == QLatin1String("short") ? 0.022 : glide == QLatin1String("long") ? 0.010 : 0.015);
     };
     connect(this, &App::settingsChanged, this, flings);
     touch::whenFingersChange(this, [this] { emit fingersChanged(); });
     QTimer::singleShot(0, this, flings);
     // Settings restored before the event loop runs are not changes.
-    QTimer::singleShot(0, this, [this] {
+    QTimer::singleShot(0, this, [this, fastest] {
         m_running = true;
         if (!g_windowless)
-            platform::setFastestRefresh(m_settings.value(QStringLiteral("highRefresh"), true).toBool());
+            platform::setFastestRefresh(fastest());
     });
     // Qt's surface can come a moment after the window: ask again for it.
     if (!g_windowless)
-        QTimer::singleShot(2500, this, [this] { platform::setFastestRefresh(m_settings.value(QStringLiteral("highRefresh"), true).toBool()); });
+        QTimer::singleShot(2500, this, [fastest] { platform::setFastestRefresh(fastest()); });
     // Everything stored, in one read: the defaults' own and those that
     // Settings pages add (text and cover size, the start page and others).
     m_settings = kDefaults;
@@ -518,6 +533,8 @@ App::App(QObject *parent) : QObject(parent) {
     if (auto *network = QNetworkInformation::instance()) {
         ext::health::setOffline(offline());
         connect(network, &QNetworkInformation::reachabilityChanged, this, [this] { ext::health::setOffline(offline()); });
+        connect(network, &QNetworkInformation::isMeteredChanged, this, &App::meteredChanged);
+        connect(network, &QNetworkInformation::transportMediumChanged, this, &App::meteredChanged);
     }
     m_libraryTimer.setSingleShot(false);
     connect(&m_libraryTimer, &QTimer::timeout, this, [this] {
@@ -924,8 +941,10 @@ void App::setSetting(const QString &key, const QVariant &input) {
     }
     // Mihon's downloads in a folder added (or no longer there after one is
     // taken off the list).
-    if (key == QLatin1String("highRefresh"))
-        platform::setFastestRefresh(value.toBool());
+    if (key == QLatin1String("highRefresh") || key == QLatin1String("lighter"))
+        platform::setFastestRefresh(m_settings.value(QStringLiteral("highRefresh"), true).toBool() && !m_settings.value(QStringLiteral("lighter")).toBool());
+    if (key == QLatin1String("downloadsAtOnce") || key == QLatin1String("downloadSpeed"))
+        Downloads::instance()->takeSettings();
     if (key == QLatin1String("localFolders") && m_running)
         Downloads::instance()->relinkMihon();
     if (key == QLatin1String("videoFolders")) {
@@ -1314,6 +1333,13 @@ bool App::offline() const {
     const auto *network = QNetworkInformation::instance();
     return network && (network->reachability() == QNetworkInformation::Reachability::Disconnected ||
                        network->reachability() == QNetworkInformation::Reachability::Local);
+}
+
+bool App::metered() const {
+    if (qEnvironmentVariableIsSet("SCANCORE_METERED")) // (tests)
+        return true;
+    const auto *network = QNetworkInformation::instance();
+    return network && (network->isMetered() || network->transportMedium() == QNetworkInformation::TransportMedium::Cellular);
 }
 
 void App::openFolder(const QString &path) const {
@@ -1755,7 +1781,18 @@ QVariantList App::recoveryFiles() const {
         result.append(QVariantMap{{"file", QUrl::fromLocalFile(file.absoluteFilePath())},
                                   {"date", file.lastModified().toString("yyyy-MM-dd hh:mm:ss")}});
     }
+    if (const QFileInfo before(Database::path() + QStringLiteral(".before-update")); before.exists())
+        result.append(QVariantMap{{"file", QUrl::fromLocalFile(before.absoluteFilePath())},
+                                  {"date", tr("Before an update") + QStringLiteral(" · ") + before.lastModified().toString("yyyy-MM-dd hh:mm:ss")}});
     return result;
+}
+
+QVariantMap App::takeRescue() const {
+    const auto key = QStringLiteral("library.rescued");
+    const auto told = Database::pref(key).toMap();
+    if (!told.isEmpty())
+        Database::exec(QStringLiteral("DELETE FROM prefs WHERE key = ?"), {key});
+    return told;
 }
 
 Task *App::saveRecovery() {
@@ -1873,6 +1910,7 @@ Task *App::importBackup(const QUrl &file, bool previewOnly, bool merge) {
             return info;
         if (merge) {
             if (QFile::exists(pending)) throw Error(tr("Restart to finish the pending restore first."));
+            rescue::upgrade(snapshot);
             const int changes = Sync::mergeBackup(snapshot);
             QMetaObject::invokeMethod(Library::instance(), [] { Library::instance()->notifyChanged(); }, Qt::QueuedConnection);
             return tr("Library merged. %1 changes.").arg(changes);
@@ -2131,6 +2169,12 @@ bool App::saveFileTo(const QString &path, const QUrl &target) const {
         return false;
     const auto bytes = in.readAll();
     return out.write(bytes) == bytes.size();
+}
+
+bool App::saveText(const QString &text, const QUrl &target) const {
+    QFile out(target.isLocalFile() ? target.toLocalFile() : target.toString());
+    const auto bytes = (text + QLatin1Char('\n')).toUtf8();
+    return out.open(QIODevice::WriteOnly | QIODevice::Truncate) && out.write(bytes) == bytes.size();
 }
 
 bool App::savePicture(const QVariant &image, const QUrl &target) const {

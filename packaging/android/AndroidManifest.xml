@@ -424,6 +424,12 @@
             android:name="com.mediumdev.scancore.NoticeAction"
             android:exported="false" />
 
+        <!-- What was read leaves Discord some minutes after SCANCORE left the
+             screen. -->
+        <receiver
+            android:name="com.mediumdev.scancore.DiscordLink$Off"
+            android:exported="false" />
+
         <!-- Downloads once SCANCORE has left the screen, and SCANCORE without
              a window to go on with them after it was swiped away. -->
         <receiver

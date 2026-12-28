@@ -364,10 +364,35 @@ Rectangle {
         return said.startsWith(s.hoster) ? said.slice(s.hoster.length).replace(/^[\s·:|–—-]+/, "") : said
     }
 
-    // What the source marked, else the video's own chapters, else AniSkip's.
+    // What the source marked, else the video's own chapters, else AniSkip's;
+    // and the viewer's own marks.
     readonly property var ownSkips: nativeStream && player.item ? ReadingTools.chapterSkips(player.item.chapters, duration) : []
-    readonly property var rawSkips: currentVideo.skips && currentVideo.skips.length ? currentVideo.skips
+    readonly property var foundSkips: currentVideo.skips && currentVideo.skips.length ? currentVideo.skips
                                : ownSkips.length ? ownSkips : skipTask && skipTask.ok ? skipTask.result : []
+    readonly property var rawSkips: ReadingTools.withMarks(foundSkips, marks, episode.key || "", duration)
+    property var marks: null
+    readonly property string markedSeries: series.id || ""
+    onMarkedSeriesChanged: marks = markedSeries ? Library.seriesSettings(markedSeries).skipMarks || null : null
+    // "op", "oped" (its end), "ed" or "" to forget them: here, now.
+    function markSkip(what) {
+        const here = marks && marks.unit === episode.key, op = (here && marks.op) || [], now = Math.round(position * 10) / 10
+        const next = !what ? null : { unit: episode.key, op: here ? marks.op : undefined, ed: here ? marks.ed : undefined }
+        // (Openings last a minute and a half, where only one end was marked.)
+        if (what === "op") next.op = [now, op[1] > now + 1 && op[1] < now + 300 ? op[1] : Math.min(now + 90, duration)]
+        if (what === "oped") next.op = [op[0] < now - 1 && op[0] > now - 300 ? op[0] : Math.max(0, now - 90), now]
+        if (what === "ed") next.ed = Math.max(2, duration - now)
+        marks = next
+        if (!App.settings.incognito) Library.setSeriesSetting(markedSeries, "skipMarks", next)
+    }
+    function markSection() {
+        if (!nativeStream || casting || following || film || !markedSeries || !(duration > 0)) return null
+        const m = marks || {}
+        return { key: "marks", icon: "bookmark", label: qsTr("Mark opening and ending"), value: marks ? qsTr("Marked") : "", keep: true, choices: [
+            { label: qsTr("Opening starts here"), detail: m.op ? formatTime(m.op[0]) : "", pick: () => markSkip("op") },
+            { label: qsTr("Opening ends here"), detail: m.op ? formatTime(m.op[1]) : "", pick: () => markSkip("oped") },
+            { label: qsTr("Ending starts here"), detail: m.ed ? formatTime(duration - m.ed) : "", pick: () => markSkip("ed") }]
+            .concat(marks ? [{ label: qsTr("Forget the marks"), pick: () => markSkip("") }] : []) }
+    }
     readonly property var skips: ReadingTools.segments(rawSkips, duration)
     property var consumed: ({})
     property real beforeSkip: 0
@@ -1502,12 +1527,13 @@ Rectangle {
     // The same for the TV's own controls, each a line of its list.
     function playSections() {
         return placeGroups().map(g => ({ key: g.key, icon: "server", label: g.label, value: (g.choices.find(c => c.selected) || {}).label || "", choices: g.choices }))
-            .concat([introSection(), sleepSection()]).filter(Boolean)
+            .concat([introSection(), markSection(), sleepSection()]).filter(Boolean)
     }
     function fillPanel() {
         const sections = nativeStream && player.item && player.item.settingsSections ? player.item.settingsSections() : []
-        const intro = introSection(), sleep = sleepSection()
+        const intro = introSection(), sleep = sleepSection(), marked = markSection()
         if (intro) sections.push(intro)
+        if (marked) sections.push(marked)
         const from = placeGroups()
         if (from.length > 0)
             sections.push({ key: "from", icon: "server", label: qsTr("Playing from"), value: [placeName, placeDetail].filter(Boolean).join(" · "), groups: from, choices: [] })
@@ -1736,6 +1762,8 @@ Rectangle {
                 item.bare = Qt.binding(() => watch.floating)
                 item.unitKey = Qt.binding(() => watch.subtitleKey)
                 item.finder = Qt.binding(() => subtitleFinder)
+                item.panelPage = Qt.binding(() => watch.tvOwn ? (tvControls.item ? tvControls.item.showing : "") : panel.page)
+                item.serverLabel = Qt.binding(() => watch.offline ? "" : watch.stream ? watch.serverName(watch.stream) : watch.provider.sourceLabel || "")
                 item.segments = Qt.binding(() => watch.skips)
                 // What of the page lies over the picture's top.
                 item.topLift = Qt.binding(() => !watch.chromeShown || watch.tvOwn || watch.controlsLocked || watch.upright ? 0
@@ -1757,6 +1785,7 @@ Rectangle {
                 function onTurnRequested() { watch.turnScreen() }
                 function onAlternativePicked(id) { watch.pickServer(watch.streams.find(s => s.id === id)) }
                 function onVoicePicked(voice) { watch.pickVoice(voice) }
+                function onFactsTold() { if (panel.opened) watch.fillPanel() }
                 function onStirred() { watch.autoPlays = 0; if (!watch.idle) watch.wake() }
                 function onSettingsRequested() { watch.openPanel() }
                 function onPanelRequested(section) { if (section === "episodes") watch.openEpisodes(); else watch.openPanel(section) }

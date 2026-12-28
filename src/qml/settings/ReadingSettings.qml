@@ -786,6 +786,14 @@ SettingsPane {
         }
         SettingRow {
             visible: Speech.available
+            title: qsTr("How names are said")
+            ScButton {
+                text: qsTr("Choose…")
+                onClicked: spokenWords.get().open()
+            }
+        }
+        SettingRow {
+            visible: Speech.available
             title: qsTr("Go on to the next chapter")
             Toggle { checked: App.settings.ttsContinue !== false; onToggled: App.setSetting("ttsContinue", checked) }
         }
@@ -866,6 +874,7 @@ SettingsPane {
         }
     }
 
+    LazyPanel { id: spokenWords; SpokenWords {} }
     ColorPicker {
         id: railPicker
         property string key

@@ -443,9 +443,53 @@ QVariantList Extensions::sourceHealth() const {
         row.insert("errorAt", h.errorAt);
         row.insert("error", ext::extensionErrorText(h.error));
         row.insert("step", h.step);
+        row.insert("ms", h.ms);
         out.append(row);
     }
     return out;
+}
+
+Task *Extensions::repairSource(const QString &key) {
+    return Task::run([this, key]() -> QVariant {
+        QString site, pkg;
+        std::optional<ext::Kind> kind;
+        for (const auto &s : ext::Manager::sources())
+            if (s.key == key) {
+                site = s.baseUrl;
+                pkg = s.pkg;
+                kind = s.kind;
+            }
+        if (!site.isEmpty())
+            try {
+                ext::ExtensionSource::forgetCookies(site);
+            } catch (const Error &) {
+                // The host is not up: it has no cookies in memory either.
+            }
+        Database::exec(QStringLiteral("DELETE FROM cache WHERE instr(key, ?) > 0"), {key});
+        bool updated = false;
+        if (kind) {
+            try {
+                if (const auto repo = ext::Manager::repositoryOf(*kind, pkg); !repo.isEmpty())
+                    ext::Manager::refresh(repo);
+            } catch (const Error &) {
+                // Kept with the repository as its error.
+            }
+            for (const auto &i : ext::Manager::updates())
+                if (i.package.kind == *kind && i.package.pkg == pkg && i.trusted) {
+                    const auto id = ext::kindName(*kind) + QLatin1Char(':') + pkg;
+                    setInstalling(id, true);
+                    try {
+                        ext::Manager::install(*kind, pkg);
+                        updated = true;
+                    } catch (const Error &) {
+                        // As it was: the test tells whether it works.
+                    }
+                    setInstalling(id, false);
+                }
+        }
+        ext::Manager::forgetSourceError(key);
+        return QVariantMap{{"updated", updated}};
+    });
 }
 
 QStringList Extensions::installing() const { return QStringList(m_installing.begin(), m_installing.end()); }
@@ -730,6 +774,8 @@ QVariantList Extensions::installedRows(const QString &kind, bool brief, const QS
         auto map = packageMap(i.package);
         map.insert(QStringLiteral("trusted"), i.trusted);
         map.insert(QStringLiteral("update"), i.update ? i.update->versionName : QString());
+        map.insert(QStringLiteral("held"), i.held);
+        map.insert(QStringLiteral("earlier"), i.earlier);
         map.insert(QStringLiteral("repo"), i.repoUrl);
         map.insert(QStringLiteral("signer"), i.signers.isEmpty() ? QString() : i.signers.last().left(16));
         if (map.value(QStringLiteral("problem")).toString().isEmpty() && i.lib != ext::LibSupport::Supported)
@@ -1028,6 +1074,26 @@ void Extensions::uninstall(const QString &kind, const QString &pkg) {
 void Extensions::trust(const QString &kind, const QString &pkg) {
     if (const auto k = ext::kindFrom(kind))
         ext::Manager::trust(*k, pkg);
+}
+
+Task *Extensions::goBack(const QString &kind, const QString &pkg) {
+    return Task::run([this, kind, pkg]() -> QVariant {
+        const auto id = kind + QLatin1Char(':') + pkg;
+        setInstalling(id, true);
+        try {
+            const auto back = ext::Manager::goBack(requireKind(kind), pkg);
+            setInstalling(id, false);
+            return QVariantMap{{"name", back.package.name}, {"version", back.package.versionName}};
+        } catch (...) {
+            setInstalling(id, false);
+            throw;
+        }
+    });
+}
+
+void Extensions::hold(const QString &kind, const QString &pkg, bool held) {
+    if (const auto k = ext::kindFrom(kind))
+        ext::Manager::hold(*k, pkg, held);
 }
 
 Task *Extensions::updateAll() {

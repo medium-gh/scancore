@@ -2,8 +2,12 @@
 
 #include <QCryptographicHash>
 #include <QJsonArray>
+#include <QObject>
 #include <QRegularExpression>
 #include <QVersionNumber>
+
+#include <algorithm>
+#include <initializer_list>
 
 namespace sc::ext {
 
@@ -20,6 +24,45 @@ QString extensionErrorText(const QString &message) {
         return QStringLiteral("Choose a compatible video extension.");
     if (message.contains(QLatin1String("is not an Echo extension")) || message.contains(QLatin1String("is not an Echo music extension")))
         return QStringLiteral("Choose a compatible music extension.");
+    return plainReason(message);
+}
+
+QString plainReason(const QString &message) {
+    const auto has = [&](std::initializer_list<const char *> words) {
+        return std::any_of(words.begin(), words.end(), [&](const char *w) { return message.contains(QLatin1String(w), Qt::CaseInsensitive); });
+    };
+    static const QRegularExpression status(QStringLiteral("(?:\\bHTTP(?:\\s+(?:error|status|code))*|\\bstatus(?:\\s+code)?|\\berror\\s+code)[\\s:=(]*([45]\\d\\d)\\b"),
+                                           QRegularExpression::CaseInsensitiveOption);
+    if (const auto m = status.match(message); m.hasMatch()) {
+        const int code = m.captured(1).toInt();
+        switch (code) {
+        case 401:
+        case 403: return QObject::tr("The site refused the request (%1).").arg(code);
+        case 404:
+        case 410: return QObject::tr("The site does not have this any more (%1).").arg(code);
+        case 408:
+        case 504:
+        case 524: return QObject::tr("The site took too long to respond.");
+        case 429: return QObject::tr("The site was asked too often. Wait a moment (%1).").arg(code);
+        case 451: return QObject::tr("The site is blocked where you are (%1).").arg(code);
+        default: break;
+        }
+        if (code >= 500)
+            return QObject::tr("The site has a problem of its own (%1). Try again later.").arg(code);
+        return QObject::tr("The site refused the request (%1).").arg(code);
+    }
+    // (The site's page is not what the source was written for.)
+    if (has({"NullPointerException", "NoSuchElementException", "IndexOutOfBounds", "NumberFormatException", "SerializationException",
+             "JsonDecodingException", "JSONException", "kotlinx.serialization", "Unexpected JSON token", "Expected BEGIN_", "Expected start of the",
+             "Cannot read propert", "undefined is not", "null is not an object", "is not valid JSON", "Unexpected token", "JSON Parse error",
+             "List is empty", "Collection is empty", "Element not found", "must not be null", "lateinit property"}))
+        return QObject::tr("The site changed, and this source does not understand it yet.");
+    if (has({"SSLHandshake", "SSLPeerUnverified", "CertPathValidator", "CertificateException", "Trust anchor", "SSL handshake"}))
+        return QObject::tr("No secure connection to the site.");
+    if (has({"SocketTimeout", "timed out", "ETIMEDOUT"}))
+        return QObject::tr("The site took too long to respond.");
+    if (has({"ConnectException", "Connection refused", "Connection reset", "Failed to connect", "unexpected end of stream", "ECONNRE"}))
+        return QObject::tr("The site could not be reached.");
     return message;
 }
 

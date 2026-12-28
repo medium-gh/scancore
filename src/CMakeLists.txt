@@ -5,6 +5,7 @@ add_library(scancore_core STATIC
     core/Cookies.cpp
     core/Database.cpp
     core/Profiles.cpp
+    core/Rescue.cpp
     core/Html.cpp
     core/Migration.cpp
     core/DiscordActivity.cpp
@@ -16,6 +17,7 @@ add_library(scancore_core STATIC
     core/SubtitleSync.cpp
     core/LiveLines.cpp
     core/SubtitleConvert.cpp core/SubtitleConvert.h
+    core/OldText.cpp core/OldText.h
     core/ChapterMerge.cpp core/ChapterMerge.h
     core/WatchOrder.cpp core/WatchOrder.h
     core/NovelUpdates.cpp core/NovelUpdates.h
@@ -60,6 +62,7 @@ add_library(scancore_core STATIC
     sources/anime/EpisodeFacts.cpp
     sources/anime/Kitsu.cpp
     sources/anime/Playback.cpp
+    sources/anime/OnlineSubtitles.cpp
     sources/anime/Registry.cpp
     sources/catalogue/Catalogue.cpp
     sources/catalogue/Tmdb.cpp

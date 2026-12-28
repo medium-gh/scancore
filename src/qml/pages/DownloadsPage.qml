@@ -185,6 +185,8 @@ Item {
         Router.toast(Downloads.unmetered ? qsTr("Wi-Fi or Ethernet") : qsTr("Any network"))
     }
     ActionMenu { id: menu }
+    LazyPanel { id: tripPanel; TripSheet {} }
+    function trip() { tripPanel.get().start() }
 
     // ------------------------------------------------ the room it takes
     component Room: Column {
@@ -261,7 +263,7 @@ Item {
         Text {
             visible: Downloads.waiting && !Downloads.paused && page.coming.length > 0
             bottomPadding: 2
-            text: Downloads.unmetered ? qsTr("Waiting for unmetered Wi-Fi or Ethernet") : qsTr("Waiting for network")
+            text: Downloads.forCharger ? qsTr("Waiting for the charger") : Downloads.unmetered ? qsTr("Waiting for unmetered Wi-Fi or Ethernet") : qsTr("Waiting for network")
             color: Theme.textMuted
             font.family: Theme.fontSans
             font.pixelSize: Theme.textMd
@@ -532,10 +534,12 @@ Item {
                 id: head
                 title: qsTr("Downloads")
                 readonly property bool busy: Downloads.paused || page.coming.some(g => g.items.some(i => i.status !== "failed"))
-                moreFor: page.wide && !page.failedCount ? null : () => [
+                moreFor: page.wide && !page.failedCount && App.platform !== "android" ? null : () => [
                     page.failedCount ? { text: qsTr("Retry failed"), icon: "refresh-cw", run: () => Downloads.retryFailed() } : undefined,
                     page.failedCount ? { text: qsTr("Clear failed"), icon: "x", run: () => Downloads.clearFinished() } : undefined,
                     page.wide ? undefined : { text: qsTr("Wi-Fi or Ethernet"), checked: Downloads.unmetered, run: () => page.turnUnmetered() },
+                    page.wide ? undefined : { text: qsTr("For a trip"), icon: "luggage", run: () => page.trip() },
+                    App.platform !== "android" ? undefined : { text: qsTr("Only while charging"), checked: Downloads.charging, run: () => Downloads.charging = !Downloads.charging },
                     App.mobile || page.wide ? undefined : { text: qsTr("Open folder"), icon: "folder-open", run: () => App.openFolder(Downloads.folder()) }].filter(r => r !== undefined)
                 RoundButton {
                     visible: head.busy
@@ -544,6 +548,7 @@ Item {
                     tip: Downloads.paused ? qsTr("Resume queue") : qsTr("Pause queue")
                     onClicked: Downloads.paused = !Downloads.paused
                 }
+                RoundButton { visible: page.wide; iconName: "luggage"; tip: qsTr("For a trip"); onClicked: page.trip() }
                 RoundButton { visible: page.wide; iconName: Downloads.unmetered ? "wifi" : "globe"; tip: Downloads.unmetered ? qsTr("Wi-Fi or Ethernet") : qsTr("Any network"); onClicked: page.turnUnmetered() }
                 RoundButton { visible: page.wide && !App.mobile; iconName: "folder-open"; tip: qsTr("Open folder"); onClicked: App.openFolder(Downloads.folder()) }
             }

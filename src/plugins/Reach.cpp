@@ -2,6 +2,7 @@
 
 #include "core/Cookies.h"
 #include "core/Http.h"
+#include "core/OldText.h"
 
 #include <QHostAddress>
 #include <QHostInfo>
@@ -65,8 +66,10 @@ QString decodeText(const QByteArray &bytes, const QString &label) {
         label.compare(QLatin1String("utf8"), Qt::CaseInsensitive) == 0)
         return QString::fromUtf8(bytes);
     QStringDecoder decoder(label.toLatin1().constData());
-    if (!decoder.isValid())
-        return QString::fromUtf8(bytes);
+    if (!decoder.isValid()) {
+        const int page = codepageOf(label);
+        return page ? fromCodepage(bytes, page) : QString::fromUtf8(bytes);
+    }
     return decoder.decode(bytes);
 }
 

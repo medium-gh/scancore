@@ -806,6 +806,18 @@
             <translation>เวอร์ชัน %1</translation>
         </message>
         <message>
+            <source>Order</source>
+            <translation>ลำดับ</translation>
+        </message>
+        <message>
+            <source>Move up</source>
+            <translation>เลื่อนขึ้น</translation>
+        </message>
+        <message>
+            <source>Move down</source>
+            <translation>เลื่อนลง</translation>
+        </message>
+        <message>
             <source>Set it up on its own page</source>
             <translation>ตั้งค่าในหน้าของส่วนเสริม</translation>
         </message>
@@ -1760,6 +1772,14 @@
             <translation>ส่วนขยาย</translation>
         </message>
         <message>
+            <source>Quality on mobile data</source>
+            <translation>คุณภาพเมื่อใช้เน็ตมือถือ</translation>
+        </message>
+        <message>
+            <source>Lower quality when it stalls</source>
+            <translation>ลดคุณภาพเมื่อกระตุก</translation>
+        </message>
+        <message>
             <source>Prefer</source>
             <translation>เลือกก่อน</translation>
         </message>
@@ -1790,6 +1810,26 @@
         <message>
             <source>Translate subtitles</source>
             <translation>แปลคำบรรยาย</translation>
+        </message>
+        <message>
+            <source>Set up</source>
+            <translation>ตั้งค่า</translation>
+        </message>
+        <message>
+            <source>OpenSubtitles key</source>
+            <translation>คีย์ OpenSubtitles</translation>
+        </message>
+        <message>
+            <source>For Find subtitles</source>
+            <translation>สำหรับค้นหาคำบรรยาย</translation>
+        </message>
+        <message>
+            <source>Not set</source>
+            <translation>ยังไม่ได้ตั้ง</translation>
+        </message>
+        <message>
+            <source>The key works</source>
+            <translation>คีย์ใช้งานได้</translation>
         </message>
         <message>
             <source>Sharper low-resolution video.</source>
@@ -2665,16 +2705,12 @@
             <translation>ดาวน์โหลดล่วงหน้า</translation>
         </message>
         <message>
-            <source>%1 max</source>
-            <translation>สูงสุด %1</translation>
+            <source>Next %1 on Wi-Fi</source>
+            <translation>%1 ตอนถัดไปเมื่อใช้ Wi-Fi</translation>
         </message>
         <message>
             <source>Off</source>
             <translation>ปิด</translation>
-        </message>
-        <message>
-            <source>Next 2 on Wi-Fi · %1 max</source>
-            <translation>2 ตอนถัดไปเมื่อใช้ Wi-Fi · สูงสุด %1</translation>
         </message>
         <message>
             <source>Translated by</source>
@@ -2975,6 +3011,10 @@
             <translation>กำลังอ่านสำเนาสำรองจาก %1</translation>
         </message>
         <message>
+            <source>Other sources</source>
+            <translation>แหล่งอื่น</translation>
+        </message>
+        <message>
             <source>Full screen</source>
             <translation>เต็มจอ</translation>
         </message>
@@ -3053,6 +3093,10 @@
         <message>
             <source>Invert colours</source>
             <translation>กลับสี</translation>
+        </message>
+        <message>
+            <source>Contrast</source>
+            <translation>คอนทราสต์</translation>
         </message>
         <message>
             <source>Taps</source>
@@ -4525,6 +4569,10 @@
             <translation>กำลังรอเครือข่าย</translation>
         </message>
         <message>
+            <source>Waiting for the charger</source>
+            <translation>รอที่ชาร์จ</translation>
+        </message>
+        <message>
             <source>%1 more</source>
             <translation>อีก %1</translation>
         </message>
@@ -4551,6 +4599,14 @@
         <message>
             <source>Clear failed</source>
             <translation>ล้างที่ล้มเหลว</translation>
+        </message>
+        <message>
+            <source>For a trip</source>
+            <translation>สำหรับเดินทาง</translation>
+        </message>
+        <message>
+            <source>Only while charging</source>
+            <translation>เฉพาะขณะชาร์จ</translation>
         </message>
         <message>
             <source>Open folder</source>
@@ -5050,6 +5106,18 @@
         <message>
             <source>Pinned to the top</source>
             <translation>ปักหมุดไว้บนสุด</translation>
+        </message>
+        <message>
+            <source>Go back to %1</source>
+            <translation>กลับไปเป็น %1</translation>
+        </message>
+        <message>
+            <source>%1 is back at %2</source>
+            <translation>%1 กลับเป็น %2 แล้ว</translation>
+        </message>
+        <message>
+            <source>Stay on this version</source>
+            <translation>อยู่ที่เวอร์ชันนี้</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -6188,6 +6256,14 @@
         <message>
             <source>Faster</source>
             <translation>เร็วขึ้น</translation>
+        </message>
+        <message>
+            <source>Lighter for slow devices</source>
+            <translation>เบาขึ้นสำหรับเครื่องช้า</translation>
+        </message>
+        <message>
+            <source>No motion or glass, fewer pages ahead</source>
+            <translation>ไม่มีภาพเคลื่อนไหวหรือกระจก โหลดหน้าล่วงหน้าน้อยลง</translation>
         </message>
         <message>
             <source>Reduce motion</source>
@@ -7503,6 +7579,14 @@
             <translation>ลบบทและตอนเมื่ออ่านหรือดูจบ</translation>
         </message>
         <message>
+            <source>Downloads at once</source>
+            <translation>ดาวน์โหลดพร้อมกัน</translation>
+        </message>
+        <message>
+            <source>Download speed</source>
+            <translation>ความเร็วดาวน์โหลด</translation>
+        </message>
+        <message>
             <source>Room for episodes kept downloaded</source>
             <translation>พื้นที่สำหรับตอนที่ดาวน์โหลดเก็บไว้</translation>
         </message>
@@ -7862,6 +7946,14 @@
         <message>
             <source>The host moved on to %1</source>
             <translation>โฮสต์ไปดู %1 แล้ว</translation>
+        </message>
+        <message>
+            <source>Your library file was damaged. It is repaired, with %1 titles.</source>
+            <translation>ไฟล์คลังของคุณเสียหาย ซ่อมแล้ว มี %1 เรื่อง</translation>
+        </message>
+        <message>
+            <source>Your library file was damaged and could not be read.</source>
+            <translation>ไฟล์คลังของคุณเสียหายและอ่านไม่ได้</translation>
         </message>
         <message>
             <source>1 new chapter in your library</source>
@@ -8969,8 +9061,16 @@
             <translation>เปิด</translation>
         </message>
         <message>
+            <source>Lower when it stalls</source>
+            <translation>ลดลงเมื่อกระตุก</translation>
+        </message>
+        <message>
             <source>Quiet voices louder</source>
             <translation>เสียงพูดเบาดังขึ้น</translation>
+        </message>
+        <message>
+            <source>Clearer voices</source>
+            <translation>เสียงพูดชัดขึ้น</translation>
         </message>
         <message>
             <source>Volume boost</source>
@@ -9063,6 +9163,58 @@
         <message>
             <source>Smoother dark scenes</source>
             <translation>ฉากมืดเนียนขึ้น</translation>
+        </message>
+        <message>
+            <source>Playback details</source>
+            <translation>รายละเอียดการเล่น</translation>
+        </message>
+        <message>
+            <source>Picture</source>
+            <translation>ภาพ</translation>
+        </message>
+        <message>
+            <source>Video</source>
+            <translation>วิดีโอ</translation>
+        </message>
+        <message>
+            <source>Decoded by</source>
+            <translation>ถอดรหัสโดย</translation>
+        </message>
+        <message>
+            <source>Graphics chip</source>
+            <translation>ชิปกราฟิก</translation>
+        </message>
+        <message>
+            <source>Processor</source>
+            <translation>โปรเซสเซอร์</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>เสียง</translation>
+        </message>
+        <message>
+            <source>Mono</source>
+            <translation>โมโน</translation>
+        </message>
+        <message>
+            <source>Stereo</source>
+            <translation>สเตอริโอ</translation>
+        </message>
+        <message>
+            <source>Pictures left out</source>
+            <translation>ภาพที่ข้ามไป</translation>
+        </message>
+        <message>
+            <source>Loaded ahead</source>
+            <translation>โหลดล่วงหน้า</translation>
+        </message>
+        <message>
+            <source>Server</source>
+            <translation>เซิร์ฟเวอร์</translation>
+        </message>
+        <message>
+            <source>Slow connection: %1</source>
+            <translation>การเชื่อมต่อช้า: %1</translation>
         </message>
         <message>
             <source>Previous episode</source>
@@ -9516,6 +9668,10 @@
         <message>
             <source>System voice</source>
             <translation>เสียงของระบบ</translation>
+        </message>
+        <message>
+            <source>This voice only for this book</source>
+            <translation>เสียงนี้เฉพาะเล่มนี้</translation>
         </message>
         <message>
             <source>Voice speed · %1×</source>
@@ -12496,6 +12652,18 @@
             <translation>ไม่มีเซิร์ฟเวอร์ที่มีวิดีโอให้ดาวน์โหลด</translation>
         </message>
         <message>
+            <source>OpenSubtitles does not accept this key.</source>
+            <translation>OpenSubtitles ไม่รับคีย์นี้</translation>
+        </message>
+        <message>
+            <source>Your OpenSubtitles downloads for today are used up.</source>
+            <translation>ดาวน์โหลด OpenSubtitles ของคุณสำหรับวันนี้หมดแล้ว</translation>
+        </message>
+        <message>
+            <source>OpenSubtitles could not be reached.</source>
+            <translation>เชื่อมต่อ OpenSubtitles ไม่ได้</translation>
+        </message>
+        <message>
             <source>These subtitles could not be loaded.</source>
             <translation>โหลดคำบรรยายนี้ไม่ได้</translation>
         </message>
@@ -13064,6 +13232,10 @@
             <translation>%1 เวอร์ชันนี้ลงนามด้วยคีย์ที่ต่างจากตัวที่ติดตั้งอยู่ หากเชื่อถือคีย์ใหม่ ให้ลบตัวเดิมก่อน</translation>
         </message>
         <message>
+            <source>The earlier version is not kept any more.</source>
+            <translation>ไม่ได้เก็บเวอร์ชันก่อนหน้าไว้แล้ว</translation>
+        </message>
+        <message>
             <source>The extension host stopped.</source>
             <translation>โปรเซสส่วนขยายหยุดทำงาน</translation>
         </message>
@@ -13215,6 +13387,58 @@
             <source>It took too long to answer.</source>
             <translation>ใช้เวลาตอบกลับนานเกินไป</translation>
         </message>
+        <message>
+            <source>The library file is damaged and could not be moved. Restart the device and try again.</source>
+            <translation>ไฟล์คลังเสียหายและย้ายไม่ได้ รีสตาร์ทเครื่องแล้วลองอีกครั้ง</translation>
+        </message>
+        <message>
+            <source>The library file is damaged and a new one could not be made. Check free space.</source>
+            <translation>ไฟล์คลังเสียหายและสร้างไฟล์ใหม่ไม่ได้ ตรวจดูพื้นที่ว่าง</translation>
+        </message>
+        <message>
+            <source>The site refused the request (%1).</source>
+            <translation>เว็บไซต์ปฏิเสธคำขอ (%1)</translation>
+        </message>
+        <message>
+            <source>The site does not have this any more (%1).</source>
+            <translation>เว็บไซต์ไม่มีสิ่งนี้แล้ว (%1)</translation>
+        </message>
+        <message>
+            <source>The site took too long to respond.</source>
+            <translation>เว็บไซต์ตอบช้าเกินไป</translation>
+        </message>
+        <message>
+            <source>The site was asked too often. Wait a moment (%1).</source>
+            <translation>ขอข้อมูลจากเว็บไซต์บ่อยเกินไป รอสักครู่ (%1)</translation>
+        </message>
+        <message>
+            <source>The site is blocked where you are (%1).</source>
+            <translation>เว็บไซต์ถูกบล็อกในที่ที่คุณอยู่ (%1)</translation>
+        </message>
+        <message>
+            <source>The site has a problem of its own (%1). Try again later.</source>
+            <translation>เว็บไซต์มีปัญหาเอง (%1) ลองใหม่ภายหลัง</translation>
+        </message>
+        <message>
+            <source>The site changed, and this source does not understand it yet.</source>
+            <translation>เว็บไซต์เปลี่ยนไป และแหล่งนี้ยังอ่านไม่ออก</translation>
+        </message>
+        <message>
+            <source>No secure connection to the site.</source>
+            <translation>ไม่มีการเชื่อมต่อที่ปลอดภัยกับเว็บไซต์</translation>
+        </message>
+        <message>
+            <source>The site could not be reached.</source>
+            <translation>เชื่อมต่อเว็บไซต์ไม่ได้</translation>
+        </message>
+        <message>
+            <source>SCANCORE could not start</source>
+            <translation>เปิด SCANCORE ไม่ได้</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>ปิด</translation>
+        </message>
     </context>
     <context>
         <name>ReadAloudBar</name>
@@ -13359,6 +13583,18 @@
             <translation>เลือกตอนในฉบับนี้</translation>
         </message>
         <message>
+            <source>My SCANCORE notes</source>
+            <translation>บันทึก SCANCORE ของฉัน</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>บันทึกแล้ว</translation>
+        </message>
+        <message>
+            <source>Could not save the file</source>
+            <translation>บันทึกไฟล์ไม่ได้</translation>
+        </message>
+        <message>
             <source>Open this edition?</source>
             <translation>เปิดฉบับนี้ไหม</translation>
         </message>
@@ -13389,6 +13625,10 @@
         <message>
             <source>Other editions</source>
             <translation>ฉบับอื่น</translation>
+        </message>
+        <message>
+            <source>Save as a file</source>
+            <translation>บันทึกเป็นไฟล์</translation>
         </message>
         <message>
             <source>Search titles</source>
@@ -13932,6 +14172,10 @@
         <message>
             <source>Translations forgotten</source>
             <translation>ลืมคำแปลแล้ว</translation>
+        </message>
+        <message>
+            <source>How names are said</source>
+            <translation>วิธีอ่านชื่อ</translation>
         </message>
         <message>
             <source>Highlight the spoken sentence</source>
@@ -15186,6 +15430,10 @@
         <message>
             <source>Friends</source>
             <translation>เพื่อน</translation>
+        </message>
+        <message>
+            <source>answers in %1 s</source>
+            <translation>ตอบใน %1 s</translation>
         </message>
         <message>
             <source>%1 marked watched</source>
@@ -17685,6 +17933,10 @@
             <source>Test all</source>
             <translation>ทดสอบทั้งหมด</translation>
         </message>
+        <message>
+            <source>Repair and test</source>
+            <translation>ซ่อมและทดสอบ</translation>
+        </message>
     </context>
     <context>
         <name>SourcePage</name>
@@ -17919,6 +18171,10 @@
     </context>
     <context>
         <name>SourceTester</name>
+        <message>
+            <source>Repairing…</source>
+            <translation>กำลังซ่อม…</translation>
+        </message>
         <message>
             <source>Tested: works</source>
             <translation>ทดสอบแล้ว: ใช้ได้</translation>
@@ -18196,6 +18452,29 @@
         <message>
             <source>Comic</source>
             <translation>การ์ตูน</translation>
+        </message>
+    </context>
+    <context>
+        <name>SpokenWords</name>
+        <message>
+            <source>How names are said</source>
+            <translation>วิธีอ่านชื่อ</translation>
+        </message>
+        <message>
+            <source>As written</source>
+            <translation>ตัวเขียน</translation>
+        </message>
+        <message>
+            <source>As said</source>
+            <translation>คำอ่าน</translation>
+        </message>
+        <message>
+            <source>Add a word</source>
+            <translation>เพิ่มคำ</translation>
+        </message>
+        <message>
+            <source>Names and words…</source>
+            <translation>ชื่อและคำ…</translation>
         </message>
     </context>
     <context>
@@ -18668,6 +18947,18 @@
         <message>
             <source>Other</source>
             <translation>อื่น ๆ</translation>
+        </message>
+        <message>
+            <source>Fits this video</source>
+            <translation>ตรงกับวิดีโอนี้</translation>
+        </message>
+        <message>
+            <source>Forced</source>
+            <translation>บังคับ</translation>
+        </message>
+        <message>
+            <source>Machine</source>
+            <translation>แปลด้วยเครื่อง</translation>
         </message>
         <message>
             <source>Other languages</source>
@@ -19359,6 +19650,53 @@
         <message>
             <source>Translating…</source>
             <translation>กำลังแปล…</translation>
+        </message>
+    </context>
+    <context>
+        <name>TripSheet</name>
+        <message>
+            <source>For a trip</source>
+            <translation>สำหรับเดินทาง</translation>
+        </message>
+        <message>
+            <source>%1 in the queue</source>
+            <translation>อยู่ในคิว %1</translation>
+        </message>
+        <message>
+            <source>Downloading %1</source>
+            <translation>กำลังดาวน์โหลด %1</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>ไม่มี</translation>
+        </message>
+        <message>
+            <source>Chapters of each comic</source>
+            <translation>จำนวนตอนของแต่ละคอมิก</translation>
+        </message>
+        <message>
+            <source>Chapters of each novel</source>
+            <translation>จำนวนตอนของแต่ละนิยาย</translation>
+        </message>
+        <message>
+            <source>Episodes of each show</source>
+            <translation>จำนวนตอนของแต่ละรายการ</translation>
+        </message>
+        <message>
+            <source>Here</source>
+            <translation>มีแล้ว</translation>
+        </message>
+        <message>
+            <source>Nothing being read or watched</source>
+            <translation>ไม่มีเรื่องที่กำลังอ่านหรือดู</translation>
+        </message>
+        <message>
+            <source>Download %1</source>
+            <translation>ดาวน์โหลด %1</translation>
+        </message>
+        <message>
+            <source>All here</source>
+            <translation>มีครบแล้ว</translation>
         </message>
     </context>
     <context>
@@ -20986,6 +21324,14 @@
         <message>
             <source>Delete chapters and episodes once finished</source>
             <translation>ลบบทและตอนเมื่ออ่านหรือดูจบ</translation>
+        </message>
+        <message>
+            <source>Downloads at once</source>
+            <translation>ดาวน์โหลดพร้อมกัน</translation>
+        </message>
+        <message>
+            <source>Download speed</source>
+            <translation>ความเร็วดาวน์โหลด</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -23864,12 +24210,36 @@
             <translation>สูงสุด %1</translation>
         </message>
         <message>
+            <source>All but the last one</source>
+            <translation>ทั้งหมดยกเว้นตอนล่าสุด</translation>
+        </message>
+        <message>
+            <source>All but the last 3</source>
+            <translation>ทั้งหมดยกเว้น 3 ตอนล่าสุด</translation>
+        </message>
+        <message>
+            <source>All but the last 5</source>
+            <translation>ทั้งหมดยกเว้น 5 ตอนล่าสุด</translation>
+        </message>
+        <message>
+            <source>%1 MB/s</source>
+            <translation>%1 MB/s</translation>
+        </message>
+        <message>
+            <source>No limit</source>
+            <translation>ไม่จำกัด</translation>
+        </message>
+        <message>
             <source>As in the player</source>
             <translation>เหมือนในเครื่องเล่น</translation>
         </message>
         <message>
             <source>Off</source>
             <translation>ปิด</translation>
+        </message>
+        <message>
+            <source>The same</source>
+            <translation>เหมือนกัน</translation>
         </message>
         <message>
             <source>Shaders (*.glsl *.hook)</source>
@@ -24018,6 +24388,30 @@
         <message>
             <source>Not working</source>
             <translation>ใช้งานไม่ได้</translation>
+        </message>
+        <message>
+            <source>Mark opening and ending</source>
+            <translation>กำหนดเพลงเปิดและเพลงปิด</translation>
+        </message>
+        <message>
+            <source>Marked</source>
+            <translation>กำหนดแล้ว</translation>
+        </message>
+        <message>
+            <source>Opening starts here</source>
+            <translation>เพลงเปิดเริ่มตรงนี้</translation>
+        </message>
+        <message>
+            <source>Opening ends here</source>
+            <translation>เพลงเปิดจบตรงนี้</translation>
+        </message>
+        <message>
+            <source>Ending starts here</source>
+            <translation>เพลงปิดเริ่มตรงนี้</translation>
+        </message>
+        <message>
+            <source>Forget the marks</source>
+            <translation>ลืมที่กำหนดไว้</translation>
         </message>
         <message>
             <source>Skip ending</source>
@@ -25379,6 +25773,10 @@
             <translation>เปิดหนังสือที่เลือกไม่ได้ เลือกอีกครั้ง</translation>
         </message>
         <message>
+            <source>Before an update</source>
+            <translation>ก่อนอัปเดต</translation>
+        </message>
+        <message>
             <source>Restart to finish the pending restore first.</source>
             <translation>เริ่มใหม่เพื่อทำการกู้คืนที่ค้างอยู่ให้เสร็จก่อน</translation>
         </message>
@@ -25460,6 +25858,10 @@
             <translation>ลบดาวน์โหลดไม่ได้ ตรวจสิทธิ์ของโฟลเดอร์</translation>
         </message>
         <message>
+            <source>Its files are gone.</source>
+            <translation>ไฟล์หายไปแล้ว</translation>
+        </message>
+        <message>
             <source>No chapters of this novel are downloaded. Download some first.</source>
             <translation>ยังไม่ได้ดาวน์โหลดตอนของนิยายเรื่องนี้ ดาวน์โหลดสักสองสามตอนก่อน</translation>
         </message>
@@ -25511,6 +25913,10 @@
         </message>
         <message>
             <source>Episode %1</source>
+            <translation>ตอนที่ %1</translation>
+        </message>
+        <message>
+            <source>Chapter %1</source>
             <translation>ตอนที่ %1</translation>
         </message>
         <message>

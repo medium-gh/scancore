@@ -2,6 +2,7 @@
 
 #include "Database.h"
 
+#include <algorithm>
 #include <cmath>
 
 #include <QFile>
@@ -48,7 +49,18 @@ QString languageName(const QString &code) {
     return names.value(code.section(QLatin1Char('-'), 0, 0).toLower(), code);
 }
 
-QString languageNameIn(const QString &code, const QString &in) {
+QString usualCode(const QString &code) {
+    static const QHash<QString, QString> own{{"pob", "pt-br"}, {"pb", "pt-br"}, {"ptbr", "pt-br"}, {"br", "pt-br"}, {"pom", "pt-pt"}, {"ptpt", "pt-pt"},
+                                             {"zht", "zh-hant"}, {"cht", "zh-hant"}, {"zhs", "zh-hans"}, {"chs", "zh-hans"}, {"zhe", "zh"}, {"ze", "zh"},
+                                             {"zh-tw", "zh-hant"}, {"zh-hk", "zh-hant"}, {"zh-cn", "zh-hans"}, {"zh-sg", "zh-hans"},
+                                             {"spl", "es-419"}, {"ea", "es-419"}, {"es-la", "es-419"}, {"es-mx", "es-419"}, {"spn", "es-es"}, {"sp", "es-es"},
+                                             {"scc", "sr"}, {"scr", "hr"}, {"mol", "ro"}};
+    const auto key = QString(code).replace(QLatin1Char('_'), QLatin1Char('-')).trimmed().toLower();
+    return own.value(key, code);
+}
+
+QString languageNameIn(const QString &said, const QString &in) {
+    const auto code = usualCode(said);
     static const QJsonObject all = [] {
         QFile file(QStringLiteral(":/languages.json"));
         return file.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(file.readAll()).object() : QJsonObject();
@@ -172,6 +184,49 @@ QString chapterNumber(const QString &number, const QString &title) {
             return canonicalNumber(m.captured(1));
     }
     return {};
+}
+
+QString asSaid(const QString &text, const QList<QPair<QString, QString>> &words) {
+    if (words.isEmpty())
+        return text;
+    // Scripts written without spaces: a name there touches other letters.
+    const auto runsOn = [](QChar c) {
+        switch (c.script()) {
+        case QChar::Script_Han:
+        case QChar::Script_Hiragana:
+        case QChar::Script_Katakana:
+        case QChar::Script_Hangul:
+        case QChar::Script_Thai: return true;
+        default: return !c.isLetterOrNumber();
+        }
+    };
+    // All at once, the longest first, so nothing said is replaced again.
+    QStringList parts;
+    QHash<QString, QString> said;
+    for (const auto &[word, as] : words) {
+        const auto w = word.simplified();
+        if (w.isEmpty() || said.contains(w.toCaseFolded()))
+            continue;
+        said.insert(w.toCaseFolded(), as.simplified());
+        parts.append(w);
+    }
+    if (parts.isEmpty())
+        return text;
+    std::sort(parts.begin(), parts.end(), [](const QString &a, const QString &b) { return a.size() > b.size(); });
+    for (auto &w : parts)
+        w = (runsOn(w.front()) ? QString() : QStringLiteral("(?<![\\p{L}\\p{N}])")) + QRegularExpression::escape(w) +
+            (runsOn(w.back()) ? QString() : QStringLiteral("(?![\\p{L}\\p{N}])"));
+    const QRegularExpression find(parts.join(QLatin1Char('|')),
+                                  QRegularExpression::CaseInsensitiveOption | QRegularExpression::UseUnicodePropertiesOption);
+    QString out;
+    qsizetype from = 0;
+    for (auto it = find.globalMatch(text); it.hasNext();) {
+        const auto m = it.next();
+        out += QStringView(text).mid(from, m.capturedStart() - from);
+        out += said.value(m.captured().toCaseFolded());
+        from = m.capturedEnd();
+    }
+    return out + QStringView(text).mid(from);
 }
 
 QList<QPair<int, int>> sentenceSpans(const QString &text) {

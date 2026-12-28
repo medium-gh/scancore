@@ -3,6 +3,7 @@
 #include "Host.h"
 #include "sources/comics/ComicSource.h"
 
+#include <QElapsedTimer>
 #include <QJsonDocument>
 #include <QUrl>
 
@@ -25,9 +26,11 @@ QJsonValue AnimeSource::call(const QString &method, QJsonObject params) {
     params.insert(QStringLiteral("apk"), m_entry.path);
     if (!m_entry.signer.isEmpty())
         params.insert(QStringLiteral("signer"), m_entry.signer);
+    QElapsedTimer clock;
+    clock.start();
     try {
         const auto result = requireHost(m_entry.kind)->call(method, params);
-        Manager::recordSourceResult(key(), {}, method);
+        Manager::recordSourceResult(key(), {}, method, clock.elapsed());
         return result;
     } catch (const Error &e) {
         // Cancelled, or an id from before the host restarted: not the

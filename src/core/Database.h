@@ -18,6 +18,8 @@ class Database {
 public:
     static void open(const QString &path);
     static QString path();
+    // Every connection to it that is not in use; the next one needed opens it again.
+    static void close();
     // Before the process ends: nothing more is opened. False when the system
     // still holds up an opening after this long.
     static bool finish(int msecs);

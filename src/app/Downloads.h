@@ -13,14 +13,18 @@ namespace sc {
 
 // Offline copies of comic chapters (images), novel chapters (text) and anime
 // episodes (video, with subtitles), kept in the app data folder and
-// processed three at a time, each source one.
+// processed a few at a time (setting downloadsAtOnce), each source one or two.
 class Downloads : public QObject {
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
     Q_PROPERTY(bool paused READ paused WRITE setPaused NOTIFY policyChanged)
     Q_PROPERTY(bool unmetered READ unmetered WRITE setUnmetered NOTIFY policyChanged)
+    // Only while the device is charging (phones and tablets).
+    Q_PROPERTY(bool charging READ charging WRITE setCharging NOTIFY policyChanged)
     Q_PROPERTY(bool waiting READ waiting NOTIFY policyChanged)
+    // …for the charger, not for a network.
+    Q_PROPERTY(bool forCharger READ forCharger NOTIFY policyChanged)
     Q_PROPERTY(int revision READ revision NOTIFY changed)
     Q_PROPERTY(int pending READ pending NOTIFY changed)
     Q_PROPERTY(QVariantMap mihon READ mihonStatus NOTIFY mihonChanged)
@@ -34,8 +38,14 @@ public:
     bool paused() const { return m_paused; }
     bool unmetered() const { return m_unmetered; }
     bool waiting() const { return m_waiting; }
+    bool charging() const { return m_charging; }
+    bool forCharger() const { return m_forCharger; }
     void setPaused(bool);
     void setUnmetered(bool);
+    void setCharging(bool);
+    // A setting of theirs changed: how many at once, how fast.
+    void takeSettings();
+    // The next chapters while one is read: how many (0: none), on Wi-Fi.
     Q_INVOKABLE bool allowAhead(const QString &seriesId) const;
     Q_INVOKABLE int aheadLimit(const QString &seriesId) const;
     Q_INVOKABLE void setAheadLimit(const QString &seriesId, int limit);
@@ -51,6 +61,16 @@ public:
     Q_INVOKABLE void tend(const QString &seriesId = {}, const QString &open = {});
     // The same on this thread, only queueing; the downloads to drop.
     static QList<int> tendNow(const QString &seriesId, const QString &open);
+    // What to take along when there is no network: of the titles read and
+    // watched last, at most `titles`, the next chapters and episodes.
+    // `counts`: how many of each, by media. One per title: {id, title, cover,
+    // media, sourceUrl, source, have: how many of them are here, units: those
+    // that are not, as enqueue takes them}.
+    Q_INVOKABLE QVariantList trip(const QVariantMap &counts, int titles) const;
+    // Looks whether what was downloaded is still where it was: the app's own
+    // folder can have moved (an iPhone gives it another place with each
+    // update), and files can be gone. How many are.
+    static int findFiles();
 
     Q_INVOKABLE void enqueue(const QVariantMap &series, const QVariantList &units);
     // Only the queue, for SCANCORE to download when it next runs (Android's
@@ -130,6 +150,11 @@ private:
     bool m_paused = false;
     bool m_unmetered = false;
     bool m_waiting = false;
+    bool m_charging = false;
+    bool m_forCharger = false;
+    // Android says nothing when the cable goes: looked at now and then.
+    QTimer m_power;
+    int m_atOnce = 3;
     QSet<int> m_removing;
     QSet<int> m_ahead;
     void pump();

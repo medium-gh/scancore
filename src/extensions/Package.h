@@ -42,6 +42,9 @@ QString kindMedia(Kind kind);          // "comic", "anime", "novel", "music"
 // novels only is a novel one (`types`: its media types).
 QString mediaOf(Kind kind, const QStringList &types);
 QString extensionErrorText(const QString &message);
+// An error out of a source's own code in words: "HTTP error 403", a parser's
+// exception… Others stay as they are.
+QString plainReason(const QString &message);
 
 enum class ContentWarning { Safe = 0, Mixed = 1, Nsfw = 2 };
 

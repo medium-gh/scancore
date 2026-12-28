@@ -806,6 +806,18 @@
             <translation>Версия %1</translation>
         </message>
         <message>
+            <source>Order</source>
+            <translation>Порядок</translation>
+        </message>
+        <message>
+            <source>Move up</source>
+            <translation>Выше</translation>
+        </message>
+        <message>
+            <source>Move down</source>
+            <translation>Ниже</translation>
+        </message>
+        <message>
             <source>Set it up on its own page</source>
             <translation>Настроить на его странице</translation>
         </message>
@@ -1760,6 +1772,14 @@
             <translation>Расширение</translation>
         </message>
         <message>
+            <source>Quality on mobile data</source>
+            <translation>Качество по мобильной сети</translation>
+        </message>
+        <message>
+            <source>Lower quality when it stalls</source>
+            <translation>Снижать качество при остановках</translation>
+        </message>
+        <message>
             <source>Prefer</source>
             <translation>Предпочитать</translation>
         </message>
@@ -1790,6 +1810,26 @@
         <message>
             <source>Translate subtitles</source>
             <translation>Переводить субтитры</translation>
+        </message>
+        <message>
+            <source>Set up</source>
+            <translation>Настроить</translation>
+        </message>
+        <message>
+            <source>OpenSubtitles key</source>
+            <translation>Ключ OpenSubtitles</translation>
+        </message>
+        <message>
+            <source>For Find subtitles</source>
+            <translation>Для поиска субтитров</translation>
+        </message>
+        <message>
+            <source>Not set</source>
+            <translation>Не задано</translation>
+        </message>
+        <message>
+            <source>The key works</source>
+            <translation>Ключ работает</translation>
         </message>
         <message>
             <source>Sharper low-resolution video.</source>
@@ -2665,16 +2705,12 @@
             <translation>Загружать заранее</translation>
         </message>
         <message>
-            <source>%1 max</source>
-            <translation>макс. %1</translation>
+            <source>Next %1 on Wi-Fi</source>
+            <translation>Следующие %1 по Wi-Fi</translation>
         </message>
         <message>
             <source>Off</source>
             <translation>Выкл.</translation>
-        </message>
-        <message>
-            <source>Next 2 on Wi-Fi · %1 max</source>
-            <translation>Следующие 2 по Wi-Fi · макс. %1</translation>
         </message>
         <message>
             <source>Translated by</source>
@@ -2975,6 +3011,10 @@
             <translation>Читается резервная копия из %1</translation>
         </message>
         <message>
+            <source>Other sources</source>
+            <translation>Другие источники</translation>
+        </message>
+        <message>
             <source>Full screen</source>
             <translation>Полный экран</translation>
         </message>
@@ -3053,6 +3093,10 @@
         <message>
             <source>Invert colours</source>
             <translation>Инвертировать цвета</translation>
+        </message>
+        <message>
+            <source>Contrast</source>
+            <translation>Контраст</translation>
         </message>
         <message>
             <source>Taps</source>
@@ -4525,6 +4569,10 @@
             <translation>Ожидание сети</translation>
         </message>
         <message>
+            <source>Waiting for the charger</source>
+            <translation>Ожидание зарядки</translation>
+        </message>
+        <message>
             <source>%1 more</source>
             <translation>ещё %1</translation>
         </message>
@@ -4551,6 +4599,14 @@
         <message>
             <source>Clear failed</source>
             <translation>Убрать неудачные</translation>
+        </message>
+        <message>
+            <source>For a trip</source>
+            <translation>В дорогу</translation>
+        </message>
+        <message>
+            <source>Only while charging</source>
+            <translation>Только во время зарядки</translation>
         </message>
         <message>
             <source>Open folder</source>
@@ -5050,6 +5106,18 @@
         <message>
             <source>Pinned to the top</source>
             <translation>Закреплено сверху</translation>
+        </message>
+        <message>
+            <source>Go back to %1</source>
+            <translation>Вернуться к %1</translation>
+        </message>
+        <message>
+            <source>%1 is back at %2</source>
+            <translation>%1: снова версия %2</translation>
+        </message>
+        <message>
+            <source>Stay on this version</source>
+            <translation>Остаться на этой версии</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -6190,6 +6258,14 @@
         <message>
             <source>Faster</source>
             <translation>Быстрее</translation>
+        </message>
+        <message>
+            <source>Lighter for slow devices</source>
+            <translation>Легче для медленных устройств</translation>
+        </message>
+        <message>
+            <source>No motion or glass, fewer pages ahead</source>
+            <translation>Без анимации и стекла, меньше страниц вперёд</translation>
         </message>
         <message>
             <source>Reduce motion</source>
@@ -7505,6 +7581,14 @@
             <translation>Удалять главы и серии после завершения</translation>
         </message>
         <message>
+            <source>Downloads at once</source>
+            <translation>Загрузок одновременно</translation>
+        </message>
+        <message>
+            <source>Download speed</source>
+            <translation>Скорость загрузки</translation>
+        </message>
+        <message>
             <source>Room for episodes kept downloaded</source>
             <translation>Место для серий, хранящихся загруженными</translation>
         </message>
@@ -7864,6 +7948,14 @@
         <message>
             <source>The host moved on to %1</source>
             <translation>Ведущий перешёл к %1</translation>
+        </message>
+        <message>
+            <source>Your library file was damaged. It is repaired, with %1 titles.</source>
+            <translation>Файл вашей библиотеки был повреждён. Он восстановлен, произведений: %1.</translation>
+        </message>
+        <message>
+            <source>Your library file was damaged and could not be read.</source>
+            <translation>Файл вашей библиотеки был повреждён, прочитать его не удалось.</translation>
         </message>
         <message>
             <source>1 new chapter in your library</source>
@@ -8971,8 +9063,16 @@
             <translation>Вкл.</translation>
         </message>
         <message>
+            <source>Lower when it stalls</source>
+            <translation>Снижать при остановках</translation>
+        </message>
+        <message>
             <source>Quiet voices louder</source>
             <translation>Тихие голоса громче</translation>
+        </message>
+        <message>
+            <source>Clearer voices</source>
+            <translation>Чётче голоса</translation>
         </message>
         <message>
             <source>Volume boost</source>
@@ -9065,6 +9165,58 @@
         <message>
             <source>Smoother dark scenes</source>
             <translation>Более плавные тёмные сцены</translation>
+        </message>
+        <message>
+            <source>Playback details</source>
+            <translation>Сведения о воспроизведении</translation>
+        </message>
+        <message>
+            <source>Picture</source>
+            <translation>Изображение</translation>
+        </message>
+        <message>
+            <source>Video</source>
+            <translation>Видео</translation>
+        </message>
+        <message>
+            <source>Decoded by</source>
+            <translation>Декодирует</translation>
+        </message>
+        <message>
+            <source>Graphics chip</source>
+            <translation>Видеочип</translation>
+        </message>
+        <message>
+            <source>Processor</source>
+            <translation>Процессор</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>Звук</translation>
+        </message>
+        <message>
+            <source>Mono</source>
+            <translation>Моно</translation>
+        </message>
+        <message>
+            <source>Stereo</source>
+            <translation>Стерео</translation>
+        </message>
+        <message>
+            <source>Pictures left out</source>
+            <translation>Пропущено кадров</translation>
+        </message>
+        <message>
+            <source>Loaded ahead</source>
+            <translation>Загружено вперёд</translation>
+        </message>
+        <message>
+            <source>Server</source>
+            <translation>Сервер</translation>
+        </message>
+        <message>
+            <source>Slow connection: %1</source>
+            <translation>Медленное соединение: %1</translation>
         </message>
         <message>
             <source>Previous episode</source>
@@ -9518,6 +9670,10 @@
         <message>
             <source>System voice</source>
             <translation>Системный голос</translation>
+        </message>
+        <message>
+            <source>This voice only for this book</source>
+            <translation>Этот голос только для этой книги</translation>
         </message>
         <message>
             <source>Voice speed · %1×</source>
@@ -12498,6 +12654,18 @@
             <translation>Ни на одном сервере нет видео для скачивания.</translation>
         </message>
         <message>
+            <source>OpenSubtitles does not accept this key.</source>
+            <translation>OpenSubtitles не принимает этот ключ.</translation>
+        </message>
+        <message>
+            <source>Your OpenSubtitles downloads for today are used up.</source>
+            <translation>Ваши загрузки OpenSubtitles на сегодня закончились.</translation>
+        </message>
+        <message>
+            <source>OpenSubtitles could not be reached.</source>
+            <translation>Не удалось связаться с OpenSubtitles.</translation>
+        </message>
+        <message>
             <source>These subtitles could not be loaded.</source>
             <translation>Не удалось загрузить эти субтитры.</translation>
         </message>
@@ -13066,6 +13234,10 @@
             <translation>Эта версия %1 подписана другим ключом, чем установленная. Сначала удалите её, если доверяете новому ключу.</translation>
         </message>
         <message>
+            <source>The earlier version is not kept any more.</source>
+            <translation>Предыдущая версия больше не хранится.</translation>
+        </message>
+        <message>
             <source>The extension host stopped.</source>
             <translation>Процесс расширений остановился.</translation>
         </message>
@@ -13217,6 +13389,58 @@
             <source>It took too long to answer.</source>
             <translation>Ответ занял слишком много времени.</translation>
         </message>
+        <message>
+            <source>The library file is damaged and could not be moved. Restart the device and try again.</source>
+            <translation>Файл библиотеки повреждён, переместить его не удалось. Перезагрузите устройство и попробуйте снова.</translation>
+        </message>
+        <message>
+            <source>The library file is damaged and a new one could not be made. Check free space.</source>
+            <translation>Файл библиотеки повреждён, создать новый не удалось. Проверьте свободное место.</translation>
+        </message>
+        <message>
+            <source>The site refused the request (%1).</source>
+            <translation>Сайт отклонил запрос (%1).</translation>
+        </message>
+        <message>
+            <source>The site does not have this any more (%1).</source>
+            <translation>На сайте этого больше нет (%1).</translation>
+        </message>
+        <message>
+            <source>The site took too long to respond.</source>
+            <translation>Сайт слишком долго не отвечал.</translation>
+        </message>
+        <message>
+            <source>The site was asked too often. Wait a moment (%1).</source>
+            <translation>Сайт запрашивали слишком часто. Подождите немного (%1).</translation>
+        </message>
+        <message>
+            <source>The site is blocked where you are (%1).</source>
+            <translation>Сайт заблокирован там, где вы находитесь (%1).</translation>
+        </message>
+        <message>
+            <source>The site has a problem of its own (%1). Try again later.</source>
+            <translation>У сайта своя неполадка (%1). Попробуйте позже.</translation>
+        </message>
+        <message>
+            <source>The site changed, and this source does not understand it yet.</source>
+            <translation>Сайт изменился, и этот источник его пока не понимает.</translation>
+        </message>
+        <message>
+            <source>No secure connection to the site.</source>
+            <translation>Нет безопасного соединения с сайтом.</translation>
+        </message>
+        <message>
+            <source>The site could not be reached.</source>
+            <translation>Не удалось связаться с сайтом.</translation>
+        </message>
+        <message>
+            <source>SCANCORE could not start</source>
+            <translation>Не удалось запустить SCANCORE</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Закрыть</translation>
+        </message>
     </context>
     <context>
         <name>ReadAloudBar</name>
@@ -13361,6 +13585,18 @@
             <translation>Выберите главу в этом издании</translation>
         </message>
         <message>
+            <source>My SCANCORE notes</source>
+            <translation>Мои заметки SCANCORE</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>Сохранено</translation>
+        </message>
+        <message>
+            <source>Could not save the file</source>
+            <translation>Не удалось сохранить файл</translation>
+        </message>
+        <message>
             <source>Open this edition?</source>
             <translation>Открыть это издание?</translation>
         </message>
@@ -13391,6 +13627,10 @@
         <message>
             <source>Other editions</source>
             <translation>Другие издания</translation>
+        </message>
+        <message>
+            <source>Save as a file</source>
+            <translation>Сохранить как файл</translation>
         </message>
         <message>
             <source>Search titles</source>
@@ -13934,6 +14174,10 @@
         <message>
             <source>Translations forgotten</source>
             <translation>Переводы забыты</translation>
+        </message>
+        <message>
+            <source>How names are said</source>
+            <translation>Как произносить имена</translation>
         </message>
         <message>
             <source>Highlight the spoken sentence</source>
@@ -15188,6 +15432,10 @@
         <message>
             <source>Friends</source>
             <translation>Друзья</translation>
+        </message>
+        <message>
+            <source>answers in %1 s</source>
+            <translation>отвечает за %1 s</translation>
         </message>
         <message>
             <source>%1 marked watched</source>
@@ -17687,6 +17935,10 @@
             <source>Test all</source>
             <translation>Проверить все</translation>
         </message>
+        <message>
+            <source>Repair and test</source>
+            <translation>Исправить и проверить</translation>
+        </message>
     </context>
     <context>
         <name>SourcePage</name>
@@ -17921,6 +18173,10 @@
     </context>
     <context>
         <name>SourceTester</name>
+        <message>
+            <source>Repairing…</source>
+            <translation>Исправление…</translation>
+        </message>
         <message>
             <source>Tested: works</source>
             <translation>Проверено: работает</translation>
@@ -18198,6 +18454,29 @@
         <message>
             <source>Comic</source>
             <translation>Комикс</translation>
+        </message>
+    </context>
+    <context>
+        <name>SpokenWords</name>
+        <message>
+            <source>How names are said</source>
+            <translation>Как произносить имена</translation>
+        </message>
+        <message>
+            <source>As written</source>
+            <translation>Пишется</translation>
+        </message>
+        <message>
+            <source>As said</source>
+            <translation>Произносится</translation>
+        </message>
+        <message>
+            <source>Add a word</source>
+            <translation>Добавить слово</translation>
+        </message>
+        <message>
+            <source>Names and words…</source>
+            <translation>Имена и слова…</translation>
         </message>
     </context>
     <context>
@@ -18670,6 +18949,18 @@
         <message>
             <source>Other</source>
             <translation>Другие</translation>
+        </message>
+        <message>
+            <source>Fits this video</source>
+            <translation>Подходит к этому видео</translation>
+        </message>
+        <message>
+            <source>Forced</source>
+            <translation>Форсированные</translation>
+        </message>
+        <message>
+            <source>Machine</source>
+            <translation>Машинные</translation>
         </message>
         <message>
             <source>Other languages</source>
@@ -19361,6 +19652,53 @@
         <message>
             <source>Translating…</source>
             <translation>Перевод…</translation>
+        </message>
+    </context>
+    <context>
+        <name>TripSheet</name>
+        <message>
+            <source>For a trip</source>
+            <translation>В дорогу</translation>
+        </message>
+        <message>
+            <source>%1 in the queue</source>
+            <translation>В очереди: %1</translation>
+        </message>
+        <message>
+            <source>Downloading %1</source>
+            <translation>Загружается: %1</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Нет</translation>
+        </message>
+        <message>
+            <source>Chapters of each comic</source>
+            <translation>Глав каждого комикса</translation>
+        </message>
+        <message>
+            <source>Chapters of each novel</source>
+            <translation>Глав каждого романа</translation>
+        </message>
+        <message>
+            <source>Episodes of each show</source>
+            <translation>Серий каждого сериала</translation>
+        </message>
+        <message>
+            <source>Here</source>
+            <translation>Есть</translation>
+        </message>
+        <message>
+            <source>Nothing being read or watched</source>
+            <translation>Сейчас ничего не читается и не смотрится</translation>
+        </message>
+        <message>
+            <source>Download %1</source>
+            <translation>Загрузить: %1</translation>
+        </message>
+        <message>
+            <source>All here</source>
+            <translation>Всё уже здесь</translation>
         </message>
     </context>
     <context>
@@ -20988,6 +21326,14 @@
         <message>
             <source>Delete chapters and episodes once finished</source>
             <translation>Удалять главы и серии после завершения</translation>
+        </message>
+        <message>
+            <source>Downloads at once</source>
+            <translation>Загрузок одновременно</translation>
+        </message>
+        <message>
+            <source>Download speed</source>
+            <translation>Скорость загрузки</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -23866,12 +24212,36 @@
             <translation>До %1</translation>
         </message>
         <message>
+            <source>All but the last one</source>
+            <translation>Все, кроме последней</translation>
+        </message>
+        <message>
+            <source>All but the last 3</source>
+            <translation>Все, кроме последних 3</translation>
+        </message>
+        <message>
+            <source>All but the last 5</source>
+            <translation>Все, кроме последних 5</translation>
+        </message>
+        <message>
+            <source>%1 MB/s</source>
+            <translation>%1 МБ/с</translation>
+        </message>
+        <message>
+            <source>No limit</source>
+            <translation>Без ограничений</translation>
+        </message>
+        <message>
             <source>As in the player</source>
             <translation>Как в плеере</translation>
         </message>
         <message>
             <source>Off</source>
             <translation>Выкл.</translation>
+        </message>
+        <message>
+            <source>The same</source>
+            <translation>То же</translation>
         </message>
         <message>
             <source>Shaders (*.glsl *.hook)</source>
@@ -24020,6 +24390,30 @@
         <message>
             <source>Not working</source>
             <translation>Не работает</translation>
+        </message>
+        <message>
+            <source>Mark opening and ending</source>
+            <translation>Отметить опенинг и эндинг</translation>
+        </message>
+        <message>
+            <source>Marked</source>
+            <translation>Отмечено</translation>
+        </message>
+        <message>
+            <source>Opening starts here</source>
+            <translation>Опенинг начинается здесь</translation>
+        </message>
+        <message>
+            <source>Opening ends here</source>
+            <translation>Опенинг кончается здесь</translation>
+        </message>
+        <message>
+            <source>Ending starts here</source>
+            <translation>Эндинг начинается здесь</translation>
+        </message>
+        <message>
+            <source>Forget the marks</source>
+            <translation>Забыть отметки</translation>
         </message>
         <message>
             <source>Skip ending</source>
@@ -25381,6 +25775,10 @@
             <translation>Не удалось открыть выбранную книгу. Выберите её снова.</translation>
         </message>
         <message>
+            <source>Before an update</source>
+            <translation>Перед обновлением</translation>
+        </message>
+        <message>
             <source>Restart to finish the pending restore first.</source>
             <translation>Сначала перезапустите, чтобы завершить восстановление.</translation>
         </message>
@@ -25462,6 +25860,10 @@
             <translation>Не удалось удалить загрузку. Проверьте доступ к папке.</translation>
         </message>
         <message>
+            <source>Its files are gone.</source>
+            <translation>Файлов больше нет.</translation>
+        </message>
+        <message>
             <source>No chapters of this novel are downloaded. Download some first.</source>
             <translation>Ни одна глава этой новеллы не скачана. Сначала скачайте несколько.</translation>
         </message>
@@ -25514,6 +25916,10 @@
         <message>
             <source>Episode %1</source>
             <translation>Эпизод %1</translation>
+        </message>
+        <message>
+            <source>Chapter %1</source>
+            <translation>Глава %1</translation>
         </message>
         <message>
             <source>1 new episode</source>

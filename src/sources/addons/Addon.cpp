@@ -13,6 +13,7 @@
 #include "extensions/Host.h"
 
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QHash>
 #include <QJsonDocument>
 #include <QMutex>
@@ -247,9 +248,11 @@ public:
 
 protected:
     QJsonValue call(const QString &method, QJsonObject params) override {
+        QElapsedTimer clock;
+        clock.start();
         try {
             const auto result = answer(method, params);
-            ext::Manager::recordSourceResult(key(), {}, method);
+            ext::Manager::recordSourceResult(key(), {}, method, clock.elapsed());
             return result;
         } catch (const Error &e) {
             // (404: it has no stream for this one, and works.)
@@ -734,6 +737,17 @@ QVariantMap about(const servers::Server &server, const QJsonObject &m) {
             {"events", server.events}};
 }
 
+// The release one was made for: some add-ons say it, with others the file is
+// called that.
+static QString subtitleName(const QJsonObject &track) {
+    for (const auto *key : {"title", "name", "SubFileName", "filename"})
+        if (const auto name = track.value(QLatin1String(key)).toString().trimmed(); !name.isEmpty())
+            return name.left(200);
+    static const QRegularExpression file(QStringLiteral(R"(^.*[ ._-].*[ ._-].*\.(?:srt|ass|ssa|vtt|sub)$)"), QRegularExpression::CaseInsensitiveOption);
+    const auto name = QUrl(track.value(QStringLiteral("url")).toString()).fileName(QUrl::FullyDecoded);
+    return file.match(name).hasMatch() ? name.left(200) : QString();
+}
+
 QJsonArray subtitles(const QString &type, const QString &videoId, const Release &release, const std::function<void(const QJsonArray &)> &some) {
     QList<QPair<QString, QString>> extra;
     if (!release.hash.isEmpty())
@@ -774,7 +788,15 @@ QJsonArray subtitles(const QString &type, const QString &videoId, const Release 
                 seen.insert(url);
                 const bool wellTimed = (o.contains(QStringLiteral("subGroup")) && o.value(QStringLiteral("subGroup")).toInt(-1) == 0) ||
                                        o.contains(QStringLiteral("subGroupOffset"));
-                (wellTimed ? timed : rest).append(QJsonObject{{"url", url}, {"lang", o.value(QStringLiteral("lang")).toString()}, {"from", names[i]}, {"addon", true}});
+                QJsonObject track{{"url", url}, {"lang", o.value(QStringLiteral("lang")).toString()}, {"from", names[i]}, {"addon", true}};
+                if (const auto name = subtitleName(o); !name.isEmpty())
+                    track.insert(QStringLiteral("name"), name);
+                if (wellTimed && !release.hash.isEmpty())
+                    track.insert(QStringLiteral("same"), true);
+                for (const auto &[ours, theirs] : {std::pair{"hi", "hearing_impaired"}, std::pair{"forced", "foreign_parts_only"}, std::pair{"machine", "ai_translated"}})
+                    if (o.value(QLatin1String(ours)).toBool() || o.value(QLatin1String(theirs)).toBool())
+                        track.insert(QLatin1String(ours), true);
+                (wellTimed ? timed : rest).append(track);
             }
         for (const auto &t : std::as_const(rest))
             timed.append(t);

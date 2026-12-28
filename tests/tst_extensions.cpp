@@ -222,7 +222,34 @@ private slots:
                  QStringLiteral("Open Extensions to download video support."));
         QCOMPARE(extensionErrorText(QStringLiteral("Class com.lagradost.cloudstream3.plugins.Plugin does not have member field 'int $stable'")),
                  QStringLiteral("This extension is incompatible with the installed video runtime."));
-        QCOMPARE(extensionErrorText(QStringLiteral("Request timed out")), QStringLiteral("Request timed out"));
+        QCOMPARE(extensionErrorText(QStringLiteral("Request timed out")), QStringLiteral("The site took too long to respond."));
+    }
+    // What a source's code says went wrong, in words; what is words already
+    // stays.
+    void plainReasons_data() {
+        QTest::addColumn<QString>("said");
+        QTest::addColumn<QString>("plain");
+        const auto row = [](const char *said, const char *plain) { QTest::newRow(said) << QString::fromLatin1(said) << QString::fromLatin1(plain); };
+        row("HTTP error 403", "The site refused the request (403).");
+        row("The site answered HTTP 404.", "The site does not have this any more (404).");
+        row("Request failed with status code 429", "The site was asked too often. Wait a moment (429).");
+        row("HTTP 451", "The site is blocked where you are (451).");
+        row("The extension failed: HTTP error 522", "The site has a problem of its own (522). Try again later.");
+        row("The extension failed: java.net.SocketTimeoutException: timeout", "The site took too long to respond.");
+        row("The extension failed: Cannot read properties of undefined (reading 'title')", "The site changed, and this source does not understand it yet.");
+        row("The extension failed: List is empty.", "The site changed, and this source does not understand it yet.");
+        row("The extension failed: Unexpected JSON token at offset 0", "The site changed, and this source does not understand it yet.");
+        row("javax.net.ssl.SSLHandshakeException: Trust anchor for certification path not found", "No secure connection to the site.");
+        row("Failed to connect to example.test/1.2.3.4:443", "The site could not be reached.");
+        row("Log in on the site first.", "Log in on the site first.");
+        row("Chapter 404 is only for members", "Chapter 404 is only for members");
+        row("", "");
+    }
+    void plainReasons() {
+        QFETCH(QString, said);
+        QFETCH(QString, plain);
+        QCOMPARE(plainReason(said), plain);
+        QCOMPARE(plainReason(plain), plain);
     }
     // iPhone: the host in a Java inside the app.
     void hostInsideIphone() {
@@ -599,7 +626,9 @@ private slots:
         QVERIFY(Manager::refresh(QStringLiteral("https://repo.test/mihon/repo.json")));
         QCOMPARE(Manager::updates().size(), 1);
         QVERIFY(Manager::installTrustedUpdates().isEmpty());
-        QCOMPARE(Manager::installedPackage(Kind::Mihon, QStringLiteral("test.ext.alpha"))->package.versionCode, 3);
+        const auto pkg = QStringLiteral("test.ext.alpha");
+        QCOMPARE(Manager::installedPackage(Kind::Mihon, pkg)->package.versionCode, 3);
+        const auto was = Manager::installedPackage(Kind::Mihon, pkg)->package.versionName;
 
         alpha.insert("apk", "tiny-alpha.apk");
         index[0] = alpha;
@@ -609,9 +638,36 @@ private slots:
         QCOMPARE(done.size(), 1);
         const auto now = Manager::installedPackage(Kind::Mihon, QStringLiteral("test.ext.alpha"));
         QCOMPARE(now->package.versionCode, 4);
-        // The old version's file is gone.
-        QCOMPARE(QDir(QFileInfo(now->path).absolutePath()).entryList(QDir::Files).size(), 1);
+        // The old version's file stays for a while, and nothing older.
+        const QDir files(QFileInfo(now->path).absolutePath());
+        QCOMPARE(files.entryList(QDir::Files).size(), 2);
         QVERIFY(Manager::updates().isEmpty());
+
+        // Back to it: it stays there until told otherwise.
+        const auto listed = [&] {
+            for (const auto &i : Manager::installed(Kind::Mihon))
+                if (i.package.pkg == pkg)
+                    return i;
+            return Installed{};
+        };
+        QVERIFY(!listed().held);
+        QCOMPARE(listed().earlier, was);
+        const auto back = Manager::goBack(Kind::Mihon, pkg);
+        QCOMPARE(back.package.versionCode, 3);
+        QVERIFY(back.trusted && back.held && QFile::exists(back.path));
+        QCOMPARE(files.entryList(QDir::Files).size(), 1);
+        QVERIFY(listed().held && listed().earlier.isEmpty() && !listed().update);
+        QVERIFY(Manager::updates().isEmpty());
+        QVERIFY_THROWS_EXCEPTION(Error, Manager::goBack(Kind::Mihon, pkg));
+        Manager::reload();
+        QVERIFY(listed().held);
+        QCOMPARE(listed().package.versionCode, 3);
+        Manager::hold(Kind::Mihon, pkg, false);
+        QCOMPARE(Manager::updates().size(), 1);
+        QCOMPARE(Manager::installTrustedUpdates().size(), 1);
+        QCOMPARE(listed().package.versionCode, 4);
+        Manager::reload();
+        QCOMPARE(listed().earlier, was);
         m_server->reset();
     }
 
@@ -843,7 +899,8 @@ private slots:
     void sourceHealth() {
         const auto key = QStringLiteral("mihon:7894320198765432101");
         Manager::recordSourceResult(key, QStringLiteral("HTTP 503"), QStringLiteral("pages"));
-        QCOMPARE(Manager::sourceError(QStringLiteral("mihon:7894320198765432101")), QStringLiteral("HTTP 503"));
+        const auto broken = QStringLiteral("The site has a problem of its own (503). Try again later.");
+        QCOMPARE(Manager::sourceError(QStringLiteral("mihon:7894320198765432101")), broken);
         const auto mine = [&] {
             for (const auto &h : health::all())
                 if (h.key == key)
@@ -856,20 +913,26 @@ private slots:
         QCOMPARE(mine().okAt, 0);
         // Its settings opening is no sign that its site works.
         Manager::recordSourceResult(key, {}, QStringLiteral("preferences"));
-        QCOMPARE(Manager::sourceError(key), QStringLiteral("HTTP 503"));
+        QCOMPARE(Manager::sourceError(key), broken);
         // Nor is anything its fault without a network.
         health::setOffline(true);
         Manager::recordSourceResult(key, QStringLiteral("No connection"), QStringLiteral("popular"));
         health::setOffline(false);
-        QCOMPARE(Manager::sourceError(key), QStringLiteral("HTTP 503"));
-        Manager::recordSourceResult(key, {}, QStringLiteral("pages"));
+        QCOMPARE(Manager::sourceError(key), broken);
+        // It finds titles, but gave no pages: the others come first.
+        Manager::recordSourceResult(key, {}, QStringLiteral("search"), 800);
+        QCOMPARE(mine().ms, 800);
+        QVERIFY(health::weak().contains(key));
+        Manager::recordSourceResult(key, {}, QStringLiteral("pages"), 1600);
+        QCOMPARE(mine().ms, 1000);
+        QVERIFY(!health::weak().contains(key));
         QVERIFY(Manager::sourceError(key).isEmpty());
-        QCOMPARE(mine().recent, QStringLiteral("-+"));
+        QCOMPARE(mine().recent, QStringLiteral("-++"));
         QCOMPARE(mine().state(), health::State::Unsteady);
         QVERIFY(mine().okAt > 0);
         // A run of the same counts as one, and only so many are kept.
         Manager::recordSourceResult(key, {}, QStringLiteral("pages"));
-        QCOMPARE(mine().recent, QStringLiteral("-+"));
+        QCOMPARE(mine().recent, QStringLiteral("-++"));
         for (int i = 0; i < 30; ++i)
             Manager::recordSourceResult(key, {}, i % 2 ? QStringLiteral("details") : QStringLiteral("popular"));
         QCOMPARE(mine().recent, QString(health::Kept, QLatin1Char('+')));

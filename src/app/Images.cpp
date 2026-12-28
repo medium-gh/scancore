@@ -32,6 +32,7 @@
 #include <cmath>
 #include <cstring>
 #include <functional>
+#include <array>
 #include <memory>
 #include <utility>
 #include <vector>
@@ -336,6 +337,30 @@ QImage soften(const QImage &picture) {
             p = qRgb(strong(qRed(p)), strong(qGreen(p)), strong(qBlue(p)));
         }
     return image;
+}
+
+// Darker lines on whiter paper: what is nearly black becomes black, nearly
+// white white, and the rest is spread between them. In place; grey or 32 bits
+// a pixel.
+static void stretchContrast(QImage &image, bool strong) {
+    const int low = strong ? 44 : 18, high = strong ? 212 : 238;
+    std::array<uchar, 256> to;
+    for (int i = 0; i < 256; ++i)
+        to[size_t(i)] = uchar(std::clamp((i - low) * 255 / (high - low), 0, 255));
+    const bool grey = image.format() == QImage::Format_Grayscale8;
+    for (int y = 0; y < image.height(); ++y) {
+        auto *line = image.scanLine(y);
+        if (grey) {
+            for (int x = 0; x < image.width(); ++x)
+                line[x] = to[line[x]];
+            continue;
+        }
+        auto *pixels = reinterpret_cast<QRgb *>(line);
+        for (int x = 0; x < image.width(); ++x) {
+            const QRgb p = pixels[x];
+            pixels[x] = qRgba(to[size_t(qRed(p))], to[size_t(qGreen(p))], to[size_t(qBlue(p))], qAlpha(p));
+        }
+    }
 }
 
 // A picture for the graphics chip that is not kept a second time: Qt's own
@@ -1417,6 +1442,11 @@ void PanelImage::start(bool keep) {
                         picture = picture.scaledToWidth(drawn, Qt::SmoothTransformation);
                     if (filter.contains(QLatin1String("grey")))
                         picture = picture.convertToFormat(QImage::Format_Grayscale8);
+                    if (filter.contains(QLatin1String("contrast"))) {
+                        if (picture.format() != QImage::Format_Grayscale8)
+                            picture.convertTo(picture.hasAlphaChannel() ? QImage::Format_ARGB32 : QImage::Format_RGB32);
+                        stretchContrast(picture, filter.contains(QLatin1String("contrast2")));
+                    }
                     if (filter.contains(QLatin1String("invert"))) {
                         if (picture.format() != QImage::Format_Grayscale8)
                             picture.convertTo(QImage::Format_RGB32);

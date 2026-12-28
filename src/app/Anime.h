@@ -208,6 +208,8 @@ public:
     Q_INVOKABLE sc::Task *findSubtitles(const QVariantMap &what);
     // One of those as a file here, named `name` in the player's list: its path.
     Q_INVOKABLE sc::Task *keepSubtitle(const QVariantMap &subtitle, const QString &name);
+    // Whether OpenSubtitles takes this key (fails with why not).
+    Q_INVOKABLE sc::Task *checkSubtitleKey(const QString &key);
     // How a source's video did in the player (`error` empty: it plays), for
     // its health in Diagnostics.
     Q_INVOKABLE void playbackTold(const QString &source, const QString &error) const;

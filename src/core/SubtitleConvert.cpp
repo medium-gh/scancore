@@ -1,6 +1,8 @@
 // Adapted from darkshadows34391/scancore e89d887 (GPL-3.0).
 #include "SubtitleConvert.h"
 
+#include "OldText.h"
+
 #include <QRegularExpression>
 #include <QStringList>
 
@@ -114,7 +116,7 @@ QByteArray assToSrt(const QString &text, double offset) {
 } // namespace
 
 QByteArray toSrt(const QByteArray &body, double offset) {
-    auto text = QString::fromUtf8(body);
+    auto text = readableText(body);
     text.remove(QChar(0xFEFF));
     if (text.contains(QLatin1String("[Events]")) || text.contains(QLatin1String("Dialogue:")))
         return assToSrt(text, offset);

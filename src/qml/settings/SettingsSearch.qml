@@ -120,6 +120,7 @@ Column {
                                 spacing: 2
                                 Text {
                                     width: parent.width
+                                    visible: text.length > 0
                                     text: result.modelData.crumb
                                     color: result.modelData.tint
                                     font.family: Theme.fontSans

@@ -1252,6 +1252,30 @@ void Comics::setAddonCatalogue(const QString &id, const QString &catalogue, bool
     emit App::instance()->manifestChanged();
 }
 
+void Comics::moveAddon(const QString &id, int by) {
+    auto list = servers::load();
+    QList<int> places;
+    for (int i = 0; i < list.size(); ++i)
+        if (list[i].kind == QLatin1String("addon"))
+            places.append(i);
+    for (int n = 0; n < places.size(); ++n) {
+        if (list[places[n]].id != id)
+            continue;
+        const int to = std::clamp(n + by, 0, int(places.size()) - 1);
+        if (to == n)
+            return;
+        // (The others close up; servers of other kinds keep their places.)
+        const auto moved = list[places[n]];
+        for (int k = n; k != to; k += to > n ? 1 : -1)
+            list[places[k]] = list[places[k + (to > n ? 1 : -1)]];
+        list[places[to]] = moved;
+        servers::save(list);
+        anime::Registry::rebuild();
+        emit App::instance()->manifestChanged();
+        return;
+    }
+}
+
 void Comics::setServerEvents(const QString &id, bool allowed) {
     auto list = servers::load();
     for (auto &s : list)

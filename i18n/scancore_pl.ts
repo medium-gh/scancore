@@ -806,6 +806,18 @@
             <translation>Wersja %1</translation>
         </message>
         <message>
+            <source>Order</source>
+            <translation>Kolejność</translation>
+        </message>
+        <message>
+            <source>Move up</source>
+            <translation>Przesuń w górę</translation>
+        </message>
+        <message>
+            <source>Move down</source>
+            <translation>Przesuń w dół</translation>
+        </message>
+        <message>
             <source>Set it up on its own page</source>
             <translation>Skonfiguruj na jego stronie</translation>
         </message>
@@ -1760,6 +1772,14 @@
             <translation>Rozszerzenie</translation>
         </message>
         <message>
+            <source>Quality on mobile data</source>
+            <translation>Jakość przez dane komórkowe</translation>
+        </message>
+        <message>
+            <source>Lower quality when it stalls</source>
+            <translation>Niższa jakość, gdy się zacina</translation>
+        </message>
+        <message>
             <source>Prefer</source>
             <translation>Preferuj</translation>
         </message>
@@ -1790,6 +1810,26 @@
         <message>
             <source>Translate subtitles</source>
             <translation>Tłumacz napisy</translation>
+        </message>
+        <message>
+            <source>Set up</source>
+            <translation>Skonfiguruj</translation>
+        </message>
+        <message>
+            <source>OpenSubtitles key</source>
+            <translation>Klucz OpenSubtitles</translation>
+        </message>
+        <message>
+            <source>For Find subtitles</source>
+            <translation>Do funkcji Znajdź napisy</translation>
+        </message>
+        <message>
+            <source>Not set</source>
+            <translation>Nie ustawiono</translation>
+        </message>
+        <message>
+            <source>The key works</source>
+            <translation>Klucz działa</translation>
         </message>
         <message>
             <source>Sharper low-resolution video.</source>
@@ -2665,16 +2705,12 @@
             <translation>Pobieraj z wyprzedzeniem</translation>
         </message>
         <message>
-            <source>%1 max</source>
-            <translation>maks. %1</translation>
+            <source>Next %1 on Wi-Fi</source>
+            <translation>Następne %1 przez Wi-Fi</translation>
         </message>
         <message>
             <source>Off</source>
             <translation>Wył.</translation>
-        </message>
-        <message>
-            <source>Next 2 on Wi-Fi · %1 max</source>
-            <translation>Następne 2 przez Wi-Fi · maks. %1</translation>
         </message>
         <message>
             <source>Translated by</source>
@@ -2975,6 +3011,10 @@
             <translation>Czytasz kopię zapasową z %1</translation>
         </message>
         <message>
+            <source>Other sources</source>
+            <translation>Inne źródła</translation>
+        </message>
+        <message>
             <source>Full screen</source>
             <translation>Pełny ekran</translation>
         </message>
@@ -3053,6 +3093,10 @@
         <message>
             <source>Invert colours</source>
             <translation>Odwróć kolory</translation>
+        </message>
+        <message>
+            <source>Contrast</source>
+            <translation>Kontrast</translation>
         </message>
         <message>
             <source>Taps</source>
@@ -4525,6 +4569,10 @@
             <translation>Czekam na sieć</translation>
         </message>
         <message>
+            <source>Waiting for the charger</source>
+            <translation>Czeka na ładowarkę</translation>
+        </message>
+        <message>
             <source>%1 more</source>
             <translation>jeszcze %1</translation>
         </message>
@@ -4551,6 +4599,14 @@
         <message>
             <source>Clear failed</source>
             <translation>Wyczyść nieudane</translation>
+        </message>
+        <message>
+            <source>For a trip</source>
+            <translation>Na podróż</translation>
+        </message>
+        <message>
+            <source>Only while charging</source>
+            <translation>Tylko podczas ładowania</translation>
         </message>
         <message>
             <source>Open folder</source>
@@ -5050,6 +5106,18 @@
         <message>
             <source>Pinned to the top</source>
             <translation>Przypięte na górze</translation>
+        </message>
+        <message>
+            <source>Go back to %1</source>
+            <translation>Wróć do %1</translation>
+        </message>
+        <message>
+            <source>%1 is back at %2</source>
+            <translation>%1 wraca do %2</translation>
+        </message>
+        <message>
+            <source>Stay on this version</source>
+            <translation>Zostań przy tej wersji</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -6190,6 +6258,14 @@
         <message>
             <source>Faster</source>
             <translation>Szybsza</translation>
+        </message>
+        <message>
+            <source>Lighter for slow devices</source>
+            <translation>Lżej dla wolnych urządzeń</translation>
+        </message>
+        <message>
+            <source>No motion or glass, fewer pages ahead</source>
+            <translation>Bez animacji i szkła, mniej stron naprzód</translation>
         </message>
         <message>
             <source>Reduce motion</source>
@@ -7505,6 +7581,14 @@
             <translation>Usuwaj rozdziały i odcinki po ukończeniu</translation>
         </message>
         <message>
+            <source>Downloads at once</source>
+            <translation>Pobierania naraz</translation>
+        </message>
+        <message>
+            <source>Download speed</source>
+            <translation>Szybkość pobierania</translation>
+        </message>
+        <message>
             <source>Room for episodes kept downloaded</source>
             <translation>Miejsce na odcinki trzymane na urządzeniu</translation>
         </message>
@@ -7864,6 +7948,14 @@
         <message>
             <source>The host moved on to %1</source>
             <translation>Gospodarz przeszedł do %1</translation>
+        </message>
+        <message>
+            <source>Your library file was damaged. It is repaired, with %1 titles.</source>
+            <translation>Plik twojej biblioteki był uszkodzony. Jest naprawiony, tytuły: %1.</translation>
+        </message>
+        <message>
+            <source>Your library file was damaged and could not be read.</source>
+            <translation>Plik twojej biblioteki był uszkodzony i nie dało się go odczytać.</translation>
         </message>
         <message>
             <source>1 new chapter in your library</source>
@@ -8971,8 +9063,16 @@
             <translation>Wł.</translation>
         </message>
         <message>
+            <source>Lower when it stalls</source>
+            <translation>Niżej, gdy się zacina</translation>
+        </message>
+        <message>
             <source>Quiet voices louder</source>
             <translation>Głośniejsze ciche głosy</translation>
+        </message>
+        <message>
+            <source>Clearer voices</source>
+            <translation>Wyraźniejsze głosy</translation>
         </message>
         <message>
             <source>Volume boost</source>
@@ -9065,6 +9165,58 @@
         <message>
             <source>Smoother dark scenes</source>
             <translation>Gładsze ciemne sceny</translation>
+        </message>
+        <message>
+            <source>Playback details</source>
+            <translation>Szczegóły odtwarzania</translation>
+        </message>
+        <message>
+            <source>Picture</source>
+            <translation>Obraz</translation>
+        </message>
+        <message>
+            <source>Video</source>
+            <translation>Wideo</translation>
+        </message>
+        <message>
+            <source>Decoded by</source>
+            <translation>Dekoduje</translation>
+        </message>
+        <message>
+            <source>Graphics chip</source>
+            <translation>Układ graficzny</translation>
+        </message>
+        <message>
+            <source>Processor</source>
+            <translation>Procesor</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>Dźwięk</translation>
+        </message>
+        <message>
+            <source>Mono</source>
+            <translation>Mono</translation>
+        </message>
+        <message>
+            <source>Stereo</source>
+            <translation>Stereo</translation>
+        </message>
+        <message>
+            <source>Pictures left out</source>
+            <translation>Pominięte klatki</translation>
+        </message>
+        <message>
+            <source>Loaded ahead</source>
+            <translation>Wczytane naprzód</translation>
+        </message>
+        <message>
+            <source>Server</source>
+            <translation>Serwer</translation>
+        </message>
+        <message>
+            <source>Slow connection: %1</source>
+            <translation>Wolne połączenie: %1</translation>
         </message>
         <message>
             <source>Previous episode</source>
@@ -9518,6 +9670,10 @@
         <message>
             <source>System voice</source>
             <translation>Głos systemowy</translation>
+        </message>
+        <message>
+            <source>This voice only for this book</source>
+            <translation>Ten głos tylko dla tej książki</translation>
         </message>
         <message>
             <source>Voice speed · %1×</source>
@@ -12498,6 +12654,18 @@
             <translation>Żaden serwer nie miał filmu do pobrania.</translation>
         </message>
         <message>
+            <source>OpenSubtitles does not accept this key.</source>
+            <translation>OpenSubtitles nie przyjmuje tego klucza.</translation>
+        </message>
+        <message>
+            <source>Your OpenSubtitles downloads for today are used up.</source>
+            <translation>Twoje dzisiejsze pobrania z OpenSubtitles zostały wykorzystane.</translation>
+        </message>
+        <message>
+            <source>OpenSubtitles could not be reached.</source>
+            <translation>Nie udało się połączyć z OpenSubtitles.</translation>
+        </message>
+        <message>
             <source>These subtitles could not be loaded.</source>
             <translation>Nie udało się wczytać tych napisów.</translation>
         </message>
@@ -13066,6 +13234,10 @@
             <translation>Ta wersja %1 jest podpisana innym kluczem niż zainstalowana. Najpierw ją usuń, jeśli ufasz nowemu kluczowi.</translation>
         </message>
         <message>
+            <source>The earlier version is not kept any more.</source>
+            <translation>Wcześniejsza wersja nie jest już przechowywana.</translation>
+        </message>
+        <message>
             <source>The extension host stopped.</source>
             <translation>Proces rozszerzeń się zatrzymał.</translation>
         </message>
@@ -13217,6 +13389,58 @@
             <source>It took too long to answer.</source>
             <translation>Odpowiedź trwała zbyt długo.</translation>
         </message>
+        <message>
+            <source>The library file is damaged and could not be moved. Restart the device and try again.</source>
+            <translation>Plik biblioteki jest uszkodzony i nie dało się go przenieść. Uruchom urządzenie ponownie i spróbuj jeszcze raz.</translation>
+        </message>
+        <message>
+            <source>The library file is damaged and a new one could not be made. Check free space.</source>
+            <translation>Plik biblioteki jest uszkodzony i nie dało się utworzyć nowego. Sprawdź wolne miejsce.</translation>
+        </message>
+        <message>
+            <source>The site refused the request (%1).</source>
+            <translation>Strona odrzuciła żądanie (%1).</translation>
+        </message>
+        <message>
+            <source>The site does not have this any more (%1).</source>
+            <translation>Strona już tego nie ma (%1).</translation>
+        </message>
+        <message>
+            <source>The site took too long to respond.</source>
+            <translation>Strona zbyt długo nie odpowiadała.</translation>
+        </message>
+        <message>
+            <source>The site was asked too often. Wait a moment (%1).</source>
+            <translation>Strona była pytana zbyt często. Poczekaj chwilę (%1).</translation>
+        </message>
+        <message>
+            <source>The site is blocked where you are (%1).</source>
+            <translation>Strona jest zablokowana tam, gdzie jesteś (%1).</translation>
+        </message>
+        <message>
+            <source>The site has a problem of its own (%1). Try again later.</source>
+            <translation>Strona sama ma problem (%1). Spróbuj później.</translation>
+        </message>
+        <message>
+            <source>The site changed, and this source does not understand it yet.</source>
+            <translation>Strona się zmieniła i to źródło jeszcze jej nie rozumie.</translation>
+        </message>
+        <message>
+            <source>No secure connection to the site.</source>
+            <translation>Brak bezpiecznego połączenia ze stroną.</translation>
+        </message>
+        <message>
+            <source>The site could not be reached.</source>
+            <translation>Nie udało się połączyć ze stroną.</translation>
+        </message>
+        <message>
+            <source>SCANCORE could not start</source>
+            <translation>SCANCORE nie mógł się uruchomić</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Zamknij</translation>
+        </message>
     </context>
     <context>
         <name>ReadAloudBar</name>
@@ -13361,6 +13585,18 @@
             <translation>Wybierz rozdział w tym wydaniu</translation>
         </message>
         <message>
+            <source>My SCANCORE notes</source>
+            <translation>Moje notatki SCANCORE</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>Zapisano</translation>
+        </message>
+        <message>
+            <source>Could not save the file</source>
+            <translation>Nie udało się zapisać pliku</translation>
+        </message>
+        <message>
             <source>Open this edition?</source>
             <translation>Otworzyć to wydanie?</translation>
         </message>
@@ -13391,6 +13627,10 @@
         <message>
             <source>Other editions</source>
             <translation>Inne wydania</translation>
+        </message>
+        <message>
+            <source>Save as a file</source>
+            <translation>Zapisz jako plik</translation>
         </message>
         <message>
             <source>Search titles</source>
@@ -13934,6 +14174,10 @@
         <message>
             <source>Translations forgotten</source>
             <translation>Zapomniano tłumaczenia</translation>
+        </message>
+        <message>
+            <source>How names are said</source>
+            <translation>Jak wymawiać imiona</translation>
         </message>
         <message>
             <source>Highlight the spoken sentence</source>
@@ -15188,6 +15432,10 @@
         <message>
             <source>Friends</source>
             <translation>Znajomi</translation>
+        </message>
+        <message>
+            <source>answers in %1 s</source>
+            <translation>odpowiada w %1 s</translation>
         </message>
         <message>
             <source>%1 marked watched</source>
@@ -17687,6 +17935,10 @@
             <source>Test all</source>
             <translation>Sprawdź wszystkie</translation>
         </message>
+        <message>
+            <source>Repair and test</source>
+            <translation>Napraw i sprawdź</translation>
+        </message>
     </context>
     <context>
         <name>SourcePage</name>
@@ -17921,6 +18173,10 @@
     </context>
     <context>
         <name>SourceTester</name>
+        <message>
+            <source>Repairing…</source>
+            <translation>Naprawianie…</translation>
+        </message>
         <message>
             <source>Tested: works</source>
             <translation>Sprawdzono: działa</translation>
@@ -18198,6 +18454,29 @@
         <message>
             <source>Comic</source>
             <translation>Komiks</translation>
+        </message>
+    </context>
+    <context>
+        <name>SpokenWords</name>
+        <message>
+            <source>How names are said</source>
+            <translation>Jak wymawiać imiona</translation>
+        </message>
+        <message>
+            <source>As written</source>
+            <translation>Pisownia</translation>
+        </message>
+        <message>
+            <source>As said</source>
+            <translation>Wymowa</translation>
+        </message>
+        <message>
+            <source>Add a word</source>
+            <translation>Dodaj słowo</translation>
+        </message>
+        <message>
+            <source>Names and words…</source>
+            <translation>Imiona i słowa…</translation>
         </message>
     </context>
     <context>
@@ -18670,6 +18949,18 @@
         <message>
             <source>Other</source>
             <translation>Inne</translation>
+        </message>
+        <message>
+            <source>Fits this video</source>
+            <translation>Pasuje do tego wideo</translation>
+        </message>
+        <message>
+            <source>Forced</source>
+            <translation>Wymuszone</translation>
+        </message>
+        <message>
+            <source>Machine</source>
+            <translation>Maszynowe</translation>
         </message>
         <message>
             <source>Other languages</source>
@@ -19361,6 +19652,53 @@
         <message>
             <source>Translating…</source>
             <translation>Tłumaczenie…</translation>
+        </message>
+    </context>
+    <context>
+        <name>TripSheet</name>
+        <message>
+            <source>For a trip</source>
+            <translation>Na podróż</translation>
+        </message>
+        <message>
+            <source>%1 in the queue</source>
+            <translation>W kolejce: %1</translation>
+        </message>
+        <message>
+            <source>Downloading %1</source>
+            <translation>Pobieranie: %1</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Brak</translation>
+        </message>
+        <message>
+            <source>Chapters of each comic</source>
+            <translation>Rozdziały każdego komiksu</translation>
+        </message>
+        <message>
+            <source>Chapters of each novel</source>
+            <translation>Rozdziały każdej powieści</translation>
+        </message>
+        <message>
+            <source>Episodes of each show</source>
+            <translation>Odcinki każdego serialu</translation>
+        </message>
+        <message>
+            <source>Here</source>
+            <translation>Jest</translation>
+        </message>
+        <message>
+            <source>Nothing being read or watched</source>
+            <translation>Nic nie jest teraz czytane ani oglądane</translation>
+        </message>
+        <message>
+            <source>Download %1</source>
+            <translation>Pobierz: %1</translation>
+        </message>
+        <message>
+            <source>All here</source>
+            <translation>Wszystko jest</translation>
         </message>
     </context>
     <context>
@@ -20988,6 +21326,14 @@
         <message>
             <source>Delete chapters and episodes once finished</source>
             <translation>Usuwaj rozdziały i odcinki po ukończeniu</translation>
+        </message>
+        <message>
+            <source>Downloads at once</source>
+            <translation>Pobierania naraz</translation>
+        </message>
+        <message>
+            <source>Download speed</source>
+            <translation>Szybkość pobierania</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -23866,12 +24212,36 @@
             <translation>Do %1</translation>
         </message>
         <message>
+            <source>All but the last one</source>
+            <translation>Wszystkie oprócz ostatniego</translation>
+        </message>
+        <message>
+            <source>All but the last 3</source>
+            <translation>Wszystkie oprócz ostatnich 3</translation>
+        </message>
+        <message>
+            <source>All but the last 5</source>
+            <translation>Wszystkie oprócz ostatnich 5</translation>
+        </message>
+        <message>
+            <source>%1 MB/s</source>
+            <translation>%1 MB/s</translation>
+        </message>
+        <message>
+            <source>No limit</source>
+            <translation>Bez limitu</translation>
+        </message>
+        <message>
             <source>As in the player</source>
             <translation>Jak w odtwarzaczu</translation>
         </message>
         <message>
             <source>Off</source>
             <translation>Wył.</translation>
+        </message>
+        <message>
+            <source>The same</source>
+            <translation>Ta sama</translation>
         </message>
         <message>
             <source>Shaders (*.glsl *.hook)</source>
@@ -24020,6 +24390,30 @@
         <message>
             <source>Not working</source>
             <translation>Nie działa</translation>
+        </message>
+        <message>
+            <source>Mark opening and ending</source>
+            <translation>Oznacz opening i ending</translation>
+        </message>
+        <message>
+            <source>Marked</source>
+            <translation>Oznaczone</translation>
+        </message>
+        <message>
+            <source>Opening starts here</source>
+            <translation>Opening zaczyna się tutaj</translation>
+        </message>
+        <message>
+            <source>Opening ends here</source>
+            <translation>Opening kończy się tutaj</translation>
+        </message>
+        <message>
+            <source>Ending starts here</source>
+            <translation>Ending zaczyna się tutaj</translation>
+        </message>
+        <message>
+            <source>Forget the marks</source>
+            <translation>Zapomnij oznaczenia</translation>
         </message>
         <message>
             <source>Skip ending</source>
@@ -25381,6 +25775,10 @@
             <translation>Nie udało się otworzyć wybranej książki. Wybierz ją ponownie.</translation>
         </message>
         <message>
+            <source>Before an update</source>
+            <translation>Przed aktualizacją</translation>
+        </message>
+        <message>
             <source>Restart to finish the pending restore first.</source>
             <translation>Najpierw uruchom ponownie, aby dokończyć przywracanie.</translation>
         </message>
@@ -25462,6 +25860,10 @@
             <translation>Nie udało się usunąć pobranego pliku. Sprawdź dostęp do folderu.</translation>
         </message>
         <message>
+            <source>Its files are gone.</source>
+            <translation>Jego pliki zniknęły.</translation>
+        </message>
+        <message>
             <source>No chapters of this novel are downloaded. Download some first.</source>
             <translation>Żaden rozdział tej powieści nie jest pobrany. Najpierw pobierz kilka.</translation>
         </message>
@@ -25514,6 +25916,10 @@
         <message>
             <source>Episode %1</source>
             <translation>Odcinek %1</translation>
+        </message>
+        <message>
+            <source>Chapter %1</source>
+            <translation>Rozdział %1</translation>
         </message>
         <message>
             <source>1 new episode</source>

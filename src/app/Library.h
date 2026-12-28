@@ -164,6 +164,9 @@ public:
     // comic page (0-based), position the novel reader's place. Kept in the
     // series' settings, so they sync.
     Q_INVOKABLE sc::Task *readingIndex(bool notes, const QString &media);
+    // Everything written and marked in comics and novels as one text
+    // (Markdown): notes, bookmarks with theirs, and highlighted passages.
+    Q_INVOKABLE sc::Task *notesText();
     Q_INVOKABLE QStringList linkedEditions(const QString &id) const;
     Q_INVOKABLE void linkEdition(const QString &id, const QString &other, bool link);
     Q_INVOKABLE QString note(const QString &seriesId) const;

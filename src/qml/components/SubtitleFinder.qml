@@ -67,10 +67,12 @@ QtObject {
             by[key].of.push(t)
         }
         // "English (forced)" says more than its language.
-        const says = (t, g) => { const name = String(t.lang || "").trim(); return name.length > 3 && name.toLowerCase() !== g.label.toLowerCase() ? name : "" }
-        const rows = (g) => g.of.slice(0, g.place < 99 ? 20 : 5).map((t, i, some) => {
+        const says = (t, g) => { const name = String(t.name || t.lang || "").trim(); return name.length > 3 && name.toLowerCase() !== g.label.toLowerCase() ? name : "" }
+        // Which it is and where from; those that fit what plays come first.
+        const more = (t) => [t.fits ? qsTr("Fits this video") : "", t.forced ? qsTr("Forced") : "", t.hi ? "CC" : "", t.machine ? qsTr("Machine") : "", t.from || ""].filter(Boolean).join(" · ")
+        const rows = (g) => g.of.map((t, i) => [t, i]).sort((a, b) => (b[0].rank || 0) - (a[0].rank || 0) || a[1] - b[1]).map(p => p[0]).slice(0, g.place < 99 ? 20 : 5).map((t, i, some) => {
             const plain = some.filter(x => !says(x, g)), name = says(t, g) || (plain.length > 1 ? g.label + " " + (plain.indexOf(t) + 1) : g.label)
-            return { id: t.url, label: name, detail: t.from || "", selected: false, pick: () => finder.take(t, name + (t.from ? " · " + t.from : "")) }
+            return { id: t.url, label: name, detail: more(t), selected: false, pick: () => finder.take(t, name + (t.from ? " · " + t.from : "")) }
         })
         const all = Object.values(by).sort((a, b) => a.place - b.place || a.label.localeCompare(b.label))
         const others = all.filter(g => g.place >= 99)

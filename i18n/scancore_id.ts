@@ -806,6 +806,18 @@
             <translation>Versi %1</translation>
         </message>
         <message>
+            <source>Order</source>
+            <translation>Urutan</translation>
+        </message>
+        <message>
+            <source>Move up</source>
+            <translation>Naikkan</translation>
+        </message>
+        <message>
+            <source>Move down</source>
+            <translation>Turunkan</translation>
+        </message>
+        <message>
             <source>Set it up on its own page</source>
             <translation>Atur di halamannya sendiri</translation>
         </message>
@@ -1760,6 +1772,14 @@
             <translation>Ekstensinya</translation>
         </message>
         <message>
+            <source>Quality on mobile data</source>
+            <translation>Kualitas saat data seluler</translation>
+        </message>
+        <message>
+            <source>Lower quality when it stalls</source>
+            <translation>Turunkan kualitas saat tersendat</translation>
+        </message>
+        <message>
             <source>Prefer</source>
             <translation>Utamakan</translation>
         </message>
@@ -1790,6 +1810,26 @@
         <message>
             <source>Translate subtitles</source>
             <translation>Terjemahkan subtitel</translation>
+        </message>
+        <message>
+            <source>Set up</source>
+            <translation>Atur</translation>
+        </message>
+        <message>
+            <source>OpenSubtitles key</source>
+            <translation>Kunci OpenSubtitles</translation>
+        </message>
+        <message>
+            <source>For Find subtitles</source>
+            <translation>Untuk Cari subtitel</translation>
+        </message>
+        <message>
+            <source>Not set</source>
+            <translation>Belum diatur</translation>
+        </message>
+        <message>
+            <source>The key works</source>
+            <translation>Kunci berfungsi</translation>
         </message>
         <message>
             <source>Sharper low-resolution video.</source>
@@ -2665,16 +2705,12 @@
             <translation>Unduh lebih awal</translation>
         </message>
         <message>
-            <source>%1 max</source>
-            <translation>maks. %1</translation>
+            <source>Next %1 on Wi-Fi</source>
+            <translation>%1 berikutnya lewat Wi-Fi</translation>
         </message>
         <message>
             <source>Off</source>
             <translation>Mati</translation>
-        </message>
-        <message>
-            <source>Next 2 on Wi-Fi · %1 max</source>
-            <translation>2 berikutnya lewat Wi-Fi · maks. %1</translation>
         </message>
         <message>
             <source>Translated by</source>
@@ -2967,6 +3003,10 @@
             <translation>Membaca salinan cadangan dari %1</translation>
         </message>
         <message>
+            <source>Other sources</source>
+            <translation>Sumber lain</translation>
+        </message>
+        <message>
             <source>Full screen</source>
             <translation>Layar penuh</translation>
         </message>
@@ -3017,6 +3057,10 @@
         <message>
             <source>Invert colours</source>
             <translation>Balik warna</translation>
+        </message>
+        <message>
+            <source>Contrast</source>
+            <translation>Kontras</translation>
         </message>
         <message>
             <source>Taps</source>
@@ -4525,6 +4569,10 @@
             <translation>Menunggu jaringan</translation>
         </message>
         <message>
+            <source>Waiting for the charger</source>
+            <translation>Menunggu pengisi daya</translation>
+        </message>
+        <message>
             <source>%1 more</source>
             <translation>%1 lagi</translation>
         </message>
@@ -4551,6 +4599,14 @@
         <message>
             <source>Clear failed</source>
             <translation>Hapus yang gagal</translation>
+        </message>
+        <message>
+            <source>For a trip</source>
+            <translation>Untuk perjalanan</translation>
+        </message>
+        <message>
+            <source>Only while charging</source>
+            <translation>Hanya saat mengisi daya</translation>
         </message>
         <message>
             <source>Open folder</source>
@@ -5050,6 +5106,18 @@
         <message>
             <source>Pinned to the top</source>
             <translation>Disematkan di atas</translation>
+        </message>
+        <message>
+            <source>Go back to %1</source>
+            <translation>Kembali ke %1</translation>
+        </message>
+        <message>
+            <source>%1 is back at %2</source>
+            <translation>%1 kembali ke %2</translation>
+        </message>
+        <message>
+            <source>Stay on this version</source>
+            <translation>Tetap di versi ini</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -6188,6 +6256,14 @@
         <message>
             <source>Faster</source>
             <translation>Lebih cepat</translation>
+        </message>
+        <message>
+            <source>Lighter for slow devices</source>
+            <translation>Lebih ringan untuk perangkat lambat</translation>
+        </message>
+        <message>
+            <source>No motion or glass, fewer pages ahead</source>
+            <translation>Tanpa gerakan atau kaca, lebih sedikit halaman di depan</translation>
         </message>
         <message>
             <source>Reduce motion</source>
@@ -7503,6 +7579,14 @@
             <translation>Hapus bab dan episode setelah selesai</translation>
         </message>
         <message>
+            <source>Downloads at once</source>
+            <translation>Unduhan sekaligus</translation>
+        </message>
+        <message>
+            <source>Download speed</source>
+            <translation>Kecepatan unduh</translation>
+        </message>
+        <message>
             <source>Room for episodes kept downloaded</source>
             <translation>Ruang untuk episode yang tetap diunduh</translation>
         </message>
@@ -7862,6 +7946,14 @@
         <message>
             <source>The host moved on to %1</source>
             <translation>Tuan rumah pindah ke %1</translation>
+        </message>
+        <message>
+            <source>Your library file was damaged. It is repaired, with %1 titles.</source>
+            <translation>Berkas pustaka Anda rusak. Sudah diperbaiki, dengan %1 judul.</translation>
+        </message>
+        <message>
+            <source>Your library file was damaged and could not be read.</source>
+            <translation>Berkas pustaka Anda rusak dan tidak dapat dibaca.</translation>
         </message>
         <message>
             <source>1 new chapter in your library</source>
@@ -8969,8 +9061,16 @@
             <translation>Aktif</translation>
         </message>
         <message>
+            <source>Lower when it stalls</source>
+            <translation>Turunkan saat tersendat</translation>
+        </message>
+        <message>
             <source>Quiet voices louder</source>
             <translation>Suara pelan lebih keras</translation>
+        </message>
+        <message>
+            <source>Clearer voices</source>
+            <translation>Suara lebih jelas</translation>
         </message>
         <message>
             <source>Volume boost</source>
@@ -9063,6 +9163,58 @@
         <message>
             <source>Smoother dark scenes</source>
             <translation>Adegan gelap lebih halus</translation>
+        </message>
+        <message>
+            <source>Playback details</source>
+            <translation>Detail pemutaran</translation>
+        </message>
+        <message>
+            <source>Picture</source>
+            <translation>Gambar</translation>
+        </message>
+        <message>
+            <source>Video</source>
+            <translation>Video</translation>
+        </message>
+        <message>
+            <source>Decoded by</source>
+            <translation>Didekode oleh</translation>
+        </message>
+        <message>
+            <source>Graphics chip</source>
+            <translation>Chip grafis</translation>
+        </message>
+        <message>
+            <source>Processor</source>
+            <translation>Prosesor</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>Suara</translation>
+        </message>
+        <message>
+            <source>Mono</source>
+            <translation>Mono</translation>
+        </message>
+        <message>
+            <source>Stereo</source>
+            <translation>Stereo</translation>
+        </message>
+        <message>
+            <source>Pictures left out</source>
+            <translation>Gambar terlewat</translation>
+        </message>
+        <message>
+            <source>Loaded ahead</source>
+            <translation>Dimuat di depan</translation>
+        </message>
+        <message>
+            <source>Server</source>
+            <translation>Server</translation>
+        </message>
+        <message>
+            <source>Slow connection: %1</source>
+            <translation>Koneksi lambat: %1</translation>
         </message>
         <message>
             <source>Previous episode</source>
@@ -9516,6 +9668,10 @@
         <message>
             <source>System voice</source>
             <translation>Suara sistem</translation>
+        </message>
+        <message>
+            <source>This voice only for this book</source>
+            <translation>Suara ini hanya untuk buku ini</translation>
         </message>
         <message>
             <source>Voice speed · %1×</source>
@@ -12496,6 +12652,18 @@
             <translation>Tidak ada server dengan video yang bisa diunduh.</translation>
         </message>
         <message>
+            <source>OpenSubtitles does not accept this key.</source>
+            <translation>OpenSubtitles tidak menerima kunci ini.</translation>
+        </message>
+        <message>
+            <source>Your OpenSubtitles downloads for today are used up.</source>
+            <translation>Unduhan OpenSubtitles Anda untuk hari ini sudah habis.</translation>
+        </message>
+        <message>
+            <source>OpenSubtitles could not be reached.</source>
+            <translation>OpenSubtitles tidak dapat dihubungi.</translation>
+        </message>
+        <message>
             <source>These subtitles could not be loaded.</source>
             <translation>Subtitel ini tidak dapat dimuat.</translation>
         </message>
@@ -13064,6 +13232,10 @@
             <translation>Versi %1 ini ditandatangani dengan kunci yang berbeda dari yang terpasang. Hapus dulu jika Anda memercayai kunci baru.</translation>
         </message>
         <message>
+            <source>The earlier version is not kept any more.</source>
+            <translation>Versi sebelumnya sudah tidak disimpan.</translation>
+        </message>
+        <message>
             <source>The extension host stopped.</source>
             <translation>Proses ekstensi berhenti.</translation>
         </message>
@@ -13215,6 +13387,58 @@
             <source>It took too long to answer.</source>
             <translation>Jawaban terlalu lama.</translation>
         </message>
+        <message>
+            <source>The library file is damaged and could not be moved. Restart the device and try again.</source>
+            <translation>Berkas pustaka rusak dan tidak dapat dipindahkan. Mulai ulang perangkat lalu coba lagi.</translation>
+        </message>
+        <message>
+            <source>The library file is damaged and a new one could not be made. Check free space.</source>
+            <translation>Berkas pustaka rusak dan yang baru tidak dapat dibuat. Periksa ruang kosong.</translation>
+        </message>
+        <message>
+            <source>The site refused the request (%1).</source>
+            <translation>Situs menolak permintaan (%1).</translation>
+        </message>
+        <message>
+            <source>The site does not have this any more (%1).</source>
+            <translation>Situs tidak punya ini lagi (%1).</translation>
+        </message>
+        <message>
+            <source>The site took too long to respond.</source>
+            <translation>Situs terlalu lama menjawab.</translation>
+        </message>
+        <message>
+            <source>The site was asked too often. Wait a moment (%1).</source>
+            <translation>Situs terlalu sering ditanya. Tunggu sebentar (%1).</translation>
+        </message>
+        <message>
+            <source>The site is blocked where you are (%1).</source>
+            <translation>Situs diblokir di tempat Anda (%1).</translation>
+        </message>
+        <message>
+            <source>The site has a problem of its own (%1). Try again later.</source>
+            <translation>Situs sedang bermasalah (%1). Coba lagi nanti.</translation>
+        </message>
+        <message>
+            <source>The site changed, and this source does not understand it yet.</source>
+            <translation>Situs berubah, dan sumber ini belum memahaminya.</translation>
+        </message>
+        <message>
+            <source>No secure connection to the site.</source>
+            <translation>Tidak ada koneksi aman ke situs.</translation>
+        </message>
+        <message>
+            <source>The site could not be reached.</source>
+            <translation>Situs tidak dapat dihubungi.</translation>
+        </message>
+        <message>
+            <source>SCANCORE could not start</source>
+            <translation>SCANCORE tidak dapat dimulai</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Tutup</translation>
+        </message>
     </context>
     <context>
         <name>ReadAloudBar</name>
@@ -13359,6 +13583,18 @@
             <translation>Pilih bab di edisi ini</translation>
         </message>
         <message>
+            <source>My SCANCORE notes</source>
+            <translation>Catatan SCANCORE saya</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>Tersimpan</translation>
+        </message>
+        <message>
+            <source>Could not save the file</source>
+            <translation>Berkas tidak dapat disimpan</translation>
+        </message>
+        <message>
             <source>Open this edition?</source>
             <translation>Buka edisi ini?</translation>
         </message>
@@ -13389,6 +13625,10 @@
         <message>
             <source>Other editions</source>
             <translation>Edisi lain</translation>
+        </message>
+        <message>
+            <source>Save as a file</source>
+            <translation>Simpan sebagai berkas</translation>
         </message>
         <message>
             <source>Search titles</source>
@@ -13932,6 +14172,10 @@
         <message>
             <source>Translations forgotten</source>
             <translation>Terjemahan dilupakan</translation>
+        </message>
+        <message>
+            <source>How names are said</source>
+            <translation>Cara nama diucapkan</translation>
         </message>
         <message>
             <source>Highlight the spoken sentence</source>
@@ -15186,6 +15430,10 @@
         <message>
             <source>Friends</source>
             <translation>Teman</translation>
+        </message>
+        <message>
+            <source>answers in %1 s</source>
+            <translation>menjawab dalam %1 s</translation>
         </message>
         <message>
             <source>%1 marked watched</source>
@@ -17685,6 +17933,10 @@
             <source>Test all</source>
             <translation>Uji semua</translation>
         </message>
+        <message>
+            <source>Repair and test</source>
+            <translation>Perbaiki dan uji</translation>
+        </message>
     </context>
     <context>
         <name>SourcePage</name>
@@ -17919,6 +18171,10 @@
     </context>
     <context>
         <name>SourceTester</name>
+        <message>
+            <source>Repairing…</source>
+            <translation>Memperbaiki…</translation>
+        </message>
         <message>
             <source>Tested: works</source>
             <translation>Diuji: berfungsi</translation>
@@ -18196,6 +18452,29 @@
         <message>
             <source>Comic</source>
             <translation>Komik</translation>
+        </message>
+    </context>
+    <context>
+        <name>SpokenWords</name>
+        <message>
+            <source>How names are said</source>
+            <translation>Cara nama diucapkan</translation>
+        </message>
+        <message>
+            <source>As written</source>
+            <translation>Tertulis</translation>
+        </message>
+        <message>
+            <source>As said</source>
+            <translation>Diucapkan</translation>
+        </message>
+        <message>
+            <source>Add a word</source>
+            <translation>Tambah kata</translation>
+        </message>
+        <message>
+            <source>Names and words…</source>
+            <translation>Nama dan kata…</translation>
         </message>
     </context>
     <context>
@@ -18668,6 +18947,18 @@
         <message>
             <source>Other</source>
             <translation>Lainnya</translation>
+        </message>
+        <message>
+            <source>Fits this video</source>
+            <translation>Cocok dengan video ini</translation>
+        </message>
+        <message>
+            <source>Forced</source>
+            <translation>Paksa</translation>
+        </message>
+        <message>
+            <source>Machine</source>
+            <translation>Mesin</translation>
         </message>
         <message>
             <source>Other languages</source>
@@ -19359,6 +19650,53 @@
         <message>
             <source>Translating…</source>
             <translation>Menerjemahkan…</translation>
+        </message>
+    </context>
+    <context>
+        <name>TripSheet</name>
+        <message>
+            <source>For a trip</source>
+            <translation>Untuk perjalanan</translation>
+        </message>
+        <message>
+            <source>%1 in the queue</source>
+            <translation>%1 dalam antrean</translation>
+        </message>
+        <message>
+            <source>Downloading %1</source>
+            <translation>Mengunduh %1</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Tidak ada</translation>
+        </message>
+        <message>
+            <source>Chapters of each comic</source>
+            <translation>Bab tiap komik</translation>
+        </message>
+        <message>
+            <source>Chapters of each novel</source>
+            <translation>Bab tiap novel</translation>
+        </message>
+        <message>
+            <source>Episodes of each show</source>
+            <translation>Episode tiap acara</translation>
+        </message>
+        <message>
+            <source>Here</source>
+            <translation>Ada</translation>
+        </message>
+        <message>
+            <source>Nothing being read or watched</source>
+            <translation>Tidak ada yang sedang dibaca atau ditonton</translation>
+        </message>
+        <message>
+            <source>Download %1</source>
+            <translation>Unduh %1</translation>
+        </message>
+        <message>
+            <source>All here</source>
+            <translation>Semua ada</translation>
         </message>
     </context>
     <context>
@@ -20986,6 +21324,14 @@
         <message>
             <source>Delete chapters and episodes once finished</source>
             <translation>Hapus bab dan episode setelah selesai</translation>
+        </message>
+        <message>
+            <source>Downloads at once</source>
+            <translation>Unduhan sekaligus</translation>
+        </message>
+        <message>
+            <source>Download speed</source>
+            <translation>Kecepatan unduh</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -23864,12 +24210,36 @@
             <translation>Hingga %1</translation>
         </message>
         <message>
+            <source>All but the last one</source>
+            <translation>Semua kecuali yang terakhir</translation>
+        </message>
+        <message>
+            <source>All but the last 3</source>
+            <translation>Semua kecuali 3 terakhir</translation>
+        </message>
+        <message>
+            <source>All but the last 5</source>
+            <translation>Semua kecuali 5 terakhir</translation>
+        </message>
+        <message>
+            <source>%1 MB/s</source>
+            <translation>%1 MB/s</translation>
+        </message>
+        <message>
+            <source>No limit</source>
+            <translation>Tanpa batas</translation>
+        </message>
+        <message>
             <source>As in the player</source>
             <translation>Seperti di pemutar</translation>
         </message>
         <message>
             <source>Off</source>
             <translation>Mati</translation>
+        </message>
+        <message>
+            <source>The same</source>
+            <translation>Sama</translation>
         </message>
         <message>
             <source>Shaders (*.glsl *.hook)</source>
@@ -24018,6 +24388,30 @@
         <message>
             <source>Not working</source>
             <translation>Tidak berfungsi</translation>
+        </message>
+        <message>
+            <source>Mark opening and ending</source>
+            <translation>Tandai opening dan ending</translation>
+        </message>
+        <message>
+            <source>Marked</source>
+            <translation>Ditandai</translation>
+        </message>
+        <message>
+            <source>Opening starts here</source>
+            <translation>Opening mulai di sini</translation>
+        </message>
+        <message>
+            <source>Opening ends here</source>
+            <translation>Opening selesai di sini</translation>
+        </message>
+        <message>
+            <source>Ending starts here</source>
+            <translation>Ending mulai di sini</translation>
+        </message>
+        <message>
+            <source>Forget the marks</source>
+            <translation>Lupakan tanda</translation>
         </message>
         <message>
             <source>Skip ending</source>
@@ -25379,6 +25773,10 @@
             <translation>Buku yang dipilih tidak bisa dibuka. Pilih lagi.</translation>
         </message>
         <message>
+            <source>Before an update</source>
+            <translation>Sebelum pembaruan</translation>
+        </message>
+        <message>
             <source>Restart to finish the pending restore first.</source>
             <translation>Mulai ulang dulu untuk menyelesaikan pemulihan yang tertunda.</translation>
         </message>
@@ -25460,6 +25858,10 @@
             <translation>Unduhan tidak bisa dihapus. Periksa akses folder.</translation>
         </message>
         <message>
+            <source>Its files are gone.</source>
+            <translation>Berkasnya sudah tidak ada.</translation>
+        </message>
+        <message>
             <source>No chapters of this novel are downloaded. Download some first.</source>
             <translation>Belum ada bab novel ini yang diunduh. Unduh beberapa dulu.</translation>
         </message>
@@ -25512,6 +25914,10 @@
         <message>
             <source>Episode %1</source>
             <translation>Episode %1</translation>
+        </message>
+        <message>
+            <source>Chapter %1</source>
+            <translation>Bab %1</translation>
         </message>
         <message>
             <source>1 new episode</source>

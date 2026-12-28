@@ -142,8 +142,25 @@ void ReadAloud::setVoiceFor(const QString &language, const QString &voice) {
     }
 }
 
+QString ReadAloud::ownVoice() const {
+    const auto own = Library::instance()->seriesSettings(m_series.value(QStringLiteral("id")).toString()).value(QStringLiteral("readVoice"));
+    if (!own.isValid() || own.isNull())
+        return voiceFor(language());
+    // Chosen on another device, whose voices are not here.
+    const auto voices = Speech::instance()->voices();
+    const auto id = own.toString();
+    return id.isEmpty() || std::any_of(voices.begin(), voices.end(), [&](const QVariant &v) { return v.toMap().value(QStringLiteral("id")).toString() == id; })
+               ? id
+               : voiceFor(language());
+}
+
 void ReadAloud::configureVoice() {
-    Speech::instance()->configure(voiceFor(language()), settingNumber("ttsRate", 1, 0.25, 4), settingNumber("ttsPitch", 1, 0.5, 2));
+    m_words.clear();
+    for (const auto &value : App::instance()->settings().value(QStringLiteral("ttsWords")).toList()) {
+        const auto map = value.toMap();
+        m_words.append({map.value(QStringLiteral("word")).toString(), map.value(QStringLiteral("said")).toString()});
+    }
+    Speech::instance()->configure(ownVoice(), settingNumber("ttsRate", 1, 0.25, 4), settingNumber("ttsPitch", 1, 0.5, 2));
 }
 
 int ReadAloud::pauseAfter(int sentence) const {
@@ -262,7 +279,7 @@ void ReadAloud::feed() {
             if (ms > 0)
                 speech->enqueueSilence(ms, kSilence);
         }
-        speech->enqueue(m_sentences[m_next].text, tagFor(m_generation, m_next));
+        speech->enqueue(asSaid(m_sentences[m_next].text, m_words), tagFor(m_generation, m_next));
         ++m_next;
     }
 }

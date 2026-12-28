@@ -27,6 +27,7 @@
 #include "sources/addons/Addon.h"
 #include "sources/anime/EpisodeFacts.h"
 #include "sources/anime/Kitsu.h"
+#include "sources/anime/OnlineSubtitles.h"
 #include "sources/anime/Playback.h"
 #include "sources/anime/Registry.h"
 #include "sources/catalogue/Catalogue.h"
@@ -3321,6 +3322,12 @@ Task *Anime::findSubtitles(const QVariantMap &what) {
             }
         }
         QList<std::function<QJsonArray()>> jobs;
+        // As the player picks them: the viewer's last, the system's, English.
+        QStringList mine;
+        for (const QString &code : {anime::subtitleCode(Database::pref(QStringLiteral("setting.subtitleChoice")).toString()), baseLanguage(QLocale::system().name()),
+                                 contentLanguage(), QStringLiteral("en")})
+            if (!code.isEmpty() && code != QLatin1String("c") && !mine.contains(code))
+                mine.append(code);
         const auto video = what.value("video").toMap();
         const addons::Release release = same ? addons::Release{video.value("filename").toString(), video.value("size").toDouble(), video.value("videoHash").toString()}
                                              : addons::Release{};
@@ -3329,6 +3336,12 @@ Task *Anime::findSubtitles(const QVariantMap &what) {
                 return season == 0 || ids.value("film").toBool() ? addons::subtitles(QStringLiteral("movie"), imdb, release)
                                    : addons::subtitles(QStringLiteral("series"), QStringLiteral("%1:%2:%3").arg(imdb).arg(part).arg(int(unit)), release);
             });
+        if (const auto key = Database::pref(QStringLiteral("setting.openSubtitlesKey")).toString(); !key.isEmpty()) {
+            const bool film = season == 0 || ids.value("film").toBool();
+            const opensubs::Wanted wanted{imdb, ids.value("tmdb").toInt(), names.value(0), year, film ? 0 : part, film ? 0 : int(unit), mine,
+                                          same ? video.value("videoHash").toString() : QString()};
+            jobs.append([=] { return opensubs::search(key, wanted); });
+        }
         if (const int kitsu = ids.value("kitsu").toInt(); kitsu > 0)
             jobs.append([=] { return addons::subtitles(QStringLiteral("series"), QStringLiteral("kitsu:%1:%2").arg(kitsu).arg(int(episode)), release); });
         // The extensions in the reader's language first, a dozen at most.
@@ -3346,12 +3359,20 @@ Task *Anime::findSubtitles(const QVariantMap &what) {
         QList<QJsonArray> lists(jobs.size() + 1);
         if (same && !numbered)
             lists.last() = QJsonArray::fromVariantList(what.value("beside").toList());
-        // As the player picks them: the viewer's last, the system's, English.
-        QStringList mine;
-        for (const QString &code : {anime::subtitleCode(Database::pref(QStringLiteral("setting.subtitleChoice")).toString()), baseLanguage(QLocale::system().name()),
-                                 contentLanguage(), QStringLiteral("en")})
-            if (!code.isEmpty() && code != QLatin1String("c") && !mine.contains(code))
-                mine.append(code);
+        // What is known of each beside its language, and how well it fits.
+        const auto playing = same ? video.value("filename").toString() : QString();
+        static const QRegularExpression heard(QStringLiteral(R"(\b(?:sdh|cc|hi|hearing[ -]impaired)\b)"), QRegularExpression::CaseInsensitiveOption),
+            partly(QStringLiteral(R"(\b(?:forced|signs?(?: (?:&|and) songs?)?|foreign parts)\b)"), QRegularExpression::CaseInsensitiveOption);
+        const auto describe = [&](QVariantMap &track) {
+            const auto said = track.value("lang").toString() + QLatin1Char(' ') + track.value("name").toString();
+            const bool hi = track.value("hi").toBool() || (said.size() > 3 && heard.match(said).hasMatch());
+            const bool forced = track.value("forced").toBool() || partly.match(said).hasMatch();
+            track.insert("hi", hi);
+            track.insert("forced", forced);
+            const int fit = track.value("same").toBool() ? 100 : opensubs::fits(playing, track.value("name").toString());
+            track.insert("fits", fit >= 70);
+            track.insert("rank", fit - (forced ? 1000 : 0) - (track.value("machine").toBool() ? 200 : 0) - (hi ? 1 : 0));
+        };
         const auto together = [&] {
             QVariantList out;
             QSet<QString> seen;
@@ -3365,6 +3386,7 @@ Task *Anime::findSubtitles(const QVariantMap &what) {
                     const auto code = anime::subtitleCode(track.value("lang").toString());
                     track.insert("code", code);
                     track.insert("place", mine.contains(code) ? mine.indexOf(code) : 99);
+                    describe(track);
                     out.append(track);
                 }
             return out;
@@ -3386,7 +3408,8 @@ Task *Anime::findSubtitles(const QVariantMap &what) {
 Task *Anime::keepSubtitle(const QVariantMap &subtitle, const QString &name) {
     return Task::run([subtitle, name]() -> QVariant {
         Request request;
-        request.url = QUrl(subtitle.value("url").toString());
+        const auto address = subtitle.value("url").toString();
+        request.url = opensubs::isOne(address) ? opensubs::fileAddress(Database::pref(QStringLiteral("setting.openSubtitlesKey")).toString(), address) : QUrl(address);
         request.maxBytes = 20 * 1024 * 1024;
         const auto headers = subtitle.value("headers").toMap();
         for (auto it = headers.begin(); it != headers.end(); ++it)
@@ -3398,7 +3421,7 @@ Task *Anime::keepSubtitle(const QVariantMap &subtitle, const QString &name) {
         if (kind.isEmpty())
             throw Error(QObject::tr("That is not a subtitle file."));
         const auto folder = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/subtitles/")
-            + QString::fromLatin1(QCryptographicHash::hash(request.url.toEncoded(), QCryptographicHash::Md5).toHex().left(12));
+            + QString::fromLatin1(QCryptographicHash::hash(address.toUtf8(), QCryptographicHash::Md5).toHex().left(12));
         QDir().mkpath(folder);
         auto called = name;
         called.remove(QRegularExpression(QStringLiteral(R"([/\\:*?"<>|\x00-\x1f])")));
@@ -3406,6 +3429,13 @@ Task *Anime::keepSubtitle(const QVariantMap &subtitle, const QString &name) {
         if (!file.open(QIODevice::WriteOnly) || file.write(response.body) != response.body.size())
             throw Error(QObject::tr("These subtitles could not be loaded."));
         return file.fileName();
+    });
+}
+
+Task *Anime::checkSubtitleKey(const QString &key) {
+    return Task::run([key]() -> QVariant {
+        opensubs::search(key, {QStringLiteral("tt0111161"), 0, {}, 0, 0, 0, {QStringLiteral("en")}, {}});
+        return true;
     });
 }
 

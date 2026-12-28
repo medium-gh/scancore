@@ -71,7 +71,7 @@ private slots:
         QCOMPARE(sc::discord::publicCover("https://s4.anilist.co/a.jpg"), "https://s4.anilist.co/a.jpg");
     }
     void discordOnAndroidGetsNameAndLogo() {
-        const QString logo = QStringLiteral("1585629503437283378"), cover = QStringLiteral("https://s4.anilist.co/a.jpg");
+        const QString logo = QStringLiteral("https://scancore.onl/apple-touch-icon.png"), cover = QStringLiteral("https://s4.anilist.co/a.jpg");
         QVariantMap book{{"media", "comic"}, {"title", "Lookism"}, {"unit", "Chapter 7"}, {"cover", cover}};
         const auto computer = sc::discord::activity(book, false);
         QVERIFY(!computer.contains("name"));

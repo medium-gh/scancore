@@ -13,7 +13,7 @@ Item {
     function show(message, kind, action) {
         const stamp = Date.now() + Math.random()
         if (action) actions[stamp] = action
-        toasts.append({ message: message, kind: kind || "info", stamp: stamp, actionLabel: action ? action.label : "",
+        toasts.append({ message: message, kind: kind || "info", stamp: stamp, actionLabel: action?.label || "",
                         life: action?.life || (action ? 30000 : kind === "error" ? 7000 : 4200) })
         if (toasts.count > 4) removeStamp(toasts.get(0).stamp)
     }

@@ -92,6 +92,10 @@ TvPage {
                 { rows: [
                     { kind: "toggle", label: qsTranslate("AddonCard", "Tell this add-on what you watch and save"), icon: "history", shown: one.a.hooks === true, on: one.a.events === true,
                       set: (v) => { Comics.setServerEvents(one.which, v); page.reread() } },
+                    { kind: "action", label: qsTranslate("AddonCard", "Move up"), icon: "arrow-up", shown: page.addons.findIndex(x => x.id === one.which) > 0,
+                      run: () => { Comics.moveAddon(one.which, -1); page.reread() } },
+                    { kind: "action", label: qsTranslate("AddonCard", "Move down"), icon: "arrow-down", shown: one.a.id !== undefined && page.addons.findIndex(x => x.id === one.which) < page.addons.length - 1,
+                      run: () => { Comics.moveAddon(one.which, 1); page.reread() } },
                     { kind: "page", label: qsTranslate("AddonCard", "Set it up on its own page"), icon: "sliders-horizontal", shown: one.a.configurable === true,
                       run: () => one.pane.link(one.a.name, one.a.setup) },
                     { kind: "text", label: qsTranslate("AddonCard", "Address"), icon: "link", value: one.a.address || "", maximum: 4000, hints: Qt.ImhUrlCharactersOnly | Qt.ImhNoAutoUppercase,

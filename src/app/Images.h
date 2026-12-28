@@ -59,7 +59,8 @@ class PanelImage : public QQuickItem {
     Q_PROPERTY(bool preload READ preload WRITE setPreload NOTIFY sourceChanged)
     // Trims a scan's plain white or black margin.
     Q_PROPERTY(bool cropBorders READ cropBorders WRITE setCropBorders NOTIFY sourceChanged)
-    // "grey", "invert" or both ("grey invert"), applied while decoding, so
+    // "grey", "contrast1" or "contrast2" (faded scans: darker lines, whiter
+    // paper), "invert", or several ("grey invert"), applied while decoding, so
     // drawing costs nothing extra.
     Q_PROPERTY(QString filter READ filter WRITE setFilter NOTIFY sourceChanged)
     // 0 to 1: how much a page drawn larger than its picture (a small scan)

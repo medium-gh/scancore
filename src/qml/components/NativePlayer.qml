@@ -63,7 +63,7 @@ Item {
                 look: ({ subtitleScale: Number(App.settings.subtitleScale) || 1, subtitleOutline: Number(App.settings.subtitleOutline),
                          subtitleColor: App.settings.subtitleColor || "#ffffff", subtitleBox: App.settings.subtitleBox === true,
                          sharpen: VideoPrefs.sharpen, fit: App.settings.playerFit || "fit",
-                         evenVolume: App.settings.playerEvenVolume === true, boost: VideoPrefs.boost, smooth: App.settings.playerSmooth === true,
+                         evenVolume: App.settings.playerEvenVolume === true, voices: App.settings.playerVoices === true, boost: VideoPrefs.boost, smooth: App.settings.playerSmooth === true,
                          shaders: VideoPrefs.shaders, turn: root.turned })
                 translateSubtitles: App.settings.subtitleTranslate === true
                 ownSubtitle: root.ownSubtitle
@@ -111,6 +111,17 @@ Item {
         subtitleOffset = Math.max(-30000, Math.min(30000, ms))
         player.adjustSubtitleDelay(subtitleOffset)
         rememberForTitle("subtitleDelay", subtitleOffset)
+        if (!release) return
+        // (Those of the last dozen releases.)
+        const all = Object.entries(trackPrefs.subtitleDelays || {}).filter(([k]) => k !== release).slice(-11)
+        rememberForTitle("subtitleDelays", Object.fromEntries(all.concat([[release, subtitleOffset]])))
+    }
+    // Who cut this video: subtitles are off by as much in all of theirs, and
+    // not in another's. Its group by its file's name, else the server.
+    readonly property string release: {
+        const file = String(video.filename || "").replace(/\.[a-z0-9]{2,4}$/i, "")
+        const group = file.match(/^\[([^\]]{2,30})\]/) || file.match(/-([A-Za-z0-9]{2,20})(?:\[[^\]]*\])?$/)
+        return group ? group[1].toLowerCase() : serverLabel ? sourceKey + " " + serverLabel.replace(/\s*\d+\s*$/, "").toLowerCase() : ""
     }
     // Subtitle timing from the speech (MpvPlayer.syncSubtitles).
     property var syncTask: null
@@ -141,7 +152,7 @@ Item {
     }
     function applyTitlePrefs() {
         player.speed = Number(trackPrefs.speed || App.settings.playerSpeed || 1)
-        const delay = Number(trackPrefs.subtitleDelay || 0)
+        const delay = Number((trackPrefs.subtitleDelays || {})[release] ?? trackPrefs.subtitleDelay ?? 0)
         if (delay) { subtitleOffset = delay; player.adjustSubtitleDelay(delay) }
     }
     // The viewer's own subtitle file, kept while the app runs for the
@@ -413,9 +424,12 @@ Item {
             const rate = (t) => t.bitrate > 0 ? (t.bitrate >= 1e6 ? (t.bitrate / 1e6).toFixed(1) + " Mb/s" : Math.round(t.bitrate / 1e3) + " kb/s") : ""
             const choices = variants.length > 1 ? variants.map(t => ({ label: t.height + "p", detail: rate(t), selected: t.selected, pick: () => player.setTrack("video", t.id) })) : []
             for (const o of others)
-                choices.push({ label: o.label, selected: o.current, pick: () => root.alternativePicked(o.id) })
+                choices.push({ label: o.label, selected: o.current, pick: () => { root.heightByHand = true; root.alternativePicked(o.id) } })
             const now = choices.find(c => c.selected)
             out.push({ key: "quality", icon: "sliders-horizontal", label: qsTr("Quality"), value: now ? now.label : "", choices: choices })
+            const adapts = App.settings.playerAdapt !== false
+            out.push({ key: "adapt", under: "quality", look: "switch", icon: "gauge", label: qsTr("Lower when it stalls"), value: adapts ? qsTr("On") : qsTr("Off"),
+                       choices: [false, true].map(on => ({ label: on ? qsTr("On") : qsTr("Off"), selected: on === adapts, pick: () => App.setSetting("playerAdapt", on) })) })
         }
         const audio = player.tracks.filter(t => t.type === "audio")
         if (audio.length > 0) {
@@ -434,6 +448,9 @@ Item {
             out.push({ key: "evenVolume", under: "audio", look: "switch", icon: "volume-2", label: qsTr("Even volume"), value: even ? qsTr("On") : qsTr("Off"),
                        choices: [false, true].map(on => ({ label: on ? qsTr("On") : qsTr("Off"), detail: on ? qsTr("Quiet voices louder") : "", selected: on === even,
                                                           pick: () => App.setSetting("playerEvenVolume", on) })) })
+            const voices = App.settings.playerVoices === true
+            out.push({ key: "clearVoices", under: "audio", look: "switch", icon: "message-circle", label: qsTr("Clearer voices"), value: voices ? qsTr("On") : qsTr("Off"),
+                       choices: [false, true].map(on => ({ label: on ? qsTr("On") : qsTr("Off"), selected: on === voices, pick: () => App.setSetting("playerVoices", on) })) })
             out.push({ key: "boost", under: "audio", look: "chips", icon: "volume-2", label: qsTr("Volume boost"), value: VideoPrefs.boostName(VideoPrefs.boost), keep: true,
                        choices: VideoPrefs.boosts.map(b => ({ label: b.label, selected: b.value === VideoPrefs.boost, pick: () => App.setSetting("playerBoost", b.value) })) })
             out.push({ key: "audioTiming", under: "audio", look: "chips", icon: "clock", label: qsTr("Audio timing"), value: root.audioOffset + " ms", keep: true,
@@ -518,7 +535,52 @@ Item {
                        choices: chapters.map((c, i) => ({ label: c.title, detail: root.formatTime(c.start), selected: i === at,
                                                           pick: () => { root.manuallySeeking(); player.seek(c.start) } })) })
         }
+        if (player.loaded)
+            out.push({ key: "details", icon: "info", label: qsTr("Playback details"), value: "", keep: true, choices: facts(), begin: () => { root.player.askFacts(); factsTick.restart() } })
         return out
+    }
+    // What plays and how well, as rows of the panel.
+    function facts() {
+        const f = player.facts, rows = []
+        const row = (label, parts) => { const text = parts.filter(Boolean).join(" · "); if (text) rows.push({ label: label, detail: text, fact: true, pick: () => {} }) }
+        const rate = (v) => !v ? "" : v >= 1e6 ? (v / 1e6).toFixed(1) + " Mb/s" : Math.round(v / 1e3) + " kb/s"
+        row(qsTr("Picture"), [f.width ? f.width + " × " + f.height : "", f.fps ? Math.round(f.fps * 1000) / 1000 + " fps" : "", f.hdr || ""])
+        row(qsTr("Video"), [String(f.codec || "").toUpperCase(), rate(f.bitrate)])
+        row(qsTr("Decoded by"), [player.hwdec ? qsTr("Graphics chip") : qsTr("Processor"), player.hwdec])
+        row(qsTr("Sound"), [String(f.audio || "").toUpperCase(), !f.channels ? "" : f.channels === 1 ? qsTr("Mono") : f.channels === 2 ? qsTr("Stereo") : f.channels === 6 ? "5.1" : f.channels === 8 ? "7.1" : String(f.channels),
+                            f.rate ? f.rate / 1000 + " kHz" : "", rate(f.audioBitrate)])
+        if (f.width) row(qsTr("Pictures left out"), [String(f.dropped + f.late)])
+        row(qsTr("Loaded ahead"), [Math.round(player.buffered) + " s", player.arriving > 0 ? (player.arriving / 1048576).toFixed(1) + " MB/s" : ""])
+        row(qsTr("Server"), [serverLabel])
+        return rows
+    }
+    // Where it comes from, in words (WatchPage).
+    property string serverLabel: ""
+    // The panel shows them (once a second) until it goes elsewhere.
+    property string panelPage: ""
+    Timer {
+        id: factsTick
+        interval: App.tv ? 2000 : 1000
+        repeat: true
+        running: root.panelPage === "details"
+        onTriggered: { root.player.askFacts(); root.factsTold() }
+    }
+    signal factsTold()
+    Connections { target: root.player; function onFactsChanged() { if (root.panelPage === "details") root.factsTold() } }
+
+    // Its height was picked in the menu: it stays there.
+    property bool heightByHand: false
+    onUnitKeyChanged: heightByHand = false
+    // Stood still too often: a lower one of the same server, where the
+    // stream has none of its own.
+    function goLower(height) {
+        if (height > 0) return Router.toast(qsTr("Slow connection: %1").arg(height + "p"))
+        const now = alternatives.find(a => a.current)
+        if (heightByHand || !now || !now.height) return
+        const next = alternatives.filter(a => a.height > 0 && a.height < now.height).sort((a, b) => b.height - a.height)[0]
+        if (!next) return
+        Router.toast(qsTr("Slow connection: %1").arg(next.height + "p"))
+        alternativePicked(next.id)
     }
     // A timing's choices: so much earlier or later than now, or none.
     function steps(now, by, set) {
@@ -552,11 +614,13 @@ Item {
         look: ({ subtitleScale: Number(App.settings.subtitleScale) || 1, subtitleOutline: Number(App.settings.subtitleOutline),
                  subtitleColor: App.settings.subtitleColor || "#ffffff", subtitleBox: App.settings.subtitleBox === true,
                  sharpen: VideoPrefs.sharpen, fit: App.settings.playerFit || "fit", turn: root.turned,
-                 evenVolume: App.settings.playerEvenVolume === true, boost: VideoPrefs.boost, smooth: !App.tv && App.settings.playerSmooth === true,
+                 evenVolume: App.settings.playerEvenVolume === true, voices: App.settings.playerVoices === true, boost: VideoPrefs.boost, smooth: !App.tv && App.settings.playerSmooth === true,
                  shaders: VideoPrefs.shaders, passthrough: App.tv && App.settings.tvPassthrough === true,
                  matchScreen: App.tv && App.settings.tvMatchRefresh === true })
         audio: root.video.audio || []
         startAt: root.returnPending ? root.returnPosition : root.startAt
+        adapts: App.settings.playerAdapt !== false
+        onSlowed: (height) => root.goLower(height)
         // Settings → Anime: the variant and audio language to start with.
         preferredHeight: VideoPrefs.height
         audioLanguages: root.trackPrefs.audioLanguage || VideoPrefs.audioLanguages

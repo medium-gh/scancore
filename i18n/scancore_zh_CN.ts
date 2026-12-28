@@ -806,6 +806,18 @@
             <translation>版本 %1</translation>
         </message>
         <message>
+            <source>Order</source>
+            <translation>排序</translation>
+        </message>
+        <message>
+            <source>Move up</source>
+            <translation>上移</translation>
+        </message>
+        <message>
+            <source>Move down</source>
+            <translation>下移</translation>
+        </message>
+        <message>
             <source>Set it up on its own page</source>
             <translation>在它自己的页面上设置</translation>
         </message>
@@ -1760,6 +1772,14 @@
             <translation>由扩展决定</translation>
         </message>
         <message>
+            <source>Quality on mobile data</source>
+            <translation>移动数据下的画质</translation>
+        </message>
+        <message>
+            <source>Lower quality when it stalls</source>
+            <translation>卡顿时降低画质</translation>
+        </message>
+        <message>
             <source>Prefer</source>
             <translation>优先</translation>
         </message>
@@ -1790,6 +1810,26 @@
         <message>
             <source>Translate subtitles</source>
             <translation>翻译字幕</translation>
+        </message>
+        <message>
+            <source>Set up</source>
+            <translation>设置</translation>
+        </message>
+        <message>
+            <source>OpenSubtitles key</source>
+            <translation>OpenSubtitles 密钥</translation>
+        </message>
+        <message>
+            <source>For Find subtitles</source>
+            <translation>用于查找字幕</translation>
+        </message>
+        <message>
+            <source>Not set</source>
+            <translation>未设置</translation>
+        </message>
+        <message>
+            <source>The key works</source>
+            <translation>密钥可用</translation>
         </message>
         <message>
             <source>Sharper low-resolution video.</source>
@@ -2665,16 +2705,12 @@
             <translation>提前下载</translation>
         </message>
         <message>
-            <source>%1 max</source>
-            <translation>最多 %1</translation>
+            <source>Next %1 on Wi-Fi</source>
+            <translation>Wi-Fi 下后面 %1 集</translation>
         </message>
         <message>
             <source>Off</source>
             <translation>关闭</translation>
-        </message>
-        <message>
-            <source>Next 2 on Wi-Fi · %1 max</source>
-            <translation>Wi-Fi 下后面 2 章 · 最多 %1</translation>
         </message>
         <message>
             <source>Translated by</source>
@@ -2975,6 +3011,10 @@
             <translation>正在阅读来自 %1 的备用副本</translation>
         </message>
         <message>
+            <source>Other sources</source>
+            <translation>其他来源</translation>
+        </message>
+        <message>
             <source>Full screen</source>
             <translation>全屏</translation>
         </message>
@@ -3053,6 +3093,10 @@
         <message>
             <source>Invert colours</source>
             <translation>反转颜色</translation>
+        </message>
+        <message>
+            <source>Contrast</source>
+            <translation>对比度</translation>
         </message>
         <message>
             <source>Taps</source>
@@ -4525,6 +4569,10 @@
             <translation>正在等待网络</translation>
         </message>
         <message>
+            <source>Waiting for the charger</source>
+            <translation>等待充电器</translation>
+        </message>
+        <message>
             <source>%1 more</source>
             <translation>还有 %1 个</translation>
         </message>
@@ -4551,6 +4599,14 @@
         <message>
             <source>Clear failed</source>
             <translation>清除失败项</translation>
+        </message>
+        <message>
+            <source>For a trip</source>
+            <translation>出行准备</translation>
+        </message>
+        <message>
+            <source>Only while charging</source>
+            <translation>仅在充电时</translation>
         </message>
         <message>
             <source>Open folder</source>
@@ -5050,6 +5106,18 @@
         <message>
             <source>Pinned to the top</source>
             <translation>已置顶</translation>
+        </message>
+        <message>
+            <source>Go back to %1</source>
+            <translation>退回 %1</translation>
+        </message>
+        <message>
+            <source>%1 is back at %2</source>
+            <translation>%1 已退回 %2</translation>
+        </message>
+        <message>
+            <source>Stay on this version</source>
+            <translation>停留在此版本</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -6188,6 +6256,14 @@
         <message>
             <source>Faster</source>
             <translation>更快</translation>
+        </message>
+        <message>
+            <source>Lighter for slow devices</source>
+            <translation>为较慢设备减负</translation>
+        </message>
+        <message>
+            <source>No motion or glass, fewer pages ahead</source>
+            <translation>无动画和玻璃效果，少预读几页</translation>
         </message>
         <message>
             <source>Reduce motion</source>
@@ -7503,6 +7579,14 @@
             <translation>看完后删除章节和剧集</translation>
         </message>
         <message>
+            <source>Downloads at once</source>
+            <translation>同时下载数</translation>
+        </message>
+        <message>
+            <source>Download speed</source>
+            <translation>下载速度</translation>
+        </message>
+        <message>
             <source>Room for episodes kept downloaded</source>
             <translation>为保持下载的剧集预留的空间</translation>
         </message>
@@ -7862,6 +7946,14 @@
         <message>
             <source>The host moved on to %1</source>
             <translation>房主已切换到 %1</translation>
+        </message>
+        <message>
+            <source>Your library file was damaged. It is repaired, with %1 titles.</source>
+            <translation>你的书库文件已损坏。现已修复，共 %1 部作品。</translation>
+        </message>
+        <message>
+            <source>Your library file was damaged and could not be read.</source>
+            <translation>你的书库文件已损坏，无法读取。</translation>
         </message>
         <message>
             <source>1 new chapter in your library</source>
@@ -8969,8 +9061,16 @@
             <translation>开</translation>
         </message>
         <message>
+            <source>Lower when it stalls</source>
+            <translation>卡顿时降低</translation>
+        </message>
+        <message>
             <source>Quiet voices louder</source>
             <translation>增强轻声对白</translation>
+        </message>
+        <message>
+            <source>Clearer voices</source>
+            <translation>人声更清晰</translation>
         </message>
         <message>
             <source>Volume boost</source>
@@ -9063,6 +9163,58 @@
         <message>
             <source>Smoother dark scenes</source>
             <translation>暗部场景更平滑</translation>
+        </message>
+        <message>
+            <source>Playback details</source>
+            <translation>播放详情</translation>
+        </message>
+        <message>
+            <source>Picture</source>
+            <translation>画面</translation>
+        </message>
+        <message>
+            <source>Video</source>
+            <translation>视频</translation>
+        </message>
+        <message>
+            <source>Decoded by</source>
+            <translation>解码方式</translation>
+        </message>
+        <message>
+            <source>Graphics chip</source>
+            <translation>显卡</translation>
+        </message>
+        <message>
+            <source>Processor</source>
+            <translation>处理器</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>声音</translation>
+        </message>
+        <message>
+            <source>Mono</source>
+            <translation>单声道</translation>
+        </message>
+        <message>
+            <source>Stereo</source>
+            <translation>立体声</translation>
+        </message>
+        <message>
+            <source>Pictures left out</source>
+            <translation>跳过的画面</translation>
+        </message>
+        <message>
+            <source>Loaded ahead</source>
+            <translation>已预加载</translation>
+        </message>
+        <message>
+            <source>Server</source>
+            <translation>服务器</translation>
+        </message>
+        <message>
+            <source>Slow connection: %1</source>
+            <translation>连接缓慢：%1</translation>
         </message>
         <message>
             <source>Previous episode</source>
@@ -9516,6 +9668,10 @@
         <message>
             <source>System voice</source>
             <translation>系统语音</translation>
+        </message>
+        <message>
+            <source>This voice only for this book</source>
+            <translation>此声音仅用于本书</translation>
         </message>
         <message>
             <source>Voice speed · %1×</source>
@@ -12496,6 +12652,18 @@
             <translation>没有服务器提供可下载的视频。</translation>
         </message>
         <message>
+            <source>OpenSubtitles does not accept this key.</source>
+            <translation>OpenSubtitles 不接受此密钥。</translation>
+        </message>
+        <message>
+            <source>Your OpenSubtitles downloads for today are used up.</source>
+            <translation>你今天的 OpenSubtitles 下载次数已用完。</translation>
+        </message>
+        <message>
+            <source>OpenSubtitles could not be reached.</source>
+            <translation>无法连接 OpenSubtitles。</translation>
+        </message>
+        <message>
             <source>These subtitles could not be loaded.</source>
             <translation>无法加载此字幕。</translation>
         </message>
@@ -13064,6 +13232,10 @@
             <translation>这个版本的 %1 与已安装的版本使用了不同的签名密钥。如果你信任新密钥，请先移除已安装的版本。</translation>
         </message>
         <message>
+            <source>The earlier version is not kept any more.</source>
+            <translation>较早的版本已不再保留。</translation>
+        </message>
+        <message>
             <source>The extension host stopped.</source>
             <translation>扩展进程已停止。</translation>
         </message>
@@ -13215,6 +13387,58 @@
             <source>It took too long to answer.</source>
             <translation>响应时间过长。</translation>
         </message>
+        <message>
+            <source>The library file is damaged and could not be moved. Restart the device and try again.</source>
+            <translation>书库文件已损坏且无法移动。请重启设备后再试。</translation>
+        </message>
+        <message>
+            <source>The library file is damaged and a new one could not be made. Check free space.</source>
+            <translation>书库文件已损坏且无法新建。请检查可用空间。</translation>
+        </message>
+        <message>
+            <source>The site refused the request (%1).</source>
+            <translation>网站拒绝了请求（%1）。</translation>
+        </message>
+        <message>
+            <source>The site does not have this any more (%1).</source>
+            <translation>网站上已没有此内容（%1）。</translation>
+        </message>
+        <message>
+            <source>The site took too long to respond.</source>
+            <translation>网站响应时间过长。</translation>
+        </message>
+        <message>
+            <source>The site was asked too often. Wait a moment (%1).</source>
+            <translation>对网站的请求过于频繁。请稍等（%1）。</translation>
+        </message>
+        <message>
+            <source>The site is blocked where you are (%1).</source>
+            <translation>该网站在你所在地区被屏蔽（%1）。</translation>
+        </message>
+        <message>
+            <source>The site has a problem of its own (%1). Try again later.</source>
+            <translation>网站自身出现问题（%1）。请稍后再试。</translation>
+        </message>
+        <message>
+            <source>The site changed, and this source does not understand it yet.</source>
+            <translation>网站已改版，此来源暂时无法识别。</translation>
+        </message>
+        <message>
+            <source>No secure connection to the site.</source>
+            <translation>无法与网站建立安全连接。</translation>
+        </message>
+        <message>
+            <source>The site could not be reached.</source>
+            <translation>无法连接到网站。</translation>
+        </message>
+        <message>
+            <source>SCANCORE could not start</source>
+            <translation>SCANCORE 无法启动</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>关闭</translation>
+        </message>
     </context>
     <context>
         <name>ReadAloudBar</name>
@@ -13359,6 +13583,18 @@
             <translation>选择此版本中的章节</translation>
         </message>
         <message>
+            <source>My SCANCORE notes</source>
+            <translation>我的 SCANCORE 笔记</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>已保存</translation>
+        </message>
+        <message>
+            <source>Could not save the file</source>
+            <translation>无法保存文件</translation>
+        </message>
+        <message>
             <source>Open this edition?</source>
             <translation>要打开此版本吗？</translation>
         </message>
@@ -13389,6 +13625,10 @@
         <message>
             <source>Other editions</source>
             <translation>其他版本</translation>
+        </message>
+        <message>
+            <source>Save as a file</source>
+            <translation>另存为文件</translation>
         </message>
         <message>
             <source>Search titles</source>
@@ -13932,6 +14172,10 @@
         <message>
             <source>Translations forgotten</source>
             <translation>已清除翻译</translation>
+        </message>
+        <message>
+            <source>How names are said</source>
+            <translation>名字的读法</translation>
         </message>
         <message>
             <source>Highlight the spoken sentence</source>
@@ -15186,6 +15430,10 @@
         <message>
             <source>Friends</source>
             <translation>好友</translation>
+        </message>
+        <message>
+            <source>answers in %1 s</source>
+            <translation>%1 s 内响应</translation>
         </message>
         <message>
             <source>%1 marked watched</source>
@@ -17685,6 +17933,10 @@
             <source>Test all</source>
             <translation>全部测试</translation>
         </message>
+        <message>
+            <source>Repair and test</source>
+            <translation>修复并测试</translation>
+        </message>
     </context>
     <context>
         <name>SourcePage</name>
@@ -17919,6 +18171,10 @@
     </context>
     <context>
         <name>SourceTester</name>
+        <message>
+            <source>Repairing…</source>
+            <translation>正在修复…</translation>
+        </message>
         <message>
             <source>Tested: works</source>
             <translation>已测试：可用</translation>
@@ -18196,6 +18452,29 @@
         <message>
             <source>Comic</source>
             <translation>漫画</translation>
+        </message>
+    </context>
+    <context>
+        <name>SpokenWords</name>
+        <message>
+            <source>How names are said</source>
+            <translation>名字的读法</translation>
+        </message>
+        <message>
+            <source>As written</source>
+            <translation>写作</translation>
+        </message>
+        <message>
+            <source>As said</source>
+            <translation>读作</translation>
+        </message>
+        <message>
+            <source>Add a word</source>
+            <translation>添加词语</translation>
+        </message>
+        <message>
+            <source>Names and words…</source>
+            <translation>名字和词语…</translation>
         </message>
     </context>
     <context>
@@ -18668,6 +18947,18 @@
         <message>
             <source>Other</source>
             <translation>其他</translation>
+        </message>
+        <message>
+            <source>Fits this video</source>
+            <translation>适合此视频</translation>
+        </message>
+        <message>
+            <source>Forced</source>
+            <translation>强制</translation>
+        </message>
+        <message>
+            <source>Machine</source>
+            <translation>机器翻译</translation>
         </message>
         <message>
             <source>Other languages</source>
@@ -19359,6 +19650,53 @@
         <message>
             <source>Translating…</source>
             <translation>正在翻译…</translation>
+        </message>
+    </context>
+    <context>
+        <name>TripSheet</name>
+        <message>
+            <source>For a trip</source>
+            <translation>出行准备</translation>
+        </message>
+        <message>
+            <source>%1 in the queue</source>
+            <translation>队列中有 %1 个</translation>
+        </message>
+        <message>
+            <source>Downloading %1</source>
+            <translation>正在下载 %1 个</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>无</translation>
+        </message>
+        <message>
+            <source>Chapters of each comic</source>
+            <translation>每部漫画的章节数</translation>
+        </message>
+        <message>
+            <source>Chapters of each novel</source>
+            <translation>每部小说的章节数</translation>
+        </message>
+        <message>
+            <source>Episodes of each show</source>
+            <translation>每部剧集的集数</translation>
+        </message>
+        <message>
+            <source>Here</source>
+            <translation>已有</translation>
+        </message>
+        <message>
+            <source>Nothing being read or watched</source>
+            <translation>没有正在阅读或观看的内容</translation>
+        </message>
+        <message>
+            <source>Download %1</source>
+            <translation>下载 %1 个</translation>
+        </message>
+        <message>
+            <source>All here</source>
+            <translation>全部已有</translation>
         </message>
     </context>
     <context>
@@ -20986,6 +21324,14 @@
         <message>
             <source>Delete chapters and episodes once finished</source>
             <translation>看完后删除章节和剧集</translation>
+        </message>
+        <message>
+            <source>Downloads at once</source>
+            <translation>同时下载数</translation>
+        </message>
+        <message>
+            <source>Download speed</source>
+            <translation>下载速度</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -23864,12 +24210,36 @@
             <translation>最高 %1</translation>
         </message>
         <message>
+            <source>All but the last one</source>
+            <translation>除最后一个外全部</translation>
+        </message>
+        <message>
+            <source>All but the last 3</source>
+            <translation>除最后 3 个外全部</translation>
+        </message>
+        <message>
+            <source>All but the last 5</source>
+            <translation>除最后 5 个外全部</translation>
+        </message>
+        <message>
+            <source>%1 MB/s</source>
+            <translation>%1 MB/s</translation>
+        </message>
+        <message>
+            <source>No limit</source>
+            <translation>不限</translation>
+        </message>
+        <message>
             <source>As in the player</source>
             <translation>与播放器相同</translation>
         </message>
         <message>
             <source>Off</source>
             <translation>关闭</translation>
+        </message>
+        <message>
+            <source>The same</source>
+            <translation>相同</translation>
         </message>
         <message>
             <source>Shaders (*.glsl *.hook)</source>
@@ -24018,6 +24388,30 @@
         <message>
             <source>Not working</source>
             <translation>无法使用</translation>
+        </message>
+        <message>
+            <source>Mark opening and ending</source>
+            <translation>标记片头和片尾</translation>
+        </message>
+        <message>
+            <source>Marked</source>
+            <translation>已标记</translation>
+        </message>
+        <message>
+            <source>Opening starts here</source>
+            <translation>片头从这里开始</translation>
+        </message>
+        <message>
+            <source>Opening ends here</source>
+            <translation>片头到这里结束</translation>
+        </message>
+        <message>
+            <source>Ending starts here</source>
+            <translation>片尾从这里开始</translation>
+        </message>
+        <message>
+            <source>Forget the marks</source>
+            <translation>清除标记</translation>
         </message>
         <message>
             <source>Skip ending</source>
@@ -25379,6 +25773,10 @@
             <translation>无法打开所选图书。请重新选择。</translation>
         </message>
         <message>
+            <source>Before an update</source>
+            <translation>更新之前</translation>
+        </message>
+        <message>
             <source>Restart to finish the pending restore first.</source>
             <translation>请先重新启动以完成待处理的恢复。</translation>
         </message>
@@ -25460,6 +25858,10 @@
             <translation>无法删除下载。请检查文件夹访问权限。</translation>
         </message>
         <message>
+            <source>Its files are gone.</source>
+            <translation>文件已不存在。</translation>
+        </message>
+        <message>
             <source>No chapters of this novel are downloaded. Download some first.</source>
             <translation>这部小说还没有下载任何章节。请先下载一些。</translation>
         </message>
@@ -25512,6 +25914,10 @@
         <message>
             <source>Episode %1</source>
             <translation>第%1集</translation>
+        </message>
+        <message>
+            <source>Chapter %1</source>
+            <translation>第%1章</translation>
         </message>
         <message>
             <source>1 new episode</source>

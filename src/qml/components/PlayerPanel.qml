@@ -10,7 +10,8 @@ import Scancore
 //               choices: [{label, detail, selected, closes, pick}]}]
 //             under: shown at the end of that section, not in the main list;
 //             look: "chips" a few short choices side by side, "switch" off
-//             and on (its two choices), else a list;
+//             and on (its two choices), else a list (a choice with "fact"
+//             only says something);
 //             keep: a choice leaves it open, to go on from there;
 //             search: {text, ask(text)}, a field over what it found; with
 //             it begin(), called when its page opens, busy and empty (what
@@ -427,7 +428,10 @@ Item {
                             label: modelData.label
                             value: modelData.detail || ""
                             chosen: modelData.selected === true
-                            choice: true
+                            choice: modelData.fact !== true
+                            fact: !choice
+                            enabled: choice
+                            opacity: 1
                             onClicked: panel.choose(panel.current, modelData)
                         }
                     }
@@ -503,8 +507,9 @@ Item {
         required property var modelData
         readonly property bool chosen: modelData.selected === true
         readonly property string says: modelData.detail || ""
-        // (Some servers write a line of it: that goes under the name.)
-        readonly property bool wordy: says.length > 18
+        // (Some servers write a line of it: that goes under the name, as it
+        // does with a file's whole name.)
+        readonly property bool wordy: says.length > 18 || (says.length > 0 && modelData.label.length > 24)
         width: parent ? parent.width : 300
         height: Math.max(box.sheet ? 52 : 46, names.height + 20)
         hoverEnabled: true
@@ -530,7 +535,7 @@ Item {
                     width: parent.width
                     text: place.modelData.label
                     textFormat: Text.PlainText
-                    elide: Text.ElideRight
+                    elide: place.modelData.label.length > 24 ? Text.ElideMiddle : Text.ElideRight
                     color: place.chosen ? PlayerLook.text : PlayerLook.post
                     font.family: Theme.fontSans
                     font.pixelSize: Math.round(15 * Theme.textScale)
@@ -585,6 +590,8 @@ Item {
         property bool chosen: false
         property bool turnsOn: false
         property bool on: false
+        // Says something, and does nothing.
+        property bool fact: false
         width: parent ? parent.width : 300
         height: 46
         hoverEnabled: true
@@ -609,11 +616,12 @@ Item {
                 visible: !row.choice || row.chosen
             }
             Text {
-                x: 52
+                id: labelText
+                x: row.fact ? 20 : 52
                 width: parent.width - x - 20 - (row.value ? valueText.width + 10 : 0) - (row.chevron || row.turnsOn ? 40 : 0)
                 anchors.verticalCenter: parent.verticalCenter
                 text: row.label
-                color: row.choice && !row.chosen ? Qt.rgba(1, 1, 1, 0.82) : PlayerLook.text
+                color: row.fact ? PlayerLook.quiet : row.choice && !row.chosen ? Qt.rgba(1, 1, 1, 0.82) : PlayerLook.text
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm + 1
                 font.weight: row.chosen ? Font.DemiBold : Font.Medium
@@ -624,9 +632,10 @@ Item {
                 anchors.right: parent.right
                 anchors.rightMargin: row.chevron ? 40 : 20
                 anchors.verticalCenter: parent.verticalCenter
-                width: Math.min(implicitWidth, row.width * 0.45)
+                // (Never less than its share, and all the room a short label leaves.)
+                width: Math.min(implicitWidth, Math.max(row.width * 0.45, row.width - labelText.x - labelText.implicitWidth - 10 - anchors.rightMargin))
                 text: row.value
-                color: PlayerLook.dim
+                color: row.fact ? PlayerLook.text : PlayerLook.dim
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm
                 font.features: { "tnum": 1 }

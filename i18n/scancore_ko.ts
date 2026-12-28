@@ -806,6 +806,18 @@
             <translation>버전 %1</translation>
         </message>
         <message>
+            <source>Order</source>
+            <translation>순서</translation>
+        </message>
+        <message>
+            <source>Move up</source>
+            <translation>위로 이동</translation>
+        </message>
+        <message>
+            <source>Move down</source>
+            <translation>아래로 이동</translation>
+        </message>
+        <message>
             <source>Set it up on its own page</source>
             <translation>자체 페이지에서 설정</translation>
         </message>
@@ -1760,6 +1772,14 @@
             <translation>확장 프로그램</translation>
         </message>
         <message>
+            <source>Quality on mobile data</source>
+            <translation>모바일 데이터 화질</translation>
+        </message>
+        <message>
+            <source>Lower quality when it stalls</source>
+            <translation>끊기면 화질 낮추기</translation>
+        </message>
+        <message>
             <source>Prefer</source>
             <translation>선호</translation>
         </message>
@@ -1790,6 +1810,26 @@
         <message>
             <source>Translate subtitles</source>
             <translation>자막 번역</translation>
+        </message>
+        <message>
+            <source>Set up</source>
+            <translation>설정</translation>
+        </message>
+        <message>
+            <source>OpenSubtitles key</source>
+            <translation>OpenSubtitles 키</translation>
+        </message>
+        <message>
+            <source>For Find subtitles</source>
+            <translation>자막 찾기에 사용</translation>
+        </message>
+        <message>
+            <source>Not set</source>
+            <translation>설정 안 됨</translation>
+        </message>
+        <message>
+            <source>The key works</source>
+            <translation>키가 작동합니다</translation>
         </message>
         <message>
             <source>Sharper low-resolution video.</source>
@@ -2665,16 +2705,12 @@
             <translation>미리 다운로드</translation>
         </message>
         <message>
-            <source>%1 max</source>
-            <translation>최대 %1</translation>
+            <source>Next %1 on Wi-Fi</source>
+            <translation>Wi-Fi에서 다음 %1</translation>
         </message>
         <message>
             <source>Off</source>
             <translation>끔</translation>
-        </message>
-        <message>
-            <source>Next 2 on Wi-Fi · %1 max</source>
-            <translation>Wi-Fi에서 다음 2개 · 최대 %1</translation>
         </message>
         <message>
             <source>Translated by</source>
@@ -2975,6 +3011,10 @@
             <translation>%1의 예비 사본을 읽는 중</translation>
         </message>
         <message>
+            <source>Other sources</source>
+            <translation>다른 소스</translation>
+        </message>
+        <message>
             <source>Full screen</source>
             <translation>전체 화면</translation>
         </message>
@@ -3053,6 +3093,10 @@
         <message>
             <source>Invert colours</source>
             <translation>색상 반전</translation>
+        </message>
+        <message>
+            <source>Contrast</source>
+            <translation>대비</translation>
         </message>
         <message>
             <source>Taps</source>
@@ -4525,6 +4569,10 @@
             <translation>네트워크 대기 중</translation>
         </message>
         <message>
+            <source>Waiting for the charger</source>
+            <translation>충전기를 기다리는 중</translation>
+        </message>
+        <message>
             <source>%1 more</source>
             <translation>%1개 더</translation>
         </message>
@@ -4551,6 +4599,14 @@
         <message>
             <source>Clear failed</source>
             <translation>실패한 항목 지우기</translation>
+        </message>
+        <message>
+            <source>For a trip</source>
+            <translation>여행용</translation>
+        </message>
+        <message>
+            <source>Only while charging</source>
+            <translation>충전 중에만</translation>
         </message>
         <message>
             <source>Open folder</source>
@@ -5050,6 +5106,18 @@
         <message>
             <source>Pinned to the top</source>
             <translation>맨 위에 고정됨</translation>
+        </message>
+        <message>
+            <source>Go back to %1</source>
+            <translation>%1로 되돌리기</translation>
+        </message>
+        <message>
+            <source>%1 is back at %2</source>
+            <translation>%1을(를) %2로 되돌렸습니다</translation>
+        </message>
+        <message>
+            <source>Stay on this version</source>
+            <translation>이 버전 유지</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -6188,6 +6256,14 @@
         <message>
             <source>Faster</source>
             <translation>더 빠르게</translation>
+        </message>
+        <message>
+            <source>Lighter for slow devices</source>
+            <translation>느린 기기용 가벼운 모드</translation>
+        </message>
+        <message>
+            <source>No motion or glass, fewer pages ahead</source>
+            <translation>움직임과 유리 효과 없음, 미리 읽는 페이지 줄임</translation>
         </message>
         <message>
             <source>Reduce motion</source>
@@ -7503,6 +7579,14 @@
             <translation>다 본 챕터와 에피소드 삭제</translation>
         </message>
         <message>
+            <source>Downloads at once</source>
+            <translation>동시 다운로드</translation>
+        </message>
+        <message>
+            <source>Download speed</source>
+            <translation>다운로드 속도</translation>
+        </message>
+        <message>
             <source>Room for episodes kept downloaded</source>
             <translation>항상 다운로드해 둘 회차의 공간</translation>
         </message>
@@ -7862,6 +7946,14 @@
         <message>
             <source>The host moved on to %1</source>
             <translation>호스트가 %1(으)로 넘어갔습니다</translation>
+        </message>
+        <message>
+            <source>Your library file was damaged. It is repaired, with %1 titles.</source>
+            <translation>라이브러리 파일이 손상되어 있었습니다. 작품 %1개로 복구했습니다.</translation>
+        </message>
+        <message>
+            <source>Your library file was damaged and could not be read.</source>
+            <translation>라이브러리 파일이 손상되어 읽을 수 없었습니다.</translation>
         </message>
         <message>
             <source>1 new chapter in your library</source>
@@ -8969,8 +9061,16 @@
             <translation>켜짐</translation>
         </message>
         <message>
+            <source>Lower when it stalls</source>
+            <translation>끊기면 낮추기</translation>
+        </message>
+        <message>
             <source>Quiet voices louder</source>
             <translation>작은 목소리 키우기</translation>
+        </message>
+        <message>
+            <source>Clearer voices</source>
+            <translation>또렷한 목소리</translation>
         </message>
         <message>
             <source>Volume boost</source>
@@ -9063,6 +9163,58 @@
         <message>
             <source>Smoother dark scenes</source>
             <translation>어두운 장면 부드럽게</translation>
+        </message>
+        <message>
+            <source>Playback details</source>
+            <translation>재생 정보</translation>
+        </message>
+        <message>
+            <source>Picture</source>
+            <translation>화면</translation>
+        </message>
+        <message>
+            <source>Video</source>
+            <translation>동영상</translation>
+        </message>
+        <message>
+            <source>Decoded by</source>
+            <translation>디코딩</translation>
+        </message>
+        <message>
+            <source>Graphics chip</source>
+            <translation>그래픽 칩</translation>
+        </message>
+        <message>
+            <source>Processor</source>
+            <translation>프로세서</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>소리</translation>
+        </message>
+        <message>
+            <source>Mono</source>
+            <translation>모노</translation>
+        </message>
+        <message>
+            <source>Stereo</source>
+            <translation>스테레오</translation>
+        </message>
+        <message>
+            <source>Pictures left out</source>
+            <translation>건너뛴 화면</translation>
+        </message>
+        <message>
+            <source>Loaded ahead</source>
+            <translation>미리 불러옴</translation>
+        </message>
+        <message>
+            <source>Server</source>
+            <translation>서버</translation>
+        </message>
+        <message>
+            <source>Slow connection: %1</source>
+            <translation>느린 연결: %1</translation>
         </message>
         <message>
             <source>Previous episode</source>
@@ -9516,6 +9668,10 @@
         <message>
             <source>System voice</source>
             <translation>시스템 음성</translation>
+        </message>
+        <message>
+            <source>This voice only for this book</source>
+            <translation>이 책에만 이 목소리</translation>
         </message>
         <message>
             <source>Voice speed · %1×</source>
@@ -12496,6 +12652,18 @@
             <translation>다운로드할 수 있는 비디오가 있는 서버가 없습니다.</translation>
         </message>
         <message>
+            <source>OpenSubtitles does not accept this key.</source>
+            <translation>OpenSubtitles가 이 키를 받지 않습니다.</translation>
+        </message>
+        <message>
+            <source>Your OpenSubtitles downloads for today are used up.</source>
+            <translation>오늘 OpenSubtitles 다운로드를 모두 썼습니다.</translation>
+        </message>
+        <message>
+            <source>OpenSubtitles could not be reached.</source>
+            <translation>OpenSubtitles에 연결할 수 없습니다.</translation>
+        </message>
+        <message>
             <source>These subtitles could not be loaded.</source>
             <translation>이 자막을 불러오지 못했습니다.</translation>
         </message>
@@ -13064,6 +13232,10 @@
             <translation>이 %1 버전은 설치된 것과 다른 키로 서명되었습니다. 새 키를 신뢰한다면 먼저 제거하세요.</translation>
         </message>
         <message>
+            <source>The earlier version is not kept any more.</source>
+            <translation>이전 버전이 더 이상 남아 있지 않습니다.</translation>
+        </message>
+        <message>
             <source>The extension host stopped.</source>
             <translation>확장 프로그램 호스트가 중지되었습니다.</translation>
         </message>
@@ -13215,6 +13387,58 @@
             <source>It took too long to answer.</source>
             <translation>응답이 너무 오래 걸렸습니다.</translation>
         </message>
+        <message>
+            <source>The library file is damaged and could not be moved. Restart the device and try again.</source>
+            <translation>라이브러리 파일이 손상되었고 옮길 수 없습니다. 기기를 다시 시작한 뒤 다시 시도하세요.</translation>
+        </message>
+        <message>
+            <source>The library file is damaged and a new one could not be made. Check free space.</source>
+            <translation>라이브러리 파일이 손상되었고 새로 만들 수 없습니다. 남은 공간을 확인하세요.</translation>
+        </message>
+        <message>
+            <source>The site refused the request (%1).</source>
+            <translation>사이트가 요청을 거부했습니다 (%1).</translation>
+        </message>
+        <message>
+            <source>The site does not have this any more (%1).</source>
+            <translation>사이트에 더 이상 없습니다 (%1).</translation>
+        </message>
+        <message>
+            <source>The site took too long to respond.</source>
+            <translation>사이트 응답이 너무 오래 걸렸습니다.</translation>
+        </message>
+        <message>
+            <source>The site was asked too often. Wait a moment (%1).</source>
+            <translation>사이트에 너무 자주 요청했습니다. 잠시 기다리세요 (%1).</translation>
+        </message>
+        <message>
+            <source>The site is blocked where you are (%1).</source>
+            <translation>이 지역에서는 사이트가 차단되어 있습니다 (%1).</translation>
+        </message>
+        <message>
+            <source>The site has a problem of its own (%1). Try again later.</source>
+            <translation>사이트 자체에 문제가 있습니다 (%1). 나중에 다시 시도하세요.</translation>
+        </message>
+        <message>
+            <source>The site changed, and this source does not understand it yet.</source>
+            <translation>사이트가 바뀌어 이 소스가 아직 읽지 못합니다.</translation>
+        </message>
+        <message>
+            <source>No secure connection to the site.</source>
+            <translation>사이트에 안전하게 연결할 수 없습니다.</translation>
+        </message>
+        <message>
+            <source>The site could not be reached.</source>
+            <translation>사이트에 연결할 수 없습니다.</translation>
+        </message>
+        <message>
+            <source>SCANCORE could not start</source>
+            <translation>SCANCORE를 시작할 수 없습니다</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>닫기</translation>
+        </message>
     </context>
     <context>
         <name>ReadAloudBar</name>
@@ -13359,6 +13583,18 @@
             <translation>이 판의 챕터를 선택하세요</translation>
         </message>
         <message>
+            <source>My SCANCORE notes</source>
+            <translation>내 SCANCORE 메모</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>저장됨</translation>
+        </message>
+        <message>
+            <source>Could not save the file</source>
+            <translation>파일을 저장할 수 없습니다</translation>
+        </message>
+        <message>
             <source>Open this edition?</source>
             <translation>이 판을 열까요?</translation>
         </message>
@@ -13389,6 +13625,10 @@
         <message>
             <source>Other editions</source>
             <translation>다른 판</translation>
+        </message>
+        <message>
+            <source>Save as a file</source>
+            <translation>파일로 저장</translation>
         </message>
         <message>
             <source>Search titles</source>
@@ -13932,6 +14172,10 @@
         <message>
             <source>Translations forgotten</source>
             <translation>번역을 지웠습니다</translation>
+        </message>
+        <message>
+            <source>How names are said</source>
+            <translation>이름 읽는 법</translation>
         </message>
         <message>
             <source>Highlight the spoken sentence</source>
@@ -15186,6 +15430,10 @@
         <message>
             <source>Friends</source>
             <translation>친구</translation>
+        </message>
+        <message>
+            <source>answers in %1 s</source>
+            <translation>응답 %1 s</translation>
         </message>
         <message>
             <source>%1 marked watched</source>
@@ -17685,6 +17933,10 @@
             <source>Test all</source>
             <translation>모두 테스트</translation>
         </message>
+        <message>
+            <source>Repair and test</source>
+            <translation>복구하고 테스트</translation>
+        </message>
     </context>
     <context>
         <name>SourcePage</name>
@@ -17919,6 +18171,10 @@
     </context>
     <context>
         <name>SourceTester</name>
+        <message>
+            <source>Repairing…</source>
+            <translation>복구 중…</translation>
+        </message>
         <message>
             <source>Tested: works</source>
             <translation>테스트함: 작동합니다</translation>
@@ -18196,6 +18452,29 @@
         <message>
             <source>Comic</source>
             <translation>만화</translation>
+        </message>
+    </context>
+    <context>
+        <name>SpokenWords</name>
+        <message>
+            <source>How names are said</source>
+            <translation>이름 읽는 법</translation>
+        </message>
+        <message>
+            <source>As written</source>
+            <translation>표기</translation>
+        </message>
+        <message>
+            <source>As said</source>
+            <translation>발음</translation>
+        </message>
+        <message>
+            <source>Add a word</source>
+            <translation>단어 추가</translation>
+        </message>
+        <message>
+            <source>Names and words…</source>
+            <translation>이름과 단어…</translation>
         </message>
     </context>
     <context>
@@ -18668,6 +18947,18 @@
         <message>
             <source>Other</source>
             <translation>기타</translation>
+        </message>
+        <message>
+            <source>Fits this video</source>
+            <translation>이 동영상에 맞음</translation>
+        </message>
+        <message>
+            <source>Forced</source>
+            <translation>강제</translation>
+        </message>
+        <message>
+            <source>Machine</source>
+            <translation>기계 번역</translation>
         </message>
         <message>
             <source>Other languages</source>
@@ -19359,6 +19650,53 @@
         <message>
             <source>Translating…</source>
             <translation>번역 중…</translation>
+        </message>
+    </context>
+    <context>
+        <name>TripSheet</name>
+        <message>
+            <source>For a trip</source>
+            <translation>여행용</translation>
+        </message>
+        <message>
+            <source>%1 in the queue</source>
+            <translation>대기 중 %1개</translation>
+        </message>
+        <message>
+            <source>Downloading %1</source>
+            <translation>%1개 다운로드 중</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>없음</translation>
+        </message>
+        <message>
+            <source>Chapters of each comic</source>
+            <translation>만화마다 화 수</translation>
+        </message>
+        <message>
+            <source>Chapters of each novel</source>
+            <translation>소설마다 화 수</translation>
+        </message>
+        <message>
+            <source>Episodes of each show</source>
+            <translation>작품마다 에피소드 수</translation>
+        </message>
+        <message>
+            <source>Here</source>
+            <translation>있음</translation>
+        </message>
+        <message>
+            <source>Nothing being read or watched</source>
+            <translation>읽거나 보고 있는 작품이 없습니다</translation>
+        </message>
+        <message>
+            <source>Download %1</source>
+            <translation>%1개 다운로드</translation>
+        </message>
+        <message>
+            <source>All here</source>
+            <translation>모두 있음</translation>
         </message>
     </context>
     <context>
@@ -20986,6 +21324,14 @@
         <message>
             <source>Delete chapters and episodes once finished</source>
             <translation>다 본 챕터와 에피소드 삭제</translation>
+        </message>
+        <message>
+            <source>Downloads at once</source>
+            <translation>동시 다운로드</translation>
+        </message>
+        <message>
+            <source>Download speed</source>
+            <translation>다운로드 속도</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -23864,12 +24210,36 @@
             <translation>최대 %1</translation>
         </message>
         <message>
+            <source>All but the last one</source>
+            <translation>마지막 하나만 남기고</translation>
+        </message>
+        <message>
+            <source>All but the last 3</source>
+            <translation>마지막 3개만 남기고</translation>
+        </message>
+        <message>
+            <source>All but the last 5</source>
+            <translation>마지막 5개만 남기고</translation>
+        </message>
+        <message>
+            <source>%1 MB/s</source>
+            <translation>%1 MB/s</translation>
+        </message>
+        <message>
+            <source>No limit</source>
+            <translation>제한 없음</translation>
+        </message>
+        <message>
             <source>As in the player</source>
             <translation>플레이어와 같게</translation>
         </message>
         <message>
             <source>Off</source>
             <translation>끔</translation>
+        </message>
+        <message>
+            <source>The same</source>
+            <translation>같게</translation>
         </message>
         <message>
             <source>Shaders (*.glsl *.hook)</source>
@@ -24018,6 +24388,30 @@
         <message>
             <source>Not working</source>
             <translation>작동 안 함</translation>
+        </message>
+        <message>
+            <source>Mark opening and ending</source>
+            <translation>오프닝과 엔딩 표시</translation>
+        </message>
+        <message>
+            <source>Marked</source>
+            <translation>표시됨</translation>
+        </message>
+        <message>
+            <source>Opening starts here</source>
+            <translation>오프닝이 여기서 시작</translation>
+        </message>
+        <message>
+            <source>Opening ends here</source>
+            <translation>오프닝이 여기서 끝남</translation>
+        </message>
+        <message>
+            <source>Ending starts here</source>
+            <translation>엔딩이 여기서 시작</translation>
+        </message>
+        <message>
+            <source>Forget the marks</source>
+            <translation>표시 지우기</translation>
         </message>
         <message>
             <source>Skip ending</source>
@@ -25379,6 +25773,10 @@
             <translation>선택한 책을 열 수 없습니다. 다시 선택하세요.</translation>
         </message>
         <message>
+            <source>Before an update</source>
+            <translation>업데이트 전</translation>
+        </message>
+        <message>
             <source>Restart to finish the pending restore first.</source>
             <translation>먼저 다시 시작해 대기 중인 복원을 끝내세요.</translation>
         </message>
@@ -25460,6 +25858,10 @@
             <translation>다운로드를 삭제할 수 없습니다. 폴더 접근 권한을 확인하세요.</translation>
         </message>
         <message>
+            <source>Its files are gone.</source>
+            <translation>파일이 없어졌습니다.</translation>
+        </message>
+        <message>
             <source>No chapters of this novel are downloaded. Download some first.</source>
             <translation>이 소설의 챕터를 받은 것이 없습니다. 먼저 몇 개 받으세요.</translation>
         </message>
@@ -25511,6 +25913,10 @@
         </message>
         <message>
             <source>Episode %1</source>
+            <translation>%1화</translation>
+        </message>
+        <message>
+            <source>Chapter %1</source>
             <translation>%1화</translation>
         </message>
         <message>

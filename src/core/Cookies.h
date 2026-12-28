@@ -19,6 +19,9 @@ public:
     bool insertCookie(const QNetworkCookie &cookie) override;
     bool deleteCookie(const QNetworkCookie &cookie) override;
 
+    // Forgets a site's cookies (its subdomains' too); gives those it had.
+    QList<QNetworkCookie> forgetSite(const QString &host);
+
     void load(const QString &path);
     void save() const;
 

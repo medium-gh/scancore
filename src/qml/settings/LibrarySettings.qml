@@ -243,7 +243,29 @@ SettingsPane {
         SettingRow {
             iconName: "trash"
             title: qsTr("Delete chapters and episodes once finished")
-            Toggle { checked: App.settings.deleteAfterRead === true; onToggled: App.setSetting("deleteAfterRead", checked) }
+            Select {
+                model: VideoPrefs.finishedStay
+                value: VideoPrefs.finishedKept
+                onPicked: (v) => VideoPrefs.keepFinished(v)
+            }
+        }
+        SettingRow {
+            iconName: "layers"
+            title: qsTr("Downloads at once")
+            Select {
+                model: [1, 2, 3, 4, 5].map(n => ({ value: n, label: String(n) }))
+                value: Number(App.settings.downloadsAtOnce) || 3
+                onPicked: (v) => App.setSetting("downloadsAtOnce", v)
+            }
+        }
+        SettingRow {
+            iconName: "gauge"
+            title: qsTr("Download speed")
+            Select {
+                model: VideoPrefs.downloadSpeeds
+                value: Number(App.settings.downloadSpeed) || 0
+                onPicked: (v) => App.setSetting("downloadSpeed", v)
+            }
         }
         SettingRow {
             iconName: "hard-drive"

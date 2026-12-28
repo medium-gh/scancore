@@ -30,22 +30,26 @@ Item {
         function initTestCase() { App.setSetting("reducedMotion", false) }
         function cleanupTestCase() { App.setSetting("reducedMotion", true) }
         function cleanup() { sheet.close(); tryCompare(sheet, "visible", false); sheet.late = false; sheet.folded = true }
-        function opened() { sheet.open(); tryCompare(sheet, "opened", true); tryCompare(sheet.grown, "ready", true); return sheet.height }
+        function opened() { sheet.open(); tryCompare(sheet, "opened", true); tryCompare(sheet.grown, "ready", true); tryCompare(sheet.grown, "moving", false); tryVerify(() => sheet.height === sheet.implicitHeight); return sheet.height }
+        // Every height on the way to `to`, once `change` is made. (Written down
+        // as they come: a slow computer is through before one could look.)
+        function heights(to, change) {
+            const seen = [], note = () => seen.push(sheet.height)
+            sheet.heightChanged.connect(note)
+            change()
+            tryCompare(sheet, "height", to)
+            sheet.heightChanged.disconnect(note)
+            return seen
+        }
         function test_somethingLateComesInSoftly() {
             const low = opened()
             compare(sheet.grown.height, sheet.implicitHeight)
             // (From where it is, and on the way from there: no picture has
             // it at its full height at once.)
-            sheet.late = true
-            tryCompare(sheet, "implicitHeight", low + 106)
-            verify(sheet.grown.moving)
-            verify(sheet.height < low + 106)
-            tryCompare(sheet, "height", low + 106)
-            sheet.late = false
-            tryCompare(sheet, "implicitHeight", low)
-            verify(sheet.grown.moving)
-            verify(sheet.height > low)
-            tryCompare(sheet, "height", low)
+            const up = heights(low + 106, () => sheet.late = true)
+            verify(up.length > 1 && up[0] < low + 106, JSON.stringify(up))
+            const down = heights(low, () => sheet.late = false)
+            verify(down.length > 1 && down[0] > low, JSON.stringify(down))
         }
         // Here before it is on screen: at its full height from the start.
         function test_whatIsKnownIsThereAtOnce() {

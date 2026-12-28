@@ -46,7 +46,8 @@ void read() {
         const auto o = it.value().toObject();
         Entry e;
         e.health = {it.key(), o.value(QLatin1String("recent")).toString().right(Kept), o.value(QLatin1String("ok")).toInteger(),
-                    o.value(QLatin1String("failed")).toInteger(), o.value(QLatin1String("error")).toString(), o.value(QLatin1String("step")).toString()};
+                    o.value(QLatin1String("failed")).toInteger(), o.value(QLatin1String("error")).toString(), o.value(QLatin1String("step")).toString(),
+                    o.value(QLatin1String("ms")).toInt(), o.value(QLatin1String("broken")).toString().split(QLatin1Char(' '), Qt::SkipEmptyParts)};
         g_entries.insert(it.key(), e);
     }
 }
@@ -66,6 +67,10 @@ void write() {
             o.insert(QStringLiteral("error"), h.error);
             o.insert(QStringLiteral("step"), h.step);
         }
+        if (h.ms)
+            o.insert(QStringLiteral("ms"), h.ms);
+        if (!h.broken.isEmpty())
+            o.insert(QStringLiteral("broken"), h.broken.join(QLatin1Char(' ')));
         out.insert(h.key, o);
     }
     Database::setPref(kPref, QString::fromUtf8(QJsonDocument(out).toJson(QJsonDocument::Compact)));
@@ -80,6 +85,10 @@ State Health::state() const {
     if (recent.endsWith(QLatin1String("--")) || recent == QLatin1String("-"))
         return State::Failing;
     return failed * 5 >= recent.size() && failed > 0 ? State::Unsteady : State::Good;
+}
+
+bool Health::weak() const {
+    return state() == State::Failing || (!broken.isEmpty() && Database::now() - errorAt < 3 * 86400);
 }
 
 QString stepOf(const QString &method) {
@@ -106,7 +115,7 @@ QString stepOf(const QString &method) {
 void setOffline(bool offline) { g_offline = offline; }
 bool offline() { return g_offline; }
 
-void record(const QString &key, const QString &error, const QString &method) {
+void record(const QString &key, const QString &error, const QString &method, qint64 ms) {
     const auto step = stepOf(method);
     if (step.isEmpty() || g_offline)
         return;
@@ -126,7 +135,14 @@ void record(const QString &key, const QString &error, const QString &method) {
         e.lastAt = now;
         if (error.isEmpty()) {
             h.okAt = now;
+            h.broken.removeAll(step);
+            if (ms > 0)
+                h.ms = int(h.ms ? (qint64(h.ms) * 3 + ms) / 4 : ms);
         } else {
+            static const QStringList content{QStringLiteral("chapters"), QStringLiteral("episodes"), QStringLiteral("pages"),
+                                             QStringLiteral("text"), QStringLiteral("videos")};
+            if (content.contains(step) && !h.broken.contains(step))
+                h.broken.append(step);
             h.errorAt = now;
             h.error = error.left(400);
             h.step = step;
@@ -158,6 +174,16 @@ QList<Health> all() {
         const auto sa = int(a.state()), sb = int(b.state());
         return sa != sb ? sa > sb : std::max(a.okAt, a.errorAt) > std::max(b.okAt, b.errorAt);
     });
+    return out;
+}
+
+QStringList weak() {
+    QMutexLocker lock(&g_lock);
+    read();
+    QStringList out;
+    for (const auto &e : std::as_const(g_entries))
+        if (e.health.weak())
+            out.append(e.health.key);
     return out;
 }
 

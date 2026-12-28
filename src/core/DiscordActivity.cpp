@@ -93,11 +93,12 @@ QJsonObject forAndroid(QJsonObject activity) {
     if (activity.isEmpty())
         return activity;
     activity.insert("name", "SCANCORE");
-    // "logo", by its number (discord.com/api/oauth2/applications/<SCANCORE_DISCORD_APP_ID>/assets).
+    // It shows a picture by its address (as it does covers), not by the name
+    // it has on Discord.
     auto assets = activity.value("assets").toObject();
     for (const auto *image : {"large_image", "small_image"})
         if (assets.value(QLatin1String(image)).toString() == QLatin1String("logo"))
-            assets.insert(QLatin1String(image), "1585629503437283378");
+            assets.insert(QLatin1String(image), "https://scancore.onl/apple-touch-icon.png");
     activity.insert("assets", assets);
     return activity;
 }

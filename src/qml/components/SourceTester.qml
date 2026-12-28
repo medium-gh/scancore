@@ -13,6 +13,8 @@ Item {
     // By key: {ok, step, error}.
     property var results: ({})
     property var task: null
+    // The one being repaired (Extensions.repairSource), tested right after.
+    property string repairing: ""
     readonly property var steps: task ? Array.from((task.ok ? task.result : task.partial) || []) : []
     visible: false
 
@@ -24,6 +26,15 @@ Item {
         queue = keys
         total = keys.length
         next()
+    }
+    function repair(key) {
+        if (repairing) return
+        stop()
+        repairing = key
+        const work = Extensions.repairSource(key)
+        const then = () => { repairing = ""; start([key]) }
+        work.finished.connect(then)
+        work.failed.connect(then)
     }
     function stop() {
         const running = task
@@ -48,6 +59,7 @@ Item {
     }
     // One source's test in words: the step it is at, or where it stopped.
     function describe(key) {
+        if (repairing === key) return qsTr("Repairing…")
         if (testing === key) {
             const at = steps.find(s => s.state === "busy")
             return at ? Router.testStep(at.step) + "…" : ""

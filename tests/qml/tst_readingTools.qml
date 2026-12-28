@@ -16,6 +16,32 @@ TestCase {
         compare(ReadingTools.batch(units, states, {}).failed.length, 0)
     }
     function gap(seq) { return ReadingTools.firstGap(seq.map(number => ({number})), "", []) }
+    // The viewer's own marks, with those that were found.
+    function test_ownMarks() {
+        const found = [{ type: "op", start: 60, end: 150 }], marks = { unit: "a", op: [10, 100], ed: 90 }
+        const here = ReadingTools.withMarks(found, marks, "a", 1400)
+        compare(here.length, 2)
+        compare([here[0].start, here[0].end, here[0].own], [10, 100, false])
+        compare([here[1].type, here[1].start, here[1].end], ["ed", 1310, 1400])
+        // In another episode what was found there counts for more.
+        const next = ReadingTools.withMarks(found, marks, "b", 1500)
+        compare([next[0].start, next[1].start, next[1].own], [60, 1410, true])
+        compare(ReadingTools.withMarks(found, null, "a", 1400), found)
+        compare(ReadingTools.withMarks([], { unit: "a", op: [50, 50] }, "a", 1400), [])
+        compare(ReadingTools.withMarks([], marks, "a", 0), [])
+    }
+    function test_nextUnits() {
+        const units = Array.from({length: 8}, (_, i) => ({ key: "u" + i, url: "x" + i }))
+        units[3].removed = true
+        compare(ReadingTools.nextUnits(units, 0, 3, { u1: { status: "done" } }, { u2: { completed: true } }).map(u => u.key), ["u4", "u5"])
+        compare(ReadingTools.nextUnits(units, 7, 3, {}, {}), [])
+        compare(ReadingTools.nextUnits(units, 0, 0, {}, {}), [])
+    }
+    function test_elsewhere() {
+        const it = ReadingTools.elsewhere({ title: "One", extra: { titles: ["Uno"], catalogTitle: "The One", anilist: 5, catalog: "comick", catalogId: "x" } }, "novel")
+        compare(it.titles, ["One", "The One", "Uno"])
+        compare([it.media, it.ids.anilist, it.catalog, it.catalogId, it.hid], ["novel", 5, "comick", "x", ""])
+    }
     function test_identity() {
         const key = ReadingTools.chapterIdentity
         compare(key({number:"10.5 bonus"}), "")

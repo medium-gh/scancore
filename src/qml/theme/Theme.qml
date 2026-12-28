@@ -28,7 +28,7 @@ QtObject {
     // over the pages (glass/*.qml, resources/shaders/glass.frag). Not on
     // e-ink, which cannot show it (GlassSurface also falls back to a plain
     // fill where shaders cannot run).
-    readonly property bool glass: App.settings.uiMode === "glass" && !eink
+    readonly property bool glass: App.settings.uiMode === "glass" && !eink && App.settings.lighter !== true
 
     // Base colours per theme. Settings draws its theme previews from these.
     readonly property var palettes: ({

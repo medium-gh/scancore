@@ -10,7 +10,7 @@ import Scancore
 // read and the next chapter fetched ahead of time.
 Rectangle {
     id: reader
-    readonly property string preloadProfile: App.settings.readerPreload || "balanced"
+    readonly property string preloadProfile: App.settings.lighter === true ? "low" : App.settings.readerPreload || "balanced"
     readonly property int aheadPages: preloadProfile === "low" ? 1 : preloadProfile === "high" ? 5 : 3
     function pageFailure(number, error) {
         if (error === "The site returned a page instead of an image.")
@@ -97,7 +97,7 @@ Rectangle {
                  readerGap: gap, readerSpread: opt("readerSpread", "single"), readerFirstAlone: opt("readerFirstAlone", true) !== false,
                  readerCrop: crop, readerLandscape: opt("readerLandscape", false) === true,
                  readerSplitWide: splitWide, readerGuided: opt("readerGuided", false) === true, readerContinuous: opt("readerContinuous", true) !== false,
-                 readerBrightness: brightness, readerWarmth: warmth, readerGrey: opt("readerGrey", false) === true, readerInvert: opt("readerInvert", false) === true,
+                 readerBrightness: brightness, readerWarmth: warmth, readerGrey: opt("readerGrey", false) === true, readerContrast: Number(opt("readerContrast", 0)) || 0, readerInvert: opt("readerInvert", false) === true,
                  readerSharpen: sharpen, readerTapZones: tapZones, readerTapInvert: tapInvert, readerStripTaps: stripTaps,
                  readerVolumeKeys: opt("readerVolumeKeys", false) === true }
     }
@@ -362,6 +362,7 @@ Rectangle {
     readonly property real brightness: Math.max(0.2, Math.min(1, Number(opt("readerBrightness", 1))))
     readonly property real warmth: Math.max(0, Math.min(1, Number(opt("readerWarmth", 0))))
     readonly property string imageFilter: [opt("readerGrey", false) === true ? "grey" : "",
+                                           Number(opt("readerContrast", 0)) > 0 ? "contrast" + Number(opt("readerContrast", 0)) : "",
                                            opt("readerInvert", false) === true ? "invert" : ""].filter(f => f).join(" ")
     // Pages: a wide spread shown as its two halves, one after the other.
     readonly property bool splitWide: opt("readerSplitWide", false) === true
@@ -2404,6 +2405,13 @@ Rectangle {
             iconName: "refresh-cw"
             onClicked: reader.load(reader.index)
         }
+        ScButton {
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: reader.task !== null && !reader.task.loading && !reader.task.ok && !!reader.series.title && reader.series.source !== "local"
+            text: qsTr("Other sources")
+            iconName: "compass"
+            onClicked: Router.readFrom(ReadingTools.elsewhere(reader.series, "comic"))
+        }
     }
 
     // Desktop: moving the mouse reveals the controls.
@@ -3252,6 +3260,15 @@ Rectangle {
                         onToggled: reader.setOpt("readerInvert", checked)
                     }
                     Label { text: qsTr("Invert colours") }
+                }
+                // Faded scans: darker lines on whiter paper.
+                Heading { text: qsTr("Contrast") }
+                Segmented {
+                    width: parent.width
+                    fill: true
+                    options: [{ value: 0, label: qsTr("Off") }, { value: 1, label: qsTr("Light") }, { value: 2, label: qsTr("Strong") }]
+                    value: Number(reader.opt("readerContrast", 0)) || 0
+                    onPicked: (v) => reader.setOpt("readerContrast", v)
                 }
                 // Small scans, enlarged: sharper lines (resources/shaders/panel.frag).
                 Heading { text: qsTr("Sharpen small scans") }

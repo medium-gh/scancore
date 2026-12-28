@@ -36,6 +36,9 @@ QString languageName(const QString &code);
 // CLDR (resources/languages.json): "Japanese", "Japanisch". Three letters
 // and regions too ("jpn", "es-419"). Empty for a code nobody knows.
 QString languageNameIn(const QString &code, const QString &in = {});
+// A language's usual code for one subtitle sites and discs have of their own
+// ("pob" is Brazil's Portuguese); others stay as they are.
+QString usualCode(const QString &code);
 
 // The code of a language written by name, in English or in itself
 // ("Español", "Spanish" -> "es"), as LNReader plugin lists write them; a
@@ -57,6 +60,11 @@ QString contentLanguage();
 // around them and without runs of punctuation alone (reading aloud).
 // Follows Unicode's sentence rules, so 。！？ end sentences too.
 QList<QPair<int, int>> sentenceSpans(const QString &text);
+
+// A text as it should be said: each whole word (or name of several) of
+// `words` as its second half has it, however it is capitalised. Only for the
+// voice: what is on the page stays.
+QString asSaid(const QString &text, const QList<QPair<QString, QString>> &words);
 
 // What a title is about, as Qt's styled text. Sources write it as HTML, as
 // Markdown or as plain text, some as two of them at once: bold, italics and

@@ -125,6 +125,9 @@ public:
     Q_INVOKABLE sc::Task *askAddon(const QString &idOrAddress);
     // Lets an add-on hear what is played and added to the library (or not).
     Q_INVOKABLE void setServerEvents(const QString &id, bool allowed);
+    // Moves an add-on up (-1) or down (1) among the others: the order their
+    // streams and catalogues are asked and listed in.
+    Q_INVOKABLE void moveAddon(const QString &id, int by);
     // Shows one of an add-on's catalogues, or leaves it out.
     Q_INVOKABLE void setAddonCatalogue(const QString &id, const QString &catalogue, bool on);
     // Logs in and searches once: {ok, count} or fails with why; Jellyfin

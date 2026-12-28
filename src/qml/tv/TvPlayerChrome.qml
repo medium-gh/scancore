@@ -222,7 +222,7 @@ FocusScope {
         if (!np || !np.settingsSections) return
         const sections = np.settingsSections().concat(watch && watch.playSections ? watch.playSections() : [])
             .filter(s => s.choices && s.choices.length && s.key !== "audio" && s.key !== "subtitles" && s.under !== "audio" && s.under !== "subtitles")
-        const order = ["quality", "server", "source", "speed", "chapters", "sleep", "intro", "fit", "turn", "sharpen"]
+        const order = ["quality", "server", "source", "speed", "chapters", "sleep", "intro", "marks", "fit", "turn", "sharpen"]
         const place = (s) => order.includes(s.key) ? order.indexOf(s.key) : order.length
         sections.sort((a, b) => place(a) - place(b))
         settingsSheet.show({ kicker: qsTr("Watching"), title: qsTr("Playback"),
@@ -231,6 +231,14 @@ FocusScope {
     }
     // A section's choices, then those that belong under it (subtitle size).
     property string asking: ""
+    readonly property string showing: settingsSheet.open ? asking : ""
+    Connections {
+        target: chrome.showing === "details" ? chrome.np : null
+        function onFactsTold() {
+            const now = chrome.np.settingsSections()
+            chrome.openChoices(now.find(s => s.key === "details"), now)
+        }
+    }
     Connections {
         target: chrome.asking ? chrome.np?.finder ?? null : null
         function onChanged() {

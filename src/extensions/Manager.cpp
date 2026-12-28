@@ -62,6 +62,8 @@ struct State {
     QHash<QString, Trust> trust;                  // kind:pkg
     QHash<QString, bool> enabled;                 // source key
     QHash<QString, QString> errors;               // source key
+    QSet<QString> held;                           // kind:pkg
+    QHash<QString, Installed> earlier;            // kind:pkg, before its last update
 };
 
 QReadWriteLock g_lock;
@@ -124,6 +126,44 @@ QString here(const QString &path, const Package &package) {
     return QFile::exists(path) || !QFile::exists(own) ? path : own;
 }
 
+// What was held or kept of extensions lives in two preferences: neither is
+// worth a table.
+const QString kHeld = QStringLiteral("extensions.held");
+const QString kEarlier = QStringLiteral("extensions.earlier");
+constexpr qint64 kKeepEarlier = 30 * 86400;
+
+void discardFile(const QString &file) {
+    QFile::setPermissions(file, QFile::ReadOwner | QFile::WriteOwner);
+    QFile::remove(file);
+}
+
+void readKept(State &state) {
+    const auto held = Database::pref(kHeld).toStringList();
+    state.held = QSet<QString>(held.begin(), held.end());
+    const auto earlier = QJsonDocument::fromJson(Database::pref(kEarlier).toByteArray()).object();
+    for (auto it = earlier.begin(); it != earlier.end(); ++it) {
+        const auto o = it.value().toObject();
+        Installed i;
+        i.package = Package::fromJson(o.value(QLatin1String("package")).toObject());
+        i.repoUrl = o.value(QLatin1String("repo")).toString();
+        i.signers = o.value(QLatin1String("signers")).toString().split(QLatin1Char(','), Qt::SkipEmptyParts);
+        i.path = here(o.value(QLatin1String("path")).toString(), i.package);
+        i.installedAt = o.value(QLatin1String("at")).toInteger();
+        i.trusted = o.value(QLatin1String("trusted")).toBool();
+        state.earlier.insert(it.key(), i);
+    }
+}
+
+void writeHeld(const State &state) { Database::setPref(kHeld, QStringList(state.held.begin(), state.held.end())); }
+
+void writeEarlier(const State &state) {
+    QJsonObject out;
+    for (auto it = state.earlier.begin(); it != state.earlier.end(); ++it)
+        out.insert(it.key(), QJsonObject{{"package", it->package.toJson()}, {"repo", it->repoUrl}, {"signers", it->signers.join(QLatin1Char(','))},
+                                         {"path", it->path}, {"at", it->installedAt}, {"trusted", it->trusted}});
+    Database::setPref(kEarlier, out.isEmpty() ? QVariant() : QVariant(QString::fromUtf8(QJsonDocument(out).toJson(QJsonDocument::Compact))));
+}
+
 // Registry startup needs repository trust metadata but not the often large
 // catalogue of available downloads. Callers hold the write lock.
 void ensureMetadata() {
@@ -172,6 +212,7 @@ void ensureMetadata() {
         if (!r.value("error").toString().isEmpty())
             state.errors.insert(r.value("key").toString(), r.value("error").toString());
     }
+    readKept(state);
     state.loaded = true;
     g_state = state;
 }
@@ -1140,6 +1181,20 @@ void Manager::refreshAll() {
         } catch (const Error &) {
             // Kept with the repository as its error.
         }
+    // The versions from before an update are not kept for ever.
+    writing([](State &s) {
+        const auto old = Database::now() - kKeepEarlier;
+        const auto had = s.earlier.size();
+        s.earlier.removeIf([&](auto it) {
+            if (it->installedAt > old)
+                return false;
+            discardFile(it->path);
+            return true;
+        });
+        if (s.earlier.size() != had)
+            writeEarlier(s);
+        return 0;
+    });
     // For "checked … ago" on the Extensions page.
     Database::setPref(QStringLiteral("extensions.checkedAt"), Database::now());
 }
@@ -1288,10 +1343,7 @@ Installed Manager::install(Kind kind, const QString &pkg) {
     const auto suffix = kind == Kind::CloudStream ? "cs3" : kind == Kind::Echo ? "eapk" : isPluginKind(kind) ? "js" : usesJar(package) ? "jar" : "apk";
     const auto path = QStringLiteral("%1/%2-%3.%4").arg(folder).arg(package.versionCode).arg(
         QUuid::createUuid().toString(QUuid::Id128), QLatin1String(suffix));
-    const auto discard = [](const QString &file) {
-        QFile::setPermissions(file, QFile::ReadOwner | QFile::WriteOwner);
-        QFile::remove(file);
-    };
+    const auto discard = discardFile;
     {
         QDir().mkpath(folder);
         // A virus scanner may hold a file just written for a moment, so its
@@ -1349,12 +1401,72 @@ Installed Manager::install(Kind kind, const QString &pkg) {
                 s.enabled.insert(key, !anyInLanguage || inLanguage(source.lang, language));
         }
         installed.trusted = isTrusted(s, installed);
+        // An update that breaks a source can be taken back (goBack).
+        if (old && old->package.versionCode != package.versionCode && QFile::exists(old->path)) {
+            if (const auto before = s.earlier.value(id(kind, pkg)); !before.path.isEmpty())
+                discardFile(before.path);
+            auto kept = *old;
+            kept.installedAt = installed.installedAt;
+            s.earlier.insert(id(kind, pkg), kept);
+            writeEarlier(s);
+        } else if (old) {
+            discardFile(old->path);
+        }
         return 0;
     });
-    if (old)
-        discard(old->path);
     changed();
     return installed;
+}
+
+Installed Manager::goBack(Kind kind, const QString &pkg) {
+    const auto key = id(kind, pkg);
+    BusyPackage busy(key);
+    const auto now = installedPackage(kind, pkg);
+    auto before = reading([&](const State &s) { return s.earlier.value(key); });
+    if (!now || before.path.isEmpty() || !QFile::exists(before.path))
+        throw Error(QObject::tr("The earlier version is not kept any more."));
+    const bool trusted = before.trusted;
+    before.installedAt = Database::now();
+    Database::transaction([&] {
+        Database::query(QStringLiteral("UPDATE ext_installed SET package = ?, repo_url = ?, signers = ?, path = ?, installed_at = ? "
+                                       "WHERE kind = ? AND pkg = ?"),
+                        {compact(before.package.toJson()), before.repoUrl, before.signers.join(QLatin1Char(',')), before.path, before.installedAt,
+                         kindName(kind), pkg});
+        for (const auto &s : before.package.sources)
+            Database::query(QStringLiteral("INSERT OR IGNORE INTO ext_sources(key, enabled) VALUES(?, 1)"), {sourceKey(kind, s.id)});
+    });
+    writing([&](State &s) {
+        s.installed.insert(key, before);
+        s.earlier.remove(key);
+        s.held.insert(key);
+        writeEarlier(s);
+        writeHeld(s);
+        before.trusted = isTrusted(s, before);
+        return 0;
+    });
+    discardFile(now->path);
+    // What the other version failed at says nothing about this one.
+    for (const auto &source : before.package.sources)
+        forgetSourceError(sourceKey(kind, source.id));
+    // It was trusted at that version, by hand.
+    if (trusted && !before.trusted)
+        trust(kind, pkg);
+    else
+        changed();
+    before.held = true;
+    return before;
+}
+
+void Manager::hold(Kind kind, const QString &pkg, bool held) {
+    writing([&](State &s) {
+        if (held)
+            s.held.insert(id(kind, pkg));
+        else
+            s.held.remove(id(kind, pkg));
+        writeHeld(s);
+        return 0;
+    });
+    changed();
 }
 
 void Manager::uninstall(Kind kind, const QString &pkg) {
@@ -1363,13 +1475,18 @@ void Manager::uninstall(Kind kind, const QString &pkg) {
     Database::exec(QStringLiteral("DELETE FROM ext_installed WHERE kind = ? AND pkg = ?"), {kindName(kind), pkg});
     Database::exec(QStringLiteral("DELETE FROM ext_trust WHERE kind = ? AND pkg = ?"), {kindName(kind), pkg});
     if (old) {
-        QFile::setPermissions(old->path, QFile::ReadOwner | QFile::WriteOwner);
-        QFile::remove(old->path);
+        discardFile(old->path);
+        if (const auto before = reading([&](const State &s) { return s.earlier.value(id(kind, pkg)).path; }, false); !before.isEmpty())
+            discardFile(before);
         QDir().rmdir(QFileInfo(old->path).absolutePath());
     }
     writing([&](State &s) {
         s.installed.remove(id(kind, pkg));
         s.trust.remove(id(kind, pkg));
+        if (s.held.remove(id(kind, pkg)))
+            writeHeld(s);
+        if (s.earlier.remove(id(kind, pkg)))
+            writeEarlier(s);
         return 0;
     });
     changed();
@@ -1409,8 +1526,10 @@ QList<Installed> Manager::installed(std::optional<Kind> kind) {
             i.lib = libSupport(i.package.kind, i.package.lib);
             // An APK installed before its repository offered the jar is
             // replaced by it, at the same version.
+            i.held = s.held.contains(id(i.package.kind, i.package.pkg));
+            i.earlier = s.earlier.value(id(i.package.kind, i.package.pkg)).package.versionName;
             if (const auto *p = newest.value(id(i.package.kind, i.package.pkg));
-                p && (p->versionCode > i.package.versionCode ||
+                p && !i.held && (p->versionCode > i.package.versionCode ||
                       (p->versionCode == i.package.versionCode && usesJar(*p) && i.path.endsWith(QLatin1String(".apk")))))
                 i.update = *p;
             out.append(i);
@@ -1619,10 +1738,19 @@ void Manager::setSourceEnabled(const QString &key, bool enabled) {
     changed();
 }
 
-void Manager::recordSourceResult(const QString &key, const QString &error, const QString &method) {
+void Manager::forgetSourceError(const QString &key) {
+    health::forget(key);
+    Database::exec(QStringLiteral("UPDATE ext_sources SET error = NULL WHERE key = ?"), {key});
+    writing([&](State &s) {
+        s.errors.remove(key);
+        return 0;
+    });
+}
+
+void Manager::recordSourceResult(const QString &key, const QString &error, const QString &method, qint64 ms) {
     if (!error.isEmpty() && health::offline())
         return;
-    health::record(key, error, method);
+    health::record(key, error, method, ms);
     // Its filters or settings say nothing about its site.
     if (error.isEmpty() && health::stepOf(method).isEmpty())
         return;

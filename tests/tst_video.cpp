@@ -283,7 +283,10 @@ private slots:
                                 return;
                             if (refusal == 0)
                                 return socket->disconnectFromHost();
-                            socket->write("HTTP/1.1 " + QByteArray::number(refusal) + " No\r\nContent-Length: 0\r\n\r\n");
+                            // (With a page that says so, which is no part of the file.)
+                            socket->write("HTTP/1.1 " + QByteArray::number(refusal) + " No\r\nContent-Type: text/html\r\nContent-Length: 5000\r\n\r\n");
+                            socket->flush();
+                            socket->write(QByteArray(5000, '!'));
                             return;
                         }
                         ++open;
@@ -522,6 +525,11 @@ private slots:
                         range = value;
                 r.status = 206;
                 r.body = QByteArray("\0\0\0\x10" "moof", 8) + range;
+                if (range.endsWith("100-149")) {
+                    // Some send all of the file whatever they are asked for.
+                    r.status = 200;
+                    r.body = QByteArray(100, 'x') + r.body.leftJustified(50 - 7, ' ', true) + "100-149" + QByteArray(300, 'y');
+                }
             } else {
                 r.status = 404;
             }

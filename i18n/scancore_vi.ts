@@ -806,6 +806,18 @@
             <translation>Phiên bản %1</translation>
         </message>
         <message>
+            <source>Order</source>
+            <translation>Thứ tự</translation>
+        </message>
+        <message>
+            <source>Move up</source>
+            <translation>Lên trên</translation>
+        </message>
+        <message>
+            <source>Move down</source>
+            <translation>Xuống dưới</translation>
+        </message>
+        <message>
             <source>Set it up on its own page</source>
             <translation>Thiết lập trên trang của nó</translation>
         </message>
@@ -1760,6 +1772,14 @@
             <translation>Tiện ích</translation>
         </message>
         <message>
+            <source>Quality on mobile data</source>
+            <translation>Chất lượng khi dùng dữ liệu di động</translation>
+        </message>
+        <message>
+            <source>Lower quality when it stalls</source>
+            <translation>Giảm chất lượng khi bị giật</translation>
+        </message>
+        <message>
             <source>Prefer</source>
             <translation>Ưu tiên</translation>
         </message>
@@ -1790,6 +1810,26 @@
         <message>
             <source>Translate subtitles</source>
             <translation>Dịch phụ đề</translation>
+        </message>
+        <message>
+            <source>Set up</source>
+            <translation>Thiết lập</translation>
+        </message>
+        <message>
+            <source>OpenSubtitles key</source>
+            <translation>Khóa OpenSubtitles</translation>
+        </message>
+        <message>
+            <source>For Find subtitles</source>
+            <translation>Dùng cho Tìm phụ đề</translation>
+        </message>
+        <message>
+            <source>Not set</source>
+            <translation>Chưa đặt</translation>
+        </message>
+        <message>
+            <source>The key works</source>
+            <translation>Khóa hoạt động</translation>
         </message>
         <message>
             <source>Sharper low-resolution video.</source>
@@ -2665,16 +2705,12 @@
             <translation>Tải trước</translation>
         </message>
         <message>
-            <source>%1 max</source>
-            <translation>tối đa %1</translation>
+            <source>Next %1 on Wi-Fi</source>
+            <translation>%1 tập kế tiếp qua Wi-Fi</translation>
         </message>
         <message>
             <source>Off</source>
             <translation>Tắt</translation>
-        </message>
-        <message>
-            <source>Next 2 on Wi-Fi · %1 max</source>
-            <translation>2 chương kế tiếp qua Wi-Fi · tối đa %1</translation>
         </message>
         <message>
             <source>Translated by</source>
@@ -2975,6 +3011,10 @@
             <translation>Đang đọc bản dự phòng từ %1</translation>
         </message>
         <message>
+            <source>Other sources</source>
+            <translation>Nguồn khác</translation>
+        </message>
+        <message>
             <source>Full screen</source>
             <translation>Toàn màn hình</translation>
         </message>
@@ -3053,6 +3093,10 @@
         <message>
             <source>Invert colours</source>
             <translation>Đảo màu</translation>
+        </message>
+        <message>
+            <source>Contrast</source>
+            <translation>Độ tương phản</translation>
         </message>
         <message>
             <source>Taps</source>
@@ -4525,6 +4569,10 @@
             <translation>Đang chờ mạng</translation>
         </message>
         <message>
+            <source>Waiting for the charger</source>
+            <translation>Đang chờ sạc</translation>
+        </message>
+        <message>
             <source>%1 more</source>
             <translation>thêm %1</translation>
         </message>
@@ -4551,6 +4599,14 @@
         <message>
             <source>Clear failed</source>
             <translation>Xóa mục lỗi</translation>
+        </message>
+        <message>
+            <source>For a trip</source>
+            <translation>Cho chuyến đi</translation>
+        </message>
+        <message>
+            <source>Only while charging</source>
+            <translation>Chỉ khi đang sạc</translation>
         </message>
         <message>
             <source>Open folder</source>
@@ -5050,6 +5106,18 @@
         <message>
             <source>Pinned to the top</source>
             <translation>Đã ghim lên đầu</translation>
+        </message>
+        <message>
+            <source>Go back to %1</source>
+            <translation>Quay lại %1</translation>
+        </message>
+        <message>
+            <source>%1 is back at %2</source>
+            <translation>%1 đã về lại %2</translation>
+        </message>
+        <message>
+            <source>Stay on this version</source>
+            <translation>Giữ phiên bản này</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -6188,6 +6256,14 @@
         <message>
             <source>Faster</source>
             <translation>Nhanh hơn</translation>
+        </message>
+        <message>
+            <source>Lighter for slow devices</source>
+            <translation>Nhẹ hơn cho thiết bị chậm</translation>
+        </message>
+        <message>
+            <source>No motion or glass, fewer pages ahead</source>
+            <translation>Không hiệu ứng động hay kính, tải trước ít trang hơn</translation>
         </message>
         <message>
             <source>Reduce motion</source>
@@ -7503,6 +7579,14 @@
             <translation>Xóa chương và tập sau khi xem xong</translation>
         </message>
         <message>
+            <source>Downloads at once</source>
+            <translation>Số lượt tải cùng lúc</translation>
+        </message>
+        <message>
+            <source>Download speed</source>
+            <translation>Tốc độ tải</translation>
+        </message>
+        <message>
             <source>Room for episodes kept downloaded</source>
             <translation>Dung lượng cho các tập tải sẵn</translation>
         </message>
@@ -7862,6 +7946,14 @@
         <message>
             <source>The host moved on to %1</source>
             <translation>Chủ phòng đã chuyển sang %1</translation>
+        </message>
+        <message>
+            <source>Your library file was damaged. It is repaired, with %1 titles.</source>
+            <translation>Tệp thư viện của bạn bị hỏng. Đã sửa xong, có %1 tựa.</translation>
+        </message>
+        <message>
+            <source>Your library file was damaged and could not be read.</source>
+            <translation>Tệp thư viện của bạn bị hỏng và không đọc được.</translation>
         </message>
         <message>
             <source>1 new chapter in your library</source>
@@ -8969,8 +9061,16 @@
             <translation>Bật</translation>
         </message>
         <message>
+            <source>Lower when it stalls</source>
+            <translation>Giảm khi bị giật</translation>
+        </message>
+        <message>
             <source>Quiet voices louder</source>
             <translation>Làm to giọng nói nhỏ</translation>
+        </message>
+        <message>
+            <source>Clearer voices</source>
+            <translation>Giọng nói rõ hơn</translation>
         </message>
         <message>
             <source>Volume boost</source>
@@ -9063,6 +9163,58 @@
         <message>
             <source>Smoother dark scenes</source>
             <translation>Cảnh tối mượt hơn</translation>
+        </message>
+        <message>
+            <source>Playback details</source>
+            <translation>Chi tiết phát</translation>
+        </message>
+        <message>
+            <source>Picture</source>
+            <translation>Hình ảnh</translation>
+        </message>
+        <message>
+            <source>Video</source>
+            <translation>Video</translation>
+        </message>
+        <message>
+            <source>Decoded by</source>
+            <translation>Giải mã bằng</translation>
+        </message>
+        <message>
+            <source>Graphics chip</source>
+            <translation>Chip đồ họa</translation>
+        </message>
+        <message>
+            <source>Processor</source>
+            <translation>Bộ xử lý</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>Âm thanh</translation>
+        </message>
+        <message>
+            <source>Mono</source>
+            <translation>Mono</translation>
+        </message>
+        <message>
+            <source>Stereo</source>
+            <translation>Stereo</translation>
+        </message>
+        <message>
+            <source>Pictures left out</source>
+            <translation>Khung hình bị bỏ</translation>
+        </message>
+        <message>
+            <source>Loaded ahead</source>
+            <translation>Đã tải trước</translation>
+        </message>
+        <message>
+            <source>Server</source>
+            <translation>Máy chủ</translation>
+        </message>
+        <message>
+            <source>Slow connection: %1</source>
+            <translation>Kết nối chậm: %1</translation>
         </message>
         <message>
             <source>Previous episode</source>
@@ -9516,6 +9668,10 @@
         <message>
             <source>System voice</source>
             <translation>Giọng hệ thống</translation>
+        </message>
+        <message>
+            <source>This voice only for this book</source>
+            <translation>Giọng này chỉ cho sách này</translation>
         </message>
         <message>
             <source>Voice speed · %1×</source>
@@ -12496,6 +12652,18 @@
             <translation>Không máy chủ nào có video tải được.</translation>
         </message>
         <message>
+            <source>OpenSubtitles does not accept this key.</source>
+            <translation>OpenSubtitles không chấp nhận khóa này.</translation>
+        </message>
+        <message>
+            <source>Your OpenSubtitles downloads for today are used up.</source>
+            <translation>Bạn đã dùng hết lượt tải OpenSubtitles hôm nay.</translation>
+        </message>
+        <message>
+            <source>OpenSubtitles could not be reached.</source>
+            <translation>Không kết nối được OpenSubtitles.</translation>
+        </message>
+        <message>
             <source>These subtitles could not be loaded.</source>
             <translation>Không thể tải phụ đề này.</translation>
         </message>
@@ -13064,6 +13232,10 @@
             <translation>Phiên bản %1 này được ký bằng khóa khác với bản đã cài. Hãy gỡ bản cũ trước nếu bạn tin khóa mới.</translation>
         </message>
         <message>
+            <source>The earlier version is not kept any more.</source>
+            <translation>Phiên bản trước không còn được giữ.</translation>
+        </message>
+        <message>
             <source>The extension host stopped.</source>
             <translation>Tiến trình tiện ích đã dừng.</translation>
         </message>
@@ -13215,6 +13387,58 @@
             <source>It took too long to answer.</source>
             <translation>Phản hồi quá lâu.</translation>
         </message>
+        <message>
+            <source>The library file is damaged and could not be moved. Restart the device and try again.</source>
+            <translation>Tệp thư viện bị hỏng và không di chuyển được. Khởi động lại thiết bị rồi thử lại.</translation>
+        </message>
+        <message>
+            <source>The library file is damaged and a new one could not be made. Check free space.</source>
+            <translation>Tệp thư viện bị hỏng và không tạo được tệp mới. Hãy kiểm tra dung lượng trống.</translation>
+        </message>
+        <message>
+            <source>The site refused the request (%1).</source>
+            <translation>Trang web từ chối yêu cầu (%1).</translation>
+        </message>
+        <message>
+            <source>The site does not have this any more (%1).</source>
+            <translation>Trang web không còn nội dung này (%1).</translation>
+        </message>
+        <message>
+            <source>The site took too long to respond.</source>
+            <translation>Trang web trả lời quá lâu.</translation>
+        </message>
+        <message>
+            <source>The site was asked too often. Wait a moment (%1).</source>
+            <translation>Đã hỏi trang web quá nhiều lần. Hãy đợi một lát (%1).</translation>
+        </message>
+        <message>
+            <source>The site is blocked where you are (%1).</source>
+            <translation>Trang web bị chặn ở nơi bạn ở (%1).</translation>
+        </message>
+        <message>
+            <source>The site has a problem of its own (%1). Try again later.</source>
+            <translation>Trang web đang gặp sự cố (%1). Hãy thử lại sau.</translation>
+        </message>
+        <message>
+            <source>The site changed, and this source does not understand it yet.</source>
+            <translation>Trang web đã thay đổi và nguồn này chưa đọc được.</translation>
+        </message>
+        <message>
+            <source>No secure connection to the site.</source>
+            <translation>Không có kết nối an toàn tới trang web.</translation>
+        </message>
+        <message>
+            <source>The site could not be reached.</source>
+            <translation>Không kết nối được trang web.</translation>
+        </message>
+        <message>
+            <source>SCANCORE could not start</source>
+            <translation>SCANCORE không khởi động được</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Đóng</translation>
+        </message>
     </context>
     <context>
         <name>ReadAloudBar</name>
@@ -13359,6 +13583,18 @@
             <translation>Chọn chương trong bản này</translation>
         </message>
         <message>
+            <source>My SCANCORE notes</source>
+            <translation>Ghi chú SCANCORE của tôi</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>Đã lưu</translation>
+        </message>
+        <message>
+            <source>Could not save the file</source>
+            <translation>Không lưu được tệp</translation>
+        </message>
+        <message>
             <source>Open this edition?</source>
             <translation>Mở bản này?</translation>
         </message>
@@ -13389,6 +13625,10 @@
         <message>
             <source>Other editions</source>
             <translation>Bản khác</translation>
+        </message>
+        <message>
+            <source>Save as a file</source>
+            <translation>Lưu thành tệp</translation>
         </message>
         <message>
             <source>Search titles</source>
@@ -13932,6 +14172,10 @@
         <message>
             <source>Translations forgotten</source>
             <translation>Đã quên bản dịch</translation>
+        </message>
+        <message>
+            <source>How names are said</source>
+            <translation>Cách đọc tên</translation>
         </message>
         <message>
             <source>Highlight the spoken sentence</source>
@@ -15186,6 +15430,10 @@
         <message>
             <source>Friends</source>
             <translation>Bạn bè</translation>
+        </message>
+        <message>
+            <source>answers in %1 s</source>
+            <translation>trả lời trong %1 s</translation>
         </message>
         <message>
             <source>%1 marked watched</source>
@@ -17685,6 +17933,10 @@
             <source>Test all</source>
             <translation>Thử tất cả</translation>
         </message>
+        <message>
+            <source>Repair and test</source>
+            <translation>Sửa và kiểm tra</translation>
+        </message>
     </context>
     <context>
         <name>SourcePage</name>
@@ -17919,6 +18171,10 @@
     </context>
     <context>
         <name>SourceTester</name>
+        <message>
+            <source>Repairing…</source>
+            <translation>Đang sửa…</translation>
+        </message>
         <message>
             <source>Tested: works</source>
             <translation>Đã thử: hoạt động</translation>
@@ -18196,6 +18452,29 @@
         <message>
             <source>Comic</source>
             <translation>Truyện tranh</translation>
+        </message>
+    </context>
+    <context>
+        <name>SpokenWords</name>
+        <message>
+            <source>How names are said</source>
+            <translation>Cách đọc tên</translation>
+        </message>
+        <message>
+            <source>As written</source>
+            <translation>Viết</translation>
+        </message>
+        <message>
+            <source>As said</source>
+            <translation>Đọc</translation>
+        </message>
+        <message>
+            <source>Add a word</source>
+            <translation>Thêm từ</translation>
+        </message>
+        <message>
+            <source>Names and words…</source>
+            <translation>Tên và từ…</translation>
         </message>
     </context>
     <context>
@@ -18668,6 +18947,18 @@
         <message>
             <source>Other</source>
             <translation>Khác</translation>
+        </message>
+        <message>
+            <source>Fits this video</source>
+            <translation>Hợp với video này</translation>
+        </message>
+        <message>
+            <source>Forced</source>
+            <translation>Bắt buộc</translation>
+        </message>
+        <message>
+            <source>Machine</source>
+            <translation>Máy dịch</translation>
         </message>
         <message>
             <source>Other languages</source>
@@ -19359,6 +19650,53 @@
         <message>
             <source>Translating…</source>
             <translation>Đang dịch…</translation>
+        </message>
+    </context>
+    <context>
+        <name>TripSheet</name>
+        <message>
+            <source>For a trip</source>
+            <translation>Cho chuyến đi</translation>
+        </message>
+        <message>
+            <source>%1 in the queue</source>
+            <translation>%1 trong hàng đợi</translation>
+        </message>
+        <message>
+            <source>Downloading %1</source>
+            <translation>Đang tải %1</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Không có</translation>
+        </message>
+        <message>
+            <source>Chapters of each comic</source>
+            <translation>Số chương mỗi truyện tranh</translation>
+        </message>
+        <message>
+            <source>Chapters of each novel</source>
+            <translation>Số chương mỗi tiểu thuyết</translation>
+        </message>
+        <message>
+            <source>Episodes of each show</source>
+            <translation>Số tập mỗi phim</translation>
+        </message>
+        <message>
+            <source>Here</source>
+            <translation>Đã có</translation>
+        </message>
+        <message>
+            <source>Nothing being read or watched</source>
+            <translation>Không có gì đang đọc hoặc xem</translation>
+        </message>
+        <message>
+            <source>Download %1</source>
+            <translation>Tải %1</translation>
+        </message>
+        <message>
+            <source>All here</source>
+            <translation>Đã có đủ</translation>
         </message>
     </context>
     <context>
@@ -20986,6 +21324,14 @@
         <message>
             <source>Delete chapters and episodes once finished</source>
             <translation>Xóa chương và tập sau khi xem xong</translation>
+        </message>
+        <message>
+            <source>Downloads at once</source>
+            <translation>Số lượt tải cùng lúc</translation>
+        </message>
+        <message>
+            <source>Download speed</source>
+            <translation>Tốc độ tải</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -23864,12 +24210,36 @@
             <translation>Tối đa %1</translation>
         </message>
         <message>
+            <source>All but the last one</source>
+            <translation>Tất cả trừ mục cuối</translation>
+        </message>
+        <message>
+            <source>All but the last 3</source>
+            <translation>Tất cả trừ 3 mục cuối</translation>
+        </message>
+        <message>
+            <source>All but the last 5</source>
+            <translation>Tất cả trừ 5 mục cuối</translation>
+        </message>
+        <message>
+            <source>%1 MB/s</source>
+            <translation>%1 MB/s</translation>
+        </message>
+        <message>
+            <source>No limit</source>
+            <translation>Không giới hạn</translation>
+        </message>
+        <message>
             <source>As in the player</source>
             <translation>Như trong trình phát</translation>
         </message>
         <message>
             <source>Off</source>
             <translation>Tắt</translation>
+        </message>
+        <message>
+            <source>The same</source>
+            <translation>Như cũ</translation>
         </message>
         <message>
             <source>Shaders (*.glsl *.hook)</source>
@@ -24018,6 +24388,30 @@
         <message>
             <source>Not working</source>
             <translation>Không hoạt động</translation>
+        </message>
+        <message>
+            <source>Mark opening and ending</source>
+            <translation>Đánh dấu mở đầu và kết thúc</translation>
+        </message>
+        <message>
+            <source>Marked</source>
+            <translation>Đã đánh dấu</translation>
+        </message>
+        <message>
+            <source>Opening starts here</source>
+            <translation>Mở đầu bắt đầu ở đây</translation>
+        </message>
+        <message>
+            <source>Opening ends here</source>
+            <translation>Mở đầu hết ở đây</translation>
+        </message>
+        <message>
+            <source>Ending starts here</source>
+            <translation>Kết thúc bắt đầu ở đây</translation>
+        </message>
+        <message>
+            <source>Forget the marks</source>
+            <translation>Bỏ các dấu</translation>
         </message>
         <message>
             <source>Skip ending</source>
@@ -25379,6 +25773,10 @@
             <translation>Không mở được sách đã chọn. Hãy chọn lại.</translation>
         </message>
         <message>
+            <source>Before an update</source>
+            <translation>Trước khi cập nhật</translation>
+        </message>
+        <message>
             <source>Restart to finish the pending restore first.</source>
             <translation>Hãy khởi động lại để hoàn tất lần khôi phục đang chờ trước.</translation>
         </message>
@@ -25460,6 +25858,10 @@
             <translation>Không xóa được bản tải. Kiểm tra quyền thư mục.</translation>
         </message>
         <message>
+            <source>Its files are gone.</source>
+            <translation>Các tệp không còn nữa.</translation>
+        </message>
+        <message>
             <source>No chapters of this novel are downloaded. Download some first.</source>
             <translation>Chưa tải chương nào của tiểu thuyết này. Hãy tải vài chương trước.</translation>
         </message>
@@ -25512,6 +25914,10 @@
         <message>
             <source>Episode %1</source>
             <translation>Tập %1</translation>
+        </message>
+        <message>
+            <source>Chapter %1</source>
+            <translation>Chương %1</translation>
         </message>
         <message>
             <source>1 new episode</source>

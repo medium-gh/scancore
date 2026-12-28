@@ -3,6 +3,7 @@
 #include "core/Parallel.h"
 #include "core/QuietSites.h"
 #include "core/Text.h"
+#include "extensions/Health.h"
 
 #include <QSet>
 #include <QStringList>
@@ -63,7 +64,8 @@ concept HasMediaKind = requires(const T &item) { item.mediaKind; };
 // under any of its names. The main name is asked everywhere first; other
 // names only of sources that missed (three rounds at most). `readable`
 // drops matches whose chapters were all taken down. Matches in the content
-// language come first, then the sources' own order; each says whether it is
+// language come first, then those that work (Health.h), then the sources'
+// own order; each says whether it is
 // in that language ("preferred"), so the caller can open the only one.
 // `known` gives a source's series straight away (a tracker's link to it).
 // `progress` gets the matches so far each time a source answers with one
@@ -101,11 +103,15 @@ QVariantList resolveAcross(const QList<SourcePtr> &sources, const QStringList &t
     QSet<QString> done;
     const auto language = contentLanguage();
     const auto preferred = [&](const Found &f) { return baseLanguage(f.source->config().language) == language; };
+    // (It lists the title, but its chapters or episodes failed lately.)
+    const auto weak = ext::health::weak();
     const auto build = [&] {
         auto order = found;
         std::stable_sort(order.begin(), order.end(), [&](const Found &a, const Found &b) {
             if (preferred(a) != preferred(b))
                 return preferred(a);
+            if (const bool wa = weak.contains(a.source->key()), wb = weak.contains(b.source->key()); wa != wb)
+                return wb;
             return a.order < b.order;
         });
         QVariantList matches;

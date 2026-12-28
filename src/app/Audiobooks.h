@@ -71,6 +71,8 @@ class Audiobooks : public QObject {
     Q_PROPERTY(double bookLeft READ bookLeft NOTIFY placeChanged)
     // 0.5 to 3, this book's.
     Q_PROPERTY(double speed READ speed WRITE setSpeed NOTIFY speedChanged)
+    // Long silences are hurried through (not on an iPhone).
+    Q_PROPERTY(bool skipSilence READ skipSilence WRITE setSkipSilence NOTIFY speedChanged)
     // "off", "minutes" or "chapter"; with minutes, the seconds left.
     Q_PROPERTY(QString sleepMode READ sleepMode NOTIFY sleepChanged)
     Q_PROPERTY(double sleepLeft READ sleepLeft NOTIFY placeChanged)
@@ -100,6 +102,11 @@ public:
     double bookLeft() const;
     double speed() const { return m_speed; }
     void setSpeed(double speed);
+    bool skipSilence() const { return m_skipSilence; }
+    void setSkipSilence(bool skip);
+    // How far back it goes on after so many seconds away: the longer, the
+    // more is said again.
+    static double againAfter(qint64 away);
     QString sleepMode() const { return m_sleep.mode(); }
     double sleepLeft() const { return m_sleep.left() / 1000.0; }
 
@@ -183,6 +190,7 @@ private:
     void follow();
     void tell();
     void sound();
+    void setSound();
     void setError(const QString &error);
     QList<double> lengths() const;
     // Whether every file's is known.
@@ -215,6 +223,8 @@ private:
     // It played to its end.
     bool m_over = false;
     double m_goBack = 2; // seconds, at the next pause
+    bool m_skipSilence = false;
+    qint64 m_left = 0; // when it was paused, or 0
     bool m_stopping = false; // by the sleep timer: quiet until it has
     QString m_error;
     SleepTimer m_sleep;

@@ -806,6 +806,18 @@
             <translation>バージョン %1</translation>
         </message>
         <message>
+            <source>Order</source>
+            <translation>並び順</translation>
+        </message>
+        <message>
+            <source>Move up</source>
+            <translation>上へ移動</translation>
+        </message>
+        <message>
+            <source>Move down</source>
+            <translation>下へ移動</translation>
+        </message>
+        <message>
             <source>Set it up on its own page</source>
             <translation>専用ページで設定する</translation>
         </message>
@@ -1760,6 +1772,14 @@
             <translation>拡張機能</translation>
         </message>
         <message>
+            <source>Quality on mobile data</source>
+            <translation>モバイルデータでの画質</translation>
+        </message>
+        <message>
+            <source>Lower quality when it stalls</source>
+            <translation>止まるときは画質を下げる</translation>
+        </message>
+        <message>
             <source>Prefer</source>
             <translation>優先</translation>
         </message>
@@ -1790,6 +1810,26 @@
         <message>
             <source>Translate subtitles</source>
             <translation>字幕を翻訳</translation>
+        </message>
+        <message>
+            <source>Set up</source>
+            <translation>設定する</translation>
+        </message>
+        <message>
+            <source>OpenSubtitles key</source>
+            <translation>OpenSubtitlesのキー</translation>
+        </message>
+        <message>
+            <source>For Find subtitles</source>
+            <translation>字幕を探す機能に使います</translation>
+        </message>
+        <message>
+            <source>Not set</source>
+            <translation>未設定</translation>
+        </message>
+        <message>
+            <source>The key works</source>
+            <translation>キーは使えます</translation>
         </message>
         <message>
             <source>Sharper low-resolution video.</source>
@@ -2665,16 +2705,12 @@
             <translation>先にダウンロード</translation>
         </message>
         <message>
-            <source>%1 max</source>
-            <translation>最大 %1</translation>
+            <source>Next %1 on Wi-Fi</source>
+            <translation>Wi-Fi で次の %1 話</translation>
         </message>
         <message>
             <source>Off</source>
             <translation>オフ</translation>
-        </message>
-        <message>
-            <source>Next 2 on Wi-Fi · %1 max</source>
-            <translation>Wi-Fi で次の 2 章 · 最大 %1</translation>
         </message>
         <message>
             <source>Translated by</source>
@@ -2975,6 +3011,10 @@
             <translation>%1 の予備コピーを表示中</translation>
         </message>
         <message>
+            <source>Other sources</source>
+            <translation>ほかのソース</translation>
+        </message>
+        <message>
             <source>Full screen</source>
             <translation>全画面</translation>
         </message>
@@ -3053,6 +3093,10 @@
         <message>
             <source>Invert colours</source>
             <translation>色を反転</translation>
+        </message>
+        <message>
+            <source>Contrast</source>
+            <translation>コントラスト</translation>
         </message>
         <message>
             <source>Taps</source>
@@ -4525,6 +4569,10 @@
             <translation>ネットワークを待機中</translation>
         </message>
         <message>
+            <source>Waiting for the charger</source>
+            <translation>充電器を待っています</translation>
+        </message>
+        <message>
             <source>%1 more</source>
             <translation>他 %1 件</translation>
         </message>
@@ -4551,6 +4599,14 @@
         <message>
             <source>Clear failed</source>
             <translation>失敗分を消去</translation>
+        </message>
+        <message>
+            <source>For a trip</source>
+            <translation>お出かけ用</translation>
+        </message>
+        <message>
+            <source>Only while charging</source>
+            <translation>充電中のみ</translation>
         </message>
         <message>
             <source>Open folder</source>
@@ -5050,6 +5106,18 @@
         <message>
             <source>Pinned to the top</source>
             <translation>一番上にピン留め</translation>
+        </message>
+        <message>
+            <source>Go back to %1</source>
+            <translation>%1に戻す</translation>
+        </message>
+        <message>
+            <source>%1 is back at %2</source>
+            <translation>%1を%2に戻しました</translation>
+        </message>
+        <message>
+            <source>Stay on this version</source>
+            <translation>このバージョンのままにする</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -6188,6 +6256,14 @@
         <message>
             <source>Faster</source>
             <translation>より速い</translation>
+        </message>
+        <message>
+            <source>Lighter for slow devices</source>
+            <translation>遅い端末向けに軽くする</translation>
+        </message>
+        <message>
+            <source>No motion or glass, fewer pages ahead</source>
+            <translation>動きとガラスなし、先読みページを減らす</translation>
         </message>
         <message>
             <source>Reduce motion</source>
@@ -7503,6 +7579,14 @@
             <translation>見終わった話や章を削除</translation>
         </message>
         <message>
+            <source>Downloads at once</source>
+            <translation>同時ダウンロード数</translation>
+        </message>
+        <message>
+            <source>Download speed</source>
+            <translation>ダウンロード速度</translation>
+        </message>
+        <message>
             <source>Room for episodes kept downloaded</source>
             <translation>常にダウンロードしておくエピソードの容量</translation>
         </message>
@@ -7862,6 +7946,14 @@
         <message>
             <source>The host moved on to %1</source>
             <translation>ホストは %1 に移りました</translation>
+        </message>
+        <message>
+            <source>Your library file was damaged. It is repaired, with %1 titles.</source>
+            <translation>ライブラリのファイルが壊れていました。修復しました（%1作品）。</translation>
+        </message>
+        <message>
+            <source>Your library file was damaged and could not be read.</source>
+            <translation>ライブラリのファイルが壊れていて、読み込めませんでした。</translation>
         </message>
         <message>
             <source>1 new chapter in your library</source>
@@ -8969,8 +9061,16 @@
             <translation>オン</translation>
         </message>
         <message>
+            <source>Lower when it stalls</source>
+            <translation>止まるときは下げる</translation>
+        </message>
+        <message>
             <source>Quiet voices louder</source>
             <translation>小さい声を大きく</translation>
+        </message>
+        <message>
+            <source>Clearer voices</source>
+            <translation>声をはっきり</translation>
         </message>
         <message>
             <source>Volume boost</source>
@@ -9063,6 +9163,58 @@
         <message>
             <source>Smoother dark scenes</source>
             <translation>暗い場面をなめらかに</translation>
+        </message>
+        <message>
+            <source>Playback details</source>
+            <translation>再生の詳細</translation>
+        </message>
+        <message>
+            <source>Picture</source>
+            <translation>映像</translation>
+        </message>
+        <message>
+            <source>Video</source>
+            <translation>動画</translation>
+        </message>
+        <message>
+            <source>Decoded by</source>
+            <translation>デコード</translation>
+        </message>
+        <message>
+            <source>Graphics chip</source>
+            <translation>グラフィックチップ</translation>
+        </message>
+        <message>
+            <source>Processor</source>
+            <translation>プロセッサー</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>音声</translation>
+        </message>
+        <message>
+            <source>Mono</source>
+            <translation>モノラル</translation>
+        </message>
+        <message>
+            <source>Stereo</source>
+            <translation>ステレオ</translation>
+        </message>
+        <message>
+            <source>Pictures left out</source>
+            <translation>飛ばしたコマ</translation>
+        </message>
+        <message>
+            <source>Loaded ahead</source>
+            <translation>先読み済み</translation>
+        </message>
+        <message>
+            <source>Server</source>
+            <translation>サーバー</translation>
+        </message>
+        <message>
+            <source>Slow connection: %1</source>
+            <translation>接続が遅い: %1</translation>
         </message>
         <message>
             <source>Previous episode</source>
@@ -9516,6 +9668,10 @@
         <message>
             <source>System voice</source>
             <translation>システムの音声</translation>
+        </message>
+        <message>
+            <source>This voice only for this book</source>
+            <translation>この声はこの本だけ</translation>
         </message>
         <message>
             <source>Voice speed · %1×</source>
@@ -12496,6 +12652,18 @@
             <translation>ダウンロードできる動画のあるサーバーがありませんでした。</translation>
         </message>
         <message>
+            <source>OpenSubtitles does not accept this key.</source>
+            <translation>OpenSubtitlesはこのキーを受け付けません。</translation>
+        </message>
+        <message>
+            <source>Your OpenSubtitles downloads for today are used up.</source>
+            <translation>今日のOpenSubtitlesのダウンロード数を使い切りました。</translation>
+        </message>
+        <message>
+            <source>OpenSubtitles could not be reached.</source>
+            <translation>OpenSubtitlesに接続できませんでした。</translation>
+        </message>
+        <message>
             <source>These subtitles could not be loaded.</source>
             <translation>この字幕を読み込めませんでした。</translation>
         </message>
@@ -13064,6 +13232,10 @@
             <translation>この %1 のバージョンは、インストール済みのものとは別の鍵で署名されています。新しい鍵を信頼する場合は、先に削除してください。</translation>
         </message>
         <message>
+            <source>The earlier version is not kept any more.</source>
+            <translation>前のバージョンはもう残っていません。</translation>
+        </message>
+        <message>
             <source>The extension host stopped.</source>
             <translation>拡張機能のホストが停止しました。</translation>
         </message>
@@ -13215,6 +13387,58 @@
             <source>It took too long to answer.</source>
             <translation>応答に時間がかかりすぎました。</translation>
         </message>
+        <message>
+            <source>The library file is damaged and could not be moved. Restart the device and try again.</source>
+            <translation>ライブラリのファイルが壊れていて、移動できませんでした。端末を再起動してもう一度お試しください。</translation>
+        </message>
+        <message>
+            <source>The library file is damaged and a new one could not be made. Check free space.</source>
+            <translation>ライブラリのファイルが壊れていて、新しいファイルを作れませんでした。空き容量を確認してください。</translation>
+        </message>
+        <message>
+            <source>The site refused the request (%1).</source>
+            <translation>サイトがリクエストを拒否しました（%1）。</translation>
+        </message>
+        <message>
+            <source>The site does not have this any more (%1).</source>
+            <translation>サイトにはもうありません（%1）。</translation>
+        </message>
+        <message>
+            <source>The site took too long to respond.</source>
+            <translation>サイトの応答に時間がかかりすぎました。</translation>
+        </message>
+        <message>
+            <source>The site was asked too often. Wait a moment (%1).</source>
+            <translation>サイトへのアクセスが多すぎます。少しお待ちください（%1）。</translation>
+        </message>
+        <message>
+            <source>The site is blocked where you are (%1).</source>
+            <translation>お住まいの地域ではサイトがブロックされています（%1）。</translation>
+        </message>
+        <message>
+            <source>The site has a problem of its own (%1). Try again later.</source>
+            <translation>サイト側に問題があります（%1）。後でもう一度お試しください。</translation>
+        </message>
+        <message>
+            <source>The site changed, and this source does not understand it yet.</source>
+            <translation>サイトが変わり、このソースはまだ対応していません。</translation>
+        </message>
+        <message>
+            <source>No secure connection to the site.</source>
+            <translation>サイトに安全に接続できません。</translation>
+        </message>
+        <message>
+            <source>The site could not be reached.</source>
+            <translation>サイトに接続できませんでした。</translation>
+        </message>
+        <message>
+            <source>SCANCORE could not start</source>
+            <translation>SCANCOREを起動できませんでした</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>閉じる</translation>
+        </message>
     </context>
     <context>
         <name>ReadAloudBar</name>
@@ -13359,6 +13583,18 @@
             <translation>この版の章を選択</translation>
         </message>
         <message>
+            <source>My SCANCORE notes</source>
+            <translation>SCANCOREのメモ</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>保存しました</translation>
+        </message>
+        <message>
+            <source>Could not save the file</source>
+            <translation>ファイルを保存できませんでした</translation>
+        </message>
+        <message>
             <source>Open this edition?</source>
             <translation>この版を開きますか？</translation>
         </message>
@@ -13389,6 +13625,10 @@
         <message>
             <source>Other editions</source>
             <translation>他の版</translation>
+        </message>
+        <message>
+            <source>Save as a file</source>
+            <translation>ファイルとして保存</translation>
         </message>
         <message>
             <source>Search titles</source>
@@ -13932,6 +14172,10 @@
         <message>
             <source>Translations forgotten</source>
             <translation>翻訳を消去しました</translation>
+        </message>
+        <message>
+            <source>How names are said</source>
+            <translation>名前の読み方</translation>
         </message>
         <message>
             <source>Highlight the spoken sentence</source>
@@ -15186,6 +15430,10 @@
         <message>
             <source>Friends</source>
             <translation>友達</translation>
+        </message>
+        <message>
+            <source>answers in %1 s</source>
+            <translation>応答 %1 s</translation>
         </message>
         <message>
             <source>%1 marked watched</source>
@@ -17685,6 +17933,10 @@
             <source>Test all</source>
             <translation>すべてテスト</translation>
         </message>
+        <message>
+            <source>Repair and test</source>
+            <translation>修復してテスト</translation>
+        </message>
     </context>
     <context>
         <name>SourcePage</name>
@@ -17919,6 +18171,10 @@
     </context>
     <context>
         <name>SourceTester</name>
+        <message>
+            <source>Repairing…</source>
+            <translation>修復中…</translation>
+        </message>
         <message>
             <source>Tested: works</source>
             <translation>テスト済み：動作します</translation>
@@ -18196,6 +18452,29 @@
         <message>
             <source>Comic</source>
             <translation>コミック</translation>
+        </message>
+    </context>
+    <context>
+        <name>SpokenWords</name>
+        <message>
+            <source>How names are said</source>
+            <translation>名前の読み方</translation>
+        </message>
+        <message>
+            <source>As written</source>
+            <translation>表記</translation>
+        </message>
+        <message>
+            <source>As said</source>
+            <translation>読み</translation>
+        </message>
+        <message>
+            <source>Add a word</source>
+            <translation>単語を追加</translation>
+        </message>
+        <message>
+            <source>Names and words…</source>
+            <translation>名前と単語…</translation>
         </message>
     </context>
     <context>
@@ -18668,6 +18947,18 @@
         <message>
             <source>Other</source>
             <translation>その他</translation>
+        </message>
+        <message>
+            <source>Fits this video</source>
+            <translation>この動画に合う</translation>
+        </message>
+        <message>
+            <source>Forced</source>
+            <translation>強制</translation>
+        </message>
+        <message>
+            <source>Machine</source>
+            <translation>機械翻訳</translation>
         </message>
         <message>
             <source>Other languages</source>
@@ -19359,6 +19650,53 @@
         <message>
             <source>Translating…</source>
             <translation>翻訳中…</translation>
+        </message>
+    </context>
+    <context>
+        <name>TripSheet</name>
+        <message>
+            <source>For a trip</source>
+            <translation>お出かけ用</translation>
+        </message>
+        <message>
+            <source>%1 in the queue</source>
+            <translation>%1件が待機中</translation>
+        </message>
+        <message>
+            <source>Downloading %1</source>
+            <translation>%1件をダウンロード中</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>なし</translation>
+        </message>
+        <message>
+            <source>Chapters of each comic</source>
+            <translation>コミックごとの話数</translation>
+        </message>
+        <message>
+            <source>Chapters of each novel</source>
+            <translation>小説ごとの話数</translation>
+        </message>
+        <message>
+            <source>Episodes of each show</source>
+            <translation>番組ごとの話数</translation>
+        </message>
+        <message>
+            <source>Here</source>
+            <translation>保存済み</translation>
+        </message>
+        <message>
+            <source>Nothing being read or watched</source>
+            <translation>読んでいる作品も見ている作品もありません</translation>
+        </message>
+        <message>
+            <source>Download %1</source>
+            <translation>%1件をダウンロード</translation>
+        </message>
+        <message>
+            <source>All here</source>
+            <translation>すべて保存済み</translation>
         </message>
     </context>
     <context>
@@ -20986,6 +21324,14 @@
         <message>
             <source>Delete chapters and episodes once finished</source>
             <translation>見終わった話や章を削除</translation>
+        </message>
+        <message>
+            <source>Downloads at once</source>
+            <translation>同時ダウンロード数</translation>
+        </message>
+        <message>
+            <source>Download speed</source>
+            <translation>ダウンロード速度</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -23864,12 +24210,36 @@
             <translation>%1まで</translation>
         </message>
         <message>
+            <source>All but the last one</source>
+            <translation>最後の1つ以外すべて</translation>
+        </message>
+        <message>
+            <source>All but the last 3</source>
+            <translation>最後の3つ以外すべて</translation>
+        </message>
+        <message>
+            <source>All but the last 5</source>
+            <translation>最後の5つ以外すべて</translation>
+        </message>
+        <message>
+            <source>%1 MB/s</source>
+            <translation>%1 MB/s</translation>
+        </message>
+        <message>
+            <source>No limit</source>
+            <translation>制限なし</translation>
+        </message>
+        <message>
             <source>As in the player</source>
             <translation>プレーヤーと同じ</translation>
         </message>
         <message>
             <source>Off</source>
             <translation>オフ</translation>
+        </message>
+        <message>
+            <source>The same</source>
+            <translation>同じ</translation>
         </message>
         <message>
             <source>Shaders (*.glsl *.hook)</source>
@@ -24018,6 +24388,30 @@
         <message>
             <source>Not working</source>
             <translation>動作しません</translation>
+        </message>
+        <message>
+            <source>Mark opening and ending</source>
+            <translation>オープニングとエンディングを指定</translation>
+        </message>
+        <message>
+            <source>Marked</source>
+            <translation>指定済み</translation>
+        </message>
+        <message>
+            <source>Opening starts here</source>
+            <translation>オープニングはここから</translation>
+        </message>
+        <message>
+            <source>Opening ends here</source>
+            <translation>オープニングはここまで</translation>
+        </message>
+        <message>
+            <source>Ending starts here</source>
+            <translation>エンディングはここから</translation>
+        </message>
+        <message>
+            <source>Forget the marks</source>
+            <translation>指定を消す</translation>
         </message>
         <message>
             <source>Skip ending</source>
@@ -25379,6 +25773,10 @@
             <translation>選択した本を開けませんでした。もう一度選んでください。</translation>
         </message>
         <message>
+            <source>Before an update</source>
+            <translation>アップデート前</translation>
+        </message>
+        <message>
             <source>Restart to finish the pending restore first.</source>
             <translation>先に再起動して保留中の復元を完了してください。</translation>
         </message>
@@ -25460,6 +25858,10 @@
             <translation>ダウンロードを削除できませんでした。フォルダーの権限を確認してください。</translation>
         </message>
         <message>
+            <source>Its files are gone.</source>
+            <translation>ファイルがなくなっています。</translation>
+        </message>
+        <message>
             <source>No chapters of this novel are downloaded. Download some first.</source>
             <translation>この小説の章はダウンロードされていません。先にいくつかダウンロードしてください。</translation>
         </message>
@@ -25512,6 +25914,10 @@
         <message>
             <source>Episode %1</source>
             <translation>第%1話</translation>
+        </message>
+        <message>
+            <source>Chapter %1</source>
+            <translation>第%1章</translation>
         </message>
         <message>
             <source>1 new episode</source>

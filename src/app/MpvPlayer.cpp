@@ -7,6 +7,7 @@
 #include "SoundFocus.h"
 
 #include "core/Http.h"
+#include "core/OldText.h"
 #include "core/ShaderPasses.h"
 #include "core/StreamRelay.h"
 #include "core/SubtitleSync.h"
@@ -19,6 +20,7 @@
 
 #include <QObject>
 #include <QColor>
+#include <QCryptographicHash>
 #include <QDateTime>
 #include <QElapsedTimer>
 #include <algorithm>
@@ -31,6 +33,7 @@
 #include <QLocale>
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <QStringConverter>
 #include <QImage>
 #include <QMutex>
 #include <QOpenGLContext>
@@ -257,6 +260,10 @@ constexpr int RepliesPerLoad = 3;
 // Subtitles read ahead (readAhead): so many seconds, a look every so often,
 // each with three questions.
 constexpr quint64 AheadReplies = quint64(1) << 40;
+// …and what is asked for askFacts().
+constexpr quint64 FactReplies = quint64(1) << 60;
+constexpr const char *kFacts[] = {"video-params", "container-fps", "frame-drop-count", "decoder-frame-drop-count",
+                                  "video-bitrate", "audio-params", "audio-bitrate"};
 constexpr double AheadSeconds = 20, AheadStep = 0.25;
 constexpr quint64 LooksPerRun = 256;
 enum { AheadText, AheadStart, AheadEnd, AheadParts };
@@ -387,9 +394,30 @@ bool convertsPictures() {
 }
 #endif
 
+// mpv 0.41 makes a fence after every frame, for swaps that are not its to do
+// here, and never frees one: with some drivers a system handle each, 200,000
+// an hour. The last one it made while drawing is that fence, and nothing of
+// mpv's looks at it again.
+using MakeFence = void *(QOPENGLF_APIENTRYP)(GLenum, GLbitfield);
+using DropFence = void(QOPENGLF_APIENTRYP)(void *);
+MakeFence g_makeFence = nullptr;
+DropFence g_dropFence = nullptr;
+thread_local void *t_fence = nullptr;
+void *QOPENGLF_APIENTRY makeFence(GLenum condition, GLbitfield flags) { return t_fence = g_makeFence(condition, flags); }
+
 void *procAddress(void *, const char *name) {
     auto *context = QOpenGLContext::currentContext();
-    return context ? reinterpret_cast<void *>(context->getProcAddress(QByteArray(name))) : nullptr;
+    if (!context)
+        return nullptr;
+    const auto found = context->getProcAddress(QByteArray(name));
+    if (found && qstrcmp(name, "glFenceSync") == 0) {
+        g_dropFence = reinterpret_cast<DropFence>(context->getProcAddress("glDeleteSync"));
+        if (g_dropFence) {
+            g_makeFence = reinterpret_cast<MakeFence>(found);
+            return reinterpret_cast<void *>(&makeFence);
+        }
+    }
+    return reinterpret_cast<void *>(found);
 }
 
 class MpvRenderer : public QQuickFramebufferObject::Renderer {
@@ -449,7 +477,11 @@ public:
             const bool picture = frame.flags & MPV_RENDER_FRAME_INFO_PRESENT;
             QElapsedTimer took;
             took.start();
-            if (mpv_render_context_render(m_context, params) < 0)
+            t_fence = nullptr;
+            const int drawn = mpv_render_context_render(m_context, params);
+            if (void *fence = std::exchange(t_fence, nullptr); fence && drawn >= 0)
+                g_dropFence(fence);
+            if (drawn < 0)
                 fail();
             else if (picture && !(frame.flags & MPV_RENDER_FRAME_INFO_REDRAW))
                 m_core->drewPicture = true;
@@ -1073,6 +1105,27 @@ static QString opened(const QString &address) {
     return address;
 }
 
+// A subtitle file on this device in an old encoding, as a copy in UTF-8: mpv
+// reads no other here. Any other address as it is.
+QString contentLanguage(); // (core/Text.h)
+static QString inUtf8(const QString &address, const QString &language) {
+    const QUrl url(address);
+    const auto path = isDocument(address) ? address : url.isLocalFile() ? url.toLocalFile() : QFileInfo(address).isAbsolute() ? address : QString();
+    QFile file(path);
+    if (path.isEmpty() || !file.open(QIODevice::ReadOnly) || file.size() > 8 * 1024 * 1024)
+        return address;
+    const auto bytes = file.readAll();
+    // (One with zeros is pictures, or in UTF-16, which mpv knows.)
+    if (bytes.isEmpty() || bytes.left(4096).contains('\0') || QStringConverter::encodingForData(bytes) || isUtf8(bytes))
+        return address;
+    const auto folder = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/subtitles/");
+    const auto suffix = QFileInfo(isDocument(address) ? local::nameOf(address) : path).suffix().toLower();
+    QSaveFile copy(folder + QString::fromLatin1(QCryptographicHash::hash(bytes, QCryptographicHash::Md5).toHex()) + QLatin1Char('.') + (suffix.isEmpty() ? QStringLiteral("srt") : suffix));
+    if (!QDir().mkpath(folder) || !copy.open(QIODevice::WriteOnly) || copy.write(readableText(bytes, language).toUtf8()) <= 0 || !copy.commit())
+        return address;
+    return copy.fileName();
+}
+
 void MpvPlayer::load() {
     m_loadQueued = false;
     // mpv opens its video output with the file, which needs the render
@@ -1107,6 +1160,13 @@ void MpvPlayer::load() {
     m_secondPending = true;
     m_lateSubtitles.clear();
     m_subtitleByHand = false;
+    if (!again)
+        m_variantByHand = false;
+    m_stalledAt.invalidate();
+    if (!m_facts.isEmpty()) {
+        m_facts.clear();
+        emit factsChanged();
+    }
     emit positionChanged();
     emit durationChanged();
     emit bufferedChanged();
@@ -1229,7 +1289,7 @@ void MpvPlayer::fileLoaded() {
         if (ofAddon(t))
             continue;
         const auto lang = t.value("lang").toString();
-        command(mpv, {QStringLiteral("sub-add"), opened(t.value("url").toString()), i == shown ? QStringLiteral("select") : QStringLiteral("auto"),
+        command(mpv, {QStringLiteral("sub-add"), opened(inUtf8(t.value("url").toString(), lang)), i == shown ? QStringLiteral("select") : QStringLiteral("auto"),
                       lang, lang});
     }
     addOwnSubtitle();
@@ -1242,6 +1302,7 @@ void MpvPlayer::fileLoaded() {
     }
     m_core->drewPicture = false;
     m_loaded = true;
+    m_calm.start();
     m_openingAgain.clear();
     emit loadedChanged();
 #endif
@@ -1403,6 +1464,9 @@ void MpvPlayer::watchWait() {
         m_arriving = arriving;
         emit arrivingChanged();
     }
+    // (Nothing at all coming in is no matter of the picture's height.)
+    if (m_loaded && m_cachePause && ++m_stalledFor == 10 && arriving > 0)
+        goLower();
     // In the middle of a video nothing has come for a while: its server is
     // asked anew, once at this place. (Without a network it can only wait.)
     if (m_nothingFor < lostAfter || !m_loaded || m_paused || m_loadQueued || ext::health::offline() || !m_source.startsWith(QLatin1String("http")))
@@ -1428,6 +1492,7 @@ void MpvPlayer::tellWaiting() {
     if (m_waitTimer && m_buffering != m_waitTimer->isActive()) {
         m_aheadThen = -1;
         m_nothingFor = 0;
+        m_stalledFor = 0;
         if (m_buffering)
             m_waitTimer->start();
         else
@@ -1539,12 +1604,14 @@ void MpvPlayer::drainEvents() {
                 emit pausedChanged();
                 break;
             case PausedForCache:
-                m_cachePause = flag();
+                if (!std::exchange(m_cachePause, flag()) && m_cachePause)
+                    stalled();
                 break;
             case Seeking:
                 // (What is on from there is known a moment later.)
                 if (std::exchange(m_seeking, flag()) && !m_seeking && m_interpreting)
                     QTimer::singleShot(200, this, &MpvPlayer::readAhead);
+                m_calm.start();
                 break;
             case EofReached:
                 // (Nothing left to play as the picture went is not its end.)
@@ -1700,6 +1767,12 @@ void MpvPlayer::drainEvents() {
             }
             break;
         case MPV_EVENT_GET_PROPERTY_REPLY: {
+            if (event->reply_userdata >= FactReplies) {
+                const auto *p = static_cast<mpv_event_property *>(event->data);
+                heardFact(int(event->reply_userdata - FactReplies),
+                          event->error >= 0 && p->data && p->format == MPV_FORMAT_NODE ? toVariant(*static_cast<mpv_node *>(p->data)) : QVariant());
+                break;
+            }
             if (event->reply_userdata >= AheadReplies) {
                 const auto *p = static_cast<mpv_event_property *>(event->data);
                 QVariant value;
@@ -2409,6 +2482,17 @@ void MpvPlayer::setLook(const QVariantMap &look) {
     }
     // Only when it changes: the sound stops for a moment as filters go in.
     QStringList filters;
+    // Voices out of the rest: less of the rumble under them, more of where
+    // they are understood, and their quiet words closer to the loud ones.
+    const bool voices = look.value(QStringLiteral("voices")).toBool();
+    if (voices)
+        filters.append(QStringLiteral("highpass=f=90,equalizer=f=220:t=q:w=0.8:g=-3,equalizer=f=2600:t=q:w=0.8:g=5,"
+                                      "acompressor=threshold=0.05:ratio=3:attack=10:release=250:makeup=1.8"));
+    if (voices != m_voices) {
+        m_voices = voices;
+        // (In surround they come from the middle, which is mixed in louder.)
+        setString(mpv, "audio-swresample-o", voices ? QStringLiteral("clev=1.4") : QString());
+    }
     if (look.value(QStringLiteral("evenVolume")).toBool())
         filters.append(QStringLiteral("dynaudnorm=f=250:g=15:p=0.9:m=6"));
     // Louder than the video is, its loud parts held just under full.
@@ -2585,6 +2669,8 @@ void MpvPlayer::setTrack(const QString &type, int id) {
         m_secondPending = false;
     if (type == QLatin1String("sub"))
         m_subtitleByHand = true;
+    if (type == QLatin1String("video"))
+        m_variantByHand = true;
     if (type == QLatin1String("audio")) {
         m_audioOff = id <= 0;
         m_allowAudioFallback = false;
@@ -2851,7 +2937,7 @@ void MpvPlayer::addOwnSubtitle() {
     if (m_ownSubtitle.isEmpty() || !m_core->mpv)
         return;
     const auto name = QFileInfo(m_ownSubtitle).completeBaseName();
-    command(m_core->mpv, {QStringLiteral("sub-add"), m_ownSubtitle, QStringLiteral("select"), name});
+    command(m_core->mpv, {QStringLiteral("sub-add"), inUtf8(m_ownSubtitle, contentLanguage()), QStringLiteral("select"), name});
 #endif
 }
 
@@ -2920,19 +3006,128 @@ void MpvPlayer::pickVariant() {
         return;
     // The tracks are known now; later changes are the viewer's own picks.
     m_variantPending = false;
-    if (m_preferredHeight <= 0 || variants.size() < 2)
+    // (Too slow for more a moment ago: the next episode starts there too.)
+    const bool slow = m_adapts && m_loweredTo > 0 && m_loweredAt.isValid() && m_loweredAt.elapsed() < 15 * 60 * 1000;
+    const int most = !slow ? m_preferredHeight : m_preferredHeight > 0 ? std::min(m_preferredHeight, m_loweredTo) : m_loweredTo;
+    if (most <= 0 || variants.size() < 2)
         return;
     std::sort(variants.begin(), variants.end());
     auto pick = variants.first();
     for (const auto &v : std::as_const(variants))
-        if (v.first <= m_preferredHeight)
+        if (v.first <= most)
             pick = v;
     for (const auto &t : std::as_const(m_tracks)) {
         const auto m = t.toMap();
         if (m.value("type") == QLatin1String("video") && m.value("selected").toBool() && m.value("id").toInt() == pick.second)
             return;
     }
-    setTrack(QStringLiteral("video"), pick.second);
+    showVariant(pick.second);
+}
+
+void MpvPlayer::showVariant(int id) {
+    const bool byHand = m_variantByHand;
+    setTrack(QStringLiteral("video"), id);
+    m_variantByHand = byHand;
+}
+
+void MpvPlayer::setAdapts(bool adapts) {
+    if (adapts == m_adapts)
+        return;
+    m_adapts = adapts;
+    emit adaptsChanged();
+}
+
+void MpvPlayer::stalled() {
+    // (Just begun, or just jumped: it always waits a little there.)
+    if (!m_loaded || m_seeking || m_loadQueued || !m_calm.isValid() || m_calm.elapsed() < 8000)
+        return;
+    const bool again = m_stalledAt.isValid() && m_stalledAt.elapsed() < 2 * 60 * 1000;
+    m_stalledAt.start();
+    if (again)
+        goLower();
+}
+
+void MpvPlayer::goLower() {
+    if (!m_adapts || m_variantByHand || m_options.contains(QLatin1String("vid")) || !m_source.startsWith(QLatin1String("http")))
+        return;
+    m_stalledAt.invalidate();
+    m_calm.start();
+    // The next one down: less tall, or as tall and lighter by a quarter.
+    QVariantMap now, next;
+    for (const auto &value : std::as_const(m_tracks))
+        if (const auto t = value.toMap(); t.value("type") == QLatin1String("video") && t.value("selected").toBool())
+            now = t;
+    const int height = now.value("height").toInt();
+    const auto rate = now.value("bitrate").toDouble();
+    for (const auto &value : std::as_const(m_tracks)) {
+        const auto t = value.toMap();
+        const int h = t.value("height").toInt();
+        const auto r = t.value("bitrate").toDouble();
+        if (t.value("type") != QLatin1String("video") || h <= 0 || !(h < height || (h == height && r > 0 && r < rate * 0.75)))
+            continue;
+        const int best = next.value("height").toInt();
+        if (h > best || (h == best && r > next.value("bitrate").toDouble()))
+            next = t;
+    }
+    if (next.isEmpty()) {
+        emit slowed(0);
+        return;
+    }
+    m_loweredTo = next.value("height").toInt();
+    m_loweredAt.start();
+    qInfo("mpv: too little comes in for %dp, going on in %dp", height, m_loweredTo);
+    showVariant(next.value("id").toInt());
+    emit slowed(m_loweredTo);
+}
+
+void MpvPlayer::askFacts() {
+#ifdef SCANCORE_HAVE_MPV
+    if (!m_core->mpv || !m_loaded)
+        return;
+    for (size_t i = 0; i < std::size(kFacts); ++i)
+        mpv_get_property_async(m_core->mpv, FactReplies + i, kFacts[i], MPV_FORMAT_NODE);
+#endif
+}
+
+void MpvPlayer::heardFact(int which, const QVariant &value) {
+#ifdef SCANCORE_HAVE_MPV
+    if (which == 0)
+        m_factsComing.clear();
+    if (which >= int(std::size(kFacts)))
+        return;
+    m_factsComing.insert(QString::fromLatin1(kFacts[which]), value);
+    if (which + 1 < int(std::size(kFacts)))
+        return;
+    QVariantMap out;
+    const auto keep = [&out](const char *name, const QVariant &v) {
+        if (v.isValid() && v != QVariant(0) && !v.toString().isEmpty())
+            out.insert(QString::fromLatin1(name), v);
+    };
+    const auto of = [this](const char *name) { return m_factsComing.value(QString::fromLatin1(name)); };
+    const auto video = of("video-params").toMap(), audio = of("audio-params").toMap();
+    keep("width", video.value("w"));
+    keep("height", video.value("h"));
+    const auto curve = video.value("gamma").toString();
+    keep("hdr", curve == QLatin1String("pq") ? QStringLiteral("HDR") : curve == QLatin1String("hlg") ? QStringLiteral("HLG") : QString());
+    keep("fps", of("container-fps"));
+    keep("bitrate", of("video-bitrate"));
+    keep("rate", audio.value("samplerate"));
+    keep("channels", audio.value("channel-count"));
+    keep("audioBitrate", of("audio-bitrate"));
+    // (None is something to say too.)
+    out.insert("late", of("frame-drop-count").toLongLong());
+    out.insert("dropped", of("decoder-frame-drop-count").toLongLong());
+    for (const auto &item : std::as_const(m_tracks))
+        if (const auto t = item.toMap(); t.value("selected").toBool())
+            keep(t.value("type") == QLatin1String("video") ? "codec" : t.value("type") == QLatin1String("audio") ? "audio" : "subtitles", t.value("codec"));
+    if (out == m_facts)
+        return;
+    m_facts = out;
+    emit factsChanged();
+#else
+    Q_UNUSED(which)
+    Q_UNUSED(value)
+#endif
 }
 
 } // namespace sc

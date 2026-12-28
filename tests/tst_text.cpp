@@ -1,5 +1,6 @@
 #include "core/Aes.h"
 #include "core/Ed25519.h"
+#include "core/OldText.h"
 #include "core/Epub.h"
 #include "core/ShaderPasses.h"
 #include "core/Text.h"
@@ -287,6 +288,57 @@ private slots:
         QVERIFY(!local::isAudio(QStringLiteral("x.lrc")));
     }
     // Reading aloud speaks a sentence at a time.
+    // Names said another way than they are written.
+    void saysWords() {
+        const QList<QPair<QString, QString>> words{{"Rin", "Reen"}, {"Rin Tohsaka", "Reen Toe-saka"}, {"SSS", "triple S"}, {"凛", "りん"}, {"", "x"}};
+        QCOMPARE(asSaid(QStringLiteral("Rin smiled; RIN's string is SSS-rank."), words), QStringLiteral("Reen smiled; Reen's string is triple S-rank."));
+        QCOMPARE(asSaid(QStringLiteral("Rin Tohsaka, Rin."), words), QStringLiteral("Reen Toe-saka, Reen."));
+        QCOMPARE(asSaid(QStringLiteral("遠坂凛は笑った"), words), QStringLiteral("遠坂りんは笑った"));
+        QCOMPARE(asSaid(QStringLiteral("Drinking"), words), QStringLiteral("Drinking"));
+        QCOMPARE(asSaid(QStringLiteral("Rin"), {}), QStringLiteral("Rin"));
+    }
+
+    // Subtitle files and sites from before UTF-8.
+    void oldEncodings_data() {
+        QTest::addColumn<QByteArray>("bytes");
+        QTest::addColumn<QString>("text");
+        QTest::addColumn<int>("codepage");
+        const auto hex = [](const char *h) { return QByteArray::fromHex(h); };
+        QTest::newRow("russian") << hex("cff0e8e2e5f22c20eae0ea20e4e5ebe03f20df20f2e5e1ff20e6e4e0eb20e2f1fe20e6e8e7edfc2e")
+                              << QStringLiteral("Привет, как дела? Я тебя ждал всю жизнь.") << 1251;
+        QTest::newRow("japanese") << hex("82b182f182c982bf82cd814182a88cb38b4382c582b782a98148")
+                              << QStringLiteral("こんにちは、お元気ですか？") << 932;
+        QTest::newRow("chinese") << hex("c4e3cac7cbada3bfced2c3c7b2bbd6aab5c0cbfbb5c4c3fbd7d6a1a3d5e2cac7ced2b5c4bcd2a1a3")
+                              << QStringLiteral("你是谁？我们不知道他的名字。这是我的家。") << 936;
+        QTest::newRow("korean") << hex("bec8b3e7c7cfbcbcbfe42c20c0fab4c220b4e7bdc5c0bb20b1e2b4d9b8aeb0ed20c0d6befabeeebfe42e")
+                              << QStringLiteral("안녕하세요, 저는 당신을 기다리고 있었어요.") << 949;
+        QTest::newRow("spanish") << hex("bf5175e920706173f33f204573746f7920617175ed2c206d61f1616e61")
+                              << QStringLiteral("¿Qué pasó? Estoy aquí, mañana") << 1252;
+        QTest::newRow("polish") << hex("4e6965207769656d2c2067647a6965206a657374659c2e2050726f737aea2c2070f36a649f207a65206d6eb92c20bf6562799c20bf79b3")
+                              << QStringLiteral("Nie wiem, gdzie jesteś. Proszę, pójdź ze mną, żebyś żył") << 1250;
+    }
+    void oldEncodings() {
+        QFETCH(QByteArray, bytes);
+        QFETCH(QString, text);
+        QFETCH(int, codepage);
+        QVERIFY(!isUtf8(bytes));
+        QCOMPARE(guessCodepage(bytes), codepage);
+        QCOMPARE(readableText(bytes), text);
+        // Text in UTF-8 is never touched.
+        QCOMPARE(readableText(text.toUtf8()), text);
+        QCOMPARE(readableText(QByteArray("\xEF\xBB\xBF") + text.toUtf8()), text);
+    }
+    void namesOfCodepages() {
+        QCOMPARE(codepageOf(QStringLiteral("GBK")), 936);
+        QCOMPARE(codepageOf(QStringLiteral("windows-1251")), 1251);
+        QCOMPARE(codepageOf(QStringLiteral("Shift_JIS")), 932);
+        QCOMPARE(codepageOf(QStringLiteral("euc-kr")), 949);
+        QCOMPARE(codepageOf(QStringLiteral("klingon")), 0);
+        QCOMPARE(usualCode(QStringLiteral("pob")), QStringLiteral("pt-br"));
+        QCOMPARE(usualCode(QStringLiteral("eng")), QStringLiteral("eng"));
+        QVERIFY(languageNameIn(QStringLiteral("pob"), QStringLiteral("en")).contains(QStringLiteral("Brazil")));
+    }
+
     void sentences() {
         QCOMPARE(split(QStringLiteral("He ran. She stayed! Why?  ")),
                  (QStringList{QStringLiteral("He ran."), QStringLiteral("She stayed!"), QStringLiteral("Why?")}));

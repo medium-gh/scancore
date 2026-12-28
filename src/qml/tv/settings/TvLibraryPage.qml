@@ -28,7 +28,9 @@ TvPage {
             page.several(qsTr("Download new episodes"), "download", "autoDownloadEpisodeLists", qsTr("Off"), "anime"),
             page.choice(qsTr("Audio of new episodes"), "languages", "autoDownloadAudio", VideoPrefs.downloadVoices, App.settings.autoDownloadAudio || ""),
             page.choice(qsTr("Quality of downloaded episodes"), "tv", "downloadHeight", VideoPrefs.downloadHeights, Number(App.settings.downloadHeight) || 0),
-            page.toggle(qsTr("Delete chapters and episodes once finished"), "trash", "deleteAfterRead", false)] }
+            page.choice(qsTr("Delete chapters and episodes once finished"), "trash", "", VideoPrefs.finishedStay, VideoPrefs.finishedKept, { set: (v) => VideoPrefs.keepFinished(v) }),
+            page.choice(qsTr("Downloads at once"), "layers", "downloadsAtOnce", [1, 2, 3, 4, 5].map(n => ({ value: n, label: String(n) })), Number(App.settings.downloadsAtOnce) || 3),
+            page.choice(qsTr("Download speed"), "gauge", "downloadSpeed", VideoPrefs.downloadSpeeds, Number(App.settings.downloadSpeed) || 0)] }
     ]
 
     // The lists in their order: Select opens one, Move picks it up.

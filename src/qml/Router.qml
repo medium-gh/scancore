@@ -464,7 +464,9 @@ QtObject {
     // When a source last worked (Extensions.sourceHealth), and how often lately when that is not always.
     function workedText(health) {
         const when = health.okAt > 0 ? qsTr("Worked %1").arg(ago(health.okAt)) : qsTr("Has not worked yet")
-        return health.state === "unsteady" ? when + " · " + qsTranslate("HealthBars", "%1 of the last %2 worked").arg(health.worked).arg(health.recent.length) : when
+        return [when, health.state === "unsteady" ? qsTranslate("HealthBars", "%1 of the last %2 worked").arg(health.worked).arg(health.recent.length) : "",
+                // (The number stays beside its unit.)
+                health.ms >= 50 ? qsTr("answers in %1 s").arg((health.ms / 1000).toFixed(1)).replace(/ (?=\S*$)/, "\u00a0") : ""].filter(Boolean).join(" · ")
     }
     function testOutcome(row) {
         if (row.state === "left" || row.state === "busy") return ""

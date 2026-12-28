@@ -13,6 +13,7 @@
 #include "core/Migration.h"
 #include "core/Proto.h"
 #include "core/Profiles.h"
+#include "core/Rescue.h"
 #include "sources/local/Local.h"
 #include "sources/local/ComicExport.h"
 #include "sources/local/LocalSources.h"
@@ -30,6 +31,7 @@
 #include <QRandomGenerator>
 #include <QSemaphore>
 #include <QSqlDatabase>
+#include <QSqlError>
 #include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QStandardPaths>
@@ -1576,6 +1578,215 @@ private slots:
     void refusesNothingToMoveTo() {
         QVERIFY_THROWS_EXCEPTION(Error, migration::move(QStringLiteral("comic:a:1"), QStringLiteral("comic:a:1")));
         QVERIFY_THROWS_EXCEPTION(Error, migration::move(QStringLiteral("comic:a:1"), QStringLiteral("comic:empty:1")));
+    }
+
+    // A library (or a backup, which is one) of the very first version goes
+    // through every step since and keeps what was in it.
+    void upgradesTheFirstLibrary() {
+        const auto path = m_dir.filePath(QStringLiteral("first.db"));
+        {
+            auto db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("first"));
+            db.setDatabaseName(path);
+            QVERIFY(db.open());
+            // (As 1.0.0 made it.)
+            const auto made = QStringLiteral(R"(
+            CREATE TABLE series (
+                id TEXT PRIMARY KEY,
+                media TEXT NOT NULL,
+                source TEXT NOT NULL,
+                source_url TEXT NOT NULL,
+                title TEXT NOT NULL,
+                cover TEXT,
+                description TEXT,
+                author TEXT,
+                status TEXT,
+                genres TEXT,
+                extra TEXT,
+                updated_at INTEGER
+            );
+            CREATE TABLE units (
+                series_id TEXT NOT NULL,
+                unit_key TEXT NOT NULL,
+                idx INTEGER NOT NULL,
+                number TEXT,
+                title TEXT,
+                url TEXT,
+                released_at TEXT,
+                PRIMARY KEY (series_id, unit_key)
+            );
+            CREATE INDEX units_series ON units(series_id, idx);
+            CREATE TABLE library (
+                series_id TEXT PRIMARY KEY,
+                category TEXT NOT NULL DEFAULT 'reading',
+                added_at INTEGER NOT NULL,
+                last_checked INTEGER,
+                known_units INTEGER NOT NULL DEFAULT 0,
+                new_units INTEGER NOT NULL DEFAULT 0,
+                latest_title TEXT
+            );
+            CREATE TABLE progress (
+                series_id TEXT NOT NULL,
+                unit_key TEXT NOT NULL,
+                unit_title TEXT,
+                unit_number TEXT,
+                unit_url TEXT,
+                position TEXT,
+                percent REAL NOT NULL DEFAULT 0,
+                completed INTEGER NOT NULL DEFAULT 0,
+                updated_at INTEGER NOT NULL,
+                PRIMARY KEY (series_id, unit_key)
+            );
+            CREATE INDEX progress_recent ON progress(updated_at DESC);
+            CREATE TABLE prefs (key TEXT PRIMARY KEY, value TEXT);
+            CREATE TABLE cache (key TEXT PRIMARY KEY, value BLOB, expires INTEGER NOT NULL);
+            CREATE TABLE downloads (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                series_id TEXT NOT NULL,
+                unit_key TEXT NOT NULL,
+                unit_title TEXT,
+                unit_url TEXT,
+                status TEXT NOT NULL,
+                done INTEGER NOT NULL DEFAULT 0,
+                total INTEGER NOT NULL DEFAULT 0,
+                error TEXT,
+                path TEXT,
+                created_at INTEGER NOT NULL,
+                UNIQUE (series_id, unit_key)
+            );
+            INSERT INTO series(id, media, source, source_url, title, cover, genres) VALUES
+                ('comic:s:1', 'comic', 's', 'one', 'First', 'https://x.test/1.jpg', '["Drama"]'), ('anime:s:2', 'anime', 's', 'two', 'Second', '', '');
+            INSERT INTO units(series_id, unit_key, idx, number, title, url) VALUES('comic:s:1', 'c1', 0, '1', 'Chapter 1', 'one/1'), ('comic:s:1', 'c2', 1, '2', 'Chapter 2', 'one/2');
+            INSERT INTO library(series_id, category, added_at, known_units, new_units) VALUES('comic:s:1', 'reading', 1000, 2, 1), ('anime:s:2', 'paused', 2000, 0, 0);
+            INSERT INTO progress(series_id, unit_key, unit_title, percent, completed, updated_at) VALUES('comic:s:1', 'c1', 'Chapter 1', 1, 1, 3000), ('comic:s:1', 'c2', 'Chapter 2', 0.4, 0, 4000);
+            INSERT INTO prefs(key, value) VALUES('setting.theme', '{"v":"dark"}');
+            INSERT INTO downloads(series_id, unit_key, unit_title, status, done, total, path, created_at) VALUES('comic:s:1', 'c1', 'Chapter 1', 'done', 20, 20, '/x', 5000);
+            PRAGMA user_version = 1)");
+            for (const auto &statement : made.split(QLatin1Char(';'))) {
+                QSqlQuery q(db);
+                QVERIFY2(q.exec(statement), qPrintable(statement + q.lastError().text()));
+            }
+            db.close();
+        }
+        QSqlDatabase::removeDatabase(QStringLiteral("first"));
+        const auto previous = Database::path();
+        const auto back = qScopeGuard([&] { Database::open(previous); });
+        Database::open(path);
+        QCOMPARE(Database::scalar(QStringLiteral("PRAGMA user_version")).toInt(), 18);
+        QVERIFY(QFile::exists(path + QStringLiteral(".before-update")));
+        QVERIFY(!rescue::damaged(path));
+        const auto of = [](const char *what) { return Database::scalar(QString::fromLatin1(what)); };
+        QCOMPARE(of("SELECT group_concat(category) FROM (SELECT category FROM library ORDER BY added_at)").toString(), QStringLiteral("reading,paused"));
+        QCOMPARE(of("SELECT percent FROM progress WHERE unit_key = 'c2'").toDouble(), 0.4);
+        QCOMPARE(of("SELECT COUNT(*) FROM units").toInt(), 2);
+        QCOMPARE(of("SELECT path FROM downloads WHERE status = 'done'").toString(), QStringLiteral("/x"));
+        QCOMPARE(Database::pref(QStringLiteral("setting.theme")).toString(), QStringLiteral("dark"));
+    }
+
+    // A library with broken pages, one that is no database any more, and one
+    // that is only from before an upgrade.
+    void damagedLibrary() {
+        const auto previous = Database::path();
+        const auto path = m_dir.filePath(QStringLiteral("broken.db"));
+        const auto back = qScopeGuard([&] { Database::open(previous); });
+        const auto fill = [](int from, int to) {
+            Database::transaction([&] {
+                for (int i = from; i < to; ++i) {
+                    const auto id = QStringLiteral("comic:s:%1").arg(i);
+                    Database::exec(QStringLiteral("INSERT INTO series(id, media, source, source_url, title, description) VALUES(?, 'comic', 's', ?, ?, ?)"),
+                                   {id, i, QStringLiteral("Title %1").arg(i), QString(300, QLatin1Char('a' + i % 26))});
+                    Database::exec(QStringLiteral("INSERT INTO library(series_id, category, added_at) VALUES(?, 'reading', 1)"), {id});
+                    Database::exec(QStringLiteral("INSERT INTO progress(series_id, unit_key, percent, updated_at) VALUES(?, '1', 0.5, 2)"), {id});
+                }
+            });
+        };
+        const auto count = [](const char *table) { return Database::scalar(QStringLiteral("SELECT COUNT(*) FROM %1").arg(QLatin1String(table))).toInt(); };
+        const auto settle = [&] {
+            Database::query(QStringLiteral("PRAGMA wal_checkpoint(TRUNCATE)"));
+            Database::close();
+        };
+        Database::open(path);
+        fill(0, 2000);
+        settle();
+        QVERIFY(!rescue::damaged(path));
+        // A copy from then, and more read since.
+        QDir(m_dir.path()).mkpath(QStringLiteral("recovery"));
+        const auto copy = m_dir.filePath(QStringLiteral("recovery/a.scancore"));
+        QVERIFY(QFile::copy(path, copy));
+        Database::open(path);
+        fill(2000, 2300);
+        Database::setPref(QStringLiteral("setting.kept"), 7);
+        settle();
+        const auto spoil = [&](qint64 at, qint64 bytes) {
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::ReadWrite));
+            file.seek(at);
+            file.write(QByteArray(bytes, '\x5a'));
+        };
+        const auto size = QFileInfo(path).size();
+        spoil((size / 2) & ~4095LL, 12 * 4096);
+        QVERIFY(rescue::damaged(path));
+        auto done = rescue::repair(path);
+        QVERIFY(QFile::exists(done.kept));
+        QVERIFY(!rescue::damaged(path));
+        qInfo("%d titles, %d of them from the copy", done.titles, done.copied);
+        QVERIFY(done.titles >= 2200);
+        QVERIFY(!rescue::suspected(path));
+        {
+            // Cut short: the new file is there and holds next to nothing.
+            const int all = done.titles;
+            Database::close();
+            QFile::remove(path + QStringLiteral(".damaged"));
+            QVERIFY(QFile::rename(path, path + QStringLiteral(".damaged")));
+            Database::open(path);
+            settle();
+            QVERIFY(!rescue::unfinished(path));
+            QFile note(path + QStringLiteral(".suspect"));
+            QVERIFY(note.open(QIODevice::WriteOnly) && note.write("moved") == 5);
+            note.close();
+            QVERIFY(rescue::unfinished(path));
+            QVERIFY(QFile::rename(copy, copy + QStringLiteral(".away")));
+            done = rescue::repair(path);
+            QCOMPARE(done.titles, all);
+            QVERIFY(!rescue::suspected(path) && !rescue::unfinished(path));
+            // Broken in many places: what is between them is not given up.
+            settle();
+            const auto whole = QFileInfo(path).size() / 4096;
+            for (qint64 page = 20; page < whole; page += 23)
+                spoil(page * 4096, 4096);
+            QVERIFY(rescue::damaged(path));
+            done = rescue::repair(path);
+            qInfo("%d of %d titles from a file with %lld broken pages of %lld", done.titles, all, (whole + 2) / 23, whole);
+            QVERIFY(done.titles > all * 8 / 10);
+            QVERIFY(QFile::rename(copy + QStringLiteral(".away"), copy));
+        }
+        qInfo("%d in the library, %d known, %d places", count("library"), count("series"), count("progress"));
+        QVERIFY(count("library") >= done.titles && count("series") >= done.titles);
+        QVERIFY(count("progress") >= 2000);
+        QCOMPARE(Database::pref(QStringLiteral("setting.kept")).toInt(), 7);
+        // Its start gone: nothing in it can be read, the copy can.
+        settle();
+        spoil(0, 4096);
+        QVERIFY(rescue::damaged(path));
+        done = rescue::repair(path);
+        QCOMPARE(done.titles, 2000);
+        QCOMPARE(done.copied, 2000);
+        // Neither: a new, empty one, and the old file kept.
+        settle();
+        spoil(0, 4096);
+        QVERIFY(QFile::remove(copy));
+        done = rescue::repair(path);
+        QCOMPARE(done.titles, 0);
+        QVERIFY(QFile::exists(done.kept));
+        // A copy before an upgrade, with what was in it.
+        fill(0, 5);
+        Database::exec(QStringLiteral("ALTER TABLE library DROP COLUMN lists"));
+        Database::exec(QStringLiteral("PRAGMA user_version = 17"));
+        settle();
+        Database::open(path);
+        QCOMPARE(Database::scalar(QStringLiteral("PRAGMA user_version")).toInt(), 18);
+        QVERIFY(QFile::exists(path + QStringLiteral(".before-update")));
+        QCOMPARE(count("library"), 5);
+        settle();
     }
 
     // A library one schema short that already has that schema's column (an

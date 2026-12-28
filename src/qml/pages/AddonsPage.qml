@@ -156,6 +156,9 @@ Item {
                             if (page.open) page.refresh(addon.id)
                         }
                         onChanged: { page.revision++; page.refresh(addon.id) }
+                        place: index
+                        among: page.addons.length
+                        onMoved: (by) => { Comics.moveAddon(addon.id, by); page.revision++ }
                         onRemoved: { removal.addon = addon; removal.open() }
                     }
                 }

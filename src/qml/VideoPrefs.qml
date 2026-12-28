@@ -91,12 +91,24 @@ QtObject {
 
     // The same for what is downloaded, where the best goes without saying.
     readonly property var downloadHeights: heights.map(h => h.value ? { value: h.value, label: qsTr("Up to %1").arg(h.label) } : h)
+    // How many of what was finished stay when the rest is deleted; 0 keeps all.
+    readonly property var finishedStay: [{ value: 0, label: qsTr("Off") }, { value: 1, label: qsTr("All but the last one") }, { value: 3, label: qsTr("All but the last 3") }, { value: 5, label: qsTr("All but the last 5") }]
+    readonly property int finishedKept: App.settings.deleteAfterRead === true ? Number(App.settings.keepFinished) || 1 : 0
+    function keepFinished(n) {
+        if (n) App.setSetting("keepFinished", n)
+        App.setSetting("deleteAfterRead", n > 0)
+    }
+    // Megabytes a second, for all downloads together.
+    readonly property var downloadSpeeds: [0, 0.5, 1, 2, 5, 10].map(v => ({ value: v, label: v ? qsTr("%1 MB/s").arg(v.toLocaleString(Qt.locale(), "f", v < 1 ? 1 : 0)) : qsTr("No limit") }))
     readonly property var downloadVoices: [{ value: "", label: qsTr("As in the player") }].concat(languages.slice(1))
 
     // Subtitle files chosen in the player, by the episode they are for.
     property var ownSubtitles: ({})
     readonly property string audio: App.settings.animeAudio || ""
-    readonly property int height: Number(App.settings.animeQuality) || 0
+    // (On mobile data its own, unless that is the same.)
+    readonly property int mobileHeight: Number(App.settings.mobileQuality ?? -1)
+    readonly property int height: App.metered && mobileHeight >= 0 ? mobileHeight : Number(App.settings.animeQuality) || 0
+    readonly property var mobileHeights: [{ value: -1, label: qsTr("The same") }].concat(heights)
     // Words in a video's name that pick it (the first listed counts most)
     // or keep it last, comma separated.
     readonly property var preferWords: wordList(App.settings.streamPrefer)

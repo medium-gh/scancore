@@ -11,11 +11,15 @@ Rectangle {
     property var health: null
     property var tester: null
     property bool open: false
+    // Its place among the others, and how many there are.
+    property int place: 0
+    property int among: 1
     // Why it could not be asked just now.
     property string trouble: ""
     signal toggled()
     signal changed()
     signal removed()
+    signal moved(int by)
 
     readonly property bool testing: !!tester && tester.testing === addon.source
     readonly property string outcome: tester ? tester.describe(addon.source) : ""
@@ -200,6 +204,16 @@ Rectangle {
                     title: qsTranslate("SourceHealth", "Show all %1").arg((card.addon.catalogues || []).length)
                     clickable: true
                     onClicked: card.most = card.addon.catalogues.length
+                }
+                SettingRow {
+                    visible: card.among > 1
+                    iconName: "arrow-up-down"
+                    title: qsTr("Order")
+                    Row {
+                        spacing: 4
+                        IconButton { iconName: "arrow-up"; tip: qsTr("Move up"); enabled: card.place > 0; onClicked: card.moved(-1) }
+                        IconButton { iconName: "arrow-down"; tip: qsTr("Move down"); enabled: card.place < card.among - 1; onClicked: card.moved(1) }
+                    }
                 }
                 SettingRow {
                     visible: card.addon.hooks === true

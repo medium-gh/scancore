@@ -806,6 +806,18 @@
             <translation>Sürüm %1</translation>
         </message>
         <message>
+            <source>Order</source>
+            <translation>Sıralama</translation>
+        </message>
+        <message>
+            <source>Move up</source>
+            <translation>Yukarı taşı</translation>
+        </message>
+        <message>
+            <source>Move down</source>
+            <translation>Aşağı taşı</translation>
+        </message>
+        <message>
             <source>Set it up on its own page</source>
             <translation>Kendi sayfasında ayarla</translation>
         </message>
@@ -1760,6 +1772,14 @@
             <translation>Eklenti</translation>
         </message>
         <message>
+            <source>Quality on mobile data</source>
+            <translation>Mobil veride kalite</translation>
+        </message>
+        <message>
+            <source>Lower quality when it stalls</source>
+            <translation>Takılınca kaliteyi düşür</translation>
+        </message>
+        <message>
             <source>Prefer</source>
             <translation>Tercih et</translation>
         </message>
@@ -1790,6 +1810,26 @@
         <message>
             <source>Translate subtitles</source>
             <translation>Altyazıları çevir</translation>
+        </message>
+        <message>
+            <source>Set up</source>
+            <translation>Ayarla</translation>
+        </message>
+        <message>
+            <source>OpenSubtitles key</source>
+            <translation>OpenSubtitles anahtarı</translation>
+        </message>
+        <message>
+            <source>For Find subtitles</source>
+            <translation>Altyazı bulmak için</translation>
+        </message>
+        <message>
+            <source>Not set</source>
+            <translation>Ayarlanmadı</translation>
+        </message>
+        <message>
+            <source>The key works</source>
+            <translation>Anahtar çalışıyor</translation>
         </message>
         <message>
             <source>Sharper low-resolution video.</source>
@@ -2665,16 +2705,12 @@
             <translation>Önceden indir</translation>
         </message>
         <message>
-            <source>%1 max</source>
-            <translation>en çok %1</translation>
+            <source>Next %1 on Wi-Fi</source>
+            <translation>Wi-Fi'de sonraki %1</translation>
         </message>
         <message>
             <source>Off</source>
             <translation>Kapalı</translation>
-        </message>
-        <message>
-            <source>Next 2 on Wi-Fi · %1 max</source>
-            <translation>Wi-Fi'de sonraki 2 · en çok %1</translation>
         </message>
         <message>
             <source>Translated by</source>
@@ -2975,6 +3011,10 @@
             <translation>%1 kaynağından yedek kopya okunuyor</translation>
         </message>
         <message>
+            <source>Other sources</source>
+            <translation>Diğer kaynaklar</translation>
+        </message>
+        <message>
             <source>Full screen</source>
             <translation>Tam ekran</translation>
         </message>
@@ -3053,6 +3093,10 @@
         <message>
             <source>Invert colours</source>
             <translation>Renkleri ters çevir</translation>
+        </message>
+        <message>
+            <source>Contrast</source>
+            <translation>Kontrast</translation>
         </message>
         <message>
             <source>Taps</source>
@@ -4525,6 +4569,10 @@
             <translation>Ağ bekleniyor</translation>
         </message>
         <message>
+            <source>Waiting for the charger</source>
+            <translation>Şarj aleti bekleniyor</translation>
+        </message>
+        <message>
             <source>%1 more</source>
             <translation>%1 tane daha</translation>
         </message>
@@ -4551,6 +4599,14 @@
         <message>
             <source>Clear failed</source>
             <translation>Başarısızları temizle</translation>
+        </message>
+        <message>
+            <source>For a trip</source>
+            <translation>Yolculuk için</translation>
+        </message>
+        <message>
+            <source>Only while charging</source>
+            <translation>Yalnızca şarj olurken</translation>
         </message>
         <message>
             <source>Open folder</source>
@@ -5050,6 +5106,18 @@
         <message>
             <source>Pinned to the top</source>
             <translation>En üste sabitlendi</translation>
+        </message>
+        <message>
+            <source>Go back to %1</source>
+            <translation>%1 sürümüne dön</translation>
+        </message>
+        <message>
+            <source>%1 is back at %2</source>
+            <translation>%1 yeniden %2 sürümünde</translation>
+        </message>
+        <message>
+            <source>Stay on this version</source>
+            <translation>Bu sürümde kal</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -6188,6 +6256,14 @@
         <message>
             <source>Faster</source>
             <translation>Daha hızlı</translation>
+        </message>
+        <message>
+            <source>Lighter for slow devices</source>
+            <translation>Yavaş cihazlar için daha hafif</translation>
+        </message>
+        <message>
+            <source>No motion or glass, fewer pages ahead</source>
+            <translation>Hareket ve cam yok, önden daha az sayfa</translation>
         </message>
         <message>
             <source>Reduce motion</source>
@@ -7503,6 +7579,14 @@
             <translation>Bitince bölümleri sil</translation>
         </message>
         <message>
+            <source>Downloads at once</source>
+            <translation>Aynı anda indirme</translation>
+        </message>
+        <message>
+            <source>Download speed</source>
+            <translation>İndirme hızı</translation>
+        </message>
+        <message>
             <source>Room for episodes kept downloaded</source>
             <translation>İndirilmiş tutulan bölümlere ayrılan alan</translation>
         </message>
@@ -7862,6 +7946,14 @@
         <message>
             <source>The host moved on to %1</source>
             <translation>Ev sahibi %1 içeriğine geçti</translation>
+        </message>
+        <message>
+            <source>Your library file was damaged. It is repaired, with %1 titles.</source>
+            <translation>Kitaplık dosyan bozulmuştu. Onarıldı, %1 başlık var.</translation>
+        </message>
+        <message>
+            <source>Your library file was damaged and could not be read.</source>
+            <translation>Kitaplık dosyan bozulmuştu ve okunamadı.</translation>
         </message>
         <message>
             <source>1 new chapter in your library</source>
@@ -8969,8 +9061,16 @@
             <translation>Açık</translation>
         </message>
         <message>
+            <source>Lower when it stalls</source>
+            <translation>Takılınca düşür</translation>
+        </message>
+        <message>
             <source>Quiet voices louder</source>
             <translation>Kısık sesleri yükselt</translation>
+        </message>
+        <message>
+            <source>Clearer voices</source>
+            <translation>Daha net sesler</translation>
         </message>
         <message>
             <source>Volume boost</source>
@@ -9063,6 +9163,58 @@
         <message>
             <source>Smoother dark scenes</source>
             <translation>Daha yumuşak karanlık sahneler</translation>
+        </message>
+        <message>
+            <source>Playback details</source>
+            <translation>Oynatma ayrıntıları</translation>
+        </message>
+        <message>
+            <source>Picture</source>
+            <translation>Görüntü</translation>
+        </message>
+        <message>
+            <source>Video</source>
+            <translation>Video</translation>
+        </message>
+        <message>
+            <source>Decoded by</source>
+            <translation>Çözen</translation>
+        </message>
+        <message>
+            <source>Graphics chip</source>
+            <translation>Grafik yongası</translation>
+        </message>
+        <message>
+            <source>Processor</source>
+            <translation>İşlemci</translation>
+        </message>
+        <message>
+            <source>Sound</source>
+            <translation>Ses</translation>
+        </message>
+        <message>
+            <source>Mono</source>
+            <translation>Mono</translation>
+        </message>
+        <message>
+            <source>Stereo</source>
+            <translation>Stereo</translation>
+        </message>
+        <message>
+            <source>Pictures left out</source>
+            <translation>Atlanan kareler</translation>
+        </message>
+        <message>
+            <source>Loaded ahead</source>
+            <translation>Önden yüklenen</translation>
+        </message>
+        <message>
+            <source>Server</source>
+            <translation>Sunucu</translation>
+        </message>
+        <message>
+            <source>Slow connection: %1</source>
+            <translation>Yavaş bağlantı: %1</translation>
         </message>
         <message>
             <source>Previous episode</source>
@@ -9516,6 +9668,10 @@
         <message>
             <source>System voice</source>
             <translation>Sistem sesi</translation>
+        </message>
+        <message>
+            <source>This voice only for this book</source>
+            <translation>Bu ses yalnızca bu kitap için</translation>
         </message>
         <message>
             <source>Voice speed · %1×</source>
@@ -12496,6 +12652,18 @@
             <translation>Hiçbir sunucuda indirilebilen bir video yoktu.</translation>
         </message>
         <message>
+            <source>OpenSubtitles does not accept this key.</source>
+            <translation>OpenSubtitles bu anahtarı kabul etmiyor.</translation>
+        </message>
+        <message>
+            <source>Your OpenSubtitles downloads for today are used up.</source>
+            <translation>Bugünkü OpenSubtitles indirmelerin bitti.</translation>
+        </message>
+        <message>
+            <source>OpenSubtitles could not be reached.</source>
+            <translation>OpenSubtitles’a ulaşılamadı.</translation>
+        </message>
+        <message>
             <source>These subtitles could not be loaded.</source>
             <translation>Bu altyazılar yüklenemedi.</translation>
         </message>
@@ -13064,6 +13232,10 @@
             <translation>%1 eklentisinin bu sürümü, yüklü olandan farklı bir anahtarla imzalanmış. Yeni anahtara güveniyorsan önce onu kaldır.</translation>
         </message>
         <message>
+            <source>The earlier version is not kept any more.</source>
+            <translation>Önceki sürüm artık saklanmıyor.</translation>
+        </message>
+        <message>
             <source>The extension host stopped.</source>
             <translation>Eklenti işlemi durdu.</translation>
         </message>
@@ -13215,6 +13387,58 @@
             <source>It took too long to answer.</source>
             <translation>Yanıt çok uzun sürdü.</translation>
         </message>
+        <message>
+            <source>The library file is damaged and could not be moved. Restart the device and try again.</source>
+            <translation>Kitaplık dosyası bozuk ve taşınamadı. Cihazı yeniden başlatıp tekrar dene.</translation>
+        </message>
+        <message>
+            <source>The library file is damaged and a new one could not be made. Check free space.</source>
+            <translation>Kitaplık dosyası bozuk ve yenisi oluşturulamadı. Boş alanı kontrol et.</translation>
+        </message>
+        <message>
+            <source>The site refused the request (%1).</source>
+            <translation>Site isteği reddetti (%1).</translation>
+        </message>
+        <message>
+            <source>The site does not have this any more (%1).</source>
+            <translation>Sitede bu artık yok (%1).</translation>
+        </message>
+        <message>
+            <source>The site took too long to respond.</source>
+            <translation>Site çok geç yanıt verdi.</translation>
+        </message>
+        <message>
+            <source>The site was asked too often. Wait a moment (%1).</source>
+            <translation>Siteye çok sık soruldu. Biraz bekle (%1).</translation>
+        </message>
+        <message>
+            <source>The site is blocked where you are (%1).</source>
+            <translation>Site bulunduğun yerde engelli (%1).</translation>
+        </message>
+        <message>
+            <source>The site has a problem of its own (%1). Try again later.</source>
+            <translation>Sitenin kendi sorunu var (%1). Sonra tekrar dene.</translation>
+        </message>
+        <message>
+            <source>The site changed, and this source does not understand it yet.</source>
+            <translation>Site değişti ve bu kaynak onu henüz anlamıyor.</translation>
+        </message>
+        <message>
+            <source>No secure connection to the site.</source>
+            <translation>Siteyle güvenli bağlantı yok.</translation>
+        </message>
+        <message>
+            <source>The site could not be reached.</source>
+            <translation>Siteye ulaşılamadı.</translation>
+        </message>
+        <message>
+            <source>SCANCORE could not start</source>
+            <translation>SCANCORE başlatılamadı</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Kapat</translation>
+        </message>
     </context>
     <context>
         <name>ReadAloudBar</name>
@@ -13359,6 +13583,18 @@
             <translation>Bu baskıdaki bölümü seç</translation>
         </message>
         <message>
+            <source>My SCANCORE notes</source>
+            <translation>SCANCORE notlarım</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>Kaydedildi</translation>
+        </message>
+        <message>
+            <source>Could not save the file</source>
+            <translation>Dosya kaydedilemedi</translation>
+        </message>
+        <message>
             <source>Open this edition?</source>
             <translation>Bu baskı açılsın mı?</translation>
         </message>
@@ -13389,6 +13625,10 @@
         <message>
             <source>Other editions</source>
             <translation>Diğer baskılar</translation>
+        </message>
+        <message>
+            <source>Save as a file</source>
+            <translation>Dosya olarak kaydet</translation>
         </message>
         <message>
             <source>Search titles</source>
@@ -13932,6 +14172,10 @@
         <message>
             <source>Translations forgotten</source>
             <translation>Çeviriler unutuldu</translation>
+        </message>
+        <message>
+            <source>How names are said</source>
+            <translation>Adların okunuşu</translation>
         </message>
         <message>
             <source>Highlight the spoken sentence</source>
@@ -15186,6 +15430,10 @@
         <message>
             <source>Friends</source>
             <translation>Arkadaşlar</translation>
+        </message>
+        <message>
+            <source>answers in %1 s</source>
+            <translation>%1 s içinde yanıt veriyor</translation>
         </message>
         <message>
             <source>%1 marked watched</source>
@@ -17685,6 +17933,10 @@
             <source>Test all</source>
             <translation>Tümünü sına</translation>
         </message>
+        <message>
+            <source>Repair and test</source>
+            <translation>Onar ve dene</translation>
+        </message>
     </context>
     <context>
         <name>SourcePage</name>
@@ -17919,6 +18171,10 @@
     </context>
     <context>
         <name>SourceTester</name>
+        <message>
+            <source>Repairing…</source>
+            <translation>Onarılıyor…</translation>
+        </message>
         <message>
             <source>Tested: works</source>
             <translation>Sınandı: çalışıyor</translation>
@@ -18196,6 +18452,29 @@
         <message>
             <source>Comic</source>
             <translation>Çizgi roman</translation>
+        </message>
+    </context>
+    <context>
+        <name>SpokenWords</name>
+        <message>
+            <source>How names are said</source>
+            <translation>Adların okunuşu</translation>
+        </message>
+        <message>
+            <source>As written</source>
+            <translation>Yazılışı</translation>
+        </message>
+        <message>
+            <source>As said</source>
+            <translation>Okunuşu</translation>
+        </message>
+        <message>
+            <source>Add a word</source>
+            <translation>Sözcük ekle</translation>
+        </message>
+        <message>
+            <source>Names and words…</source>
+            <translation>Adlar ve sözcükler…</translation>
         </message>
     </context>
     <context>
@@ -18668,6 +18947,18 @@
         <message>
             <source>Other</source>
             <translation>Diğer</translation>
+        </message>
+        <message>
+            <source>Fits this video</source>
+            <translation>Bu videoya uyuyor</translation>
+        </message>
+        <message>
+            <source>Forced</source>
+            <translation>Zorunlu</translation>
+        </message>
+        <message>
+            <source>Machine</source>
+            <translation>Makine</translation>
         </message>
         <message>
             <source>Other languages</source>
@@ -19359,6 +19650,53 @@
         <message>
             <source>Translating…</source>
             <translation>Çevriliyor…</translation>
+        </message>
+    </context>
+    <context>
+        <name>TripSheet</name>
+        <message>
+            <source>For a trip</source>
+            <translation>Yolculuk için</translation>
+        </message>
+        <message>
+            <source>%1 in the queue</source>
+            <translation>Kuyrukta %1</translation>
+        </message>
+        <message>
+            <source>Downloading %1</source>
+            <translation>%1 indiriliyor</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Yok</translation>
+        </message>
+        <message>
+            <source>Chapters of each comic</source>
+            <translation>Her çizgi romandan bölüm</translation>
+        </message>
+        <message>
+            <source>Chapters of each novel</source>
+            <translation>Her romandan bölüm</translation>
+        </message>
+        <message>
+            <source>Episodes of each show</source>
+            <translation>Her diziden bölüm</translation>
+        </message>
+        <message>
+            <source>Here</source>
+            <translation>Burada</translation>
+        </message>
+        <message>
+            <source>Nothing being read or watched</source>
+            <translation>Okunan veya izlenen bir şey yok</translation>
+        </message>
+        <message>
+            <source>Download %1</source>
+            <translation>%1 indir</translation>
+        </message>
+        <message>
+            <source>All here</source>
+            <translation>Hepsi burada</translation>
         </message>
     </context>
     <context>
@@ -20986,6 +21324,14 @@
         <message>
             <source>Delete chapters and episodes once finished</source>
             <translation>Bitince bölümleri sil</translation>
+        </message>
+        <message>
+            <source>Downloads at once</source>
+            <translation>Aynı anda indirme</translation>
+        </message>
+        <message>
+            <source>Download speed</source>
+            <translation>İndirme hızı</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -23864,12 +24210,36 @@
             <translation>En çok %1</translation>
         </message>
         <message>
+            <source>All but the last one</source>
+            <translation>Sonuncusu dışında hepsi</translation>
+        </message>
+        <message>
+            <source>All but the last 3</source>
+            <translation>Son 3 dışında hepsi</translation>
+        </message>
+        <message>
+            <source>All but the last 5</source>
+            <translation>Son 5 dışında hepsi</translation>
+        </message>
+        <message>
+            <source>%1 MB/s</source>
+            <translation>%1 MB/s</translation>
+        </message>
+        <message>
+            <source>No limit</source>
+            <translation>Sınır yok</translation>
+        </message>
+        <message>
             <source>As in the player</source>
             <translation>Oynatıcıdaki gibi</translation>
         </message>
         <message>
             <source>Off</source>
             <translation>Kapalı</translation>
+        </message>
+        <message>
+            <source>The same</source>
+            <translation>Aynı</translation>
         </message>
         <message>
             <source>Shaders (*.glsl *.hook)</source>
@@ -24018,6 +24388,30 @@
         <message>
             <source>Not working</source>
             <translation>Çalışmıyor</translation>
+        </message>
+        <message>
+            <source>Mark opening and ending</source>
+            <translation>Açılışı ve kapanışı işaretle</translation>
+        </message>
+        <message>
+            <source>Marked</source>
+            <translation>İşaretlendi</translation>
+        </message>
+        <message>
+            <source>Opening starts here</source>
+            <translation>Açılış burada başlıyor</translation>
+        </message>
+        <message>
+            <source>Opening ends here</source>
+            <translation>Açılış burada bitiyor</translation>
+        </message>
+        <message>
+            <source>Ending starts here</source>
+            <translation>Kapanış burada başlıyor</translation>
+        </message>
+        <message>
+            <source>Forget the marks</source>
+            <translation>İşaretleri unut</translation>
         </message>
         <message>
             <source>Skip ending</source>
@@ -25379,6 +25773,10 @@
             <translation>Seçilen kitap açılamadı. Yeniden seç.</translation>
         </message>
         <message>
+            <source>Before an update</source>
+            <translation>Güncellemeden önce</translation>
+        </message>
+        <message>
             <source>Restart to finish the pending restore first.</source>
             <translation>Önce bekleyen geri yüklemeyi bitirmek için yeniden başlat.</translation>
         </message>
@@ -25460,6 +25858,10 @@
             <translation>İndirme silinemedi. Klasör erişimini denetle.</translation>
         </message>
         <message>
+            <source>Its files are gone.</source>
+            <translation>Dosyaları artık yok.</translation>
+        </message>
+        <message>
             <source>No chapters of this novel are downloaded. Download some first.</source>
             <translation>Bu romanın hiçbir bölümü indirilmedi. Önce birkaç tane indir.</translation>
         </message>
@@ -25511,6 +25913,10 @@
         </message>
         <message>
             <source>Episode %1</source>
+            <translation>Bölüm %1</translation>
+        </message>
+        <message>
+            <source>Chapter %1</source>
             <translation>Bölüm %1</translation>
         </message>
         <message>

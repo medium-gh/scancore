@@ -172,6 +172,10 @@ ApplicationWindow {
         else if (first && first !== "home") shell.goSection(first)
         // A non-page action (such as Notifications) still needs a page underneath.
         if (shell.section === "home") shell.visited = { home: true }
+        const rescue = App.takeRescue()
+        if (rescue.kept)
+            Router.toast(rescue.titles ? qsTr("Your library file was damaged. It is repaired, with %1 titles.").arg(rescue.titles)
+                                       : qsTr("Your library file was damaged and could not be read."), rescue.titles ? "info" : "error", { life: 15000 })
         if (start.siteCheck) Qt.callLater(() => Router.openSiteCheck(start.siteCheck))
         if (start.toasts) for (const t of start.toasts) shell.toast(t.message, t.kind)
         // {"notify": {title, body, delay}}: one in the notification area and

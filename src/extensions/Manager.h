@@ -33,6 +33,10 @@ struct Installed {
     LibSupport lib = LibSupport::Supported;
     // The newer version a repository lists, if any.
     std::optional<Package> update;
+    // It stays at this version: no update is listed.
+    bool held = false;
+    // The version it had before its last update, while that is kept.
+    QString earlier;
 };
 
 // A repository with what its last read found.
@@ -112,6 +116,10 @@ public:
     // version and key) is trusted; others wait for trust().
     static Installed install(Kind kind, const QString &pkg);
     static void uninstall(Kind kind, const QString &pkg);
+    // Puts back the version from before the last update (kept for a month),
+    // and holds it there; hold() lets it update again.
+    static Installed goBack(Kind kind, const QString &pkg);
+    static void hold(Kind kind, const QString &pkg, bool held);
     static QList<Installed> installed(std::optional<Kind> kind = std::nullopt);
     static std::optional<Installed> installedPackage(Kind kind, const QString &pkg);
     static void trust(Kind kind, const QString &pkg);
@@ -136,8 +144,10 @@ public:
     static void setSourceEnabled(const QString &key, bool enabled);
     // Health: the last error a source gave, cleared by the next content it
     // gives (more in Health.h). `method` as the source was asked with.
-    static void recordSourceResult(const QString &key, const QString &error, const QString &method);
+    static void recordSourceResult(const QString &key, const QString &error, const QString &method, qint64 ms = 0);
     static QString sourceError(const QString &key);
+    // Its last error is over (it is repaired and asked again).
+    static void forgetSourceError(const QString &key);
     static QString preference(const QString &sourceKey, const QString &key);
     static void setPreference(const QString &sourceKey, const QString &key, const QString &value);
 

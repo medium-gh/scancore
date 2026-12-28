@@ -50,6 +50,8 @@ class App : public QObject {
     Q_PROPERTY(bool nativeBrowser READ nativeBrowser CONSTANT)
     // Android: battery optimisation is on for SCANCORE, so the system stops
     // it soon after it leaves the screen. Checked again on every return.
+    // On mobile data, or a network that counts what goes over it.
+    Q_PROPERTY(bool metered READ metered NOTIFY meteredChanged)
     Q_PROPERTY(bool batteryRestricted READ batteryRestricted NOTIFY batteryChanged)
     // SCANCORE's icon, one of appIcons (resources/branding/icons): on the
     // home screen of a phone, on the window and in the tray of a computer.
@@ -231,6 +233,7 @@ public:
     Q_INVOKABLE bool shiftHeld() const;
     // The system knows of no way out (false where it does not say).
     Q_INVOKABLE bool offline() const;
+    bool metered() const;
     Q_INVOKABLE void openFolder(const QString &path) const;
     // A file dialog's address as a path to show or store.
     Q_INVOKABLE QString localPath(const QUrl &url) const { return url.isLocalFile() ? url.toLocalFile() : url.toString(QUrl::FullyEncoded); }
@@ -261,6 +264,8 @@ public:
     // (Android).
     Q_INVOKABLE bool copyImageFile(const QString &path, const QString &mime) const;
     Q_INVOKABLE bool saveFileTo(const QString &path, const QUrl &target) const;
+    // A text as a file of its own, where the user picked.
+    Q_INVOKABLE bool saveText(const QString &text, const QUrl &target) const;
     // A grabbed picture (ItemGrabResult.image), as a PNG.
     Q_INVOKABLE bool savePicture(const QVariant &image, const QUrl &target) const;
     // The speech bubble at `at` of a picture taken of `view` (its size), on
@@ -328,6 +333,9 @@ public:
     Q_INVOKABLE void clearCache();
     Q_INVOKABLE sc::Task *saveRecovery();
     Q_INVOKABLE QVariantList recoveryFiles() const;
+    // The library was damaged and put together again at this start, said once:
+    // {titles, copied, kept}, or empty (core/Rescue.h).
+    Q_INVOKABLE QVariantMap takeRescue() const;
     Q_INVOKABLE void configureRecovery(const QUrl &folder, bool enabled);
     Q_INVOKABLE bool recoveryEnabled() const;
     Q_INVOKABLE sc::Task *exportBackup(const QUrl &file);
@@ -345,6 +353,7 @@ public:
     void showAppIcon();
 
 signals:
+    void meteredChanged();
     void settingsChanged();
     void settingKeysChanged();
     void manifestChanged();

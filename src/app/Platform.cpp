@@ -490,6 +490,15 @@ void closeDiscord() {
 #endif
 }
 
+void closeDiscordLater(int milliseconds) {
+#ifdef Q_OS_ANDROID
+    QJniObject::callStaticMethod<void>(kDiscordClass, "closeLater", "(Landroid/content/Context;J)V",
+                                       QNativeInterface::QAndroidApplication::context().object(), jlong(milliseconds));
+#else
+    Q_UNUSED(milliseconds)
+#endif
+}
+
 void setBackSwiped(std::function<void(int, double, bool)> moved) {
 #ifdef Q_OS_ANDROID
     if (QNativeInterface::QAndroidApplication::sdkVersion() < 34)

@@ -60,9 +60,9 @@ SheetDialog {
             property int chosen: -1
             iconName: "refresh-cw"
             text: qsTr("Download ahead")
-            value: (chosen >= 0 ? chosen : limit) ? qsTr("%1 max").arg(chosen >= 0 ? chosen : limit) : qsTr("Off")
-            onClicked: choices.openAt(aheadRow, aheadRow.width, aheadRow.height, [0, 10, 25].map(n => ({
-                text: n ? qsTr("Next 2 on Wi-Fi · %1 max").arg(n) : qsTr("Off"), checked: n === (chosen >= 0 ? chosen : limit),
+            value: (chosen >= 0 ? chosen : limit) ? qsTr("Next %1").arg(chosen >= 0 ? chosen : limit) : qsTr("Off")
+            onClicked: choices.openAt(aheadRow, aheadRow.width, aheadRow.height, [0, 2, 3, 5, 10].map(n => ({
+                text: n ? qsTr("Next %1 on Wi-Fi").arg(n) : qsTr("Off"), checked: n === (chosen >= 0 ? chosen : limit),
                 run: () => { Downloads.setAheadLimit(sheet.book.seriesId, n); aheadRow.chosen = n } })))
         }
         SheetRow {

@@ -174,6 +174,21 @@ SettingsPane {
             }
         }
         SettingRow {
+            visible: App.mobile
+            iconName: "signal"
+            title: qsTr("Quality on mobile data")
+            Select {
+                model: VideoPrefs.mobileHeights
+                value: VideoPrefs.mobileHeight
+                onPicked: (v) => App.setSetting("mobileQuality", v)
+            }
+        }
+        SettingRow {
+            iconName: "gauge"
+            title: qsTr("Lower quality when it stalls")
+            Toggle { checked: App.settings.playerAdapt !== false; onToggled: App.setSetting("playerAdapt", checked) }
+        }
+        SettingRow {
             iconName: "languages"
             title: qsTr("Preferred audio")
             Select {
@@ -271,9 +286,29 @@ SettingsPane {
         SettingRow {
             iconName: "languages"
             title: qsTr("Translate subtitles")
-            // (What is missing: a key, a language to download.)
-            description: Translator.textReady ? "" : Translator.hint
-            Toggle { enabled: Translator.textReady; checked: App.settings.subtitleTranslate === true; onToggled: App.setSetting("subtitleTranslate", checked) }
+            Toggle { visible: Translator.textReady; checked: App.settings.subtitleTranslate === true; onToggled: App.setSetting("subtitleTranslate", checked) }
+            // (A key, or a language to download.)
+            ScButton { visible: !Translator.textReady; text: qsTr("Set up"); onClicked: Router.openSettings("reading") }
+        }
+        SettingRow {
+            iconName: "lock"
+            title: qsTr("OpenSubtitles key")
+            description: qsTr("For Find subtitles")
+            InlineField {
+                width: Theme.compact ? 160 : 220
+                echoMode: TextInput.PasswordEchoOnEdit
+                text: App.settings.openSubtitlesKey || ""
+                placeholderText: qsTr("Not set")
+                onEditingFinished: {
+                    const key = text.trim()
+                    if (key === (App.settings.openSubtitlesKey || "")) return
+                    App.setSetting("openSubtitlesKey", key)
+                    if (!key) return
+                    const task = Anime.checkSubtitleKey(key)
+                    task.finished.connect(() => Router.toast(qsTr("The key works"), "success"))
+                    task.failed.connect((error) => Router.toast(error, "error"))
+                }
+            }
         }
     }
 

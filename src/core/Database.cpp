@@ -1,17 +1,20 @@
 #include "Database.h"
 
 #include "Http.h"
+#include "Rescue.h"
 
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDeadlineTimer>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMutex>
 #include <QRecursiveMutex>
 #include <QRegularExpression>
+#include <QScopeGuard>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -566,13 +569,38 @@ public:
 QSqlQuery run(const Lease &lease, const QString &sql, const QVariantList &binds) {
     QSqlQuery query(lease.db());
     query.setForwardOnly(true);
+    const auto failed = [&] {
+        // SQLite's "malformed" and "not a database", whatever comes with them.
+        const int code = query.lastError().nativeErrorCode().toInt() & 0xff;
+        if (code == 11 || code == 26)
+            rescue::suspect(g_path);
+        return Error(QStringLiteral("Database error: %1").arg(query.lastError().text()));
+    };
     if (!query.prepare(sql))
-        throw Error(QStringLiteral("Database error: %1").arg(query.lastError().text()));
+        throw failed();
     for (const auto &value : binds)
         query.addBindValue(value);
     if (!query.exec())
-        throw Error(QStringLiteral("Database error: %1").arg(query.lastError().text()));
+        throw failed();
     return query;
+}
+
+// The library as it is before a new version changes it: one copy, for
+// Settings → Storage. Going on without it is better than not starting.
+void copyBefore(QSqlDatabase &db, const QString &path) {
+    const auto copy = path + QStringLiteral(".before-update"), part = copy + QStringLiteral(".part");
+    QFile::remove(part);
+    auto escaped = part;
+    escaped.replace(QLatin1Char('\''), QStringLiteral("''"));
+    QSqlQuery query(db);
+    if (!query.exec(QStringLiteral("VACUUM INTO '%1'").arg(escaped))) {
+        qWarning().noquote() << "No copy of the library before its upgrade:" << query.lastError().text();
+        QFile::remove(part);
+        return;
+    }
+    QFile::remove(copy);
+    QFile::rename(part, copy);
+    QFile::setPermissions(copy, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
 }
 
 bool isWrite(const QString &sql) {
@@ -580,24 +608,8 @@ bool isWrite(const QString &sql) {
     return !head.startsWith(QLatin1String("SELECT")) && !head.startsWith(QLatin1String("WITH"));
 }
 
-} // namespace
-
-void Database::open(const QString &path) {
-    // A further connection may still be on its way as the process ends: Qt's
-    // database drivers must not be asked for once the application is gone.
-    static std::once_flag atEnd;
-    std::call_once(atEnd, [] { qAddPostRoutine([] { Links::all().finish(5000); }); });
-    if (g_path != path) {
-        Links::all().startOver(path);
-        g_path = path;
-    }
-    const Lease lease;
-    auto &db = lease.db();
-    QSqlQuery query(db);
-    if (!query.exec(QStringLiteral("PRAGMA user_version")) || !query.next())
-        throw Error(QStringLiteral("Could not read the library schema version: %1").arg(query.lastError().text()));
-    int version = query.value(0).toInt();
-    query.finish();
+// Through every step since the version it is.
+void stepUp(QSqlDatabase &db, int version) {
     const int target = int(std::size(kMigrations));
     for (; version < target; ++version) {
         if (!db.transaction())
@@ -626,6 +638,47 @@ void Database::open(const QString &path) {
             throw Error(QStringLiteral("Could not finish the library upgrade: %1").arg(error));
         }
     }
+}
+
+} // namespace
+
+void rescue::upgrade(const QString &file) {
+    const auto name = QStringLiteral("up-to-date-") + file;
+    const auto cleanup = qScopeGuard([&] { QSqlDatabase::removeDatabase(name); });
+    auto db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), name);
+    db.setDatabaseName(file);
+    QSqlQuery query(db);
+    if (!db.open() || !(query = QSqlQuery(db)).exec(QStringLiteral("PRAGMA user_version")) || !query.next())
+        throw Error(QStringLiteral("Could not read the library schema version: %1").arg(db.lastError().text()));
+    const int version = query.value(0).toInt();
+    query.finish();
+    // (It may come from anywhere.)
+    query.exec(QStringLiteral("PRAGMA trusted_schema=OFF"));
+    stepUp(db, version);
+    query.clear();
+    db.close();
+}
+
+void Database::open(const QString &path) {
+    // A further connection may still be on its way as the process ends: Qt's
+    // database drivers must not be asked for once the application is gone.
+    static std::once_flag atEnd;
+    std::call_once(atEnd, [] { qAddPostRoutine([] { Links::all().finish(5000); }); });
+    if (g_path != path) {
+        Links::all().startOver(path);
+        g_path = path;
+    }
+    const Lease lease;
+    auto &db = lease.db();
+    QSqlQuery query(db);
+    if (!query.exec(QStringLiteral("PRAGMA user_version")) || !query.next())
+        throw Error(QStringLiteral("Could not read the library schema version: %1").arg(query.lastError().text()));
+    int version = query.value(0).toInt();
+    query.finish();
+    const int target = int(std::size(kMigrations));
+    if (version > 0 && version < target)
+        copyBefore(db, path);
+    stepUp(db, version);
     // The library holds sign-ins (trackers, servers): this user's alone.
     for (const auto *suffix : {"", "-wal", "-shm"})
         if (QFile::exists(path + QLatin1String(suffix)))
@@ -634,6 +687,8 @@ void Database::open(const QString &path) {
 }
 
 QString Database::path() { return g_path; }
+
+void Database::close() { Links::all().startOver(g_path); }
 
 bool Database::finish(int msecs) { return Links::all().finish(msecs); }
 

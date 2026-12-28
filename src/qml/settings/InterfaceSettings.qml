@@ -652,6 +652,13 @@ SettingsPane {
             }
         }
         SettingRow {
+            iconName: "gauge"
+            title: qsTr("Lighter for slow devices")
+            description: qsTr("No motion or glass, fewer pages ahead")
+            Toggle { checked: App.settings.lighter === true; onToggled: App.setSetting("lighter", checked) }
+        }
+        SettingRow {
+            visible: App.settings.lighter !== true
             iconName: "sparkles"
             title: qsTr("Reduce motion")
             Toggle { checked: App.settings.reducedMotion === true; onToggled: App.setSetting("reducedMotion", checked) }

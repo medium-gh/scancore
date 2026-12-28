@@ -1427,15 +1427,23 @@ void Library::saveProgress(const QVariantMap &series, const QVariantMap &unit, c
             runInBackground([source = series.value(QStringLiteral("source")).toString(), seriesUrl = series.value(QStringLiteral("sourceUrl")).toString(),
                              chapterUrl = unit.value(QStringLiteral("url")).toString().isEmpty() ? key : unit.value(QStringLiteral("url")).toString(),
                              number = unit.value(QStringLiteral("number")).toString()] { servers::chapterRead(source, seriesUrl, chapterUrl, number); });
-        // "Delete once read": the downloads of chapters finished before this
-        // one go (this one may still be open). Mihon's files stay.
-        if (App::instance()->settings().value(QStringLiteral("deleteAfterRead")).toBool())
-            for (const auto &value : Database::query(QStringLiteral("SELECT d.unit_key, d.path FROM downloads d JOIN progress p ON p.series_id = d.series_id "
-                                                                    "AND p.unit_key = d.unit_key WHERE d.series_id = ? AND d.status = 'done' "
-                                                                    "AND p.completed = 1 AND d.unit_key != ?"),
-                                                     {seriesId, key}))
-                if (!Downloads::isExternal(value.toMap().value(QStringLiteral("path")).toString()))
-                    Downloads::instance()->removeUnit(seriesId, value.toMap().value(QStringLiteral("unit_key")).toString());
+        // "Delete once finished": the downloads finished before this one go
+        // (this one may still be open), all but the last few. So do, always,
+        // those SCANCORE fetched ahead by itself. Mihon's files stay.
+        const auto &settings = App::instance()->settings();
+        const bool all = settings.value(QStringLiteral("deleteAfterRead")).toBool();
+        const int stay = std::max(1, all ? settings.value(QStringLiteral("keepFinished"), 1).toInt() : 1);
+        int finished = 1;
+        for (const auto &value : Database::query(QStringLiteral("SELECT d.unit_key, d.path, d.extra FROM downloads d JOIN progress p ON p.series_id = d.series_id "
+                                                                "AND p.unit_key = d.unit_key WHERE d.series_id = ? AND d.status = 'done' "
+                                                                "AND p.completed = 1 AND d.unit_key != ? ORDER BY p.updated_at DESC, d.id DESC"),
+                                                 {seriesId, key})) {
+            const auto row = value.toMap();
+            if (Downloads::isExternal(row.value(QStringLiteral("path")).toString()) || ++finished <= stay)
+                continue;
+            if (all || row.value(QStringLiteral("extra")).toString() == QLatin1String("ahead"))
+                Downloads::instance()->removeUnit(seriesId, row.value(QStringLiteral("unit_key")).toString());
+        }
         // A show whose next episodes stay downloaded: one goes, one comes.
         if (seriesId.startsWith(QLatin1String("anime:")))
             Downloads::instance()->tend(seriesId, key);
@@ -1910,6 +1918,52 @@ Task *Library::readingIndex(bool notes, const QString &media) {
             }
         }
         return out;
+    });
+}
+
+Task *Library::notesText() {
+    return Task::run([]() -> QVariant {
+        QString out;
+        const auto line = [](const QString &text) { return QString(text).simplified(); };
+        const auto quoted = [](const QString &text) { return QStringLiteral("> ") + text.trimmed().replace(QLatin1Char('\n'), QLatin1String("\n> ")); };
+        for (const auto &value : Database::query(QStringLiteral(
+                 "SELECT s.id, s.title, p.value FROM series s JOIN series_settings p ON p.series_id = s.id "
+                 "WHERE s.media IN ('novel','comic') ORDER BY s.title COLLATE NOCASE"))) {
+            const auto row = value.toMap();
+            const auto settings = parse(row.value("value")).toMap();
+            const auto note = settings.value("note").toString().trimmed();
+            const auto marks = settings.value("pageMarks").toList(), passages = settings.value("highlights").toList();
+            if (note.isEmpty() && marks.isEmpty() && passages.isEmpty())
+                continue;
+            QHash<QString, QString> chapters;
+            if (!passages.isEmpty())
+                for (const auto &unit : Database::query(QStringLiteral("SELECT unit_key, title, number FROM units WHERE series_id = ?"), {row.value("id")})) {
+                    const auto u = unit.toMap();
+                    const auto title = line(u.value("title").toString());
+                    chapters.insert(u.value("unit_key").toString(), title.isEmpty() ? tr("Chapter %1").arg(u.value("number").toString()) : title);
+                }
+            out += QStringLiteral("# ") + line(row.value("title").toString()) + QStringLiteral("\n\n");
+            if (!note.isEmpty())
+                out += note + QStringLiteral("\n\n");
+            for (const auto &m : marks) {
+                const auto mark = m.toMap();
+                auto where = line(mark.value("unitTitle").toString());
+                if (where.isEmpty())
+                    where = tr("Chapter %1").arg(mark.value("unitNumber").toString());
+                out += QStringLiteral("**%1 · %2**\n\n").arg(where).arg(mark.value("page").toInt() + 1);
+                if (const auto excerpt = mark.value("excerpt").toString(); !excerpt.isEmpty())
+                    out += quoted(excerpt) + QStringLiteral("\n\n");
+                if (const auto own = mark.value("note").toString().trimmed(); !own.isEmpty())
+                    out += own + QStringLiteral("\n\n");
+            }
+            for (const auto &p : passages) {
+                const auto passage = p.toMap();
+                if (const auto where = chapters.value(passage.value("key").toString()); !where.isEmpty())
+                    out += QStringLiteral("**%1**\n\n").arg(where);
+                out += quoted(passage.value("quote").toString()) + QStringLiteral("\n\n");
+            }
+        }
+        return out.trimmed();
     });
 }
 

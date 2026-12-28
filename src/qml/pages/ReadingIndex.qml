@@ -1,5 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import QtCore
+import QtQuick.Dialogs
 import Scancore
 
 Item {
@@ -56,6 +58,29 @@ Item {
         }
         Router.openSeries(series)
     }
+    // All of them, as one text: shared from a phone, a file elsewhere.
+    property string whole: ""
+    function saveNotes() {
+        const work = Library.notesText()
+        work.finished.connect((text) => {
+            page.whole = text
+            if (!App.mobile || !App.shareText(text, qsTr("My SCANCORE notes"))) notesFile.ask()
+        })
+        work.failed.connect((error) => Router.toast(error, "error"))
+    }
+    FileDialog {
+        id: notesFile
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "md"
+        nameFilters: ["Markdown (*.md)"]
+        currentFolder: App.mobile ? "" : StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
+        function ask() {
+            const folder = String(currentFolder || "")
+            selectedFile = folder ? folder + "/scancore-notes.md" : "scancore-notes.md"
+            open()
+        }
+        onAccepted: App.saveText(page.whole, selectedFile) ? Router.toast(qsTr("Saved"), "success") : Router.toast(qsTr("Could not save the file"), "error")
+    }
     property var candidate: null
     ConfirmDialog {
         id: confirm
@@ -83,6 +108,13 @@ Item {
             title: page.notes ? qsTr("Notes") : page.skipped ? qsTr("Skipped updates") : qsTr("Other editions")
             subtitle: page.origin ? page.origin.title : ""
             showBack: true
+            keepBeside: true
+            ScButton {
+                visible: page.notes && page.rows.length > 0
+                text: qsTr("Save as a file")
+                iconName: "download"
+                onClicked: page.saveNotes()
+            }
         }
         SearchField {
             id: search

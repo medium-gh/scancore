@@ -26,7 +26,9 @@ class Task;
 //
 // Settings (App): ttsVoice (default voice), ttsVoices ({language: voice}),
 // ttsRate, ttsPitch, ttsParagraphPause and ttsSentencePause (ms),
-// ttsContinue (on to the next chapter), ttsFollow, ttsHighlight.
+// ttsContinue (on to the next chapter), ttsFollow, ttsHighlight, ttsWords
+// (how names are said: [{word, said}]). A book can have a voice of its own
+// ("readVoice" among its settings).
 class ReadAloud : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -122,6 +124,7 @@ private:
     void began(int tag);
     void chapterDone();
     void configureVoice();
+    QString ownVoice() const;
     void saveProgress(bool force);
     void setPlaying(bool playing);
     void updatePlatform();
@@ -142,6 +145,7 @@ private:
     // an old queue are ignored.
     int m_generation = 0;
     QPointer<Task> m_task;
+    QList<QPair<QString, QString>> m_words;
     QTimer m_pause;
     SleepTimer m_sleep;
     QElapsedTimer m_lastSave;

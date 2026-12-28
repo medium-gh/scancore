@@ -38,10 +38,11 @@ TvPage {
     text: report.log || ""
     groups: [
         { label: qsTranslate("SourceHealth", "Sources"), shown: health.length > 0, rows: health.slice(0, most).map(s => {
-            const said = tester.describe(s.key), busy = tester.testing === s.key
+            const said = tester.describe(s.key), busy = tester.testing === s.key || tester.repairing === s.key
+            const bad = tester.results[s.key] ? !tester.results[s.key].ok : s.state === "failing"
             return { kind: s.media === "music" ? "info" : "action", label: s.name + (s.language ? " · " + s.language : ""), icon: s.state === "good" ? "circle-check" : s.state === "failing" ? "circle-alert" : "triangle-alert", busy: busy,
                      value: s.worked + "/" + s.recent.length, sub: [busy ? said : "", Router.workedText(s)].filter(Boolean).join(" · "),
-                     error: busy ? "" : said && !tester.results[s.key].ok ? said : s.state === "failing" ? Router.testStep(s.step) + ": " + s.error : "", run: () => tester.start([s.key]) } })
+                     error: busy ? "" : said && !tester.results[s.key].ok ? said : s.state === "failing" ? Router.testStep(s.step) + ": " + s.error : "", run: () => bad ? tester.repair(s.key) : tester.start([s.key]) } })
             .concat([{ kind: "action", label: tester.total > 1 ? qsTranslate("TvExtensionsPage", "Stop") : qsTranslate("SourceHealth", "Test all"), icon: "gauge", value: tester.total > 1 ? tester.done + "/" + tester.total : "",
                        run: () => tester.total > 1 ? tester.stop() : tester.start(page.health.filter(s => s.media !== "music").map(s => s.key)) },
                      { kind: "action", label: qsTranslate("SourceHealth", "Show all %1").arg(health.length), icon: "chevron-down", shown: health.length > most, run: () => page.most = page.health.length }]) },

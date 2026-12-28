@@ -80,9 +80,9 @@ class MpvPlayer : public QQuickFramebufferObject {
     Q_PROPERTY(int subtitlePosition READ subtitlePosition WRITE setSubtitlePosition NOTIFY subtitlePositionChanged)
     // How subtitles and the picture look (Settings → Anime): {subtitleScale,
     // subtitleOutline, subtitleColor, subtitleBox, sharpen: off|fast|hq,
-    // fit: fit|crop|stretch|original, evenVolume: quiet parts louder, boost:
-    // so many times as loud, smooth: no bands in dark scenes, shaders: the
-    // viewer's own files (sharpen: own)}.
+    // fit: fit|crop|stretch|original, evenVolume: quiet parts louder, voices:
+    // speech clearer, boost: so many times as loud, smooth: no bands in dark
+    // scenes, shaders: the viewer's own files (sharpen: own)}.
     // Subtitles with their own styling (ASS) keep it, apart from the size.
     Q_PROPERTY(QVariantMap look READ look WRITE setLook NOTIFY lookChanged)
     // The subtitles in the viewer's language: read some seconds ahead, put
@@ -112,6 +112,13 @@ class MpvPlayer : public QQuickFramebufferObject {
     // Meanwhile: bytes a second coming in, 0 once nothing has come for a few
     // seconds.
     Q_PROPERTY(double arriving READ arriving NOTIFY arrivingChanged)
+    // On a connection too slow for it a video goes on in a lower picture
+    // height by itself, unless its viewer picked one (slowed() says so).
+    Q_PROPERTY(bool adapts READ adapts WRITE setAdapts NOTIFY adaptsChanged)
+    // What is playing, as mpv knows it, once askFacts() was called: {width,
+    // height, codec, hdr, fps, dropped, late, bitrate, audio, rate, channels,
+    // audioBitrate}, those that are known.
+    Q_PROPERTY(QVariantMap facts READ facts NOTIFY factsChanged)
 
 public:
     explicit MpvPlayer(QQuickItem *parent = nullptr);
@@ -186,6 +193,10 @@ public:
     QString fault() const { return m_fault; }
     QString waiting() const { return m_waiting; }
     double arriving() const { return m_arriving; }
+    bool adapts() const { return m_adapts; }
+    void setAdapts(bool adapts);
+    QVariantMap facts() const { return m_facts; }
+    Q_INVOKABLE void askFacts();
     // Why a video was given up, and whose fault that is: mpv's error, the
     // last HTTP error its server answered with (0 for none), what the video
     // is ("HEVC 2160p", "" when nothing of it was read) and whether it is a
@@ -274,6 +285,11 @@ signals:
     void errorChanged();
     void waitingChanged();
     void arrivingChanged();
+    void adaptsChanged();
+    void factsChanged();
+    // It plays on at this height now, as too little came in (0: it has no
+    // lower one of its own).
+    void slowed(int height);
     // The video ran to its end.
     void finished();
 
@@ -331,6 +347,21 @@ private:
     void setError(const QString &error, const QString &fault = {});
     // The variant for preferredHeight, once a new file's tracks are known.
     void pickVariant();
+    void showVariant(int id);
+    // It stood still for the network. Twice within two minutes, or once for
+    // ten seconds, is a connection too slow for this height.
+    void stalled();
+    void goLower();
+    bool m_adapts = false;
+    bool m_variantByHand = false;
+    QElapsedTimer m_calm; // since it began, jumped or changed its height
+    QElapsedTimer m_stalledAt;
+    int m_stalledFor = 0;
+    int m_loweredTo = 0;
+    QElapsedTimer m_loweredAt;
+    void heardFact(int which, const QVariant &value);
+    QVariantMap m_facts;
+    QVariantMap m_factsComing;
     // The file's own subtitle tracks for subtitleChoice, once they are known.
     void pickSubtitle();
     void addLateSubtitles();
@@ -453,6 +484,7 @@ private:
     void setShape(double upright, bool onSide);
     QString m_soundFilter;
     bool m_smooth = false;
+    bool m_voices = false;
     // A TV changing its rate for this video (tvMatchRefresh): held still
     // until its picture is back.
     void matchScreen(double framesPerSecond);

@@ -8,7 +8,7 @@ import Scancore
 QtObject {
     id: motion
     // E-ink screens redraw slowly and ghost: no motion there either.
-    readonly property bool reduced: App.settings.reducedMotion === true || App.settings.eink === true
+    readonly property bool reduced: App.settings.reducedMotion === true || App.settings.lighter === true || App.settings.eink === true
     // Settings → Interface → Animation speed: a duration multiplier.
     readonly property real scale: ({ relaxed: 1.35, snappy: 0.7 })[App.settings.motionSpeed] || 1
 

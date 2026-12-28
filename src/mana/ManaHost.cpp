@@ -6,6 +6,7 @@
 #include "sources/comics/ComicSource.h"
 
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QJsonArray>
 #include <QMutex>
@@ -126,14 +127,16 @@ QJsonValue NovelSource::call(const QString &method, QJsonObject params) {
         throw Error(m_entry.blocked);
     params.insert(QStringLiteral("source"), m_entry.id);
     params.insert(QStringLiteral("apk"), m_entry.path);
+    QElapsedTimer clock;
+    clock.start();
     try {
         const auto result = ext::requireHost(m_entry.kind)->call(method, params);
-        ext::Manager::recordSourceResult(key(), {}, method);
+        ext::Manager::recordSourceResult(key(), {}, method, clock.elapsed());
         return result;
     } catch (const Error &e) {
         if (e.status() != 499)
             ext::Manager::recordSourceResult(key(), e.message(), method);
-        throw;
+        throw Error(ext::extensionErrorText(e.message()), e.status(), e.verifyUrl());
     }
 }
 

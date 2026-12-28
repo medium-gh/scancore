@@ -4,21 +4,33 @@ Downloads for the current version are listed on the [releases page](https://gith
 
 ## 4.5.0 — 2026-12-28
 
-Your own videos sort themselves, subtitles can be looked for and translated while you watch, and you choose how the page of a comic or a novel looks.
+Your own videos sort themselves, subtitles can be looked for and translated while you watch, one button downloads what you need for a trip, a damaged library repairs itself, and you choose how the page of a comic or a novel looks.
 
-- **Find subtitles.** The subtitle menu has a search now. It asks your subtitle add-ons, your other sources and the other servers of the episode, and puts your languages first. Type another title or episode if it guessed wrong. On a TV it looks for what is playing.
+- **Find subtitles.** The subtitle menu has a search now. It asks your subtitle add-ons, your other sources and the other servers of the episode, and puts your languages first. Type another title or episode if it guessed wrong. The ones made for your video come first, and it says which are forced, for the hard of hearing or translated by a machine. With a free OpenSubtitles key of your own (Settings → Shows) it looks there too. On a TV it looks for what is playing.
 - **Translated subtitles.** The subtitle menu can turn the lines into your language while you watch, a little ahead of the picture, with the translation you set up for pages and novels. Your size, colours and timing still apply.
 - **Your own videos sort themselves.** Anime in your folders get their cover, title and episode names on their own. “What was found” in Settings → Sources lists each show with what it was taken for: put a whole season right there, or say that it is not anime.
 - **Missing episodes.** The page of a show in your folders says which episodes are not there, gaps in the middle included.
+- **For a trip.** One button in Downloads takes the next chapters and episodes of everything you are reading and watching. You choose how many of each.
+- **Downloads your way.** One to five at once, as fast as you allow, only while charging if you like, and the last one, three or five finished can stay. Downloading ahead no longer stops at chapters you have read.
 - **New episodes download themselves.** Choose the lists, the quality and the dub in Settings → Library. Saved episodes follow the quality you chose; they took the first one before.
 - **How the page of a comic or a novel looks** is yours to choose, in Settings → Interface: the cover in the corner as before, a soft background, the whole cover in the middle, or a large cover on top.
-- **Louder than 100%.** Volume boost up to 300% in the audio menu, held back where it would crackle.
+- **The player** goes to a lower quality by itself when the connection cannot keep up, and can use another one on mobile data. Mark where an opening and an ending are, and it knows them in the next episodes. Playback details say what is playing and how.
+- **Louder and clearer.** Volume boost up to 300% in the audio menu, held back where it would crackle, and a switch that brings voices forward.
 - **Smoother dark scenes.** Takes the stripes out of dark and foggy pictures. Off at first, as it costs some battery.
 - **Your own shaders** on computers, in the Sharpen menu.
+- **When a source fails** SCANCORE says why in plain words and offers your other sources right there. “Repair and test” in Diagnostics starts a source afresh, and sources that fail go last until they work again.
+- **An extension update broke something?** Go back to the version before it, and stay there.
+- **Reading aloud** says names the way you write them down, and a book can have its own voice. Audiobooks can skip silence.
+- **Contrast** for pale comic pages, in the reader’s settings. Your notes, bookmarks and highlights can be saved as a file.
+- **Lighter for slow devices.** One switch in Settings → Interface.
+- **A damaged library** no longer keeps SCANCORE from opening: it saves what can be read, takes the rest from your newest copy and says so. Before an update changes the library, a copy is kept, and backups from every older version can be added to the library you have.
 - **Updates** are looked for in a second place when GitHub cannot be reached. Every file is checked the same way as before, wherever it comes from.
 - **Volume and brightness at the side.** While the phone is upright they can show at the side across from your finger. Turn it on under Gestures; otherwise they stay at the top in the middle.
 - **Menus no longer jump.** The menu of a chapter list has its full height from the start. Sheets, dialogs, settings and descriptions that grow do so softly.
-- **Discord on Android** shows SCANCORE’s name and logo instead of “a game” and a question mark.
+- **Discord on Android** shows SCANCORE’s name, its logo and the cover instead of “a game” and question marks, and what you read or watch stays for five minutes after you switch to another app.
+- **Subtitles and pages in old encodings** (Russian, Japanese, Chinese, Korean and others) are readable now.
+- **Downloaded videos** no longer come out damaged when a server was too busy for a moment: what it said about that ended up in the video.
+- **Fixed:** the player held on to a little more of the system with every frame, which could slow a computer down after hours of watching.
 - **Updates on Mac and iPhone** are only announced once the file for them is there.
 
 ## 4.4.1 — 2026-12-28

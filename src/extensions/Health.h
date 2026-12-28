@@ -2,6 +2,7 @@
 
 #include <QList>
 #include <QString>
+#include <QStringList>
 
 #include <functional>
 
@@ -20,8 +21,14 @@ struct Health {
     qint64 errorAt = 0; // seconds, or 0
     QString error;      // the last failure
     QString step;       // what was asked then, as in sources/SourceTest.h
+    int ms = 0;         // how long an answer takes, on average, or 0
+    // What it could not give the last time it was asked for it ("pages",
+    // "videos"…), though it may answer everything else.
+    QStringList broken;
 
     State state() const;
+    // Fails, or did not give a chapter or an episode lately: others first.
+    bool weak() const;
     int worked() const { return int(recent.count(QLatin1Char('+'))); }
 };
 
@@ -36,8 +43,11 @@ QString stepOf(const QString &method);
 void setOffline(bool offline);
 bool offline();
 
-// `error` empty: it answered. From any thread.
-void record(const QString &key, const QString &error, const QString &method);
+// `error` empty: it answered, in `ms` when that was measured. From any
+// thread.
+void record(const QString &key, const QString &error, const QString &method, qint64 ms = 0);
+// Those to ask or list after the others (Health::weak).
+QStringList weak();
 // Those asked for something so far, the failing ones first.
 QList<Health> all();
 // Writes what is not written yet: records are written at most once a minute,

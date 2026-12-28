@@ -399,5 +399,13 @@ Rectangle {
         SheetChips {
             options: [0.75, 1, 1.25, 1.5, 1.75, 2].map(s => ({ text: page.times(s), on: Math.abs(Audiobooks.speed - s) < 0.01, run: () => Audiobooks.speed = s }))
         }
+        SheetRow {
+            visible: App.platform !== "ios"
+            iconName: "zap"
+            text: qsTranslate("SoundSheet", "Skip silence")
+            switches: true
+            checked: Audiobooks.skipSilence
+            onClicked: Audiobooks.skipSilence = !Audiobooks.skipSilence
+        }
     }
 }

@@ -46,6 +46,27 @@ bool CookieJar::deleteCookie(const QNetworkCookie &cookie) {
     return QNetworkCookieJar::deleteCookie(cookie);
 }
 
+QList<QNetworkCookie> CookieJar::forgetSite(const QString &host) {
+    auto site = host.toLower();
+    if (site.startsWith(QLatin1String("www.")))
+        site = site.mid(4);
+    if (site.isEmpty())
+        return {};
+    std::lock_guard lock(m_mutex);
+    QList<QNetworkCookie> kept, gone;
+    for (const auto &cookie : allCookies()) {
+        auto domain = cookie.domain().toLower();
+        if (domain.startsWith(QLatin1Char('.')))
+            domain = domain.mid(1);
+        if (domain == site || domain.endsWith(QLatin1Char('.') + site) || site.endsWith(QLatin1Char('.') + domain))
+            gone.append(cookie);
+        else
+            kept.append(cookie);
+    }
+    setAllCookies(kept);
+    return gone;
+}
+
 namespace {
 
 std::mutex g_protectedMutex;

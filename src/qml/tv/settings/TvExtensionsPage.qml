@@ -104,6 +104,11 @@ TvPage {
                 { label: qsTr("Sources"), shown: one.sources.length > 1, rows: one.sources.slice(0, 80).map(s => ({ kind: "page", label: s.name, dim: !s.enabled, error: s.error || "",
                     sub: s.languageName, value: !s.enabled ? qsTr("Off") : s.pinned ? qsTr("Pinned") : "", run: () => page.pane.openPage(sourcePage, { ext: one.ext, key: s.key }) })) },
                 { rows: [{ kind: "info", label: qsTr("Version"), icon: "info", value: one.info.version || "" },
+                         { kind: "action", label: qsTranslate("ExtensionSheet", "Go back to %1").arg(one.info.earlier || ""), icon: "undo-2", shown: !!one.info.earlier, busy: page.busyWith(one.ext),
+                           run: () => { if (!page.busyWith(one.ext)) one.send(Extensions.goBack(one.info.kind, one.info.pkg), (r) => Router.toast(qsTranslate("ExtensionSheet", "%1 is back at %2").arg(r.name).arg(r.version), "success"),
+                                                                              (e) => Router.toast(e, "error")) } },
+                         { kind: "toggle", label: qsTranslate("ExtensionSheet", "Stay on this version"), icon: "lock", shown: one.info.held === true || !!one.info.update || !!one.info.earlier,
+                           on: one.info.held === true, set: (v) => Extensions.hold(one.info.kind, one.info.pkg, v) },
                          { kind: "action", label: qsTr("Remove"), icon: "trash", danger: true, run: () => one.remove() }] }
             ]
         }

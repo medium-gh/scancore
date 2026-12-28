@@ -57,6 +57,32 @@ constexpr qint64 kNobodyMs = 120000;
 
 std::atomic_bool g_gentle = false;
 
+// What all downloads may take together: filled as time goes by, up to half a
+// second's worth, and taken from by whatever comes in (which can leave it in
+// debt).
+std::atomic<qint64> g_limit = 0;
+QMutex g_shareLock;
+double g_share = 0;
+QElapsedTimer g_shareSince;
+
+qint64 share(qint64 wanted, bool here) {
+    const qint64 limit = g_limit;
+    if (limit <= 0)
+        return wanted;
+    QMutexLocker lock(&g_shareLock);
+    if (!g_shareSince.isValid())
+        g_shareSince.start();
+    g_share = std::min(limit / 2.0, g_share + g_shareSince.nsecsElapsed() / 1e9 * double(limit));
+    g_shareSince.restart();
+    // (Here already: only counted.)
+    const auto given = here ? wanted : std::clamp<qint64>(qint64(g_share), 0, wanted);
+    g_share -= double(given);
+    return given;
+}
+// How much of an answer waits unread: with a limit little, so that the
+// server is told to wait.
+qint64 waitingRoom() { return g_limit > 0 ? std::max<qint64>(64 * kKb, g_limit / 4) : 0; }
+
 // What worked at a site, for the next download from it.
 QMutex g_knownLock;
 QHash<QString, int> g_known;
@@ -118,6 +144,8 @@ protected:
         // Its request goes to here, `to` when others took nothing of it.
         qint64 until = -1;
         int part = -1;
+        // What came just now.
+        QByteArray data;
         qint64 rate() const { return last > begun ? got * 1000 / (last - begun) : 0; }
     };
     using HandPtr = std::shared_ptr<Hand>;
@@ -202,7 +230,8 @@ protected:
         }
         QNetworkRequest request(url);
         request.setHeader(QNetworkRequest::UserAgentHeader, Http::passedCheck(url) ? Http::checkAgent() : Http::userAgent());
-        request.setAttribute(QNetworkRequest::Http2AllowedAttribute, true);
+        // (Qt's HTTP/2 takes all that comes, however full the waiting room.)
+        request.setAttribute(QNetworkRequest::Http2AllowedAttribute, g_limit <= 0);
         bool cookies = CookieJar::isProtected(url);
         for (const auto &[name, value] : headers) {
             if (name.compare("User-Agent", Qt::CaseInsensitive) == 0)
@@ -222,6 +251,7 @@ protected:
             request.setRawHeader("Range", "bytes=" + range);
         request.setTransferTimeout(int(kNoAnswerMs) * 2);
         auto *reply = hand.line->get(request);
+        reply->setReadBufferSize(waitingRoom());
         hand.reply = reply;
         hand.headed = false;
         hand.begun = hand.last = now();
@@ -266,7 +296,7 @@ protected:
     void fill() {
         if (m_over || now() < m_pausedUntil)
             return;
-        const int most = g_gentle ? std::min(kGentle, m_pace.target()) : m_pace.target();
+        const int most = g_gentle || g_limit > 0 ? std::min(kGentle, m_pace.target()) : m_pace.target();
         while (!m_over && busy() < most) {
             HandPtr free;
             for (const auto &hand : m_hands)
@@ -304,13 +334,24 @@ private:
             finish();
         }
     }
-    void arrived(Hand &hand) {
+    // `ended`: all of it is here.
+    void arrived(Hand &hand, bool ended = false) {
         const auto waiting = hand.reply->bytesAvailable();
         if (waiting <= 0)
             return;
+        // What a server says when it refuses is no part of the file.
+        if (const int status = statusOf(hand.reply); status < 200 || status >= 300) {
+            hand.last = now();
+            hand.reply->skip(waiting);
+            return;
+        }
         hand.last = m_moved = now();
-        hand.got += waiting;
-        m_pace.moved(waiting);
+        const auto some = share(waiting, ended);
+        if (some <= 0)
+            return;
+        hand.data = hand.reply->read(some);
+        hand.got += some;
+        m_pace.moved(some);
         came(hand);
     }
     // Only the one that came furthest stays.
@@ -331,7 +372,7 @@ private:
         auto *reply = hand.reply;
         const int status = statusOf(reply);
         if (reply->error() == QNetworkReply::NoError && status >= 200 && status < 300 && hand.headed) {
-            arrived(hand);
+            arrived(hand, true);
             // (All of its piece was there, and it is on another one.)
             if (hand.reply != reply)
                 return fill();
@@ -352,7 +393,15 @@ private:
         for (const auto &hand : m_hands) {
             if (!hand->reply || m_over)
                 continue;
-            const auto silent = at - hand->last;
+            // What waited for its turn.
+            if (const auto room = waitingRoom(); hand->reply->readBufferSize() != room)
+                hand->reply->setReadBufferSize(room);
+            if (g_limit > 0 && hand->headed) {
+                arrived(*hand);
+                if (!hand->reply || m_over)
+                    continue;
+            }
+            const auto silent = now() - hand->last;
             const bool others = othersMove(*hand);
             // (One that waits for its answer much longer than the others did
             // is not let in. With nothing coming anywhere it is not this
@@ -368,7 +417,7 @@ private:
         if (m_answer == 0 && m_moved == 0 && at > kNobodyMs)
             throw Error(QObject::tr("The download stopped: %1").arg(QObject::tr("%1 took too long to respond.").arg(m_host)));
         every();
-        if (!g_gentle)
+        if (!g_gentle && g_limit <= 0)
             m_pace.look(at, busy(), more());
         fill();
     }
@@ -563,7 +612,7 @@ protected:
     }
 
     void came(Hand &hand) override {
-        auto data = hand.reply->readAll();
+        const auto data = std::exchange(hand.data, {});
         qsizetype read = 0;
         while (read < data.size()) {
             if (m_skip > 0) {
@@ -895,7 +944,7 @@ protected:
     }
     void came(Hand &hand) override {
         auto &body = m_bodies[&hand];
-        body += hand.reply->readAll();
+        body += std::exchange(hand.data, {});
         if (body.size() > 256 * kMb)
             throw Error(QStringLiteral("The response from %1 was too large.").arg(hand.reply->url().host()), 502);
     }
@@ -1074,5 +1123,20 @@ void parts(int count, const std::function<Request(int)> &ask, const std::functio
 }
 
 void setGentle(bool on) { g_gentle = on; }
+
+void setLimit(qint64 bytes) { g_limit = std::max<qint64>(0, bytes); }
+
+bool took(qint64 bytes) {
+    share(bytes, true);
+    while (!CancelScope::cancelled()) {
+        {
+            QMutexLocker lock(&g_shareLock);
+            if (g_limit <= 0 || g_share + (g_shareSince.isValid() ? g_shareSince.nsecsElapsed() / 1e9 * double(g_limit) : 0) >= 0)
+                return true;
+        }
+        QThread::msleep(40);
+    }
+    return false;
+}
 
 } // namespace sc::swarm

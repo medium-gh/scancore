@@ -7,6 +7,7 @@
 
 #include <QObject>
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QJsonDocument>
 #include <QLocale>
 #include <QTimeZone>
@@ -64,9 +65,11 @@ QJsonValue PluginSource::call(const QString &method, const QJsonArray &args) {
     if (!m_entry.blocked.isEmpty())
         throw Error(m_entry.blocked);
     Runtime::takeRefused(key());
+    QElapsedTimer clock;
+    clock.start();
     try {
         const auto result = Runtime::call(m_plugin, method, args);
-        ext::Manager::recordSourceResult(key(), {}, method);
+        ext::Manager::recordSourceResult(key(), {}, method, clock.elapsed());
         return result;
     } catch (const Error &e) {
         const auto message = e.message();
@@ -92,7 +95,7 @@ QJsonValue PluginSource::call(const QString &method, const QJsonArray &args) {
             message.contains(QLatin1String("bot check could not be passed"), Qt::CaseInsensitive)) {
             throw Error(message, e.status(), QStringLiteral("https://www.royalroad.com/"));
         }
-        throw;
+        throw Error(ext::extensionErrorText(message), e.status(), e.verifyUrl());
     }
 }
 

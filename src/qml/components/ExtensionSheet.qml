@@ -291,6 +291,25 @@ SheetDialog {
             onClicked: sheet.openSite(sheet.single)
         }
         SheetRow {
+            visible: !!sheet.info.earlier
+            enabled: !sheet.busy
+            iconName: "undo-2"
+            text: qsTr("Go back to %1").arg(sheet.info.earlier || "")
+            onClicked: {
+                const task = Extensions.goBack(sheet.info.kind, sheet.info.pkg)
+                task.finished.connect(r => Router.toast(qsTr("%1 is back at %2").arg(r.name).arg(r.version), "success"))
+                task.failed.connect(e => Router.toast(e, "error"))
+            }
+        }
+        SheetRow {
+            visible: sheet.info.held === true || !!sheet.info.update || !!sheet.info.earlier
+            iconName: "lock"
+            text: qsTr("Stay on this version")
+            switches: true
+            checked: sheet.info.held === true
+            onClicked: Extensions.hold(sheet.info.kind, sheet.info.pkg, sheet.info.held !== true)
+        }
+        SheetRow {
             iconName: "trash"
             text: qsTr("Remove")
             danger: true

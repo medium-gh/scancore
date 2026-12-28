@@ -128,6 +128,8 @@ bool discordInstalled();
 void openDiscord(qint64 application, std::function<void(const QByteArray &message)> said);
 void sendDiscord(const QByteArray &message);
 void closeDiscord();
+// The same in a while, also when Android has put SCANCORE to sleep (0: not after all).
+void closeDiscordLater(int milliseconds);
 
 // The system's share sheet for a text (Android); false elsewhere.
 bool shareText(const QString &text, const QString &subject);

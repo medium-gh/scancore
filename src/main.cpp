@@ -27,6 +27,7 @@
 #include "core/Cookies.h"
 #include "core/Database.h"
 #include "core/Profiles.h"
+#include "core/Rescue.h"
 #include "core/Http.h"
 #include "core/ImageCache.h"
 #include "core/Parallel.h"
@@ -92,6 +93,7 @@
 #include <QSurfaceFormat>
 #include <QFontMetrics>
 #include <QQmlApplicationEngine>
+#include <QQmlContext>
 #include <QThreadPool>
 #include <QQuickStyle>
 #include <QQuickWindow>
@@ -311,7 +313,77 @@ void waitForRestartedFrom() {
 #endif
 }
 
-void openStorage() {
+// Without its library SCANCORE cannot start: it says why, in a window that
+// needs nothing of it (its own look comes from the library).
+int sayWhyNot(QGuiApplication &app, const QString &why) {
+    QQmlApplicationEngine engine;
+    engine.rootContext()->setContextProperty(QStringLiteral("why"), why);
+    // (Not `title`, `close` or `closing`: a window has those itself.)
+    engine.rootContext()->setContextProperty(QStringLiteral("heading"), QObject::tr("SCANCORE could not start"));
+    engine.rootContext()->setContextProperty(QStringLiteral("goodbye"), QObject::tr("Close"));
+    engine.loadData(R"(
+import QtQuick
+import QtQuick.Window
+Window {
+    id: w
+    width: 460; height: 260; visible: true; color: "#0b0b0c"; title: "SCANCORE"
+    Column {
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 48, 420)
+        spacing: 14
+        Text { width: parent.width; text: heading; color: "#f4f4f5"; font.pixelSize: 20; font.weight: Font.DemiBold; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter }
+        Text { width: parent.width; text: why; textFormat: Text.PlainText; color: "#a1a1aa"; font.pixelSize: 14; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter }
+        Rectangle {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: word.width + 44; height: 42; radius: 21; color: "#f4f4f5"
+            Text { id: word; anchors.centerIn: parent; text: goodbye; color: "#0b0b0c"; font.pixelSize: 14; font.weight: Font.DemiBold }
+            TapHandler { onTapped: Qt.quit() }
+        }
+    }
+    Item { focus: true; Keys.onPressed: (e) => { if ([Qt.Key_Escape, Qt.Key_Return, Qt.Key_Enter, Qt.Key_Select, Qt.Key_Back].includes(e.key)) Qt.quit() } }
+})");
+    if (engine.rootObjects().isEmpty())
+        return 1;
+    app.exec();
+    return 1;
+}
+
+// The library. One that is damaged is put together again from what can still
+// be read and the newest copies (core/Rescue.h), by SCANCORE itself only:
+// its background processes leave that to the next real start.
+void openLibrary(const QString &db, bool mayRepair) {
+    const auto repair = [&] {
+        qWarning("The library file is damaged: putting it together again");
+        const auto done = rescue::repair(db);
+        qWarning("The library is back: %d titles, %d of them from a copy", done.titles, done.copied);
+        Database::setPref(QStringLiteral("library.rescued"),
+                          QVariantMap{{"titles", done.titles}, {"copied", done.copied}, {"kept", done.kept}});
+        // What this device had sent to the account or folder comes back too.
+        Database::setPref(QStringLiteral("sync.restoreOwn"), true);
+    };
+    if (rescue::unfinished(db)) {
+        if (!mayRepair)
+            throw Error(QStringLiteral("The library is being repaired"));
+        return repair();
+    }
+    if (mayRepair && rescue::suspected(db) && rescue::damaged(db))
+        return repair();
+    if (mayRepair)
+        QFile::remove(db + QStringLiteral(".suspect"));
+    try {
+        Database::open(db);
+        // (Its first pages can be whole when these are not.)
+        for (const auto *table : {"prefs", "series", "library", "progress"})
+            Database::scalar(QStringLiteral("SELECT rowid FROM %1 ORDER BY rowid DESC LIMIT 1").arg(QLatin1String(table)));
+    } catch (const Error &) {
+        Database::close();
+        if (!mayRepair || !rescue::damaged(db))
+            throw;
+        repair();
+    }
+}
+
+void openStorage(bool mayRepair = false) {
     const auto data = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     const auto cache = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
     QDir().mkpath(data);
@@ -351,7 +423,7 @@ void openStorage() {
         }
         restored = replaces;
     }
-    Database::open(db);
+    openLibrary(db, mayRepair);
     if (restored)
         profiles::keepExtensions(previous);
     if (!g_movedFrom.isEmpty()) {
@@ -840,16 +912,28 @@ int main(int argc, char *argv[]) {
     startStep("fonts");
 
     try {
-        openStorage();
+        try {
+            openStorage(true);
+        } catch (const Error &) {
+            // Broken further in than its first look goes: the second one
+            // looks at all of it and puts it together again.
+            const auto db = sc::profiles::databasePath();
+            if (!sc::rescue::suspected(db))
+                throw;
+            sc::Database::close();
+            openStorage(true);
+        }
         startStep("storage and sources");
         watchExtensions();
         Extensions::instance()->startHost();
     } catch (const Error &e) {
         qCritical().noquote() << e.message();
-        return 1;
+        return sayWhyNot(app, e.message());
     }
 
+    startStep("extensions");
     chooseGraphicsApi();
+    startStep("graphics");
     MpvPlayer::interpreter = {[](const QString &language) {
                                   auto *translator = Translator::instance();
                                   return translator->textReady() && !translation::sameLanguage(language, translator->target());
@@ -876,6 +960,7 @@ int main(int argc, char *argv[]) {
     Notifications::instance();
     platform::setNoticeTapped(&Notifications::carryOut);
     QTimer::singleShot(0, appState, &Notifications::carryOut);
+    startStep("what the pages use");
     Customize::applyLanguage();
     QQmlApplicationEngine engine;
     engine.addImageProvider(QStringLiteral("remote"), new RemoteImageProvider);
@@ -896,6 +981,7 @@ int main(int argc, char *argv[]) {
     if (const auto accent = appState->settings().value(QStringLiteral("accent")).toString(); accent.startsWith(QLatin1String("metro-")))
         appState->setSetting(QStringLiteral("accent"), QStringLiteral("retro-") + accent.mid(6));
 #ifndef SCANCORE_PHONE
+    startStep("engine");
     appState->showAppIcon();
     QSystemTrayIcon tray(QApplication::windowIcon());
     QMenu trayMenu;

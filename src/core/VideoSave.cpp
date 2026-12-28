@@ -230,6 +230,10 @@ void saveMedia(const QUrl &url, const Headers &headers, const QString &folder, c
         return request;
     }, [&](int i, Response &response) {
         const auto &segment = segments[missing[i]];
+        // (All of the file came, not the piece of it.)
+        if (const auto from = segment.range.split('-').value(0).toLongLong(), to = segment.range.split('-').value(1).toLongLong();
+            !segment.range.isEmpty() && response.status == 200 && response.body.size() > to - from + 1)
+            response.body = response.body.mid(from, to - from + 1);
         // Saved without the picture some sites wrap parts in (see
         // StreamRelay.h); encrypted parts and ranges stay as sent.
         if (!segment.encrypted && segment.range.isEmpty())

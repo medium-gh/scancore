@@ -12,6 +12,7 @@
 #include "core/Parallel.h"
 #include "core/Http.h"
 #include "core/Text.h"
+#include "core/Swarm.h"
 #include "core/VideoSave.h"
 #include "extensions/Host.h"
 #include "sources/addons/Addon.h"
@@ -60,12 +61,12 @@ namespace sc {
 
 namespace {
 
-constexpr int kConcurrent = 3;
+constexpr int kMostAtOnce = 5;
 // A chapter's pages fetched at once (a reader open on the same site still
 // has connections left there).
 constexpr int kPages = 4;
 QThreadPool &pagePool() {
-    static QThreadPool *pool = makePool(kConcurrent * kPages);
+    static QThreadPool *pool = makePool(kMostAtOnce * kPages);
     return *pool;
 }
 
@@ -242,6 +243,9 @@ void saveIllustrations(const QString &folder, const QVariantMap &chapter) {
     }
 }
 
+// What a finished download has in its folder: one of these.
+constexpr const char *kIndexes[] = {"/index.json", "/chapter.json", "/video.json"};
+
 void writeJson(const QString &path, const QJsonDocument &doc) {
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly))
@@ -253,10 +257,36 @@ void writeJson(const QString &path, const QJsonDocument &doc) {
 
 } // namespace
 
+// Where a file in the reader's own folder is now: one that is no longer at
+// `path` was moved with its folder, when the folder chosen in Settings has it
+// under the same names.
+static QString movedTo(const QString &path, const QString &folder) {
+    if (path.isEmpty() || folder.isEmpty() || path.startsWith(QLatin1String("content:")) || folder.startsWith(QLatin1String("content:"))
+        || QFileInfo::exists(path))
+        return path;
+    const auto parts = QDir::fromNativeSeparators(path).split(QLatin1Char('/'), Qt::SkipEmptyParts);
+    for (auto n = std::min<qsizetype>(4, parts.size() - 1); n >= 1; --n)
+        if (const auto there = QDir(folder).filePath(parts.last(n).join(QLatin1Char('/'))); QFileInfo::exists(there))
+            return there;
+    return path;
+}
+
 static QJsonObject comicRecord(const QString &folder) {
     QFile index(folder + QStringLiteral("/index.json"));
     if (!index.open(QIODevice::ReadOnly)) return {};
-    return QJsonDocument::fromJson(index.readAll()).object().value("export").toObject();
+    auto record = QJsonDocument::fromJson(index.readAll()).object().value("export").toObject();
+    if (record.isEmpty())
+        return record;
+    const auto now = Database::pref(QStringLiteral("setting.comicDownloadFolder")).toString();
+    for (const auto *key : {"cbz", "directory"})
+        if (const auto path = record.value(QLatin1String(key)).toString(); !path.isEmpty())
+            record.insert(QLatin1String(key), movedTo(path, now));
+    if (auto images = record.value("images").toArray(); !images.isEmpty() && !QFileInfo::exists(images[0].toString())) {
+        for (auto image : images)
+            image = movedTo(image.toString(), now);
+        record.insert("images", images);
+    }
+    return record;
 }
 
 #ifdef Q_OS_ANDROID
@@ -273,7 +303,7 @@ static bool removeEpisode(const QString &folder) {
     if (!file.exists()) return true;
     if (!file.open(QIODevice::ReadOnly)) return false;
     const auto record = QJsonDocument::fromJson(file.readAll()).object();
-    const auto path = record.value("exported").toString();
+    const auto path = movedTo(record.value("exported").toString(), Database::pref(QStringLiteral("setting.animeDownloadFolder")).toString());
     if (path.isEmpty()) return true;
     const QFileInfo info(path);
     if (!info.absoluteDir().exists()) return false;
@@ -336,6 +366,13 @@ Downloads::Downloads(QObject *parent) : QObject(parent) {
     // Device-local policy, independent of library checks.
     m_paused = Database::pref("queue.paused").toBool();
     m_unmetered = Database::pref("queue.unmetered").toBool();
+    m_charging = Database::pref("queue.charging").toBool();
+    m_power.setInterval(20000);
+    connect(&m_power, &QTimer::timeout, this, [this] {
+        if (m_forCharger != !platform::charging())
+            updatePolicy();
+    });
+    takeSettings();
     if (auto *net = QNetworkInformation::instance()) {
         connect(net, &QNetworkInformation::isMeteredChanged, this, &Downloads::updatePolicy);
         connect(net, &QNetworkInformation::transportMediumChanged, this, &Downloads::updatePolicy);
@@ -343,13 +380,25 @@ Downloads::Downloads(QObject *parent) : QObject(parent) {
     }
     // Recover before new jobs can enter the pump.
     Database::exec(QStringLiteral("UPDATE downloads SET status = 'queued' WHERE status = 'running'"));
-    m_waiting = !suitableNetwork(m_unmetered);
+    m_forCharger = m_charging && !platform::charging();
+    m_waiting = m_forCharger || !suitableNetwork(m_unmetered);
+    if (m_charging)
+        m_power.start();
     QTimer::singleShot(1500, this, &Downloads::updatePolicy);
     // What Mihon downloaded since the last start (it may still be in use).
+    // (Those of the app's own folder first: one that moved with it would be
+    // taken for a file of the reader's that is gone.)
     QTimer::singleShot(20000, this, [this] {
-        if (!local::folders().isEmpty() || linkedCount() > 0)
-            relinkMihon();
-        tend();
+        runInBackground([this] {
+            const int gone = findFiles();
+            QMetaObject::invokeMethod(this, [this, gone] {
+                if (gone > 0)
+                    notify();
+                if (!local::folders().isEmpty() || linkedCount() > 0)
+                    relinkMihon();
+                tend();
+            });
+        });
     });
 }
 
@@ -636,13 +685,27 @@ void Downloads::setUnmetered(bool value) {
     updatePolicy();
 }
 
+void Downloads::setCharging(bool value) {
+    Database::setPref("queue.charging", value);
+    m_charging = value;
+    value ? m_power.start() : m_power.stop();
+    updatePolicy();
+}
+
+void Downloads::takeSettings() {
+    m_atOnce = std::clamp(Database::pref(QStringLiteral("setting.downloadsAtOnce"), 3).toInt(), 1, kMostAtOnce);
+    swarm::setLimit(qint64(Database::pref(QStringLiteral("setting.downloadSpeed")).toDouble() * 1024 * 1024));
+}
+
 int Downloads::aheadLimit(const QString &id) const {
-    return Database::pref("queue.limit." + id).toInt();
+    // (Before 4.5.0 it was the next two, up to a number in all.)
+    const auto chosen = Database::pref("queue.ahead." + id);
+    return chosen.isValid() ? chosen.toInt() : Database::pref("queue.limit." + id).toInt() > 0 ? 2 : 0;
 }
 
 void Downloads::setAheadLimit(const QString &id, int limit) {
     if (id.isEmpty()) return;
-    Database::setPref("queue.limit." + id, limit == 10 || limit == 25 ? limit : 0);
+    Database::setPref("queue.ahead." + id, std::clamp(limit, 0, 20));
     notify();
 }
 
@@ -652,7 +715,8 @@ bool Downloads::allowAhead(const QString &id) const {
 }
 
 void Downloads::updatePolicy() {
-    m_waiting = !suitableNetwork(m_unmetered);
+    m_forCharger = m_charging && !platform::charging();
+    m_waiting = m_forCharger || !suitableNetwork(m_unmetered);
     if (m_paused || m_waiting) {
         for (const auto &flag : std::as_const(m_flags)) *flag = true;
     } else if (!suitableNetwork(true)) {
@@ -666,7 +730,9 @@ void Downloads::updatePolicy() {
 
 void Downloads::pump() {
     if (m_paused || m_waiting || !suitableNetwork(m_unmetered)) return;
-    while (m_running.size() < kConcurrent) {
+    // One of each source at a time, two when many may run.
+    const int ofOne = m_atOnce > 3 ? 2 : 1;
+    while (m_running.size() < m_atOnce) {
         QVariantList exclude;
         QStringList marks;
         for (int id : std::as_const(m_running)) {
@@ -679,14 +745,15 @@ void Downloads::pump() {
                                       .toInt() > 0;
         const auto sql = QStringLiteral("SELECT d.*, s.title AS series_title FROM downloads d "
                                         "LEFT JOIN series s ON s.id = d.series_id WHERE d.status = 'queued'%1%2%3 "
-                                        "AND NOT EXISTS (SELECT 1 FROM downloads r JOIN series rs ON rs.id = r.series_id "
-                                        "WHERE r.status = 'running' AND rs.source = s.source AND rs.media = s.media) "
+                                        "AND (SELECT COUNT(*) FROM downloads r JOIN series rs ON rs.id = r.series_id "
+                                        "WHERE r.status = 'running' AND rs.source = s.source AND rs.media = s.media) < %4 "
                                         "ORDER BY d.priority DESC, d.created_at, d.id LIMIT 1")
                              .arg(marks.isEmpty() ? QString() : QStringLiteral(" AND d.id NOT IN (%1)").arg(marks.join(',')),
                                   novelRunning ? QStringLiteral(" AND d.series_id NOT LIKE 'novel:%'") : QString(),
                                   suitableNetwork(true) ? QString()
                                       : QStringLiteral(" AND COALESCE(d.extra,'') <> 'ahead' AND instr(COALESCE(d.extra,''), '\"kept\":true') = 0 "
-                                                       "AND instr(COALESCE(d.extra,''), '\"auto\":true') = 0"));
+                                                       "AND instr(COALESCE(d.extra,''), '\"auto\":true') = 0"))
+                             .arg(ofOne);
         const auto row = Database::one(sql, exclude);
         if (row.isEmpty())
             return;
@@ -817,6 +884,8 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
                             throw;
                     }
                 }
+                if (!swarm::took(response.body.size()))
+                    throw Error(QStringLiteral("Cancelled"), 499);
                 if (!response.ok())
                     throw Error(QObject::tr("Page %1 could not be downloaded (HTTP %2).").arg(i + 1).arg(response.status), response.status);
                 // A page is kept only once it is a picture: a site's error page
@@ -1336,6 +1405,121 @@ Task *Downloads::space() const {
     });
 }
 
+int Downloads::findFiles() {
+    // (A drive that is not there now is no reason to give anything up.)
+    if (!QDir(root()).exists())
+        return 0;
+    int gone = 0;
+    for (const auto &value : Database::query(QStringLiteral("SELECT id, series_id, unit_key, path FROM downloads WHERE status = 'done' AND path IS NOT NULL"))) {
+        const auto row = value.toMap();
+        const auto path = row.value(QStringLiteral("path")).toString();
+        const auto name = hashed(row.value(QStringLiteral("series_id")).toString()) + QLatin1Char('/') + hashed(row.value(QStringLiteral("unit_key")).toString());
+        // (Mihon's, and the reader's own.)
+        if (!path.endsWith(QLatin1Char('/') + name))
+            continue;
+        const auto kept = [](const QString &folder) {
+            return std::any_of(std::begin(kIndexes), std::end(kIndexes), [&](const char *file) { return QFileInfo::exists(folder + QLatin1String(file)); });
+        };
+        if (kept(path))
+            continue;
+        const auto from = path.lastIndexOf(QLatin1String("/downloads/"));
+        const auto now = root() + (from >= 0 ? path.mid(from + 10) : QLatin1Char('/') + name);
+        if (now != path && kept(now)) {
+            Database::exec(QStringLiteral("UPDATE downloads SET path = ? WHERE id = ?"), {now, row.value(QStringLiteral("id"))});
+            continue;
+        }
+        Database::exec(QStringLiteral("UPDATE downloads SET status = 'failed', path = NULL, done = 0, error = ? WHERE id = ? AND status = 'done'"),
+                       {tr("Its files are gone."), row.value(QStringLiteral("id"))});
+        ++gone;
+    }
+    if (gone > 0)
+        qWarning("Downloads: the files of %d are gone", gone);
+    return gone;
+}
+
+QVariantList Downloads::trip(const QVariantMap &counts, int titles) const {
+    QVariantList out;
+    auto *library = Library::instance();
+    for (const auto &value : Database::query(QStringLiteral(
+             "SELECT l.series_id AS id, s.media, s.title, s.cover, s.source, s.source_url AS sourceUrl, MAX(p.updated_at) AS at "
+             "FROM library l JOIN series s ON s.id = l.series_id JOIN progress p ON p.series_id = l.series_id "
+             "WHERE l.category NOT IN ('completed', 'dropped') GROUP BY l.series_id ORDER BY at DESC LIMIT 200"))) {
+        if (out.size() >= titles)
+            break;
+        auto row = value.toMap();
+        const auto id = row.value(QStringLiteral("id")).toString(), media = row.value(QStringLiteral("media")).toString();
+        const auto source = row.value(QStringLiteral("source")).toString(), address = row.value(QStringLiteral("sourceUrl")).toString();
+        const int count = counts.value(media).toInt();
+        // (Here already, or not to be had.)
+        if (count <= 0 || address.startsWith(QLatin1String("file:")) || source.isEmpty() || source == QLatin1String("wtr-lab"))
+            continue;
+        QVariantMap from;
+        const auto chosen = library->seriesSettings(id);
+        if (media == QLatin1String("anime")) {
+            from = Database::pref(kKeepPref + id).toMap().value(QStringLiteral("from")).toMap();
+            if (from.value(QStringLiteral("source")).toString().isEmpty()) {
+                static const QRegularExpression number(QStringLiteral("/anime/(\\d+)"));
+                from = Anime::downloadsFrom(source, source == QLatin1String("anilist") ? number.match(address).captured(1).toInt() : 0);
+            }
+            if (from.isEmpty())
+                continue;
+            const auto voice = chosen.value(QStringLiteral("voice")).toString();
+            if (!from.contains(QStringLiteral("audio")))
+                from.insert(QStringLiteral("audio"), !voice.isEmpty() ? voice : Database::pref(QStringLiteral("setting.animeAudio")).toString());
+        }
+        const auto units = Library::cachedUnits(id);
+        QSet<QString> read, have;
+        for (const auto &one : Database::query(QStringLiteral("SELECT unit_key FROM progress WHERE series_id = ? AND completed = 1"), {id}))
+            read.insert(one.toMap().value(QStringLiteral("unit_key")).toString());
+        for (const auto &one : Database::query(QStringLiteral("SELECT unit_key FROM downloads WHERE series_id = ? AND status <> 'failed'"), {id}))
+            have.insert(one.toMap().value(QStringLiteral("unit_key")).toString());
+        const auto group = chosen.value(QStringLiteral("scanlator")).toString();
+        const auto hidden = chosen.value(QStringLiteral("hiddenScanlators")).toStringList();
+        const auto last = library->lastProgress(id).value(QStringLiteral("unitKey")).toString();
+        qsizetype at = 0;
+        for (qsizetype i = 0; i < units.size(); ++i)
+            if (units.at(i).toMap().value(QStringLiteral("key")).toString() == last)
+                at = i;
+        QVariantList wanted;
+        QSet<QString> numbers;
+        int here = 0;
+        for (; at < units.size() && here + wanted.size() < count; ++at) {
+            auto unit = units.at(at).toMap();
+            const auto key = unit.value(QStringLiteral("key")).toString(), by = unit.value(QStringLiteral("scanlator")).toString();
+            const auto number = unit.value(QStringLiteral("number")).toString();
+            if (read.contains(key) || unit.value(QStringLiteral("removed")).toBool() || (!group.isEmpty() && by != group) || hidden.contains(by))
+                continue;
+            // (The same chapter by another group.)
+            if (!number.isEmpty() && media == QLatin1String("comic")) {
+                if (numbers.contains(number))
+                    continue;
+                numbers.insert(number);
+            }
+            if (have.contains(key)) {
+                ++here;
+                continue;
+            }
+            if (!from.isEmpty()) {
+                auto download = from;
+                if (from.contains(QStringLiteral("animeUrl")))
+                    download.insert(QStringLiteral("number"), unit.value(QStringLiteral("number")).toDouble());
+                else
+                    download.insert(QStringLiteral("episodeUrl"), unit.value(QStringLiteral("url")));
+                download.insert(QStringLiteral("image"), unit.value(QStringLiteral("image")));
+                unit.insert(QStringLiteral("download"), download);
+            }
+            wanted.append(unit);
+        }
+        if (wanted.isEmpty() && here == 0)
+            continue;
+        row.remove(QStringLiteral("at"));
+        row.insert(QStringLiteral("have"), here);
+        row.insert(QStringLiteral("units"), wanted);
+        out.append(row);
+    }
+    return out;
+}
+
 bool Downloads::isExternal(const QString &path) {
     return !path.isEmpty() && !path.startsWith(root() + QLatin1Char('/'));
 }
@@ -1611,7 +1795,7 @@ QVariantList Downloads::localPanels(const QString &seriesId, const QString &unit
     const auto index = QJsonDocument::fromJson(file.readAll()).object();
     if (index.contains("export")) {
         try {
-            for (const auto &url : local::comicPages(index.value("export").toObject()))
+            for (const auto &url : local::comicPages(comicRecord(folder)))
                 out.append(QVariantMap{{"url", url}, {"width", 0}, {"height", 0}});
         } catch (const Error &) {
             return {};
@@ -1633,7 +1817,8 @@ QVariantMap Downloads::localVideo(const QString &seriesId, const QString &unitKe
     if (!file.open(QIODevice::ReadOnly))
         return {};
     const auto index = QJsonDocument::fromJson(file.readAll()).object();
-    const auto path = index.value("exported").toString(folder + QLatin1Char('/') + index.value("file").toString());
+    const auto path = movedTo(index.value("exported").toString(folder + QLatin1Char('/') + index.value("file").toString()),
+                              Database::pref(QStringLiteral("setting.animeDownloadFolder")).toString());
     if (!QFileInfo(path).isFile())
         return {};
     const auto tracks = [&](const char *kind) {

@@ -94,17 +94,7 @@ Dialog {
         rows = copy
     }
 
-    function itemFor(entry) {
-        const extra = entry.extra || {}
-        const titles = (extra.titles || []).slice()
-        if (extra.catalogTitle) titles.unshift(extra.catalogTitle)
-        titles.unshift(entry.title)
-        const ids = {}
-        if (extra.anilist) ids.anilist = extra.anilist
-        if (extra.mal) ids.mal = extra.mal
-        return { media: entry.media, title: entry.title, titles: titles, cover: entry.cover || "",
-                 catalog: extra.catalog || "", catalogId: extra.catalogId || "", hid: extra.hid || "", ids: ids }
-    }
+    function itemFor(entry) { return ReadingTools.elsewhere(entry, entry.media) }
 
     // Built-in sources answer first and their matches show straight away;
     // installed extensions (slower, through the extension host) are asked

@@ -20,6 +20,7 @@
 
 #include <QCoreApplication>
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QHash>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -244,9 +245,11 @@ public:
 
 protected:
     QJsonValue call(const QString &method, QJsonObject params) override {
+        QElapsedTimer clock;
+        clock.start();
         try {
             const auto result = answer(method, params);
-            ext::Manager::recordSourceResult(key(), {}, method);
+            ext::Manager::recordSourceResult(key(), {}, method, clock.elapsed());
             return result;
         } catch (const Error &e) {
             if (e.status() != 499)

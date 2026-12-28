@@ -11,6 +11,19 @@ QtObject {
         return JSON.stringify([unit.volume ?? "", unit.language || unit.lang || "", Number(number)])
     }
 
+    // A series as "Read from" looks for it on other sources (Router.readFrom).
+    function elsewhere(series, media) {
+        const extra = series.extra || {}
+        const titles = (extra.titles || []).slice()
+        if (extra.catalogTitle) titles.unshift(extra.catalogTitle)
+        titles.unshift(series.title)
+        const ids = {}
+        if (extra.anilist) ids.anilist = extra.anilist
+        if (extra.mal) ids.mal = extra.mal
+        return { media: series.media || media, title: series.title, titles: titles, cover: series.cover || "",
+                 catalog: extra.catalog || "", catalogId: extra.catalogId || "", hid: extra.hid || "", ids: ids }
+    }
+
     // Compare the complete source list, before download, group, search or
     // page filters. Keep the marker with the higher chapter in either order.
     function sourceGaps(list, parts) {
@@ -86,15 +99,32 @@ QtObject {
         return out
     }
 
+    // The viewer's own marks ({unit, op: [start, end], ed: seconds before the
+    // end}) with those found: before them in the episode they were made in,
+    // in the show's others only where nothing was found.
+    function withMarks(found, marks, unit, duration) {
+        const all = Array.from(found || []), here = marks && marks.unit === unit
+        if (!marks || !(duration > 0)) return all
+        const own = (kind, start, end) => {
+            const same = (s) => s && String(s.type).endsWith(kind)
+            if (!(end > start + 1) || (!here && all.some(same))) return
+            for (let i = all.length - 1; i >= 0; i--) if (same(all[i])) all.splice(i, 1)
+            all.push({ type: kind, start: start, end: end, own: !here })
+        }
+        if (marks.op) own("op", marks.op[0], marks.op[1])
+        if (marks.ed > 0 && marks.ed < duration) own("ed", duration - marks.ed, duration)
+        return all
+    }
     function segments(raw, duration) {
         const valid = []
         for (const s of raw || []) {
             if (!s || typeof s.type !== "string" || !Number.isFinite(s.start) || !Number.isFinite(s.end)
                     || s.start < 0 || s.end <= s.start + 1 || s.end > duration) continue
-            valid.push({ start: s.start, end: s.end, type: s.type, id: [s.type, s.start, s.end].join("/") })
+            valid.push({ start: s.start, end: s.end, type: s.type, own: s.own === true, id: [s.type, s.start, s.end].join("/") })
         }
         for (const s of valid) {
-            s.safe = ["op", "ed", "recap"].includes(s.type) && s.end - s.start <= 240
+            // (Marked in another episode: here it may be elsewhere.)
+            s.safe = !s.own && ["op", "ed", "recap"].includes(s.type) && s.end - s.start <= 240
                     && !valid.some(t => t !== s && (t.type === s.type || (t.start < s.end && s.start < t.end)))
         }
         return valid
@@ -136,14 +166,23 @@ QtObject {
         return tall * 2 >= known.length || known.some(r => r > 3.5) || count > 90 ? "strip" : "paged"
     }
 
+    // Of the next `count` not read yet after `index`, those not here (nor on
+    // their way).
+    function nextUnits(units, index, count, states, progress) {
+        const picks = []
+        for (let i = index + 1; i < units.length && count > 0; ++i) {
+            const u = units[i]
+            if (!u.key || !u.url || u.removed || progress[u.key]?.completed) continue
+            --count
+            if (!states[u.key]) picks.push(u)
+        }
+        return picks
+    }
+
     function ahead(series, units, index) {
         if (App.settings.incognito || !series.id || !Downloads.allowAhead(series.id)
                 || series.source === "wtr-lab" || String(series.sourceUrl).startsWith("file:")) return
-        const states = Downloads.states(series.id)
-        const room = Downloads.aheadLimit(series.id) - Object.keys(states).length
-        if (room < 1) return
-        const next = batch(units.slice(index + 1, index + 3), states, Library.progressMap(series.id))
-        const picks = next.unread.filter(u => u.key && u.url).slice(0, room)
+        const picks = nextUnits(units, index, Downloads.aheadLimit(series.id), Downloads.states(series.id), Library.progressMap(series.id))
         if (picks.length) Downloads.enqueue(series, picks.map(u => Object.assign({}, u, { ahead: true })))
     }
 }

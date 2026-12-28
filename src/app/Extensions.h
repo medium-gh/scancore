@@ -80,8 +80,12 @@ public:
     // first: [{key, name, language, media ("comic", "novel", "anime",
     // "music"), state ("good", "unsteady", "failing"), recent (a list of
     // bools, oldest first), worked, okAt, errorAt (seconds, or 0), error,
-    // step}] (extensions/Health.h).
+    // step, ms (what an answer takes on average)}] (extensions/Health.h).
     Q_INVOKABLE QVariantList sourceHealth() const;
+    // One source set right as far as that goes from here: its site's cookies
+    // and kept answers are forgotten, and its extension is updated when there
+    // is a newer version ({updated}). Whether it works, a test says.
+    Q_INVOKABLE sc::Task *repairSource(const QString &key);
     int healthRevision() const { return m_healthRevision; }
 
     int revision() const { return m_revision; }
@@ -157,6 +161,11 @@ public:
     Q_INVOKABLE sc::Task *install(const QString &kind, const QString &pkg);
     Q_INVOKABLE void uninstall(const QString &kind, const QString &pkg);
     Q_INVOKABLE void trust(const QString &kind, const QString &pkg);
+    // The version from before the last update, back and held there; and
+    // whether an extension stays at its version ("held" in its row, with
+    // "earlier": the version kept).
+    Q_INVOKABLE sc::Task *goBack(const QString &kind, const QString &pkg);
+    Q_INVOKABLE void hold(const QString &kind, const QString &pkg, bool held);
     // Installs every update (trusted signers only): {installed}.
     Q_INVOKABLE sc::Task *updateAll();
 

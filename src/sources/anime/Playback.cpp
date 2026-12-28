@@ -187,10 +187,8 @@ QString subtitleCode(const QString &name) {
         return all;
     }();
     const auto plain = QString(name).remove(rest).trimmed();
-    // Codes subtitle sites have of their own.
-    static const QHash<QString, QString> own{{"pob", "pt"}, {"pb", "pt"}, {"zht", "zh"}, {"zhe", "zh"}, {"spl", "es"}, {"spn", "es"}, {"ea", "es"}};
-    if (const auto code = own.value(plain.toLower()); !code.isEmpty())
-        return code;
+    if (const auto code = usualCode(plain); code != plain)
+        return baseLanguage(code);
     if (const auto code = names.value(plain.toLower()); !code.isEmpty())
         return code;
     const auto said = baseLanguage(languageCode(plain));

@@ -33,6 +33,7 @@ namespace {
 const QString kPlace = QStringLiteral("audiobook|");
 const QString kShapes = QStringLiteral("audiobook.shapes");
 const QString kSpeed = QStringLiteral("audiobook.speed");
+const QString kSkipSilence = QStringLiteral("audiobook.skipSilence");
 const QString kIndex = QStringLiteral("audiobook|index");
 const QString kFound = QStringLiteral("audiobook|found");
 const QString kHeard = QStringLiteral("audiobook|heard");
@@ -684,7 +685,12 @@ void Audiobooks::open(const QString &id) {
     m_error.clear();
     const double speed = place.value("speed").toDouble();
     m_speed = std::clamp(speed > 0 ? speed : Database::pref(kSpeed, 1.0).toDouble(), 0.5, 3.0);
-    player()->setSound({{"speed", m_speed}});
+    m_skipSilence = Database::pref(kSkipSilence, false).toBool();
+    if (m_at > 0)
+        m_at = std::max(0.0, m_at - againAfter((QDateTime::currentMSecsSinceEpoch() - place.value("changed").toLongLong()) / 1000));
+    m_left = 0;
+    player();
+    setSound();
     readChapters();
     emit bookChanged();
     emit speedChanged();
@@ -718,6 +724,9 @@ void Audiobooks::play() {
         return;
     if (m_over)
         return go(0, 0, false);
+    const double again = m_left > 0 ? againAfter(QDateTime::currentSecsSinceEpoch() - std::exchange(m_left, 0)) : 0;
+    if (again > 0)
+        return go(m_file, std::max(0.0, m_at - again), false);
     // After a failure, or stopped between two files.
     if (m_player->ended() || m_player->stale() || m_player->source() != m_book.files[m_file].path)
         return go(m_file, m_at, false);
@@ -755,13 +764,28 @@ void Audiobooks::seekInChapter(double seconds) {
     save();
 }
 
+double Audiobooks::againAfter(qint64 away) { return away >= 86400 ? 20 : away >= 3600 ? 10 : away >= 600 ? 5 : 0; }
+
+void Audiobooks::setSound() {
+    if (m_player)
+        m_player->setSound({{"speed", m_speed}, {"skipSilence", m_skipSilence}});
+}
+
+void Audiobooks::setSkipSilence(bool skip) {
+    if (skip == m_skipSilence)
+        return;
+    m_skipSilence = skip;
+    Database::setPref(kSkipSilence, skip);
+    setSound();
+    emit speedChanged();
+}
+
 void Audiobooks::setSpeed(double speed) {
     speed = std::clamp(std::round(speed * 20) / 20, 0.5, 3.0);
     if (qFuzzyCompare(speed, m_speed))
         return;
     m_speed = speed;
-    if (m_player)
-        m_player->setSound({{"speed", speed}});
+    setSound();
     if (!App::instance()->incognito())
         Database::setPref(kSpeed, speed);
     emit speedChanged();
@@ -891,6 +915,7 @@ void Audiobooks::playerPaused() {
             follow();
         }
         m_goBack = 2;
+        m_left = QDateTime::currentSecsSinceEpoch();
         save();
     }
     m_sleep.setRunning(playing);

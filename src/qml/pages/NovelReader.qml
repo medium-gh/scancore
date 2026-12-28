@@ -627,6 +627,8 @@ Rectangle {
     }
 
     // A voice setting changed while reading: the next sentence uses it.
+    function openSpokenWords() { spokenWords.get().open() }
+    LazyPanel { id: spokenWords; SpokenWords { onChanged: reader.restartVoice() } }
     function restartVoice() {
         if (!speaking) return
         ReadAloud.pause()
@@ -1167,6 +1169,13 @@ Rectangle {
             text: qsTr("Try again")
             iconName: "refresh-cw"
             onClicked: reader.reloadChapter() // Bypass the saved copy.
+        }
+        ScButton {
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: reader.task !== null && !reader.task.loading && !reader.task.ok && !!reader.series.title && reader.series.source !== "local"
+            text: qsTranslate("ComicReader", "Other sources")
+            iconName: "compass"
+            onClicked: Router.readFrom(ReadingTools.elsewhere(reader.series, "novel"))
         }
         ScButton {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -1715,6 +1724,9 @@ Rectangle {
     component ReaderOptions: Column {
         id: opts
         property Item reader
+        // The book's own voice (ReadAloud), or undefined.
+        property var ownVoice: { const v = reader && reader.series.id ? Library.seriesSettings(reader.series.id).readVoice : undefined; return v === null ? undefined : v }
+        function keepVoice(v) { ownVoice = v; Library.setSeriesSetting(reader.series.id, "readVoice", v === undefined ? null : v) }
         spacing: 12
 
         OptionLabel { text: qsTranslate("PresetPicker", "Preset") }
@@ -1815,8 +1827,14 @@ Rectangle {
             visible: Speech.available && Speech.voices.length > 0
             width: parent.width
             model: [{ value: "", label: qsTr("System voice") }].concat(Speech.voices.map(v => ({ value: v.id, label: v.name + " · " + v.language })))
-            value: App.settings.ttsVoice || ""
-            onPicked: (v) => { App.setSetting("ttsVoice", v); opts.reader.restartVoice() }
+            value: opts.ownVoice !== undefined ? opts.ownVoice : App.settings.ttsVoice || ""
+            onPicked: (v) => { if (opts.ownVoice !== undefined) opts.keepVoice(v); else App.setSetting("ttsVoice", v); opts.reader.restartVoice() }
+        }
+        OptionSwitch {
+            visible: Speech.available && Speech.voices.length > 0 && !!opts.reader.series.id
+            text: qsTr("This voice only for this book")
+            checked: opts.ownVoice !== undefined
+            onToggled: (c) => { opts.keepVoice(c ? App.settings.ttsVoice || "" : undefined); opts.reader.restartVoice() }
         }
         OptionLabel { visible: Speech.available; text: qsTr("Voice speed · %1×").arg(Number(App.settings.ttsRate || 1).toFixed(2)) }
         ScSlider {
@@ -1831,6 +1849,12 @@ Rectangle {
             width: parent.width; from: 0.5; to: 2; stepSize: 0.05; value: Number(App.settings.ttsPitch) || 1
             onMoved: App.setSetting("ttsPitch", Math.round(value * 100) / 100)
             onPressedChanged: if (!pressed) opts.reader.restartVoice()
+        }
+        ScButton {
+            visible: Speech.available
+            compact: true
+            text: qsTranslate("SpokenWords", "Names and words…")
+            onClicked: opts.reader.openSpokenWords()
         }
         OptionSwitch { visible: Speech.available; text: qsTr("Go on to the next chapter"); checked: App.settings.ttsContinue !== false; onToggled: (c) => App.setSetting("ttsContinue", c) }
         OptionSwitch { visible: Speech.available; text: qsTr("Keep the spoken paragraph on screen"); checked: App.settings.ttsFollow !== false; onToggled: (c) => App.setSetting("ttsFollow", c) }

@@ -44,7 +44,8 @@ SettingsGroup {
             required property int index
             readonly property string key: group.order[index] || ""
             readonly property var info: group.health[key] || ({ name: "", recent: [], state: "good" })
-            readonly property bool busy: tester.testing === key && key !== ""
+            readonly property bool busy: (tester.testing === key || tester.repairing === key) && key !== ""
+            readonly property bool bad: tester.results[key] ? !tester.results[key].ok : info.state === "failing"
             readonly property string outcome: tester.describe(key)
             iconName: info.state === "good" ? "circle-check" : info.state === "failing" ? "circle-alert" : "triangle-alert"
             iconTint: info.state === "good" ? Theme.textMuted : info.state === "failing" ? Theme.danger : Theme.warning
@@ -62,12 +63,13 @@ SettingsGroup {
                     width: 40
                     height: 40
                     Spinner { anchors.centerIn: parent; visible: row.busy }
+                    // One that fails is set right first, then tested.
                     IconButton {
                         anchors.centerIn: parent
                         visible: !row.busy
-                        iconName: "gauge"
-                        tip: qsTranslate("ExtensionsDiagnostics", "Test")
-                        onClicked: tester.start([row.key])
+                        iconName: row.bad ? "wrench" : "gauge"
+                        tip: row.bad ? qsTr("Repair and test") : qsTranslate("ExtensionsDiagnostics", "Test")
+                        onClicked: row.bad ? tester.repair(row.key) : tester.start([row.key])
                     }
                 }
             }

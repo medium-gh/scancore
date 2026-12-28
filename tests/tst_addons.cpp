@@ -10,6 +10,7 @@
 #include "extensions/Host.h"
 #include "sources/SourceTest.h"
 #include "sources/addons/Addon.h"
+#include "sources/anime/OnlineSubtitles.h"
 #include "sources/anime/Playback.h"
 #include "sources/anime/Registry.h"
 #include "sources/servers/Servers.h"
@@ -60,6 +61,7 @@ class Addons : public QObject {
     QHash<QString, int> m_wait;
     QHash<QString, QJsonArray> m_subtitles;
     QSet<QString> m_broken;
+    QString m_query;
 
     QStringList asked(const QString &part = {}) {
         QMutexLocker lock(&m_mutex);
@@ -78,6 +80,27 @@ class Addons : public QObject {
         r.status = 200;
         r.contentType = "application/json";
         const auto json = [&](const QJsonObject &o) { r.body = QJsonDocument(o).toJson(); };
+        if (host == QLatin1String("subs.test")) {
+            QByteArray key;
+            for (const auto &[name, value] : request.headers)
+                if (QByteArray(name).toLower() == "api-key")
+                    key = value;
+            if (key != "good") {
+                r.status = key == "spent" ? 406 : 401;
+                return r;
+            }
+            if (path == QLatin1String("/api/v1/download")) {
+                json({{"link", QStringLiteral("https://subs.test/file/%1.srt").arg(QJsonDocument::fromJson(request.body).object().value("file_id").toInt())}});
+                return r;
+            }
+            m_query = request.url.query(QUrl::FullyDecoded);
+            const auto attributes = [](const QJsonArray &files) {
+                return QJsonObject{{"attributes", QJsonObject{{"language", "en"}, {"release", "Show.S01E02.1080p.WEB-DL-GRP"}, {"hearing_impaired", true},
+                                                              {"moviehash_match", true}, {"files", files}}}};
+            };
+            json({{"data", QJsonArray{attributes({QJsonObject{{"file_id", 77}}}), attributes({QJsonObject{{"file_id", 78}}, QJsonObject{{"file_id", 79}}})}}});
+            return r;
+        }
         int wait = 0;
         {
             QMutexLocker lock(&m_mutex);
@@ -335,6 +358,22 @@ private slots:
         QCOMPARE(parts, (QList<int>{1, 2}));
     }
 
+    // The release one is for: as the add-on says, or as its file is called.
+    void subtitleNames() {
+        use({addon("1", "one.test")});
+        m_subtitles["one.test"] = {
+            QJsonObject{{"url", "https://x.test/1"}, {"lang", "eng"}, {"title", "Show.S01E02.1080p.WEB-GRP"}},
+            QJsonObject{{"url", "https://x.test/f/Show%20-%20S01E02%20(720p).srt"}, {"lang", "eng"}, {"hearing_impaired", true}},
+            QJsonObject{{"url", "https://x.test/123456.srt"}, {"lang", "eng"}, {"ai_translated", true}},
+        };
+        const auto found = addons::subtitles(QStringLiteral("series"), QStringLiteral("tt1:1:2"));
+        QCOMPARE(found.size(), 3);
+        QCOMPARE(found[0].toObject().value("name").toString(), QStringLiteral("Show.S01E02.1080p.WEB-GRP"));
+        QCOMPARE(found[1].toObject().value("name").toString(), QStringLiteral("Show - S01E02 (720p).srt"));
+        QVERIFY(found[1].toObject().value("hi").toBool() && !found[1].toObject().contains("machine"));
+        QVERIFY(!found[2].toObject().contains("name") && found[2].toObject().value("machine").toBool());
+    }
+
     // One that fails or sends something else takes nothing from the others.
     void brokenOnes() {
         use({addon("1", "one.test"), addon("n", "nonsense.test"), addon("2", "two.test")});
@@ -414,6 +453,43 @@ private slots:
     }
 
     // What is playing is only told to an add-on that may know it.
+    // OpenSubtitles, with a key of the viewer's.
+    void onlineSubtitles() {
+        qputenv("SCANCORE_OPENSUBTITLES", "https://subs.test");
+        opensubs::Wanted wanted;
+        wanted.imdb = QStringLiteral("tt0903747");
+        wanted.season = 1;
+        wanted.episode = 2;
+        wanted.languages = {QStringLiteral("en"), QStringLiteral("pt")};
+        wanted.hash = QStringLiteral("AAAABBBBCCCCDDDD");
+        const auto found = opensubs::search(QStringLiteral(" good "), wanted);
+        QCOMPARE(m_query, QStringLiteral("parent_imdb_id=903747&season_number=1&episode_number=2&languages=en,pt-br,pt-pt&moviehash=aaaabbbbccccdddd"));
+        // The one in two halves is of no use.
+        QCOMPARE(found.size(), 1);
+        const auto one = found.first().toObject();
+        QCOMPARE(one.value("url").toString(), QStringLiteral("opensubtitles:77"));
+        QVERIFY(opensubs::isOne(one.value("url").toString()) && one.value("hi").toBool() && one.value("same").toBool() && !one.value("forced").toBool());
+        QCOMPARE(one.value("name").toString(), QStringLiteral("Show.S01E02.1080p.WEB-DL-GRP"));
+        QCOMPARE(opensubs::fileAddress(QStringLiteral("good"), QStringLiteral("opensubtitles:77")), QUrl(QStringLiteral("https://subs.test/file/77.srt")));
+        // A key it does not know, and a day's downloads used up.
+        for (const auto &[key, status] : {std::pair{QStringLiteral("bad"), 401}, std::pair{QStringLiteral("spent"), 406}})
+            try {
+                opensubs::fileAddress(key, QStringLiteral("opensubtitles:77"));
+                QFAIL("should have thrown");
+            } catch (const Error &e) {
+                QCOMPARE(e.status(), status);
+            }
+        qunsetenv("SCANCORE_OPENSUBTITLES");
+    }
+    void releasesThatFit() {
+        const auto playing = QStringLiteral("Show.S01E02.1080p.WEB-DL.x264-GRP.mkv");
+        const auto fits = [&](const char *name) { return opensubs::fits(playing, QString::fromLatin1(name)); };
+        QCOMPARE(fits("Show S01E02 1080p WEB-DL x264-GRP"), 100);
+        QVERIFY(fits("Show.S01E02.720p.WEBRip-GRP") > fits("Show.S01E02.1080p.WEB-DL-OTHER"));
+        QVERIFY(fits("Show.S01E02.1080p.WEB-DL-OTHER") > fits("Show.S01E02.1080p.BluRay-OTHER"));
+        QCOMPARE(fits(""), 0);
+    }
+
     void events() {
         use({addon("s", "streams.test")});
         addons::playerEvent(QStringLiteral("aniyomi:server-s"), episode(), QStringLiteral("start"), 3, 60);

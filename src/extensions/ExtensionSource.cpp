@@ -18,6 +18,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QElapsedTimer>
 #include <QNetworkCookie>
 #include <QTimeZone>
 
@@ -85,14 +86,16 @@ QJsonValue ExtensionSource::call(const QString &method, QJsonObject params) {
     params.insert(QStringLiteral("apk"), m_entry.path);
     if (!m_entry.signer.isEmpty())
         params.insert(QStringLiteral("signer"), m_entry.signer);
+    QElapsedTimer clock;
+    clock.start();
     try {
         const auto result = requireHost(m_entry.kind)->call(method, params);
-        Manager::recordSourceResult(key(), {}, method);
+        Manager::recordSourceResult(key(), {}, method, clock.elapsed());
         return result;
     } catch (const Error &e) {
         if (e.status() != 499)
             Manager::recordSourceResult(key(), e.message(), method);
-        throw;
+        throw Error(extensionErrorText(e.message()), e.status(), e.verifyUrl());
     }
 }
 
@@ -222,6 +225,24 @@ void ExtensionSource::installImageWriter() {
             throw Error(QStringLiteral("The extension for this image is not installed."), 404);
         source->fetchImage(QJsonObject{{"imageUrl", url}}, path, true);
     });
+}
+
+void ExtensionSource::forgetCookies(const QString &url) {
+    const QUrl site(url);
+    if (CookieJar::isProtected(site))
+        return;
+    const auto gone = CookieJar::shared().forgetSite(site.host());
+    auto h = host(Kind::Mihon);
+    if (gone.isEmpty() || !h || !h->available())
+        return;
+    // (Its own copies end at once.)
+    QJsonArray cookies;
+    for (auto cookie : gone) {
+        cookie.setValue("gone");
+        cookie.setExpirationDate(QDateTime::fromSecsSinceEpoch(1, QTimeZone::UTC));
+        cookies.append(QString::fromUtf8(cookie.toRawForm()));
+    }
+    h->call(QStringLiteral("setCookies"), {{"url", site.toString()}, {"cookies", cookies}});
 }
 
 void ExtensionSource::shareCookies(const QString &url) {

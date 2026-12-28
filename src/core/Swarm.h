@@ -61,4 +61,10 @@ void parts(int count, const std::function<Request(int)> &ask, const std::functio
 // While something plays from the internet, downloads leave it room.
 void setGentle(bool on);
 
+// So many bytes a second for all downloads together; 0: as fast as it goes.
+void setLimit(qint64 bytes);
+// For what is downloaded elsewhere: `bytes` came. Waits until it is another
+// download's turn; false when it was cancelled meanwhile.
+bool took(qint64 bytes);
+
 } // namespace sc::swarm

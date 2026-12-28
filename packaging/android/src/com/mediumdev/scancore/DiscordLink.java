@@ -1,5 +1,8 @@
 package com.mediumdev.scancore;
 
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -13,6 +16,7 @@ import android.os.IBinder;
 import android.os.IInterface;
 import android.os.Parcel;
 import android.os.RemoteException;
+import android.os.SystemClock;
 
 // The status on Discord (src/app/Presence.cpp), told to the Discord app on
 // this phone. It takes the messages the one on a computer does, through a
@@ -78,6 +82,27 @@ public final class DiscordLink {
         run(() -> {
             if (line != null) line.end(false);
         });
+    }
+
+    // The same in a while (0: not after all). An alarm, since Android stops the
+    // clocks of an app soon after it left the screen.
+    public static void closeLater(Context context, long milliseconds) {
+        final AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        final PendingIntent off = PendingIntent.getBroadcast(context, 0, new Intent(context, Off.class),
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        alarms.cancel(off);
+        if (milliseconds > 0)
+            alarms.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + milliseconds, off);
+    }
+
+    public static final class Off extends BroadcastReceiver {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            // (Only that line is let go of, and SCANCORE hears of it.)
+            run(() -> {
+                if (line != null) line.end(true);
+            });
+        }
     }
 
     private interface Written {
