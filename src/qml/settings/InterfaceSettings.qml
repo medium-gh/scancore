@@ -86,6 +86,72 @@ SettingsPane {
         }
     }
 
+    // A page of a comic or a novel, small.
+    component DetailsPreview: Item {
+        id: small
+        property string kind: "corner"
+        readonly property bool soft: kind === "depth" || kind === "middle"
+        readonly property color line: Theme.borderStrong
+        width: 96
+        height: parent.height
+        anchors.horizontalCenter: parent.horizontalCenter
+        clip: true
+        Rectangle { anchors.fill: parent; color: Theme.base }
+        Rectangle {
+            visible: small.soft
+            width: parent.width
+            height: small.kind === "middle" ? 68 : 58
+            gradient: Gradient {
+                GradientStop { position: 0; color: Theme.alpha(Theme.text, 0.3) }
+                GradientStop { position: 1; color: Theme.alpha(Theme.text, 0) }
+            }
+        }
+        Rectangle {
+            readonly property bool corner: small.kind === "corner"
+            x: corner ? parent.width - width : small.kind === "depth" ? parent.width - width - 7 : small.kind === "middle" ? (parent.width - width) / 2 : 0
+            y: small.soft ? 7 : 0
+            width: small.kind === "cover" ? parent.width : small.kind === "middle" ? 32 : corner ? 38 : 33
+            height: small.kind === "cover" ? 54 : small.kind === "middle" ? 42 : corner ? 50 : 44
+            radius: small.soft ? 4 : 0
+            bottomLeftRadius: small.kind === "corner" ? 7 : radius
+            gradient: Gradient {
+                GradientStop { position: 0; color: Theme.textMuted }
+                GradientStop { position: small.kind === "cover" ? 0.35 : 1; color: Theme.textMuted }
+                GradientStop { position: 1; color: small.kind === "cover" ? Theme.base : Theme.textMuted }
+            }
+        }
+        // Its name, and the line under it.
+        Rectangle {
+            x: small.kind === "middle" ? (parent.width - width) / 2 : 7
+            y: small.kind === "middle" ? 54 : small.kind === "cover" ? 45 : 33
+            width: small.kind === "cover" ? 52 : 38
+            height: 5
+            radius: 2.5
+            color: Theme.text
+        }
+        Rectangle {
+            x: small.kind === "middle" ? (parent.width - width) / 2 : 7
+            y: small.kind === "middle" ? 62 : small.kind === "cover" ? 53 : 41
+            width: 27
+            height: 3
+            radius: 1.5
+            color: small.line
+        }
+        Repeater {
+            model: 3
+            Rectangle {
+                required property int index
+                x: 7
+                y: (small.kind === "middle" ? 73 : small.kind === "cover" ? 64 : 60) + index * 9
+                width: parent.width - 14
+                height: 4
+                radius: 2
+                color: small.line
+                opacity: 0.6
+            }
+        }
+    }
+
     SettingsGroup {
         title: qsTr("Language")
         SettingRow {
@@ -354,6 +420,32 @@ SettingsPane {
                 options: [{ value: 0, label: qsTr("Off") }].concat([3, 6, 10].map(s => ({ value: s, label: qsTr("%1 s").arg(s) })))
                 value: Number(App.settings.musicFade || 0)
                 onPicked: (v) => App.setSetting("musicFade", v)
+            }
+        }
+    }
+
+    SettingsGroup {
+        SettingRow {
+            iconName: "book-open"
+            title: qsTr("Comic and novel pages")
+        }
+        Flow {
+            x: 12
+            width: parent.width - 24
+            topPadding: 12
+            bottomPadding: 12
+            spacing: 12
+            Repeater {
+                model: [{ value: "corner", label: qsTr("Corner") }, { value: "depth", label: qsTr("Soft background") },
+                        { value: "middle", label: qsTr("Whole cover") }, { value: "cover", label: qsTr("Large cover") }]
+                ChoiceTile {
+                    required property var modelData
+                    width: pane.tileWidth
+                    label: modelData.label
+                    selected: (App.settings.detailsLook || "corner") === modelData.value
+                    onClicked: App.setSetting("detailsLook", modelData.value)
+                    DetailsPreview { kind: modelData.value }
+                }
             }
         }
     }

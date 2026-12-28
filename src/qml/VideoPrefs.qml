@@ -89,6 +89,10 @@ QtObject {
     readonly property var heights: [{ value: 0, label: qsTr("Best available") }, { value: 1080, label: "1080p" },
         { value: 720, label: "720p" }, { value: 480, label: "480p" }, { value: 360, label: "360p" }]
 
+    // The same for what is downloaded, where the best goes without saying.
+    readonly property var downloadHeights: heights.map(h => h.value ? { value: h.value, label: qsTr("Up to %1").arg(h.label) } : h)
+    readonly property var downloadVoices: [{ value: "", label: qsTr("As in the player") }].concat(languages.slice(1))
+
     // Subtitle files chosen in the player, by the episode they are for.
     property var ownSubtitles: ({})
     readonly property string audio: App.settings.animeAudio || ""
@@ -117,6 +121,26 @@ QtObject {
         return ids.tmdb || ids.imdb ? { kind: kind, title: title, season: e.season || extra.season || 0, externalIds: ids } : null
     }
     readonly property bool pickMyself: App.settings.streamPickMyself === true
+
+    // So many times as loud as the video is.
+    readonly property var boosts: [{ value: 1, label: qsTr("Off") }, { value: 1.5, label: "150%" }, { value: 2, label: "200%" }, { value: 3, label: "300%" }]
+    readonly property real boost: Math.max(1, Math.min(4, Number(App.settings.playerBoost) || 1))
+    function boostName(value) { return (boosts.find(b => b.value === value) || { label: Math.round(value * 100) + "%" }).label }
+    // The viewer's own mpv shaders (computers), and what sharpens the
+    // picture: "off", "fast", "hq" (not on OpenGL ES) or "own".
+    readonly property bool canShade: !App.mobile && !App.tv
+    readonly property var shaders: canShade ? Array.from(App.settings.playerShaders || []).map(String) : []
+    readonly property var shaderFiles: [qsTr("Shaders (*.glsl *.hook)"), qsTr("All files (*)")]
+    readonly property string sharpen: {
+        const set = App.settings.animeSharpen || "off"
+        return set === "own" ? (shaders.length ? "own" : "off") : App.mobile && set === "hq" ? "fast" : set
+    }
+    function shadeWith(files) {
+        const list = Array.from(files).map(f => App.localPath(f)).filter(Boolean)
+        App.setSetting("playerShaders", list)
+        if (list.length) App.setSetting("animeSharpen", "own")
+        else if (App.settings.animeSharpen === "own") App.setSetting("animeSharpen", "off")
+    }
     function wordList(text) { return String(text || "").toLowerCase().split(",").map(w => w.trim()).filter(Boolean) }
     function wordScore(text) {
         const t = String(text || "").toLowerCase()

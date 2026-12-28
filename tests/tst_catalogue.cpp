@@ -526,6 +526,34 @@ private slots:
         QCOMPARE(anime::kitsu::family(105).order.release.size(), 1);
     }
 
+    // Own videos: what is out and not in the folder.
+    void episodesMissing() {
+        QCOMPARE(anime::ranges({5, 6, 7, 13}), QStringLiteral("5–7, 13"));
+        QCOMPARE(anime::ranges({1, 2, 4}), QStringLiteral("1, 2, 4"));
+        const auto known = [](const QStringList &keys, const QString &later = QString()) {
+            QHash<QString, QVariantMap> out;
+            for (const auto &key : keys)
+                out.insert(key, {{"airDate", key == later ? QStringLiteral("2999-01-01") : QStringLiteral("2020-01-01")}});
+            return out;
+        };
+        // One list: the gap in the middle and the end, not what is still to come.
+        QVariantList units{QVariantMap{{"number", 1}}, QVariantMap{{"number", 2}, {"through", 3}}, QVariantMap{{"number", 5}}};
+        auto gone = anime::missingAmong(units, known({"1", "2", "3", "4", "5", "6", "7"}, "7"));
+        QCOMPARE(gone.size(), 1);
+        QCOMPARE(gone.first().toMap().value("text").toString(), QStringLiteral("4, 6"));
+        QCOMPARE(gone.first().toMap().value("season").toInt(), 0);
+        QVERIFY(anime::missingAmong(units, known({"1", "2", "3", "5"})).isEmpty());
+        // By seasons: one that is not there at all says nothing.
+        units = {QVariantMap{{"number", 1}, {"season", 1}, {"episode", 1}}, QVariantMap{{"number", 2}, {"season", 1}, {"episode", 3}},
+                 QVariantMap{{"number", 3}, {"season", 2}, {"episode", 1}}};
+        gone = anime::missingAmong(units, known({"1:1", "1:2", "1:3", "2:1", "3:1", "3:2"}));
+        QCOMPARE(gone.size(), 1);
+        QCOMPARE(gone.first().toMap().value("season").toInt(), 1);
+        QCOMPARE(gone.first().toMap().value("text").toString(), QStringLiteral("2"));
+        QCOMPARE(anime::lostSeasons(units, known({"1:1", "1:2"})), QVariantList{2});
+        QVERIFY(anime::lostSeasons(units, known({"1:1", "2:1"})).isEmpty());
+    }
+
     // The novel a comic was made from ("the novel goes further" on Home).
     // AniList names a source only when version 2 of a relation is asked for;
     // else it says ADAPTATION, and the comic seemed to be made from nothing.

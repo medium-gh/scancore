@@ -1354,6 +1354,14 @@
             <translation>なし</translation>
         </message>
         <message>
+            <source>Not in your folder: %1</source>
+            <translation>フォルダーにありません: %1</translation>
+        </message>
+        <message>
+            <source>Find them</source>
+            <translation>探す</translation>
+        </message>
+        <message>
             <source>Nothing left to show</source>
             <translation>これ以上はありません</translation>
         </message>
@@ -1776,12 +1784,40 @@
             <translation>サーバーを自分で選ぶ</translation>
         </message>
         <message>
+            <source>Volume boost</source>
+            <translation>音量ブースト</translation>
+        </message>
+        <message>
+            <source>Translate subtitles</source>
+            <translation>字幕を翻訳</translation>
+        </message>
+        <message>
             <source>Sharper low-resolution video.</source>
             <translation>低解像度の動画をくっきり表示します。</translation>
         </message>
         <message>
             <source>Sharper low-resolution video. Best needs a strong GPU.</source>
             <translation>低解像度の動画をくっきり表示します。「最高」には高性能な GPU が必要です。</translation>
+        </message>
+        <message>
+            <source>Yours</source>
+            <translation>自分用</translation>
+        </message>
+        <message>
+            <source>Your own shaders</source>
+            <translation>自分で用意したシェーダー</translation>
+        </message>
+        <message>
+            <source>Choose files</source>
+            <translation>ファイルを選ぶ</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>削除</translation>
+        </message>
+        <message>
+            <source>Smoother dark scenes</source>
+            <translation>暗い場面をなめらかに</translation>
         </message>
         <message>
             <source>Video decoding</source>
@@ -6074,6 +6110,26 @@
             <translation>サウンド</translation>
         </message>
         <message>
+            <source>Comic and novel pages</source>
+            <translation>コミックと小説のページ</translation>
+        </message>
+        <message>
+            <source>Corner</source>
+            <translation>コーナー</translation>
+        </message>
+        <message>
+            <source>Soft background</source>
+            <translation>やわらかい背景</translation>
+        </message>
+        <message>
+            <source>Whole cover</source>
+            <translation>カバー全体</translation>
+        </message>
+        <message>
+            <source>Large cover</source>
+            <translation>大きなカバー</translation>
+        </message>
+        <message>
             <source>Spacious</source>
             <translation>広い</translation>
         </message>
@@ -7431,8 +7487,20 @@
             <translation>新しいチャプターをダウンロード</translation>
         </message>
         <message>
-            <source>Delete chapters once read</source>
-            <translation>読み終えたチャプターを削除</translation>
+            <source>Download new episodes</source>
+            <translation>新しいエピソードをダウンロード</translation>
+        </message>
+        <message>
+            <source>Audio of new episodes</source>
+            <translation>新しいエピソードの音声</translation>
+        </message>
+        <message>
+            <source>Quality of downloaded episodes</source>
+            <translation>ダウンロードするエピソードの画質</translation>
+        </message>
+        <message>
+            <source>Delete chapters and episodes once finished</source>
+            <translation>見終わった話や章を削除</translation>
         </message>
         <message>
             <source>Room for episodes kept downloaded</source>
@@ -8905,6 +8973,10 @@
             <translation>小さい声を大きく</translation>
         </message>
         <message>
+            <source>Volume boost</source>
+            <translation>音量ブースト</translation>
+        </message>
+        <message>
             <source>Audio timing</source>
             <translation>音声のタイミング</translation>
         </message>
@@ -8919,6 +8991,14 @@
         <message>
             <source>Second subtitles</source>
             <translation>第 2 字幕</translation>
+        </message>
+        <message>
+            <source>Translate into %1</source>
+            <translation>%1 に翻訳</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>翻訳</translation>
         </message>
         <message>
             <source>Subtitle timing</source>
@@ -8971,6 +9051,18 @@
         <message>
             <source>Rotate</source>
             <translation>回転</translation>
+        </message>
+        <message>
+            <source>Your shaders</source>
+            <translation>自分のシェーダー</translation>
+        </message>
+        <message>
+            <source>Open shader files…</source>
+            <translation>シェーダーファイルを開く…</translation>
+        </message>
+        <message>
+            <source>Smoother dark scenes</source>
+            <translation>暗い場面をなめらかに</translation>
         </message>
         <message>
             <source>Previous episode</source>
@@ -12300,6 +12392,10 @@
             <translation>音声とはっきり一致する箇所がありません。</translation>
         </message>
         <message>
+            <source>These subtitles are pictures.</source>
+            <translation>この字幕は画像です。</translation>
+        </message>
+        <message>
             <source>Could not write to the download folder.</source>
             <translation>ダウンロードフォルダーに書き込めませんでした。</translation>
         </message>
@@ -12784,8 +12880,8 @@
             <translation>%1 から SCANCORE がサインアウトされました。「設定 → 連携」でもう一度連携してください。</translation>
         </message>
         <message>
-            <source>Could not reach GitHub to check for updates.</source>
-            <translation>更新を確認するために GitHub に接続できませんでした。</translation>
+            <source>Could not check for updates.</source>
+            <translation>アップデートを確認できませんでした。</translation>
         </message>
         <message>
             <source>Could not save the update.</source>
@@ -17605,6 +17701,10 @@
             <translation>固定</translation>
         </message>
         <message>
+            <source>What was found</source>
+            <translation>見つかったもの</translation>
+        </message>
+        <message>
             <source>Hide source</source>
             <translation>ソースを非表示</translation>
         </message>
@@ -17913,6 +18013,18 @@
         <message>
             <source>Your videos</source>
             <translation>自分の動画</translation>
+        </message>
+        <message>
+            <source>Find covers and episode names</source>
+            <translation>カバーとエピソード名を探す</translation>
+        </message>
+        <message>
+            <source>What was found</source>
+            <translation>見つかったもの</translation>
+        </message>
+        <message>
+            <source>%1 to check</source>
+            <translation>確認待ち %1 件</translation>
         </message>
         <message>
             <source>All files (*)</source>
@@ -20860,8 +20972,20 @@
             <translation>オフ</translation>
         </message>
         <message>
-            <source>Delete chapters once read</source>
-            <translation>読み終えたチャプターを削除</translation>
+            <source>Download new episodes</source>
+            <translation>新しいエピソードをダウンロード</translation>
+        </message>
+        <message>
+            <source>Audio of new episodes</source>
+            <translation>新しいエピソードの音声</translation>
+        </message>
+        <message>
+            <source>Quality of downloaded episodes</source>
+            <translation>ダウンロードするエピソードの画質</translation>
+        </message>
+        <message>
+            <source>Delete chapters and episodes once finished</source>
+            <translation>見終わった話や章を削除</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -22369,6 +22493,10 @@
             <translation>文字の後ろに暗い背景</translation>
         </message>
         <message>
+            <source>Translate subtitles</source>
+            <translation>字幕を翻訳</translation>
+        </message>
+        <message>
             <source>Picture</source>
             <translation>画像</translation>
         </message>
@@ -23595,6 +23723,81 @@
         </message>
     </context>
     <context>
+        <name>VideoMatches</name>
+        <message>
+            <source>Episodes %1</source>
+            <translation>第%1話</translation>
+        </message>
+        <message>
+            <source>1 file</source>
+            <translation>1 個のファイル</translation>
+        </message>
+        <message>
+            <source>%1 files</source>
+            <translation>%1 個のファイル</translation>
+        </message>
+        <message>
+            <source>Season %1</source>
+            <translation>シーズン %1</translation>
+        </message>
+        <message>
+            <source>%1 episodes</source>
+            <translation>%1話</translation>
+        </message>
+        <message>
+            <source>Your videos</source>
+            <translation>自分の動画</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%2 件中 %1 件</translation>
+        </message>
+        <message>
+            <source>Look again</source>
+            <translation>もう一度探す</translation>
+        </message>
+        <message>
+            <source>To check</source>
+            <translation>確認待ち</translation>
+        </message>
+        <message>
+            <source>Found</source>
+            <translation>見つかった</translation>
+        </message>
+        <message>
+            <source>Left alone</source>
+            <translation>そのまま</translation>
+        </message>
+        <message>
+            <source>Maybe %1</source>
+            <translation>もしかして %1</translation>
+        </message>
+        <message>
+            <source>Looking…</source>
+            <translation>検索中…</translation>
+        </message>
+        <message>
+            <source>Not in the folder: %1</source>
+            <translation>フォルダーにありません: %1</translation>
+        </message>
+        <message>
+            <source>Take it</source>
+            <translation>これにする</translation>
+        </message>
+        <message>
+            <source>Nothing left to check</source>
+            <translation>確認するものはありません</translation>
+        </message>
+        <message>
+            <source>Nothing here yet</source>
+            <translation>まだ何もありません</translation>
+        </message>
+        <message>
+            <source>No videos in your folders</source>
+            <translation>フォルダーに動画がありません</translation>
+        </message>
+    </context>
+    <context>
         <name>VideoPrefs</name>
         <message>
             <source>Episode </source>
@@ -23655,6 +23858,26 @@
         <message>
             <source>Best available</source>
             <translation>最高画質</translation>
+        </message>
+        <message>
+            <source>Up to %1</source>
+            <translation>%1まで</translation>
+        </message>
+        <message>
+            <source>As in the player</source>
+            <translation>プレーヤーと同じ</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>オフ</translation>
+        </message>
+        <message>
+            <source>Shaders (*.glsl *.hook)</source>
+            <translation>シェーダー (*.glsl *.hook)</translation>
+        </message>
+        <message>
+            <source>All files (*)</source>
+            <translation>すべてのファイル (*)</translation>
         </message>
     </context>
     <context>

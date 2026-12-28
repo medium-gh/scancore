@@ -732,7 +732,7 @@ void Library::removeCategory(const QString &id) {
                                                  {id, QStringLiteral("%,") + id + QStringLiteral(",%")}))
             writeLists(value.toMap().value(QStringLiteral("series_id")).toString(), lists::put(placedOf(value.toMap()), id, false));
     });
-    for (const auto *key : {"updateLists", "autoDownloadLists"}) {
+    for (const auto *key : {"updateLists", "autoDownloadLists", "autoDownloadEpisodeLists"}) {
         auto lists = App::instance()->settings().value(QLatin1String(key)).toList();
         if (lists.removeAll(id) > 0)
             App::instance()->setSetting(QLatin1String(key), lists);
@@ -2095,6 +2095,8 @@ Task *Library::checkUpdates(bool automatic, const QString &only) {
     rules.skipUnread = settings.value(QStringLiteral("updateSkipUnread")).toBool();
     rules.skipNotStarted = settings.value(QStringLiteral("updateSkipNotStarted")).toBool();
     const auto autoDownload = settings.value(QStringLiteral("autoDownloadLists")).toStringList();
+    const auto autoEpisodes = settings.value(QStringLiteral("autoDownloadEpisodeLists")).toStringList();
+    const auto episodeAudio = settings.value(QStringLiteral("autoDownloadAudio")).toString();
     // Checking by hand looks at every series the rules allow.
     const bool skipNotDue = automatic && settings.value(QStringLiteral("updateSkipNotDue"), true).toBool();
     // Read here, on the thread QNetworkInformation lives on.
@@ -2107,7 +2109,7 @@ Task *Library::checkUpdates(bool automatic, const QString &only) {
         else if (settings.value(QStringLiteral("updateOnlyCharging")).toBool() && !platform::charging())
             waitFor = QStringLiteral("charging");
     }
-    return Task::run([this, rules, autoDownload, waitFor, automatic, skipNotDue, only]() -> QVariant {
+    return Task::run([this, rules, autoDownload, autoEpisodes, episodeAudio, waitFor, automatic, skipNotDue, only]() -> QVariant {
         if (!waitFor.isEmpty())
             return QVariantMap{{"checked", 0}, {"newUnits", 0}, {"waiting", waitFor}};
         // When the last check by itself began: Android's job skips one so
@@ -2289,6 +2291,34 @@ Task *Library::checkUpdates(bool automatic, const QString &only) {
                                      QVariantMap{{"seriesId", id}},
                                      Database::pref(QStringLiteral("setting.notifyUpdates"), true).toBool(), false, keys});
             const auto on = placedOf(row).all();
+            // New episodes, from where the show is watched. (One on no source
+            // of its own has none to be downloaded from until it was played.)
+            if (anime && std::any_of(on.begin(), on.end(), [&](const QString &list) { return autoEpisodes.contains(list); })) {
+                auto from = Anime::downloadsFrom(row.value(QStringLiteral("source")).toString(), anilistIdOf(row));
+                if (from.isEmpty())
+                    return;
+                const auto voice = seriesSettings(id).value(QStringLiteral("voice")).toString();
+                from.insert(QStringLiteral("audio"), !episodeAudio.isEmpty() ? episodeAudio : !voice.isEmpty() ? voice
+                                : Database::pref(QStringLiteral("setting.animeAudio")).toString());
+                from.insert(QStringLiteral("auto"), true);
+                for (auto &value : fresh) {
+                    auto unit = value.toMap();
+                    auto download = from;
+                    if (from.contains(QStringLiteral("animeUrl")))
+                        download.insert(QStringLiteral("number"), unit.value(QStringLiteral("number")).toDouble());
+                    else
+                        download.insert(QStringLiteral("episodeUrl"), unit.value(QStringLiteral("url")));
+                    download.insert(QStringLiteral("image"), unit.value(QStringLiteral("image")));
+                    unit.insert(QStringLiteral("download"), download);
+                    value = unit;
+                }
+                const QVariantMap series{{"id", id}, {"media", row.value(QStringLiteral("media"))}, {"title", title}};
+                if (App::windowless())
+                    Downloads::queue(series, fresh);
+                else
+                    QMetaObject::invokeMethod(Downloads::instance(), [series, fresh] { Downloads::instance()->enqueue(series, fresh); });
+                return;
+            }
             if (!anime && row.value(QStringLiteral("source")).toString() != QLatin1String("wtr-lab")
                 && std::any_of(on.begin(), on.end(), [&](const QString &id) { return autoDownload.contains(id); })) {
                 // Not the copies by groups this series hides (or other than

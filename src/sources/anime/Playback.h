@@ -21,6 +21,12 @@ QVariantList videoList(const QJsonArray &videos);
 // Videos that need a local server (which SCANCORE does not run) are passed
 // over. {hoster, video} indexes, or null.
 QVariant bestVideo(const QVariantList &hosters);
+// How high a video is, as its name says ("1080p", "4K"); 0 when it does not.
+int heightNamed(const QString &name);
+// Only the videos of the highest quality up to `height`, or of the lowest
+// there is above it; a stream that names none (it may have several) stays
+// where nothing fits. 0: all of them.
+QVariantList withinHeight(const QVariantList &hosters, int height);
 
 // The episode numbered `number` (AniList's numbering) in a source's list
 // (oldest first): by its number, else by its place when the source numbers

@@ -2,6 +2,8 @@
 
 #include "core/Text.h"
 
+#include <QDate>
+#include <QMap>
 #include <QRegularExpression>
 
 #include <algorithm>
@@ -358,6 +360,68 @@ QVariantList dressed(const QVariantList &units, const QHash<QString, QVariantMap
         }
         out.append(unit);
     }
+    return out;
+}
+
+QString ranges(const QList<int> &numbers) {
+    QStringList out;
+    for (qsizetype i = 0; i < numbers.size();) {
+        auto to = i;
+        while (to + 1 < numbers.size() && numbers.at(to + 1) == numbers.at(to) + 1)
+            ++to;
+        if (to == i)
+            out.append(QString::number(numbers.at(i)));
+        else if (to == i + 1)
+            out.append(QStringLiteral("%1, %2").arg(numbers.at(i)).arg(numbers.at(to)));
+        else
+            out.append(QStringLiteral("%1–%2").arg(numbers.at(i)).arg(numbers.at(to)));
+        i = to + 1;
+    }
+    return out.join(QStringLiteral(", "));
+}
+
+QVariantList missingAmong(const QVariantList &units, const QHash<QString, QVariantMap> &known) {
+    const bool seasons = std::any_of(known.keyBegin(), known.keyEnd(), [](const QString &key) { return key.contains(QLatin1Char(':')); });
+    QHash<int, QSet<int>> here;
+    for (const auto &value : units) {
+        const auto unit = value.toMap();
+        const double from = unit.value(seasons ? "episode" : "number").toDouble();
+        const int season = seasons ? unit.value("season").toInt() : 0;
+        if (from <= 0 || (seasons && season <= 0))
+            continue;
+        const double to = std::max(from, unit.value("through").toDouble());
+        for (int n = int(std::floor(from)); n <= to; ++n)
+            here[season].insert(n);
+    }
+    const auto today = QDate::currentDate().toString(Qt::ISODate);
+    QMap<int, QList<int>> gone;
+    for (auto it = known.cbegin(); it != known.cend(); ++it) {
+        const int season = seasons ? it.key().section(QLatin1Char(':'), 0, 0).toInt() : 0;
+        const int number = it.key().section(QLatin1Char(':'), -1).toInt();
+        if (number <= 0 || !here.contains(season) || here.value(season).contains(number))
+            continue;
+        if (const auto air = it.value().value("airDate").toString().left(10); air > today)
+            continue;
+        gone[season].append(number);
+    }
+    QVariantList out;
+    for (auto it = gone.begin(); it != gone.end(); ++it) {
+        std::sort(it.value().begin(), it.value().end());
+        QVariantList numbers(it.value().cbegin(), it.value().cend());
+        out.append(QVariantMap{{"season", it.key()}, {"numbers", numbers}, {"text", ranges(it.value())}});
+    }
+    return out;
+}
+
+QVariantList lostSeasons(const QVariantList &units, const QHash<QString, QVariantMap> &known) {
+    QVariantList out;
+    auto seasons = seasonsOf(units).values();
+    if (seasons.size() < 2)
+        return out;
+    std::sort(seasons.begin(), seasons.end());
+    for (const int season : std::as_const(seasons))
+        if (std::none_of(known.keyBegin(), known.keyEnd(), [from = QStringLiteral("%1:").arg(season)](const QString &key) { return key.startsWith(from); }))
+            out.append(season);
     return out;
 }
 

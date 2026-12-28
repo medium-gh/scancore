@@ -1354,6 +1354,14 @@
             <translation>無</translation>
         </message>
         <message>
+            <source>Not in your folder: %1</source>
+            <translation>不在你的資料夾中：%1</translation>
+        </message>
+        <message>
+            <source>Find them</source>
+            <translation>查詢</translation>
+        </message>
+        <message>
             <source>Nothing left to show</source>
             <translation>沒有更多內容了</translation>
         </message>
@@ -1776,12 +1784,40 @@
             <translation>自己選擇伺服器</translation>
         </message>
         <message>
+            <source>Volume boost</source>
+            <translation>音量增強</translation>
+        </message>
+        <message>
+            <source>Translate subtitles</source>
+            <translation>翻譯字幕</translation>
+        </message>
+        <message>
             <source>Sharper low-resolution video.</source>
             <translation>讓低解析度影片更清晰。</translation>
         </message>
         <message>
             <source>Sharper low-resolution video. Best needs a strong GPU.</source>
             <translation>讓低解析度影片更清晰。“最佳”需要性能強的顯示卡。</translation>
+        </message>
+        <message>
+            <source>Yours</source>
+            <translation>你的</translation>
+        </message>
+        <message>
+            <source>Your own shaders</source>
+            <translation>你自己的著色器</translation>
+        </message>
+        <message>
+            <source>Choose files</source>
+            <translation>選擇檔案</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>移除</translation>
+        </message>
+        <message>
+            <source>Smoother dark scenes</source>
+            <translation>暗部場景更平滑</translation>
         </message>
         <message>
             <source>Video decoding</source>
@@ -6074,6 +6110,26 @@
             <translation>音效</translation>
         </message>
         <message>
+            <source>Comic and novel pages</source>
+            <translation>漫畫和小說頁面</translation>
+        </message>
+        <message>
+            <source>Corner</source>
+            <translation>角落</translation>
+        </message>
+        <message>
+            <source>Soft background</source>
+            <translation>柔和背景</translation>
+        </message>
+        <message>
+            <source>Whole cover</source>
+            <translation>完整封面</translation>
+        </message>
+        <message>
+            <source>Large cover</source>
+            <translation>大封面</translation>
+        </message>
+        <message>
             <source>Spacious</source>
             <translation>寬鬆</translation>
         </message>
@@ -7431,8 +7487,20 @@
             <translation>下載新章節</translation>
         </message>
         <message>
-            <source>Delete chapters once read</source>
-            <translation>讀完後刪除章節</translation>
+            <source>Download new episodes</source>
+            <translation>下載新劇集</translation>
+        </message>
+        <message>
+            <source>Audio of new episodes</source>
+            <translation>新劇集的音訊</translation>
+        </message>
+        <message>
+            <source>Quality of downloaded episodes</source>
+            <translation>下載劇集的畫質</translation>
+        </message>
+        <message>
+            <source>Delete chapters and episodes once finished</source>
+            <translation>看完後刪除章節和劇集</translation>
         </message>
         <message>
             <source>Room for episodes kept downloaded</source>
@@ -8905,6 +8973,10 @@
             <translation>增強輕聲對白</translation>
         </message>
         <message>
+            <source>Volume boost</source>
+            <translation>音量增強</translation>
+        </message>
+        <message>
             <source>Audio timing</source>
             <translation>音訊同步</translation>
         </message>
@@ -8919,6 +8991,14 @@
         <message>
             <source>Second subtitles</source>
             <translation>第二字幕</translation>
+        </message>
+        <message>
+            <source>Translate into %1</source>
+            <translation>翻譯成%1</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>翻譯</translation>
         </message>
         <message>
             <source>Subtitle timing</source>
@@ -8971,6 +9051,18 @@
         <message>
             <source>Rotate</source>
             <translation>旋轉</translation>
+        </message>
+        <message>
+            <source>Your shaders</source>
+            <translation>你的著色器</translation>
+        </message>
+        <message>
+            <source>Open shader files…</source>
+            <translation>開啟著色器檔案…</translation>
+        </message>
+        <message>
+            <source>Smoother dark scenes</source>
+            <translation>暗部場景更平滑</translation>
         </message>
         <message>
             <source>Previous episode</source>
@@ -12300,6 +12392,10 @@
             <translation>與語音沒有明確相符處。</translation>
         </message>
         <message>
+            <source>These subtitles are pictures.</source>
+            <translation>此字幕是圖片。</translation>
+        </message>
+        <message>
             <source>Could not write to the download folder.</source>
             <translation>無法寫入下載資料夾。</translation>
         </message>
@@ -12784,8 +12880,8 @@
             <translation>%1 已讓 SCANCORE 登出，請在「設定 → 連線」中重新連線。</translation>
         </message>
         <message>
-            <source>Could not reach GitHub to check for updates.</source>
-            <translation>無法連線 GitHub 檢查更新。</translation>
+            <source>Could not check for updates.</source>
+            <translation>無法檢查更新。</translation>
         </message>
         <message>
             <source>Could not save the update.</source>
@@ -17605,6 +17701,10 @@
             <translation>固定</translation>
         </message>
         <message>
+            <source>What was found</source>
+            <translation>尋找結果</translation>
+        </message>
+        <message>
             <source>Hide source</source>
             <translation>隱藏來源</translation>
         </message>
@@ -17913,6 +18013,18 @@
         <message>
             <source>Your videos</source>
             <translation>你的影片</translation>
+        </message>
+        <message>
+            <source>Find covers and episode names</source>
+            <translation>尋找封面和劇集名稱</translation>
+        </message>
+        <message>
+            <source>What was found</source>
+            <translation>尋找結果</translation>
+        </message>
+        <message>
+            <source>%1 to check</source>
+            <translation>%1 個待確認</translation>
         </message>
         <message>
             <source>All files (*)</source>
@@ -20860,8 +20972,20 @@
             <translation>關閉</translation>
         </message>
         <message>
-            <source>Delete chapters once read</source>
-            <translation>讀完後刪除章節</translation>
+            <source>Download new episodes</source>
+            <translation>下載新劇集</translation>
+        </message>
+        <message>
+            <source>Audio of new episodes</source>
+            <translation>新劇集的音訊</translation>
+        </message>
+        <message>
+            <source>Quality of downloaded episodes</source>
+            <translation>下載劇集的畫質</translation>
+        </message>
+        <message>
+            <source>Delete chapters and episodes once finished</source>
+            <translation>看完後刪除章節和劇集</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -22369,6 +22493,10 @@
             <translation>文字後方的深色底框</translation>
         </message>
         <message>
+            <source>Translate subtitles</source>
+            <translation>翻譯字幕</translation>
+        </message>
+        <message>
             <source>Picture</source>
             <translation>圖片</translation>
         </message>
@@ -23595,6 +23723,81 @@
         </message>
     </context>
     <context>
+        <name>VideoMatches</name>
+        <message>
+            <source>Episodes %1</source>
+            <translation>第 %1 集</translation>
+        </message>
+        <message>
+            <source>1 file</source>
+            <translation>1 個檔案</translation>
+        </message>
+        <message>
+            <source>%1 files</source>
+            <translation>%1 個檔案</translation>
+        </message>
+        <message>
+            <source>Season %1</source>
+            <translation>第 %1 季</translation>
+        </message>
+        <message>
+            <source>%1 episodes</source>
+            <translation>%1 集</translation>
+        </message>
+        <message>
+            <source>Your videos</source>
+            <translation>你的影片</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%1 / %2</translation>
+        </message>
+        <message>
+            <source>Look again</source>
+            <translation>重新尋找</translation>
+        </message>
+        <message>
+            <source>To check</source>
+            <translation>待確認</translation>
+        </message>
+        <message>
+            <source>Found</source>
+            <translation>已找到</translation>
+        </message>
+        <message>
+            <source>Left alone</source>
+            <translation>未處理</translation>
+        </message>
+        <message>
+            <source>Maybe %1</source>
+            <translation>可能是 %1</translation>
+        </message>
+        <message>
+            <source>Looking…</source>
+            <translation>尋找中…</translation>
+        </message>
+        <message>
+            <source>Not in the folder: %1</source>
+            <translation>不在資料夾中：%1</translation>
+        </message>
+        <message>
+            <source>Take it</source>
+            <translation>就用它</translation>
+        </message>
+        <message>
+            <source>Nothing left to check</source>
+            <translation>沒有需要確認的了</translation>
+        </message>
+        <message>
+            <source>Nothing here yet</source>
+            <translation>這裡還什麼都沒有</translation>
+        </message>
+        <message>
+            <source>No videos in your folders</source>
+            <translation>你的資料夾中沒有影片</translation>
+        </message>
+    </context>
+    <context>
         <name>VideoPrefs</name>
         <message>
             <source>Episode </source>
@@ -23655,6 +23858,26 @@
         <message>
             <source>Best available</source>
             <translation>最佳可用</translation>
+        </message>
+        <message>
+            <source>Up to %1</source>
+            <translation>最高 %1</translation>
+        </message>
+        <message>
+            <source>As in the player</source>
+            <translation>與播放器相同</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>關閉</translation>
+        </message>
+        <message>
+            <source>Shaders (*.glsl *.hook)</source>
+            <translation>著色器 (*.glsl *.hook)</translation>
+        </message>
+        <message>
+            <source>All files (*)</source>
+            <translation>所有檔案 (*)</translation>
         </message>
     </context>
     <context>

@@ -5,8 +5,12 @@
 #include <QVariantList>
 #include <QVariantMap>
 
+#include "core/LiveLines.h"
 #include "core/Task.h"
 
+#include <QPointer>
+
+#include <functional>
 #include <memory>
 #include <utility>
 
@@ -76,9 +80,17 @@ class MpvPlayer : public QQuickFramebufferObject {
     Q_PROPERTY(int subtitlePosition READ subtitlePosition WRITE setSubtitlePosition NOTIFY subtitlePositionChanged)
     // How subtitles and the picture look (Settings → Anime): {subtitleScale,
     // subtitleOutline, subtitleColor, subtitleBox, sharpen: off|fast|hq,
-    // fit: fit|crop|stretch|original, evenVolume: quiet parts louder}.
+    // fit: fit|crop|stretch|original, evenVolume: quiet parts louder, boost:
+    // so many times as loud, smooth: no bands in dark scenes, shaders: the
+    // viewer's own files (sharpen: own)}.
     // Subtitles with their own styling (ASS) keep it, apart from the size.
     Q_PROPERTY(QVariantMap look READ look WRITE setLook NOTIFY lookChanged)
+    // The subtitles in the viewer's language: read some seconds ahead, put
+    // into it by the interpreter, and drawn over the picture instead of
+    // their own. Those not translated yet show as they are.
+    Q_PROPERTY(bool translateSubtitles READ translateSubtitles WRITE setTranslateSubtitles NOTIFY translateSubtitlesChanged)
+    // Why these are shown as they are ("" while nothing is wrong).
+    Q_PROPERTY(QString translateProblem READ translateProblem NOTIFY translateProblemChanged)
     // [{id, type: video|audio|sub, title, lang, selected, second (the second
     // subtitles), external, height (video), bitrate (an HLS variant's)}]
     Q_PROPERTY(QVariantList tracks READ tracks NOTIFY tracksChanged)
@@ -179,6 +191,19 @@ public:
     // is ("HEVC 2160p", "" when nothing of it was read) and whether it is a
     // file on this device.
     static std::pair<QString, QString> reasonOf(int error, int status, const QString &video, bool local);
+    bool translateSubtitles() const { return m_translate; }
+    void setTranslateSubtitles(bool translate);
+    QString translateProblem() const { return m_translateProblem; }
+    // Who translates subtitles (App says so): whether those in a language
+    // ("" when it is not known) are to be, and the lines, in order.
+    struct Interpreter {
+        std::function<bool(const QString &language)> wanted;
+        std::function<Task *(const QStringList &lines, const QString &language)> translate;
+    };
+    inline static Interpreter interpreter;
+    // The line it draws now (tests).
+    QString lineShown() const { return m_lineShown; }
+
     // Seconds without anything coming in until its server is asked anew
     // (tests are less patient).
     inline static int lostAfter = 20;
@@ -240,6 +265,8 @@ signals:
     void speedChanged();
     void subtitlePositionChanged();
     void lookChanged();
+    void translateSubtitlesChanged();
+    void translateProblemChanged();
     void tracksChanged();
     void chaptersChanged();
     void aspectChanged();
@@ -295,6 +322,7 @@ private:
     void applySharpen(bool fresh = false);
     void sharpenMore();
     QString m_sharpen;
+    QStringList m_ownShaders;
     int m_sharpenPasses = 0;
     int m_sharpenTotal = 0;
     int m_sharpenStep = 2;
@@ -308,6 +336,46 @@ private:
     void addLateSubtitles();
     void pickSecondSubtitle();
     void addOwnSubtitle();
+    // Subtitles translated as they play: on or off for the track that shows
+    // now; the next seconds of it read (heardAhead gets them, a look at a
+    // time) and handed to the interpreter; the line that is on now drawn.
+    void interpret();
+    void stopInterpreting();
+    void readAhead();
+    void heardAhead(quint64 reply, const QVariant &value);
+    void askInterpreter();
+    void showLine();
+    void applySubtitleDelay();
+    double subtitleTime(double position) const { return (position - m_subtitleDelay) / m_subtitleSpeed; }
+    void setTranslateProblem(const QString &problem);
+    bool m_translate = false;
+    QString m_translateProblem;
+    bool m_interpreting = false;
+    // The track it is on for, its language and whether it is a file of its
+    // own; the one that was given up.
+    int m_spokenTrack = 0;
+    QString m_spokenLanguage;
+    bool m_spokenFile = false;
+    int m_givenUp = 0;
+    int m_misses = 0;
+    LiveLines m_lines;
+    QTimer *m_aheadTimer = nullptr;
+    quint64 m_aheadRun = 0;
+    bool m_aheadBusy = false;
+    double m_aheadFrom = 0;
+    int m_aheadLooks = 0;
+    // Where the picture was meanwhile, and what each look has told.
+    double m_aheadAt = 0;
+    struct Look {
+        QString text;
+        double start = -1, end = -1;
+    };
+    QList<Look> m_aheadSeen;
+    QPointer<Task> m_interpreterTask;
+    QString m_lineShown;
+    QString m_lineDrawn;
+    double m_subtitleDelay = 0;
+    double m_subtitleSpeed = 1;
     // Which of a video's subtitle files fits subtitleChoice (-1: off).
     int subtitleIndex() const;
 
@@ -383,7 +451,8 @@ private:
     bool m_onSide = false;
     int m_turn = 0;
     void setShape(double upright, bool onSide);
-    bool m_evenVolume = false;
+    QString m_soundFilter;
+    bool m_smooth = false;
     // A TV changing its rate for this video (tvMatchRefresh): held still
     // until its picture is back.
     void matchScreen(double framesPerSecond);

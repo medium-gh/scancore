@@ -320,6 +320,23 @@ SettingsPane {
                 ScButton { text: qsTr("Open a file"); variant: "ghost"; onClicked: videoFileDialog.open() }
             }
         }
+        SettingRow {
+            visible: pane.videoFolders.length > 0
+            iconName: "search"
+            title: qsTr("Find covers and episode names")
+            Toggle {
+                checked: App.settings.matchVideos !== false
+                onToggled: App.setSetting("matchVideos", checked)
+            }
+        }
+        SettingRow {
+            visible: pane.videoFolders.length > 0
+            iconName: "list-checks"
+            title: qsTr("What was found")
+            description: OwnVideos.open > 0 ? qsTr("%1 to check").arg(OwnVideos.open) : ""
+            clickable: true
+            onClicked: Router.openVideoMatches()
+        }
     }
     FolderDialog {
         id: videoFolderDialog

@@ -30,7 +30,7 @@ struct Saved {
     bool hls = false;
 };
 Saved save(const QUrl &url, const Headers &headers, const QString &folder,
-           const std::function<void(qint64 done, qint64 total)> &progress, const SizeCheck &check = {});
+           const std::function<void(qint64 done, qint64 total)> &progress, const SizeCheck &check = {}, int maxHeight = 1080);
 
 // A song sent in parts (HLS), as one file at `path` that any player opens:
 // the parts one after another, an MP4 with an index in front of them. Not

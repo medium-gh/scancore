@@ -22,6 +22,7 @@
 #include "app/SingleInstance.h"
 #include "app/Sync.h"
 #include "app/Trackers.h"
+#include "app/Translator.h"
 #include "app/Updater.h"
 #include "core/Cookies.h"
 #include "core/Database.h"
@@ -30,6 +31,7 @@
 #include "core/ImageCache.h"
 #include "core/Parallel.h"
 #include "core/Task.h"
+#include "core/translation/Languages.h"
 #include "extensions/Health.h"
 #include "extensions/Manager.h"
 #include "sources/Manifest.h"
@@ -848,6 +850,11 @@ int main(int argc, char *argv[]) {
     }
 
     chooseGraphicsApi();
+    MpvPlayer::interpreter = {[](const QString &language) {
+                                  auto *translator = Translator::instance();
+                                  return translator->textReady() && !translation::sameLanguage(language, translator->target());
+                              },
+                              [](const QStringList &lines, const QString &language) { return Translator::instance()->texts(lines, language); }};
 
 #ifndef SCANCORE_PHONE
     // A see-through window needs an alpha channel from the start.

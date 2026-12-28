@@ -6,8 +6,9 @@ TvPage {
     id: page
     readonly property var lists: Router.libraryCategories("", true)
     readonly property var names: lists.map(l => ({ value: l.value, label: l.label }))
-    function several(label, icon, key, none) {
-        return { kind: "several", label: label, icon: icon, options: page.names, picked: Array.from(App.settings[key] || []), none: none, set: (v) => App.setSetting(key, v) }
+    function several(label, icon, key, none, media) {
+        return { kind: "several", label: label, icon: icon, options: media ? Router.libraryCategories(media, true).map(l => ({ value: l.value, label: l.label })) : page.names,
+                 picked: Array.from(App.settings[key] || []), none: none, set: (v) => App.setSetting(key, v) }
     }
     groups: [
         { label: qsTr("Updates"), rows: [
@@ -24,7 +25,10 @@ TvPage {
             page.toggle(qsTr("Skip series not due a chapter yet"), "calendar", "updateSkipNotDue", true)] },
         { label: qsTr("Downloads"), rows: [
             page.several(qsTr("Download new chapters"), "download", "autoDownloadLists", qsTr("Off")),
-            page.toggle(qsTr("Delete chapters once read"), "trash", "deleteAfterRead", false)] }
+            page.several(qsTr("Download new episodes"), "download", "autoDownloadEpisodeLists", qsTr("Off"), "anime"),
+            page.choice(qsTr("Audio of new episodes"), "languages", "autoDownloadAudio", VideoPrefs.downloadVoices, App.settings.autoDownloadAudio || ""),
+            page.choice(qsTr("Quality of downloaded episodes"), "tv", "downloadHeight", VideoPrefs.downloadHeights, Number(App.settings.downloadHeight) || 0),
+            page.toggle(qsTr("Delete chapters and episodes once finished"), "trash", "deleteAfterRead", false)] }
     ]
 
     // The lists in their order: Select opens one, Move picks it up.

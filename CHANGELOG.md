@@ -4,9 +4,18 @@ Downloads for the current version are listed on the [releases page](https://gith
 
 ## 4.5.0 — 2026-12-28
 
-Subtitles can be looked for while you watch.
+Your own videos sort themselves, subtitles can be looked for and translated while you watch, and you choose how the page of a comic or a novel looks.
 
 - **Find subtitles.** The subtitle menu has a search now. It asks your subtitle add-ons, your other sources and the other servers of the episode, and puts your languages first. Type another title or episode if it guessed wrong. On a TV it looks for what is playing.
+- **Translated subtitles.** The subtitle menu can turn the lines into your language while you watch, a little ahead of the picture, with the translation you set up for pages and novels. Your size, colours and timing still apply.
+- **Your own videos sort themselves.** Anime in your folders get their cover, title and episode names on their own. “What was found” in Settings → Sources lists each show with what it was taken for: put a whole season right there, or say that it is not anime.
+- **Missing episodes.** The page of a show in your folders says which episodes are not there, gaps in the middle included.
+- **New episodes download themselves.** Choose the lists, the quality and the dub in Settings → Library. Saved episodes follow the quality you chose; they took the first one before.
+- **How the page of a comic or a novel looks** is yours to choose, in Settings → Interface: the cover in the corner as before, a soft background, the whole cover in the middle, or a large cover on top.
+- **Louder than 100%.** Volume boost up to 300% in the audio menu, held back where it would crackle.
+- **Smoother dark scenes.** Takes the stripes out of dark and foggy pictures. Off at first, as it costs some battery.
+- **Your own shaders** on computers, in the Sharpen menu.
+- **Updates** are looked for in a second place when GitHub cannot be reached. Every file is checked the same way as before, wherever it comes from.
 - **Volume and brightness at the side.** While the phone is upright they can show at the side across from your finger. Turn it on under Gestures; otherwise they stay at the top in the middle.
 - **Menus no longer jump.** The menu of a chapter list has its full height from the start. Sheets, dialogs, settings and descriptions that grow do so softly.
 - **Discord on Android** shows SCANCORE’s name and logo instead of “a game” and a question mark.

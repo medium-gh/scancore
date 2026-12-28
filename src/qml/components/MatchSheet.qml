@@ -10,6 +10,8 @@ SheetDialog {
     property string show
     // A video of the reader's own: a show or a film, with nothing but its name.
     property bool file: false
+    // One of several seasons of it (0: all there is).
+    property int season: 0
     property var match: ({})
     property var titles: null
     property var others: null
@@ -21,6 +23,10 @@ SheetDialog {
         const list = titles && titles.ok ? Array.from(titles.result.results || []).slice(0, 8).map(t => ({
             anilistId: t.anilistId, title: t.title, cover: t.cover || "",
             detail: [Router.word(t.format), t.year, t.episodes > 1 ? qsTr("%1 episodes").arg(t.episodes) : ""].filter(Boolean).join(" · ") })) : []
+        // (What it may be, until the search is through.)
+        if (file && !list.length && query.text === show) return Array.from(match.maybe || []).map(t => ({
+            anilistId: t.anilistId, title: t.title, cover: t.cover || "",
+            detail: [Router.word(t.format), t.year || "", t.episodes > 1 ? qsTr("%1 episodes").arg(t.episodes) : ""].filter(Boolean).join(" · ") }))
         return list.concat(others && others.ok ? Array.from(others.result.results || []).slice(0, 6).map(t => ({
             tmdbId: t.tmdbId, kind: t.kind, title: t.title, cover: t.cover || "",
             detail: [t.kind === "movie" ? qsTr("Movie") : qsTr("Series"), t.year].filter(Boolean).join(" · ") })) : [])
@@ -31,18 +37,22 @@ SheetDialog {
         others = Shows.available ? Shows.search(file ? "all" : "tv", text) : null
     }
     function choose(what) {
-        Anime.setMatch(seriesId, what)
+        if (file) OwnVideos.choose(seriesId, season, what)
+        else Anime.setMatch(seriesId, what)
         close()
         chosen()
     }
     onOpened: {
-        match = Anime.matchOf(seriesId)
+        const known = Anime.matchOf(seriesId)
+        const one = season > 0 ? (known.seasons || {})[season] || (known.titles || {})[season] : null
+        match = one ? Object.assign({ by: (known.seasons || {})[season] ? "you" : known.by }, one) : known
         query.text = match.title || show
         look(query.text)
     }
 
     SheetChips {
-        options: sheet.file ? [{ text: qsTr("None"), on: !(sheet.match.anilistId || sheet.match.tmdbId), run: () => sheet.choose({}) }]
+        options: sheet.file ? [{ text: qsTr("Automatic"), on: sheet.match.by !== "you", run: () => sheet.choose({}) },
+                               { text: qsTr("None"), on: sheet.match.own === true, run: () => sheet.choose({ own: true }) }]
                : [{ text: qsTr("Automatic"), on: sheet.match.by !== "you", run: () => sheet.choose({}) },
                   { text: qsTr("The source"), on: sheet.match.own === true, run: () => sheet.choose({ own: true }) }]
     }

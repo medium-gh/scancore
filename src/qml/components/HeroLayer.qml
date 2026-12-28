@@ -55,6 +55,7 @@ Item {
         proxy.borrowedImage = fromItem.textureImage ?? null
         fromRadius = fromItem.radius ?? Theme.radiusMd
         fromSquare = fromItem.square ?? Qt.vector4d(0, 0, 0, 0)
+        fromEye = fromItem.eye ?? 0.5
         proxy.referer = fromItem.referer || ""
         proxy.source = source
         target = null
@@ -86,6 +87,7 @@ Item {
     function lerp(a, b, t) { return a + (b - a) * t }
     property real fromRadius: Theme.radiusMd
     property vector4d fromSquare: Qt.vector4d(0, 0, 0, 0)
+    property real fromEye: 0.5
     readonly property real toRadius: target ? target.radius ?? Theme.radiusLg : fromRadius
     readonly property vector4d toSquare: target ? target.square ?? Qt.vector4d(0, 0, 0, 0) : fromSquare
     // A page may lay a shade over its picture: the cover takes it on as it
@@ -110,6 +112,7 @@ Item {
         width: layer.lerp(layer.from.width, layer.to.width, layer.progress)
         height: layer.lerp(layer.from.height, layer.to.height, layer.progress)
         radius: layer.lerp(layer.fromRadius, layer.toRadius, layer.progress)
+        eye: layer.lerp(layer.fromEye, layer.target?.eye ?? layer.fromEye, layer.progress)
         square: Qt.vector4d(layer.lerp(layer.fromSquare.x, layer.toSquare.x, layer.progress), layer.lerp(layer.fromSquare.y, layer.toSquare.y, layer.progress),
                             layer.lerp(layer.fromSquare.z, layer.toSquare.z, layer.progress), layer.lerp(layer.fromSquare.w, layer.toSquare.w, layer.progress))
         Loader {

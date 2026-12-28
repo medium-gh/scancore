@@ -5,6 +5,7 @@
 #include "core/Database.h"
 #include "core/Http.h"
 #include "core/Text.h"
+#include "extensions/Host.h"
 
 #include <QCoreApplication>
 #include <QDateTime>
@@ -19,6 +20,7 @@
 #include <QUrl>
 
 #include <algorithm>
+#include <cmath>
 
 namespace sc::local {
 
@@ -47,7 +49,7 @@ QCollator byName() { return naturalOrder(); }
 
 // A name without the marks around it: the group's tag, quality, codecs, and
 // dots or underscores for spaces.
-QString cleaned(const QString &given, int *year = nullptr) {
+QString cleaned(const QString &given, int *year = nullptr, bool *released = nullptr) {
     auto name = given;
     static const QRegularExpression squares(QStringLiteral(R"(\[[^\]]*\]|\{[^}]*\})"));
     static const QRegularExpression dated(QStringLiteral(R"(\((19\d\d|20\d\d)\))"));
@@ -56,7 +58,9 @@ QString cleaned(const QString &given, int *year = nullptr) {
     static const QRegularExpression quality(
         QStringLiteral(R"(\b(2160p|1440p|1080p|1080i|720p|576p|480p|4k|uhd|blu-?ray|bd-?rip|br-?rip|web-?rip|web-?dl|hdtv|dvd-?rip|dvd|remux|x264|x265|h\s?264|h\s?265|hevc|av1|aac|flac|opus|ac3|10-?bit|hdr10?|dual[ -]audio|multi[ -]?subs?|repack|proper|uncensored)\b.*$)"),
         kOption);
+    const auto whole = name.size();
     name.remove(squares);
+    const bool tagged = name.size() != whole;
     name.replace(QLatin1Char('_'), QLatin1Char(' '));
     if (!name.contains(QLatin1Char(' ')))
         name.replace(QLatin1Char('.'), QLatin1Char(' '));
@@ -67,6 +71,8 @@ QString cleaned(const QString &given, int *year = nullptr) {
     const auto before = name.size();
     name.remove(quality);
     const bool marked = name.size() != before;
+    if (released)
+        *released = tagged || marked || found > 0;
     name = name.simplified();
     // "Film.Name.2019.1080p": a year only where marks followed it.
     if (const auto m = bareYear.match(name); marked && m.hasMatch()) {
@@ -225,6 +231,12 @@ private:
 };
 
 void inOrder(Show &show) {
+    // "Show/01.mkv" beside "Show/Season 2/01.mkv": the first season.
+    const auto has = [&](auto test) { return std::any_of(show.videos.cbegin(), show.videos.cend(), test); };
+    if (has([](const Video &v) { return v.season > 1; }) && !has([](const Video &v) { return v.season == 1; }))
+        for (auto &v : show.videos)
+            if (v.season < 0 && v.name.number >= 0)
+                v.season = 1;
     const auto collator = byName();
     std::stable_sort(show.videos.begin(), show.videos.end(), [&](const Video &a, const Video &b) {
         // Specials (season 0) after the rest.
@@ -386,6 +398,13 @@ private:
             QJsonObject episode{{"url", QStringLiteral("ep/") + enc(v.path)},
                                 {"number", mixed || v.name.number < 0 ? i + 1 : v.name.number},
                                 {"name", name}};
+            // Counted by seasons where its name says which.
+            if (v.season > 0 && v.name.number >= 0) {
+                episode.insert("season", v.season);
+                episode.insert("episode", v.name.number);
+            }
+            if (v.name.last > v.name.number)
+                episode.insert("through", v.name.last);
             if (v.modified > 0)
                 episode.insert("uploaded", double(v.modified) * 1000);
             out.prepend(episode);
@@ -435,6 +454,55 @@ QStringList videoFolders() {
     return out;
 }
 
+QList<OwnShow> ownShows(bool fresh) {
+    QList<OwnShow> out;
+    for (const auto &show : shelf(fresh)) {
+        OwnShow own;
+        own.url = ext::wrapUrl(kVideosKey, show.link);
+        own.title = show.title;
+        own.year = show.year;
+        own.film = show.film;
+        int sure = 0, numbered = 0;
+        QHash<QString, int> called;
+        for (const auto &v : show.videos) {
+            numbered += v.name.number >= 0;
+            if (!v.name.title.isEmpty() && titleKey(v.name.title) != titleKey(show.title))
+                ++called[v.name.title];
+            sure += v.name.marked || (v.name.number >= 0 && !v.name.guessed);
+            const int season = v.season >= 0 ? v.season : -1;
+            auto part = std::find_if(own.parts.begin(), own.parts.end(), [&](const OwnShow::Part &p) { return p.season == season; });
+            if (part == own.parts.end())
+                part = own.parts.insert(own.parts.end(), OwnShow::Part{season, 0, {}});
+            ++part->files;
+            for (double n = v.name.number; n >= 0 && n <= std::max(v.name.number, v.name.last); ++n)
+                part->numbers.append(n);
+        }
+        for (auto it = called.cbegin(); it != called.cend(); ++it)
+            if (it.value() * 2 > show.videos.size())
+                own.other = it.key();
+        own.named = sure > 0 || (show.link.startsWith(QLatin1String("show/")) && numbered > 1);
+        out.append(own);
+    }
+    return out;
+}
+
+QVariantList unitsOf(const OwnShow &show) {
+    QVariantList out;
+    for (const auto &part : show.parts) {
+        for (const double n : part.numbers) {
+            QVariantMap unit{{"number", show.parts.size() > 1 ? double(out.size() + 1) : n}};
+            if (part.season > 0) {
+                unit.insert("season", part.season);
+                unit.insert("episode", n);
+            }
+            out.append(unit);
+        }
+        if (part.numbers.isEmpty() && show.film)
+            out.append(QVariantMap{{"number", 1}});
+    }
+    return out;
+}
+
 bool isVideo(const QString &name) { return kVideoTypes.contains(suffix(name)); }
 bool isSubtitle(const QString &name) { return kSubtitleTypes.contains(suffix(name)); }
 
@@ -472,26 +540,29 @@ int seasonOfFolder(const QString &name) {
 
 VideoName readVideoName(const QString &fileName) {
     // In order: the surest first.
-    static const QRegularExpression both(QStringLiteral(R"(\bS(\d{1,2})\s*[ ._-]*\s*E(?:P)?\s*(\d{1,4}(?:\.\d)?)(?:\s*-?\s*E?\d{1,4})?(?:v\d)?\b)"), kOption);
+    static const QRegularExpression both(QStringLiteral(R"(\bS(\d{1,2})\s*[ ._-]*\s*E(?:P)?\s*(\d{1,4}(?:\.\d)?)(?:(?:\s*-\s*E?|\s*E)(\d{1,4}))?(?:v\d)?\b)"), kOption);
     static const QRegularExpression crossed(QStringLiteral(R"(\b(\d{1,2})x(\d{2,3})(?:v\d)?\b)"), kOption);
     static const QRegularExpression seasonDash(QStringLiteral(R"(\bS(?:eason\s*)?(\d{1,2})\s*-\s*(\d{1,4}(?:\.\d)?)(?:v\d)?\b)"), kOption);
     static const QRegularExpression worded(QStringLiteral(R"((?:\b(?:episode|ep|e)|#)\s*\.?\s*(\d{1,4}(?:\.\d)?)(?:v\d)?\b)"), kOption);
-    static const QRegularExpression dashed(QStringLiteral(R"(\s[-–]\s*(\d{1,4}(?:\.\d)?)(?:v\d)?(?=\s|$))"));
+    static const QRegularExpression dashed(QStringLiteral(R"(\s[-–]\s*(\d{1,4}(?:\.\d)?)(?:v\d)?(?:\s?[-~]\s?(\d{1,4})(?:v\d)?)?(?=\s|$))"));
     static const QRegularExpression leading(QStringLiteral(R"(^(\d{1,3}(?:\.\d)?)(?:v\d)?(?:\s*[-–.]\s*|$)|^(0\d{1,2})\s+)"));
     static const QRegularExpression last(QStringLiteral(R"(\s(\d{2,3})(?:v\d)?$)"));
     static const QRegularExpression seasonIn(QStringLiteral(R"(\s(?:season\s*|s)(\d{1,2})$)"), kOption);
 
     VideoName out;
-    const auto name = cleaned(stem(fileName), &out.year);
-    const auto take = [&](const QRegularExpressionMatch &m, int number, int season) {
+    const auto name = cleaned(stem(fileName), &out.year, &out.marked);
+    // (`last`: the group of a second number, for a file of several episodes.)
+    const auto take = [&](const QRegularExpressionMatch &m, int number, int season, int last = 0) {
         out.number = m.captured(number).toDouble();
+        if (const double to = last ? m.captured(last).toDouble() : 0; to > out.number && to - out.number < 6)
+            out.last = to;
         if (season)
             out.season = m.captured(season).toInt();
         out.title = trimmedEnds(name.left(m.capturedStart()));
         out.episode = trimmedEnds(name.mid(m.capturedEnd()));
     };
     if (const auto m = both.match(name); m.hasMatch())
-        take(m, 2, 1);
+        take(m, 2, 1, 3);
     else if (const auto m = crossed.match(name); m.hasMatch())
         take(m, 2, 1);
     else if (const auto m = seasonDash.match(name); m.hasMatch())
@@ -499,7 +570,7 @@ VideoName readVideoName(const QString &fileName) {
     else if (const auto m = worded.match(name); m.hasMatch())
         take(m, 1, 0);
     else if (const auto m = dashed.match(name); m.hasMatch() && !(m.captured(1).toInt() >= 1900 && m.captured(1).toInt() < 2100))
-        take(m, 1, 0);
+        take(m, 1, 0, 2);
     else if (const auto m = leading.match(name); m.hasMatch()) {
         take(m, m.captured(1).isEmpty() ? 2 : 1, 0);
         out.guessed = true;

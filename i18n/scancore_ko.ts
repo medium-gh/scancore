@@ -1354,6 +1354,14 @@
             <translation>없음</translation>
         </message>
         <message>
+            <source>Not in your folder: %1</source>
+            <translation>폴더에 없음: %1</translation>
+        </message>
+        <message>
+            <source>Find them</source>
+            <translation>찾기</translation>
+        </message>
+        <message>
             <source>Nothing left to show</source>
             <translation>더 표시할 항목이 없습니다</translation>
         </message>
@@ -1776,12 +1784,40 @@
             <translation>서버를 직접 선택</translation>
         </message>
         <message>
+            <source>Volume boost</source>
+            <translation>볼륨 증폭</translation>
+        </message>
+        <message>
+            <source>Translate subtitles</source>
+            <translation>자막 번역</translation>
+        </message>
+        <message>
             <source>Sharper low-resolution video.</source>
             <translation>저해상도 동영상을 더 선명하게.</translation>
         </message>
         <message>
             <source>Sharper low-resolution video. Best needs a strong GPU.</source>
             <translation>저해상도 동영상을 더 선명하게. 최고는 강력한 GPU가 필요합니다.</translation>
+        </message>
+        <message>
+            <source>Yours</source>
+            <translation>내 항목</translation>
+        </message>
+        <message>
+            <source>Your own shaders</source>
+            <translation>직접 고른 셰이더</translation>
+        </message>
+        <message>
+            <source>Choose files</source>
+            <translation>파일 선택</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>제거</translation>
+        </message>
+        <message>
+            <source>Smoother dark scenes</source>
+            <translation>어두운 장면 부드럽게</translation>
         </message>
         <message>
             <source>Video decoding</source>
@@ -6074,6 +6110,26 @@
             <translation>사운드</translation>
         </message>
         <message>
+            <source>Comic and novel pages</source>
+            <translation>만화와 소설 페이지</translation>
+        </message>
+        <message>
+            <source>Corner</source>
+            <translation>모서리</translation>
+        </message>
+        <message>
+            <source>Soft background</source>
+            <translation>부드러운 배경</translation>
+        </message>
+        <message>
+            <source>Whole cover</source>
+            <translation>전체 표지</translation>
+        </message>
+        <message>
+            <source>Large cover</source>
+            <translation>큰 표지</translation>
+        </message>
+        <message>
             <source>Spacious</source>
             <translation>넓게</translation>
         </message>
@@ -7431,8 +7487,20 @@
             <translation>새 챕터 다운로드</translation>
         </message>
         <message>
-            <source>Delete chapters once read</source>
-            <translation>읽은 챕터 삭제</translation>
+            <source>Download new episodes</source>
+            <translation>새 에피소드 다운로드</translation>
+        </message>
+        <message>
+            <source>Audio of new episodes</source>
+            <translation>새 에피소드의 음성</translation>
+        </message>
+        <message>
+            <source>Quality of downloaded episodes</source>
+            <translation>다운로드한 에피소드의 화질</translation>
+        </message>
+        <message>
+            <source>Delete chapters and episodes once finished</source>
+            <translation>다 본 챕터와 에피소드 삭제</translation>
         </message>
         <message>
             <source>Room for episodes kept downloaded</source>
@@ -8905,6 +8973,10 @@
             <translation>작은 목소리 키우기</translation>
         </message>
         <message>
+            <source>Volume boost</source>
+            <translation>볼륨 증폭</translation>
+        </message>
+        <message>
             <source>Audio timing</source>
             <translation>오디오 싱크</translation>
         </message>
@@ -8919,6 +8991,14 @@
         <message>
             <source>Second subtitles</source>
             <translation>두 번째 자막</translation>
+        </message>
+        <message>
+            <source>Translate into %1</source>
+            <translation>%1(으)로 번역</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>번역</translation>
         </message>
         <message>
             <source>Subtitle timing</source>
@@ -8971,6 +9051,18 @@
         <message>
             <source>Rotate</source>
             <translation>회전</translation>
+        </message>
+        <message>
+            <source>Your shaders</source>
+            <translation>내 셰이더</translation>
+        </message>
+        <message>
+            <source>Open shader files…</source>
+            <translation>셰이더 파일 열기…</translation>
+        </message>
+        <message>
+            <source>Smoother dark scenes</source>
+            <translation>어두운 장면 부드럽게</translation>
         </message>
         <message>
             <source>Previous episode</source>
@@ -12300,6 +12392,10 @@
             <translation>음성과 뚜렷하게 맞는 부분이 없습니다.</translation>
         </message>
         <message>
+            <source>These subtitles are pictures.</source>
+            <translation>이 자막은 그림입니다.</translation>
+        </message>
+        <message>
             <source>Could not write to the download folder.</source>
             <translation>다운로드 폴더에 쓸 수 없습니다.</translation>
         </message>
@@ -12784,8 +12880,8 @@
             <translation>%1에서 SCANCORE가 로그아웃되었습니다. 설정 → 연결에서 다시 연결하세요.</translation>
         </message>
         <message>
-            <source>Could not reach GitHub to check for updates.</source>
-            <translation>업데이트를 확인하기 위해 GitHub에 연결할 수 없습니다.</translation>
+            <source>Could not check for updates.</source>
+            <translation>업데이트를 확인하지 못했습니다.</translation>
         </message>
         <message>
             <source>Could not save the update.</source>
@@ -17605,6 +17701,10 @@
             <translation>고정</translation>
         </message>
         <message>
+            <source>What was found</source>
+            <translation>찾은 결과</translation>
+        </message>
+        <message>
             <source>Hide source</source>
             <translation>소스 숨기기</translation>
         </message>
@@ -17913,6 +18013,18 @@
         <message>
             <source>Your videos</source>
             <translation>내 동영상</translation>
+        </message>
+        <message>
+            <source>Find covers and episode names</source>
+            <translation>표지와 에피소드 이름 찾기</translation>
+        </message>
+        <message>
+            <source>What was found</source>
+            <translation>찾은 결과</translation>
+        </message>
+        <message>
+            <source>%1 to check</source>
+            <translation>확인할 항목 %1개</translation>
         </message>
         <message>
             <source>All files (*)</source>
@@ -20860,8 +20972,20 @@
             <translation>끔</translation>
         </message>
         <message>
-            <source>Delete chapters once read</source>
-            <translation>읽은 챕터 삭제</translation>
+            <source>Download new episodes</source>
+            <translation>새 에피소드 다운로드</translation>
+        </message>
+        <message>
+            <source>Audio of new episodes</source>
+            <translation>새 에피소드의 음성</translation>
+        </message>
+        <message>
+            <source>Quality of downloaded episodes</source>
+            <translation>다운로드한 에피소드의 화질</translation>
+        </message>
+        <message>
+            <source>Delete chapters and episodes once finished</source>
+            <translation>다 본 챕터와 에피소드 삭제</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -22369,6 +22493,10 @@
             <translation>자막 뒤 어두운 상자</translation>
         </message>
         <message>
+            <source>Translate subtitles</source>
+            <translation>자막 번역</translation>
+        </message>
+        <message>
             <source>Picture</source>
             <translation>사진</translation>
         </message>
@@ -23595,6 +23723,81 @@
         </message>
     </context>
     <context>
+        <name>VideoMatches</name>
+        <message>
+            <source>Episodes %1</source>
+            <translation>%1화</translation>
+        </message>
+        <message>
+            <source>1 file</source>
+            <translation>파일 1개</translation>
+        </message>
+        <message>
+            <source>%1 files</source>
+            <translation>파일 %1개</translation>
+        </message>
+        <message>
+            <source>Season %1</source>
+            <translation>시즌 %1</translation>
+        </message>
+        <message>
+            <source>%1 episodes</source>
+            <translation>%1화</translation>
+        </message>
+        <message>
+            <source>Your videos</source>
+            <translation>내 동영상</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%2개 중 %1개</translation>
+        </message>
+        <message>
+            <source>Look again</source>
+            <translation>다시 찾기</translation>
+        </message>
+        <message>
+            <source>To check</source>
+            <translation>확인 필요</translation>
+        </message>
+        <message>
+            <source>Found</source>
+            <translation>찾음</translation>
+        </message>
+        <message>
+            <source>Left alone</source>
+            <translation>그대로 둠</translation>
+        </message>
+        <message>
+            <source>Maybe %1</source>
+            <translation>혹시 %1</translation>
+        </message>
+        <message>
+            <source>Looking…</source>
+            <translation>찾는 중…</translation>
+        </message>
+        <message>
+            <source>Not in the folder: %1</source>
+            <translation>폴더에 없음: %1</translation>
+        </message>
+        <message>
+            <source>Take it</source>
+            <translation>이걸로</translation>
+        </message>
+        <message>
+            <source>Nothing left to check</source>
+            <translation>확인할 것이 없습니다</translation>
+        </message>
+        <message>
+            <source>Nothing here yet</source>
+            <translation>아직 아무것도 없습니다</translation>
+        </message>
+        <message>
+            <source>No videos in your folders</source>
+            <translation>폴더에 동영상이 없습니다</translation>
+        </message>
+    </context>
+    <context>
         <name>VideoPrefs</name>
         <message>
             <source>Episode </source>
@@ -23655,6 +23858,26 @@
         <message>
             <source>Best available</source>
             <translation>최고 화질</translation>
+        </message>
+        <message>
+            <source>Up to %1</source>
+            <translation>최대 %1</translation>
+        </message>
+        <message>
+            <source>As in the player</source>
+            <translation>플레이어와 같게</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>끔</translation>
+        </message>
+        <message>
+            <source>Shaders (*.glsl *.hook)</source>
+            <translation>셰이더 (*.glsl *.hook)</translation>
+        </message>
+        <message>
+            <source>All files (*)</source>
+            <translation>모든 파일 (*)</translation>
         </message>
     </context>
     <context>

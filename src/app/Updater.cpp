@@ -99,10 +99,33 @@ QString folderOf(const QString &location) {
 #endif
 
 namespace {
-const QUrl kLatest(QStringLiteral("https://api.github.com/repos/medium-gh/scancore/releases/latest"));
+// Where the newest release is told, one after the other (tests: others). The
+// second is for whom GitHub is blocked, down or has answered too often.
+QStringList places() {
+    if (const auto own = qEnvironmentVariable("SCANCORE_UPDATE_PLACES"); !own.isEmpty())
+        return own.split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    return {QStringLiteral("https://api.github.com/repos/medium-gh/scancore/releases/latest"), QStringLiteral("https://scancore.onl/api/app/latest")};
+}
+
+QNetworkRequest requestFor(const QString &url) {
+    QNetworkRequest request{QUrl(url)};
+    request.setHeader(QNetworkRequest::UserAgentHeader, QByteArray("SCANCORE/") + QCoreApplication::applicationVersion().toUtf8());
+    return request;
+}
+
+QString versionOf(const QJsonObject &release) {
+    // Names a file and goes into the macOS install script: version
+    // characters only.
+    static const QRegularExpression unsafe(QStringLiteral("[^0-9A-Za-z.+-]"));
+    auto tag = release.value("tag_name").toString();
+    if (tag.startsWith(QLatin1Char('v')))
+        tag.remove(0, 1);
+    return tag.remove(unsafe);
+}
+
 // Releases are signed with this key (the Release workflow's
-// RELEASE_SIGNING_KEY): an installer someone swapped on GitHub, or one
-// without a signature, is never run.
+// RELEASE_SIGNING_KEY): an installer someone swapped wherever it came from,
+// or one without a signature, is never run.
 const QByteArray kReleaseKey = QByteArray::fromHex("79f296044adac851512ffa7657849d3386e8640990c56946bbd12f2667caf115");
 } // namespace
 
@@ -280,46 +303,50 @@ void Updater::check(bool quiet) {
     m_quiet = quiet;
     if (!quiet)
         setState(QStringLiteral("checking"));
-    QNetworkRequest request(kLatest);
+    ask(0);
+}
+
+void Updater::take(const QJsonObject &release) {
+    m_version = versionOf(release);
+    m_notes = release.value("body").toString();
+    m_pageUrl = release.value("html_url").toString();
+    m_assetUrl.clear();
+    m_signatureUrl.clear();
+    for (const auto &value : release.value("assets").toArray()) {
+        const auto asset = value.toObject();
+        const auto name = asset.value("name").toString();
+        if (name.endsWith(assetSuffix())) {
+            m_assetUrl = asset.value("browser_download_url").toString();
+            m_size = qint64(asset.value("size").toDouble());
+        } else if (name.endsWith(assetSuffix() + QStringLiteral(".sig"))) {
+            m_signatureUrl = asset.value("browser_download_url").toString();
+        }
+    }
+}
+
+void Updater::ask(int place) {
+    auto request = requestFor(places().at(place));
     request.setRawHeader("Accept", "application/vnd.github+json");
-    request.setHeader(QNetworkRequest::UserAgentHeader, QByteArray("SCANCORE/") + QCoreApplication::applicationVersion().toUtf8());
+    request.setTransferTimeout(20000);
     auto *reply = m_nam->get(request);
-    connect(reply, &QNetworkReply::finished, this, [this, reply] {
+    connect(reply, &QNetworkReply::finished, this, [this, reply, place] {
         reply->deleteLater();
-        if (reply->error() != QNetworkReply::NoError) {
-            setState(m_quiet ? QStringLiteral("idle") : QStringLiteral("error"),
-                     QObject::tr("Could not reach GitHub to check for updates."));
+        const auto release = reply->error() == QNetworkReply::NoError ? QJsonDocument::fromJson(reply->readAll()).object() : QJsonObject();
+        if (versionOf(release).isEmpty()) {
+            if (place + 1 < places().size())
+                return ask(place + 1);
+            setState(m_quiet ? QStringLiteral("idle") : QStringLiteral("error"), QObject::tr("Could not check for updates."));
             return;
         }
-        const auto release = QJsonDocument::fromJson(reply->readAll()).object();
-        auto tag = release.value("tag_name").toString();
-        if (tag.startsWith(QLatin1Char('v')))
-            tag.remove(0, 1);
-        const auto latest = QVersionNumber::fromString(tag);
+        m_place = place;
+        const auto latest = QVersionNumber::fromString(versionOf(release));
         qsizetype suffix = 0;
         const auto running = QCoreApplication::applicationVersion();
         const auto current = QVersionNumber::fromString(running, &suffix);
         // A pre-release (2.0.0-beta.1) is older than its release; GitHub's
         // latest release is never a pre-release.
         const bool prerelease = suffix < running.size();
-        // Names a file and goes into the macOS install script: version
-        // characters only.
-        static const QRegularExpression unsafe(QStringLiteral("[^0-9A-Za-z.+-]"));
-        m_version = QString(tag).remove(unsafe);
-        m_notes = release.value("body").toString();
-        m_pageUrl = release.value("html_url").toString();
-        m_assetUrl.clear();
-        m_signatureUrl.clear();
-        for (const auto &value : release.value("assets").toArray()) {
-            const auto asset = value.toObject();
-            const auto name = asset.value("name").toString();
-            if (name.endsWith(assetSuffix())) {
-                m_assetUrl = asset.value("browser_download_url").toString();
-                m_size = qint64(asset.value("size").toDouble());
-            } else if (name.endsWith(assetSuffix() + QStringLiteral(".sig"))) {
-                m_signatureUrl = asset.value("browser_download_url").toString();
-            }
-        }
+        take(release);
         if (latest.isNull() || latest < current || (latest == current && !prerelease)) {
             QFile::remove(attemptFile());
             setState(m_quiet ? QStringLiteral("idle") : QStringLiteral("current"));
@@ -345,6 +372,28 @@ void Updater::check(bool quiet) {
         // Updates download in the background when automatic updates are on.
         if (canInstall() && !m_assetUrl.isEmpty() && App::instance()->settings().value(QStringLiteral("autoUpdate"), true).toBool())
             download();
+    });
+}
+
+void Updater::tryElsewhere(const QString &error) {
+    const int next = m_place + 1;
+    if (next >= places().size())
+        return setState(QStringLiteral("error"), error);
+    auto request = requestFor(places().at(next));
+    request.setTransferTimeout(20000);
+    auto *reply = m_nam->get(request);
+    connect(reply, &QNetworkReply::finished, this, [this, reply, next, error] {
+        reply->deleteLater();
+        const auto release = reply->error() == QNetworkReply::NoError ? QJsonDocument::fromJson(reply->readAll()).object() : QJsonObject();
+        const auto before = m_assetUrl;
+        if (versionOf(release) != m_version)
+            return setState(QStringLiteral("error"), error);
+        take(release);
+        m_place = next;
+        if (m_assetUrl.isEmpty() || m_signatureUrl.isEmpty() || m_assetUrl == before)
+            return setState(QStringLiteral("error"), error);
+        m_state = QStringLiteral("available");
+        download();
     });
 }
 
@@ -398,10 +447,8 @@ void Updater::download() {
             delete file;
             return ok;
         }, [this, path](bool ok) {
-            if (!ok) {
-                setState(QStringLiteral("error"), QObject::tr("The update download did not finish. It will be retried later."));
-                return;
-            }
+            if (!ok)
+                return tryElsewhere(QObject::tr("The update download did not finish. It will be retried later."));
             checkSignature(path, [this] { setState(QStringLiteral("ready")); });
         });
     });
@@ -420,16 +467,15 @@ void Updater::checkSignature(const QString &path, const std::function<void()> &r
             QFile file(path);
             const bool good = fetched && file.open(QIODevice::ReadOnly) && ed25519::verify(signature, kReleaseKey, file);
             file.close();
-            if (!good)
+            // (What only could not be checked is kept until it can be.)
+            if (!good && fetched)
                 QFile::remove(path);
             return good;
         }, [this, fetched, ready](bool good) {
-            if (!good) {
-                setState(QStringLiteral("error"),
-                         fetched ? QObject::tr("The update's signature does not match, so it was not installed.")
-                                 : QStringLiteral("Could not check the update's signature. It will be retried later."));
-                return;
-            }
+            if (!good && !fetched)
+                return tryElsewhere(QStringLiteral("Could not check the update's signature. It will be retried later."));
+            if (!good)
+                return setState(QStringLiteral("error"), QObject::tr("The update's signature does not match, so it was not installed."));
             ready();
         });
     });

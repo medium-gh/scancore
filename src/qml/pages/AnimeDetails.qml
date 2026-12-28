@@ -440,8 +440,13 @@ Item {
             seriesId: page.seriesId
             show: page.media.title || ""
             file: page.file
-            onChosen: page.reload()
+            // (Its own videos are looked up again first.)
+            onChosen: if (!file) page.reload()
         }
+    }
+    Connections {
+        target: page.file ? OwnVideos : null
+        function onFound() { page.reload() }
     }
     function moreItems() {
         return [
@@ -683,6 +688,16 @@ Item {
                         { text: qsTr("Not downloaded"), visible: page.canDownload, run: () => page.pickWhere(e => !page.downloadStates[e.key]) },
                         { text: qsTr("None"), visible: page.pickedCount > 0, run: () => { page.selection = ({}); page.lastPicked = -1 } }
                     ]
+                }
+                // Own videos: what is out and not among them.
+                NoticeRow {
+                    readonly property var gone: Array.from(page.media.missing || [])
+                    visible: gone.length > 0
+                    iconName: "circle-alert"
+                    tone: Theme.textMuted
+                    text: qsTr("Not in your folder: %1").arg(gone.map(g => gone.length > 1 && g.season > 0 ? qsTr("Season %1").arg(g.season) + " (" + g.text + ")" : g.text).join(" · "))
+                    actionText: page.knownId > 0 ? qsTr("Find them") : ""
+                    onActed: Router.openSeries({ media: "anime", source: "anilist", anilistId: page.knownId, title: page.match.title || page.media.title, cover: page.media.cover || "" })
                 }
                 FoldRow {
                     there: shelf.foldable > 0

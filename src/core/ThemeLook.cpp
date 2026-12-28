@@ -40,6 +40,7 @@ const QHash<QString, QStringList> &choices() {
         {"roundness", {"square", "subtle", "default", "round"}},
         {"barRoundness", {"auto", "square", "subtle", "default", "round"}},
         {"coverSize", {"small", "default", "large"}},
+        {"detailsLook", {"corner", "depth", "middle", "cover"}},
         {"motionSpeed", {"relaxed", "default", "snappy"}},
         {"readerProgressLook", {"segments", "line", "floating"}},
         {"readerProgressEdge", {"left", "right", "bottom"}},

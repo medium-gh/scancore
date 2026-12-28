@@ -336,6 +336,114 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(selectedAudio(), QString(), 5000);
     }
 
+    // Subtitles in another language: read ahead, translated, on time after a
+    // seek too, drawn in the viewer's colour, and as they are once there is
+    // nobody to translate them.
+    void subtitlesTranslated() {
+        if (!MpvPlayer::supported())
+            QSKIP("built without libmpv");
+        QQuickWindow window;
+        window.resize(480, 270);
+        window.show();
+        if (!QTest::qWaitForWindowExposed(&window) || !drawsHere(window))
+            QSKIP("no scene to draw in here");
+        QTemporaryDir media;
+        QVERIFY(media.isValid());
+        QFile wave(media.filePath("quiet.wav"));
+        QVERIFY(wave.open(QIODevice::WriteOnly));
+        QDataStream out(&wave);
+        out.setByteOrder(QDataStream::LittleEndian);
+        constexpr quint32 rate = 8000, bytes = 2 * 60 * rate;
+        out.writeRawData("RIFF", 4);
+        out << quint32(36 + bytes);
+        out.writeRawData("WAVEfmt ", 8);
+        out << quint32(16) << quint16(1) << quint16(1) << rate << quint32(2 * rate) << quint16(2) << quint16(16);
+        out.writeRawData("data", 4);
+        out << bytes;
+        wave.write(QByteArray(bytes, 0));
+        wave.close();
+        const auto file = [&](const QString &name, const QByteArray &text) {
+            QFile f(media.filePath(name));
+            return f.open(QIODevice::WriteOnly) && f.write(text) == text.size() ? QUrl::fromLocalFile(f.fileName()).toString() : QString();
+        };
+        const auto lines = file("lines.srt", "1\n00:00:01,000 --> 00:00:04,000\nGood morning.\n\n2\n00:00:05,000 --> 00:00:07,000\nWhere to?\n\n"
+                                             "3\n00:00:40,000 --> 00:00:50,000\nIt is (raining)\nagain.\n\n");
+        const auto still = file("still.srt", "1\n00:00:00,000 --> 00:00:03,000\nHHHHHH\n");
+        QStringList asked, languages;
+        bool broken = false;
+        const auto before = MpvPlayer::interpreter;
+        const auto undo = qScopeGuard([&] { MpvPlayer::interpreter = before; });
+        MpvPlayer::interpreter = {[](const QString &language) { return language != QLatin1String("ta"); },
+                                  [&](const QStringList &some, const QString &language) {
+                                      asked += some;
+                                      languages.append(language);
+                                      return Task::run([some, no = broken]() -> QVariant {
+                                          if (no)
+                                              throw Error(QStringLiteral("No key."));
+                                          QStringList said;
+                                          for (const auto &line : some)
+                                              said.append(line.toUpper());
+                                          return said;
+                                      });
+                                  }};
+        auto *player = new MpvPlayer(window.contentItem());
+        player->setSize(QSizeF(480, 270));
+        player->setMuted(true);
+        player->setTranslateSubtitles(true);
+        player->setSubtitles({QVariantMap{{"url", lines}, {"lang", "English [CC]"}}});
+        player->setSource(QUrl::fromLocalFile(wave.fileName()).toString());
+        QTRY_COMPARE_WITH_TIMEOUT(player->lineShown(), QStringLiteral("GOOD MORNING."), 8000);
+        QCOMPARE(languages.first(), QStringLiteral("en"));
+        QTRY_COMPARE_WITH_TIMEOUT(player->lineShown(), QStringLiteral("WHERE TO?"), 8000);
+        player->seek(41);
+        QTRY_COMPARE_WITH_TIMEOUT(player->lineShown(), QStringLiteral("IT IS (RAINING)\nAGAIN."), 5000);
+        // Shifted, the same lines a little later; nothing is asked twice.
+        const auto many = asked.size();
+        player->setPaused(true);
+        player->adjustSubtitleDelay(5000);
+        QTRY_COMPARE_WITH_TIMEOUT(player->lineShown(), QString(), 3000);
+        player->adjustSubtitleDelay(0);
+        QTRY_COMPARE_WITH_TIMEOUT(player->lineShown(), QStringLiteral("IT IS (RAINING)\nAGAIN."), 3000);
+        QCOMPARE(asked.size(), many);
+        player->setTranslateSubtitles(false);
+        QCOMPARE(player->lineShown(), QString());
+
+        // On the picture.
+        const auto ink = [&window] {
+            const auto shot = window.grabWindow().convertToFormat(QImage::Format_RGB32);
+            int count = 0;
+            for (int y = shot.height() * 3 / 4; y < shot.height(); ++y)
+                for (int x = 0; x < shot.width(); ++x) {
+                    const QColor c(shot.pixel(x, y));
+                    count += c.red() > 235 && c.green() > 100 && c.green() < 160 && c.blue() < 40;
+                }
+            return count;
+        };
+        player->setTranslateSubtitles(true);
+        player->setLook({{"subtitleColor", "#ff8000"}, {"boost", 2.0}, {"smooth", true}});
+        player->setSubtitles({QVariantMap{{"url", still}, {"lang", "en"}}});
+        player->setSource(QUrl::fromLocalFile(QStringLiteral(SCANCORE_SOURCE_DIR "/tests/fixtures/video/a.mp4")).toString());
+        player->setPaused(false);
+        QTRY_COMPARE_WITH_TIMEOUT(player->lineShown(), QStringLiteral("HHHHHH"), 8000);
+        player->setPaused(true);
+        QTRY_VERIFY_WITH_TIMEOUT(ink() > 60, 5000);
+
+        // In the viewer's language already: mpv's own.
+        player->setSubtitles({QVariantMap{{"url", still}, {"lang", "Tamil"}}});
+        asked.clear();
+        player->setSource(QUrl::fromLocalFile(QStringLiteral(SCANCORE_SOURCE_DIR "/tests/fixtures/video/b.mp4")).toString());
+        QTRY_VERIFY_WITH_TIMEOUT(player->position() > 0.3, 8000);
+        QCOMPARE(player->lineShown(), QString());
+        QVERIFY(asked.isEmpty());
+
+        // Nobody can: it says why, and they show as they are.
+        broken = true;
+        player->setSubtitles({QVariantMap{{"url", lines}, {"lang", "en"}}});
+        player->setSource(QUrl::fromLocalFile(wave.fileName()).toString());
+        QTRY_COMPARE_WITH_TIMEOUT(player->translateProblem(), QStringLiteral("No key."), 8000);
+        QCOMPARE(player->lineShown(), QString());
+    }
+
     // A TV starts with frames straight into the scene, a phone copies them;
     // after a start that ended without a picture, one step further.
     void firstDecoder() {

@@ -145,11 +145,12 @@ SettingsPane {
     component ListChips: Flow {
         id: chips
         property string setting
+        property string media: ""
         readonly property var chosen: App.settings[setting] || []
         width: Math.min(520, pane.width - 120)
         spacing: 6
         Repeater {
-            model: Router.libraryCategories("", true)
+            model: Router.libraryCategories(chips.media, true)
             Chip {
                 required property var modelData
                 text: modelData.label
@@ -213,8 +214,35 @@ SettingsPane {
             ListChips { setting: "autoDownloadLists" }
         }
         SettingRow {
+            visible: Anime.nativePlayerAvailable
+            iconName: "download"
+            title: qsTr("Download new episodes")
+            wide: true
+            ListChips { setting: "autoDownloadEpisodeLists"; media: "anime" }
+        }
+        SettingRow {
+            visible: Anime.nativePlayerAvailable && Array.from(App.settings.autoDownloadEpisodeLists || []).length > 0
+            iconName: "languages"
+            title: qsTr("Audio of new episodes")
+            Select {
+                model: VideoPrefs.downloadVoices
+                value: App.settings.autoDownloadAudio || ""
+                onPicked: (v) => App.setSetting("autoDownloadAudio", v)
+            }
+        }
+        SettingRow {
+            visible: Anime.nativePlayerAvailable
+            iconName: "tv"
+            title: qsTr("Quality of downloaded episodes")
+            Select {
+                model: VideoPrefs.downloadHeights
+                value: Number(App.settings.downloadHeight) || 0
+                onPicked: (v) => App.setSetting("downloadHeight", v)
+            }
+        }
+        SettingRow {
             iconName: "trash"
-            title: qsTr("Delete chapters once read")
+            title: qsTr("Delete chapters and episodes once finished")
             Toggle { checked: App.settings.deleteAfterRead === true; onToggled: App.setSetting("deleteAfterRead", checked) }
         }
         SettingRow {

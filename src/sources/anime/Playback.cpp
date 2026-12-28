@@ -35,6 +35,46 @@ QVariantList videoList(const QJsonArray &videos) {
     return out;
 }
 
+int heightNamed(const QString &name) {
+    static const QRegularExpression written(QStringLiteral(R"((?<!\d)(\d{3,4})\s*p\b)"), QRegularExpression::CaseInsensitiveOption),
+        uhd(QStringLiteral(R"(\b(4k|uhd)\b)"), QRegularExpression::CaseInsensitiveOption),
+        sized(QStringLiteral(R"(\b\d{3,4}\s*x\s*(\d{3,4})\b)"));
+    if (const auto m = written.match(name); m.hasMatch())
+        return m.captured(1).toInt();
+    if (const auto m = sized.match(name); m.hasMatch())
+        return m.captured(1).toInt();
+    return uhd.match(name).hasMatch() ? 2160 : 0;
+}
+
+QVariantList withinHeight(const QVariantList &hosters, int height) {
+    if (height <= 0)
+        return hosters;
+    int fits = 0, above = 0;
+    bool unnamed = false;
+    for (const auto &hoster : hosters)
+        for (const auto &value : hoster.toMap().value("videos").toList()) {
+            const auto video = value.toMap();
+            if (video.value("localServer").toBool())
+                continue;
+            const int h = heightNamed(video.value("title").toString());
+            unnamed = unnamed || h == 0;
+            if (h > 0 && h <= height)
+                fits = std::max(fits, h);
+            else if (h > height)
+                above = above ? std::min(above, h) : h;
+        }
+    const int wanted = fits ? fits : unnamed ? 0 : above;
+    auto out = hosters;
+    for (auto &value : out) {
+        auto hoster = value.toMap();
+        auto videos = hoster.value("videos").toList();
+        videos.removeIf([&](const QVariant &v) { return heightNamed(v.toMap().value("title").toString()) != wanted; });
+        hoster.insert("videos", videos);
+        value = hoster;
+    }
+    return out;
+}
+
 QVariant bestVideo(const QVariantList &hosters) {
     enum Pass { Preferred, WithAddress, Unresolved };
     for (const auto pass : {Preferred, WithAddress, Unresolved})

@@ -1354,6 +1354,14 @@
             <translation>Нет</translation>
         </message>
         <message>
+            <source>Not in your folder: %1</source>
+            <translation>Нет в вашей папке: %1</translation>
+        </message>
+        <message>
+            <source>Find them</source>
+            <translation>Найти</translation>
+        </message>
+        <message>
             <source>Nothing left to show</source>
             <translation>Больше показывать нечего</translation>
         </message>
@@ -1776,12 +1784,40 @@
             <translation>Выбирать сервер вручную</translation>
         </message>
         <message>
+            <source>Volume boost</source>
+            <translation>Усиление громкости</translation>
+        </message>
+        <message>
+            <source>Translate subtitles</source>
+            <translation>Переводить субтитры</translation>
+        </message>
+        <message>
             <source>Sharper low-resolution video.</source>
             <translation>Чётче видео низкого разрешения.</translation>
         </message>
         <message>
             <source>Sharper low-resolution video. Best needs a strong GPU.</source>
             <translation>Чётче видео низкого разрешения. Для «Лучшего» нужна мощная видеокарта.</translation>
+        </message>
+        <message>
+            <source>Yours</source>
+            <translation>Ваши</translation>
+        </message>
+        <message>
+            <source>Your own shaders</source>
+            <translation>Свои шейдеры</translation>
+        </message>
+        <message>
+            <source>Choose files</source>
+            <translation>Выбрать файлы</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Убрать</translation>
+        </message>
+        <message>
+            <source>Smoother dark scenes</source>
+            <translation>Более плавные тёмные сцены</translation>
         </message>
         <message>
             <source>Video decoding</source>
@@ -6076,6 +6112,26 @@
             <translation>Звук</translation>
         </message>
         <message>
+            <source>Comic and novel pages</source>
+            <translation>Страницы комиксов и новелл</translation>
+        </message>
+        <message>
+            <source>Corner</source>
+            <translation>Угол</translation>
+        </message>
+        <message>
+            <source>Soft background</source>
+            <translation>Мягкий фон</translation>
+        </message>
+        <message>
+            <source>Whole cover</source>
+            <translation>Вся обложка</translation>
+        </message>
+        <message>
+            <source>Large cover</source>
+            <translation>Большая обложка</translation>
+        </message>
+        <message>
             <source>Spacious</source>
             <translation>Просторные</translation>
         </message>
@@ -7433,8 +7489,20 @@
             <translation>Скачивать новые главы</translation>
         </message>
         <message>
-            <source>Delete chapters once read</source>
-            <translation>Удалять главы после прочтения</translation>
+            <source>Download new episodes</source>
+            <translation>Скачивать новые серии</translation>
+        </message>
+        <message>
+            <source>Audio of new episodes</source>
+            <translation>Озвучка новых серий</translation>
+        </message>
+        <message>
+            <source>Quality of downloaded episodes</source>
+            <translation>Качество скачанных серий</translation>
+        </message>
+        <message>
+            <source>Delete chapters and episodes once finished</source>
+            <translation>Удалять главы и серии после завершения</translation>
         </message>
         <message>
             <source>Room for episodes kept downloaded</source>
@@ -8907,6 +8975,10 @@
             <translation>Тихие голоса громче</translation>
         </message>
         <message>
+            <source>Volume boost</source>
+            <translation>Усиление громкости</translation>
+        </message>
+        <message>
             <source>Audio timing</source>
             <translation>Синхронизация звука</translation>
         </message>
@@ -8921,6 +8993,14 @@
         <message>
             <source>Second subtitles</source>
             <translation>Вторые субтитры</translation>
+        </message>
+        <message>
+            <source>Translate into %1</source>
+            <translation>Переводить на: %1</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>Перевести</translation>
         </message>
         <message>
             <source>Subtitle timing</source>
@@ -8973,6 +9053,18 @@
         <message>
             <source>Rotate</source>
             <translation>Повернуть</translation>
+        </message>
+        <message>
+            <source>Your shaders</source>
+            <translation>Ваши шейдеры</translation>
+        </message>
+        <message>
+            <source>Open shader files…</source>
+            <translation>Открыть файлы шейдеров…</translation>
+        </message>
+        <message>
+            <source>Smoother dark scenes</source>
+            <translation>Более плавные тёмные сцены</translation>
         </message>
         <message>
             <source>Previous episode</source>
@@ -12302,6 +12394,10 @@
             <translation>Нет явного совпадения с речью.</translation>
         </message>
         <message>
+            <source>These subtitles are pictures.</source>
+            <translation>Эти субтитры — картинки.</translation>
+        </message>
+        <message>
             <source>Could not write to the download folder.</source>
             <translation>Не удалось записать в папку загрузок.</translation>
         </message>
@@ -12786,8 +12882,8 @@
             <translation>%1 завершил сеанс SCANCORE. Подключитесь снова в «Настройки → Подключения».</translation>
         </message>
         <message>
-            <source>Could not reach GitHub to check for updates.</source>
-            <translation>Не удалось связаться с GitHub для проверки обновлений.</translation>
+            <source>Could not check for updates.</source>
+            <translation>Не удалось проверить обновления.</translation>
         </message>
         <message>
             <source>Could not save the update.</source>
@@ -17607,6 +17703,10 @@
             <translation>Закрепить</translation>
         </message>
         <message>
+            <source>What was found</source>
+            <translation>Что найдено</translation>
+        </message>
+        <message>
             <source>Hide source</source>
             <translation>Скрыть источник</translation>
         </message>
@@ -17915,6 +18015,18 @@
         <message>
             <source>Your videos</source>
             <translation>Ваши видео</translation>
+        </message>
+        <message>
+            <source>Find covers and episode names</source>
+            <translation>Искать обложки и названия серий</translation>
+        </message>
+        <message>
+            <source>What was found</source>
+            <translation>Что найдено</translation>
+        </message>
+        <message>
+            <source>%1 to check</source>
+            <translation>Проверить: %1</translation>
         </message>
         <message>
             <source>All files (*)</source>
@@ -20862,8 +20974,20 @@
             <translation>Выкл.</translation>
         </message>
         <message>
-            <source>Delete chapters once read</source>
-            <translation>Удалять главы после прочтения</translation>
+            <source>Download new episodes</source>
+            <translation>Скачивать новые серии</translation>
+        </message>
+        <message>
+            <source>Audio of new episodes</source>
+            <translation>Озвучка новых серий</translation>
+        </message>
+        <message>
+            <source>Quality of downloaded episodes</source>
+            <translation>Качество скачанных серий</translation>
+        </message>
+        <message>
+            <source>Delete chapters and episodes once finished</source>
+            <translation>Удалять главы и серии после завершения</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -22371,6 +22495,10 @@
             <translation>Тёмная подложка под текстом</translation>
         </message>
         <message>
+            <source>Translate subtitles</source>
+            <translation>Переводить субтитры</translation>
+        </message>
+        <message>
             <source>Picture</source>
             <translation>Изображение</translation>
         </message>
@@ -23597,6 +23725,81 @@
         </message>
     </context>
     <context>
+        <name>VideoMatches</name>
+        <message>
+            <source>Episodes %1</source>
+            <translation>Серии %1</translation>
+        </message>
+        <message>
+            <source>1 file</source>
+            <translation>1 файл</translation>
+        </message>
+        <message>
+            <source>%1 files</source>
+            <translation>Файлов: %1</translation>
+        </message>
+        <message>
+            <source>Season %1</source>
+            <translation>Сезон %1</translation>
+        </message>
+        <message>
+            <source>%1 episodes</source>
+            <translation>Серий: %1</translation>
+        </message>
+        <message>
+            <source>Your videos</source>
+            <translation>Ваши видео</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%1 из %2</translation>
+        </message>
+        <message>
+            <source>Look again</source>
+            <translation>Искать снова</translation>
+        </message>
+        <message>
+            <source>To check</source>
+            <translation>Проверить</translation>
+        </message>
+        <message>
+            <source>Found</source>
+            <translation>Найдено</translation>
+        </message>
+        <message>
+            <source>Left alone</source>
+            <translation>Не тронуто</translation>
+        </message>
+        <message>
+            <source>Maybe %1</source>
+            <translation>Возможно, %1</translation>
+        </message>
+        <message>
+            <source>Looking…</source>
+            <translation>Поиск…</translation>
+        </message>
+        <message>
+            <source>Not in the folder: %1</source>
+            <translation>Нет в папке: %1</translation>
+        </message>
+        <message>
+            <source>Take it</source>
+            <translation>Выбрать</translation>
+        </message>
+        <message>
+            <source>Nothing left to check</source>
+            <translation>Проверять больше нечего</translation>
+        </message>
+        <message>
+            <source>Nothing here yet</source>
+            <translation>Здесь пока ничего нет</translation>
+        </message>
+        <message>
+            <source>No videos in your folders</source>
+            <translation>В ваших папках нет видео</translation>
+        </message>
+    </context>
+    <context>
         <name>VideoPrefs</name>
         <message>
             <source>Episode </source>
@@ -23657,6 +23860,26 @@
         <message>
             <source>Best available</source>
             <translation>Лучшее доступное</translation>
+        </message>
+        <message>
+            <source>Up to %1</source>
+            <translation>До %1</translation>
+        </message>
+        <message>
+            <source>As in the player</source>
+            <translation>Как в плеере</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>Выкл.</translation>
+        </message>
+        <message>
+            <source>Shaders (*.glsl *.hook)</source>
+            <translation>Шейдеры (*.glsl *.hook)</translation>
+        </message>
+        <message>
+            <source>All files (*)</source>
+            <translation>Все файлы (*)</translation>
         </message>
     </context>
     <context>

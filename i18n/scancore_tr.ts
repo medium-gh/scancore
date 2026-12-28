@@ -1354,6 +1354,14 @@
             <translation>Yok</translation>
         </message>
         <message>
+            <source>Not in your folder: %1</source>
+            <translation>Klasöründe yok: %1</translation>
+        </message>
+        <message>
+            <source>Find them</source>
+            <translation>Bul</translation>
+        </message>
+        <message>
             <source>Nothing left to show</source>
             <translation>Gösterecek başka bir şey kalmadı</translation>
         </message>
@@ -1776,12 +1784,40 @@
             <translation>Sunucuyu kendim seçeyim</translation>
         </message>
         <message>
+            <source>Volume boost</source>
+            <translation>Ses güçlendirme</translation>
+        </message>
+        <message>
+            <source>Translate subtitles</source>
+            <translation>Altyazıları çevir</translation>
+        </message>
+        <message>
             <source>Sharper low-resolution video.</source>
             <translation>Düşük çözünürlüklü video daha net.</translation>
         </message>
         <message>
             <source>Sharper low-resolution video. Best needs a strong GPU.</source>
             <translation>Düşük çözünürlüklü video daha net. En iyi ayarı güçlü bir GPU ister.</translation>
+        </message>
+        <message>
+            <source>Yours</source>
+            <translation>Seninkiler</translation>
+        </message>
+        <message>
+            <source>Your own shaders</source>
+            <translation>Kendi gölgelendiricilerin</translation>
+        </message>
+        <message>
+            <source>Choose files</source>
+            <translation>Dosya seç</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Kaldır</translation>
+        </message>
+        <message>
+            <source>Smoother dark scenes</source>
+            <translation>Daha yumuşak karanlık sahneler</translation>
         </message>
         <message>
             <source>Video decoding</source>
@@ -6074,6 +6110,26 @@
             <translation>Ses</translation>
         </message>
         <message>
+            <source>Comic and novel pages</source>
+            <translation>Çizgi roman ve roman sayfaları</translation>
+        </message>
+        <message>
+            <source>Corner</source>
+            <translation>Köşe</translation>
+        </message>
+        <message>
+            <source>Soft background</source>
+            <translation>Yumuşak arka plan</translation>
+        </message>
+        <message>
+            <source>Whole cover</source>
+            <translation>Tam kapak</translation>
+        </message>
+        <message>
+            <source>Large cover</source>
+            <translation>Büyük kapak</translation>
+        </message>
+        <message>
             <source>Spacious</source>
             <translation>Ferah</translation>
         </message>
@@ -7431,8 +7487,20 @@
             <translation>Yeni bölümleri indir</translation>
         </message>
         <message>
-            <source>Delete chapters once read</source>
-            <translation>Okunan bölümleri sil</translation>
+            <source>Download new episodes</source>
+            <translation>Yeni bölümleri indir</translation>
+        </message>
+        <message>
+            <source>Audio of new episodes</source>
+            <translation>Yeni bölümlerin sesi</translation>
+        </message>
+        <message>
+            <source>Quality of downloaded episodes</source>
+            <translation>İndirilen bölümlerin kalitesi</translation>
+        </message>
+        <message>
+            <source>Delete chapters and episodes once finished</source>
+            <translation>Bitince bölümleri sil</translation>
         </message>
         <message>
             <source>Room for episodes kept downloaded</source>
@@ -8905,6 +8973,10 @@
             <translation>Kısık sesleri yükselt</translation>
         </message>
         <message>
+            <source>Volume boost</source>
+            <translation>Ses güçlendirme</translation>
+        </message>
+        <message>
             <source>Audio timing</source>
             <translation>Ses zamanlaması</translation>
         </message>
@@ -8919,6 +8991,14 @@
         <message>
             <source>Second subtitles</source>
             <translation>İkinci altyazı</translation>
+        </message>
+        <message>
+            <source>Translate into %1</source>
+            <translation>Şu dile çevir: %1</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>Çevir</translation>
         </message>
         <message>
             <source>Subtitle timing</source>
@@ -8971,6 +9051,18 @@
         <message>
             <source>Rotate</source>
             <translation>Döndür</translation>
+        </message>
+        <message>
+            <source>Your shaders</source>
+            <translation>Gölgelendiricilerin</translation>
+        </message>
+        <message>
+            <source>Open shader files…</source>
+            <translation>Gölgelendirici dosyaları aç…</translation>
+        </message>
+        <message>
+            <source>Smoother dark scenes</source>
+            <translation>Daha yumuşak karanlık sahneler</translation>
         </message>
         <message>
             <source>Previous episode</source>
@@ -12300,6 +12392,10 @@
             <translation>Konuşmayla net bir eşleşme yok.</translation>
         </message>
         <message>
+            <source>These subtitles are pictures.</source>
+            <translation>Bu altyazılar resim.</translation>
+        </message>
+        <message>
             <source>Could not write to the download folder.</source>
             <translation>İndirme klasörüne yazılamadı.</translation>
         </message>
@@ -12784,8 +12880,8 @@
             <translation>%1, SCANCORE oturumunu kapattı. Ayarlar → Bağlantılar'dan yeniden bağlan.</translation>
         </message>
         <message>
-            <source>Could not reach GitHub to check for updates.</source>
-            <translation>Güncellemeleri aramak için GitHub'a ulaşılamadı.</translation>
+            <source>Could not check for updates.</source>
+            <translation>Güncellemeler denetlenemedi.</translation>
         </message>
         <message>
             <source>Could not save the update.</source>
@@ -17605,6 +17701,10 @@
             <translation>Sabitle</translation>
         </message>
         <message>
+            <source>What was found</source>
+            <translation>Bulunanlar</translation>
+        </message>
+        <message>
             <source>Hide source</source>
             <translation>Kaynağı gizle</translation>
         </message>
@@ -17913,6 +18013,18 @@
         <message>
             <source>Your videos</source>
             <translation>Videoların</translation>
+        </message>
+        <message>
+            <source>Find covers and episode names</source>
+            <translation>Kapakları ve bölüm adlarını bul</translation>
+        </message>
+        <message>
+            <source>What was found</source>
+            <translation>Bulunanlar</translation>
+        </message>
+        <message>
+            <source>%1 to check</source>
+            <translation>%1 kontrol edilecek</translation>
         </message>
         <message>
             <source>All files (*)</source>
@@ -20860,8 +20972,20 @@
             <translation>Kapalı</translation>
         </message>
         <message>
-            <source>Delete chapters once read</source>
-            <translation>Okunan bölümleri sil</translation>
+            <source>Download new episodes</source>
+            <translation>Yeni bölümleri indir</translation>
+        </message>
+        <message>
+            <source>Audio of new episodes</source>
+            <translation>Yeni bölümlerin sesi</translation>
+        </message>
+        <message>
+            <source>Quality of downloaded episodes</source>
+            <translation>İndirilen bölümlerin kalitesi</translation>
+        </message>
+        <message>
+            <source>Delete chapters and episodes once finished</source>
+            <translation>Bitince bölümleri sil</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -22369,6 +22493,10 @@
             <translation>Satırların arkasında koyu kutu</translation>
         </message>
         <message>
+            <source>Translate subtitles</source>
+            <translation>Altyazıları çevir</translation>
+        </message>
+        <message>
             <source>Picture</source>
             <translation>Resim</translation>
         </message>
@@ -23595,6 +23723,81 @@
         </message>
     </context>
     <context>
+        <name>VideoMatches</name>
+        <message>
+            <source>Episodes %1</source>
+            <translation>Bölümler %1</translation>
+        </message>
+        <message>
+            <source>1 file</source>
+            <translation>1 dosya</translation>
+        </message>
+        <message>
+            <source>%1 files</source>
+            <translation>%1 dosya</translation>
+        </message>
+        <message>
+            <source>Season %1</source>
+            <translation>Sezon %1</translation>
+        </message>
+        <message>
+            <source>%1 episodes</source>
+            <translation>%1 bölüm</translation>
+        </message>
+        <message>
+            <source>Your videos</source>
+            <translation>Videoların</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%1 / %2</translation>
+        </message>
+        <message>
+            <source>Look again</source>
+            <translation>Yeniden ara</translation>
+        </message>
+        <message>
+            <source>To check</source>
+            <translation>Kontrol edilecek</translation>
+        </message>
+        <message>
+            <source>Found</source>
+            <translation>Bulundu</translation>
+        </message>
+        <message>
+            <source>Left alone</source>
+            <translation>Dokunulmadı</translation>
+        </message>
+        <message>
+            <source>Maybe %1</source>
+            <translation>Belki %1</translation>
+        </message>
+        <message>
+            <source>Looking…</source>
+            <translation>Aranıyor…</translation>
+        </message>
+        <message>
+            <source>Not in the folder: %1</source>
+            <translation>Klasörde yok: %1</translation>
+        </message>
+        <message>
+            <source>Take it</source>
+            <translation>Bunu al</translation>
+        </message>
+        <message>
+            <source>Nothing left to check</source>
+            <translation>Kontrol edilecek bir şey kalmadı</translation>
+        </message>
+        <message>
+            <source>Nothing here yet</source>
+            <translation>Burada henüz bir şey yok</translation>
+        </message>
+        <message>
+            <source>No videos in your folders</source>
+            <translation>Klasörlerinde video yok</translation>
+        </message>
+    </context>
+    <context>
         <name>VideoPrefs</name>
         <message>
             <source>Episode </source>
@@ -23655,6 +23858,26 @@
         <message>
             <source>Best available</source>
             <translation>En iyi mevcut</translation>
+        </message>
+        <message>
+            <source>Up to %1</source>
+            <translation>En çok %1</translation>
+        </message>
+        <message>
+            <source>As in the player</source>
+            <translation>Oynatıcıdaki gibi</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>Kapalı</translation>
+        </message>
+        <message>
+            <source>Shaders (*.glsl *.hook)</source>
+            <translation>Gölgelendiriciler (*.glsl *.hook)</translation>
+        </message>
+        <message>
+            <source>All files (*)</source>
+            <translation>Tüm dosyalar (*)</translation>
         </message>
     </context>
     <context>

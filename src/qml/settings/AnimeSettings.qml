@@ -15,6 +15,12 @@ SettingsPane {
     }
 
     FileDialog {
+        id: shaderPicker
+        fileMode: FileDialog.OpenFiles
+        nameFilters: VideoPrefs.shaderFiles
+        onAccepted: VideoPrefs.shadeWith(selectedFiles)
+    }
+    FileDialog {
         id: playerPicker
         title: qsTr("Choose a video player")
         nameFilters: [qsTr("Windows applications (*.exe)")]
@@ -212,6 +218,16 @@ SettingsPane {
             title: qsTr("Pick a server myself")
             Toggle { checked: VideoPrefs.pickMyself; onToggled: App.setSetting("streamPickMyself", checked) }
         }
+        SettingRow {
+            visible: Anime.nativePlayerAvailable
+            iconName: "volume-2"
+            title: qsTr("Volume boost")
+            Segmented {
+                options: VideoPrefs.boosts
+                value: VideoPrefs.boost
+                onPicked: (v) => App.setSetting("playerBoost", v)
+            }
+        }
     }
 
     // SCANCORE's own player (anime from extensions); web players draw their own.
@@ -252,6 +268,13 @@ SettingsPane {
             title: qsTr("Dark box behind the lines")
             Toggle { checked: App.settings.subtitleBox === true; onToggled: App.setSetting("subtitleBox", checked) }
         }
+        SettingRow {
+            iconName: "languages"
+            title: qsTr("Translate subtitles")
+            // (What is missing: a key, a language to download.)
+            description: Translator.textReady ? "" : Translator.hint
+            Toggle { enabled: Translator.textReady; checked: App.settings.subtitleTranslate === true; onToggled: App.setSetting("subtitleTranslate", checked) }
+        }
     }
 
     SettingsGroup {
@@ -266,9 +289,27 @@ SettingsPane {
                 // Phones draw with OpenGL ES, where Best's networks garble.
                 options: [{ value: "off", label: qsTr("Off") }, { value: "fast", label: qsTr("Fast") }]
                     .concat(App.mobile ? [] : [{ value: "hq", label: qsTr("Best") }])
-                value: App.mobile && App.settings.animeSharpen === "hq" ? "fast" : App.settings.animeSharpen || "off"
+                    .concat(VideoPrefs.shaders.length ? [{ value: "own", label: qsTr("Yours") }] : [])
+                value: VideoPrefs.sharpen
                 onPicked: (v) => App.setSetting("animeSharpen", v)
             }
+        }
+        SettingRow {
+            visible: VideoPrefs.canShade
+            iconName: "layers"
+            title: qsTr("Your own shaders")
+            description: VideoPrefs.shaders.map(f => f.split(/[\\/]/).pop()).join(", ")
+            Row {
+                spacing: 6
+                ScButton { text: qsTr("Choose files"); onClicked: shaderPicker.open() }
+                ScButton { visible: VideoPrefs.shaders.length > 0; text: qsTr("Remove"); onClicked: VideoPrefs.shadeWith([]) }
+            }
+        }
+        SettingRow {
+            visible: !App.tv
+            iconName: "moon"
+            title: qsTr("Smoother dark scenes")
+            Toggle { checked: App.settings.playerSmooth === true; onToggled: App.setSetting("playerSmooth", checked) }
         }
         SettingRow {
             iconName: "crop"

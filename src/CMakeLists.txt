@@ -14,6 +14,7 @@ add_library(scancore_core STATIC
     core/QuietSites.cpp
     core/Text.cpp
     core/SubtitleSync.cpp
+    core/LiveLines.cpp
     core/SubtitleConvert.cpp core/SubtitleConvert.h
     core/ChapterMerge.cpp core/ChapterMerge.h
     core/WatchOrder.cpp core/WatchOrder.h
@@ -268,7 +269,7 @@ qt_add_qml_module(scancore
         app/Bubbles.cpp app/Bubbles.h
         app/ExtensionRows.cpp app/ExtensionRows.h
         app/Trackers.cpp app/Trackers.h app/MoreTrackers.cpp app/TrackerCommon.h app/TrackerRules.h
-        app/Story.cpp app/Story.h app/Upkeep.cpp app/Upkeep.h
+        app/Story.cpp app/Story.h app/Upkeep.cpp app/Upkeep.h app/OwnVideos.cpp app/OwnVideos.h
         app/Sync.cpp app/Sync.h
         app/LibraryUndo.cpp app/Library.cpp app/Library.h
         app/Live.cpp app/Live.h app/EventStream.h

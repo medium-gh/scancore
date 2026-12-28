@@ -483,7 +483,7 @@ void streamToFile(const QUrl &url, const Headers &headers, const QString &path,
 }
 
 Saved save(const QUrl &url, const Headers &headers, const QString &folder,
-           const std::function<void(qint64, qint64)> &progress, const SizeCheck &check) {
+           const std::function<void(qint64, qint64)> &progress, const SizeCheck &check, int maxHeight) {
     QDir().mkpath(folder);
     bool hls = url.path().endsWith(QLatin1String(".m3u8"), Qt::CaseInsensitive);
     QString master;
@@ -525,7 +525,7 @@ Saved save(const QUrl &url, const Headers &headers, const QString &folder,
         saveMedia(url, headers, folder, QStringLiteral("v"), QStringLiteral("video.m3u8"), done, total, progress, check, bytes);
         return {QStringLiteral("video.m3u8"), true};
     }
-    const auto variant = pickVariant(master);
+    const auto variant = pickVariant(master, maxHeight);
     const auto audioUri = audioOf(master, variant.audioGroup);
     saveMedia(base.resolved(QUrl(variant.uri)), headers, folder, QStringLiteral("v"), QStringLiteral("v.m3u8"), done, total, progress, check, bytes);
     QString out = QStringLiteral("#EXTM3U\n");

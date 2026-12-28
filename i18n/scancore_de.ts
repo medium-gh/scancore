@@ -1354,6 +1354,14 @@
             <translation>Keiner</translation>
         </message>
         <message>
+            <source>Not in your folder: %1</source>
+            <translation>Nicht in deinem Ordner: %1</translation>
+        </message>
+        <message>
+            <source>Find them</source>
+            <translation>Finden</translation>
+        </message>
+        <message>
             <source>Nothing left to show</source>
             <translation>Nichts mehr zu zeigen</translation>
         </message>
@@ -1776,12 +1784,40 @@
             <translation>Server selbst wählen</translation>
         </message>
         <message>
+            <source>Volume boost</source>
+            <translation>Lautstärke verstärken</translation>
+        </message>
+        <message>
+            <source>Translate subtitles</source>
+            <translation>Untertitel übersetzen</translation>
+        </message>
+        <message>
             <source>Sharper low-resolution video.</source>
             <translation>Schärfere Videos in niedriger Auflösung.</translation>
         </message>
         <message>
             <source>Sharper low-resolution video. Best needs a strong GPU.</source>
             <translation>Schärfere Videos in niedriger Auflösung. „Beste“ braucht eine starke Grafikkarte.</translation>
+        </message>
+        <message>
+            <source>Yours</source>
+            <translation>Deine</translation>
+        </message>
+        <message>
+            <source>Your own shaders</source>
+            <translation>Eigene Shader</translation>
+        </message>
+        <message>
+            <source>Choose files</source>
+            <translation>Dateien wählen</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Entfernen</translation>
+        </message>
+        <message>
+            <source>Smoother dark scenes</source>
+            <translation>Weichere dunkle Szenen</translation>
         </message>
         <message>
             <source>Video decoding</source>
@@ -6075,6 +6111,26 @@
             <translation>Klang</translation>
         </message>
         <message>
+            <source>Comic and novel pages</source>
+            <translation>Comic- und Romanseiten</translation>
+        </message>
+        <message>
+            <source>Corner</source>
+            <translation>Ecke</translation>
+        </message>
+        <message>
+            <source>Soft background</source>
+            <translation>Weicher Hintergrund</translation>
+        </message>
+        <message>
+            <source>Whole cover</source>
+            <translation>Ganzes Cover</translation>
+        </message>
+        <message>
+            <source>Large cover</source>
+            <translation>Großes Cover</translation>
+        </message>
+        <message>
             <source>Spacious</source>
             <translation>Großzügig</translation>
         </message>
@@ -7432,8 +7488,20 @@
             <translation>Neue Kapitel herunterladen</translation>
         </message>
         <message>
-            <source>Delete chapters once read</source>
-            <translation>Gelesene Kapitel löschen</translation>
+            <source>Download new episodes</source>
+            <translation>Neue Folgen herunterladen</translation>
+        </message>
+        <message>
+            <source>Audio of new episodes</source>
+            <translation>Ton neuer Folgen</translation>
+        </message>
+        <message>
+            <source>Quality of downloaded episodes</source>
+            <translation>Qualität heruntergeladener Folgen</translation>
+        </message>
+        <message>
+            <source>Delete chapters and episodes once finished</source>
+            <translation>Kapitel und Folgen löschen, wenn sie beendet sind</translation>
         </message>
         <message>
             <source>Room for episodes kept downloaded</source>
@@ -8906,6 +8974,10 @@
             <translation>Leise Stimmen lauter</translation>
         </message>
         <message>
+            <source>Volume boost</source>
+            <translation>Lautstärke verstärken</translation>
+        </message>
+        <message>
             <source>Audio timing</source>
             <translation>Ton-Versatz</translation>
         </message>
@@ -8920,6 +8992,14 @@
         <message>
             <source>Second subtitles</source>
             <translation>Zweite Untertitel</translation>
+        </message>
+        <message>
+            <source>Translate into %1</source>
+            <translation>Übersetzen in: %1</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>Übersetzen</translation>
         </message>
         <message>
             <source>Subtitle timing</source>
@@ -8972,6 +9052,18 @@
         <message>
             <source>Rotate</source>
             <translation>Drehen</translation>
+        </message>
+        <message>
+            <source>Your shaders</source>
+            <translation>Deine Shader</translation>
+        </message>
+        <message>
+            <source>Open shader files…</source>
+            <translation>Shader-Dateien öffnen…</translation>
+        </message>
+        <message>
+            <source>Smoother dark scenes</source>
+            <translation>Weichere dunkle Szenen</translation>
         </message>
         <message>
             <source>Previous episode</source>
@@ -12301,6 +12393,10 @@
             <translation>Keine eindeutige Übereinstimmung mit der Sprache.</translation>
         </message>
         <message>
+            <source>These subtitles are pictures.</source>
+            <translation>Diese Untertitel sind Bilder.</translation>
+        </message>
+        <message>
             <source>Could not write to the download folder.</source>
             <translation>In den Download-Ordner konnte nicht geschrieben werden.</translation>
         </message>
@@ -12785,8 +12881,8 @@
             <translation>%1 hat SCANCORE abgemeldet. Verbinde dich unter Einstellungen → Verbindungen erneut.</translation>
         </message>
         <message>
-            <source>Could not reach GitHub to check for updates.</source>
-            <translation>GitHub ist für die Update-Suche nicht erreichbar.</translation>
+            <source>Could not check for updates.</source>
+            <translation>Es konnte nicht nach Updates gesucht werden.</translation>
         </message>
         <message>
             <source>Could not save the update.</source>
@@ -17606,6 +17702,10 @@
             <translation>Anheften</translation>
         </message>
         <message>
+            <source>What was found</source>
+            <translation>Was gefunden wurde</translation>
+        </message>
+        <message>
             <source>Hide source</source>
             <translation>Quelle ausblenden</translation>
         </message>
@@ -17914,6 +18014,18 @@
         <message>
             <source>Your videos</source>
             <translation>Deine Videos</translation>
+        </message>
+        <message>
+            <source>Find covers and episode names</source>
+            <translation>Cover und Folgennamen suchen</translation>
+        </message>
+        <message>
+            <source>What was found</source>
+            <translation>Was gefunden wurde</translation>
+        </message>
+        <message>
+            <source>%1 to check</source>
+            <translation>%1 zu prüfen</translation>
         </message>
         <message>
             <source>All files (*)</source>
@@ -20861,8 +20973,20 @@
             <translation>Aus</translation>
         </message>
         <message>
-            <source>Delete chapters once read</source>
-            <translation>Gelesene Kapitel löschen</translation>
+            <source>Download new episodes</source>
+            <translation>Neue Folgen herunterladen</translation>
+        </message>
+        <message>
+            <source>Audio of new episodes</source>
+            <translation>Ton neuer Folgen</translation>
+        </message>
+        <message>
+            <source>Quality of downloaded episodes</source>
+            <translation>Qualität heruntergeladener Folgen</translation>
+        </message>
+        <message>
+            <source>Delete chapters and episodes once finished</source>
+            <translation>Kapitel und Folgen löschen, wenn sie beendet sind</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -22370,6 +22494,10 @@
             <translation>Dunkler Kasten hinter den Zeilen</translation>
         </message>
         <message>
+            <source>Translate subtitles</source>
+            <translation>Untertitel übersetzen</translation>
+        </message>
+        <message>
             <source>Picture</source>
             <translation>Bild</translation>
         </message>
@@ -23596,6 +23724,81 @@
         </message>
     </context>
     <context>
+        <name>VideoMatches</name>
+        <message>
+            <source>Episodes %1</source>
+            <translation>Folgen %1</translation>
+        </message>
+        <message>
+            <source>1 file</source>
+            <translation>1 Datei</translation>
+        </message>
+        <message>
+            <source>%1 files</source>
+            <translation>%1 Dateien</translation>
+        </message>
+        <message>
+            <source>Season %1</source>
+            <translation>Staffel %1</translation>
+        </message>
+        <message>
+            <source>%1 episodes</source>
+            <translation>%1 Folgen</translation>
+        </message>
+        <message>
+            <source>Your videos</source>
+            <translation>Deine Videos</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%1 von %2</translation>
+        </message>
+        <message>
+            <source>Look again</source>
+            <translation>Erneut suchen</translation>
+        </message>
+        <message>
+            <source>To check</source>
+            <translation>Zu prüfen</translation>
+        </message>
+        <message>
+            <source>Found</source>
+            <translation>Gefunden</translation>
+        </message>
+        <message>
+            <source>Left alone</source>
+            <translation>In Ruhe gelassen</translation>
+        </message>
+        <message>
+            <source>Maybe %1</source>
+            <translation>Vielleicht %1</translation>
+        </message>
+        <message>
+            <source>Looking…</source>
+            <translation>Suche…</translation>
+        </message>
+        <message>
+            <source>Not in the folder: %1</source>
+            <translation>Nicht im Ordner: %1</translation>
+        </message>
+        <message>
+            <source>Take it</source>
+            <translation>Übernehmen</translation>
+        </message>
+        <message>
+            <source>Nothing left to check</source>
+            <translation>Nichts mehr zu prüfen</translation>
+        </message>
+        <message>
+            <source>Nothing here yet</source>
+            <translation>Hier ist noch nichts</translation>
+        </message>
+        <message>
+            <source>No videos in your folders</source>
+            <translation>Keine Videos in deinen Ordnern</translation>
+        </message>
+    </context>
+    <context>
         <name>VideoPrefs</name>
         <message>
             <source>Episode </source>
@@ -23656,6 +23859,26 @@
         <message>
             <source>Best available</source>
             <translation>Beste verfügbare</translation>
+        </message>
+        <message>
+            <source>Up to %1</source>
+            <translation>Bis %1</translation>
+        </message>
+        <message>
+            <source>As in the player</source>
+            <translation>Wie im Player</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>Aus</translation>
+        </message>
+        <message>
+            <source>Shaders (*.glsl *.hook)</source>
+            <translation>Shader (*.glsl *.hook)</translation>
+        </message>
+        <message>
+            <source>All files (*)</source>
+            <translation>Alle Dateien (*)</translation>
         </message>
     </context>
     <context>

@@ -38,6 +38,13 @@ SourceFeed {
                         onClicked: Extensions.setPinned(page.sourceKey, page.info.pinned !== true)
                     }
                     IconButton {
+                        visible: page.sourceKey === "aniyomi:local"
+                        iconName: "list-checks"
+                        active: OwnVideos.open > 0
+                        tip: qsTr("What was found")
+                        onClicked: Router.openVideoMatches()
+                    }
+                    IconButton {
                         iconName: "eye-off"
                         tip: qsTr("Hide source")
                         visible: page.sourceKey !== "local"

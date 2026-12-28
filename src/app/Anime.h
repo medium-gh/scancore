@@ -54,6 +54,21 @@ public:
     };
     static Watched watchedIn(const QString &seriesId);
 
+    // What a show of the reader's own videos is (worker threads): looked up
+    // by its name when that is not known, `again` when it was looked for in
+    // vain before. {match, missing: anime::missingAmong}; match as matchOf(),
+    // with the seasons nothing was found for (`lost`) and, where nothing is
+    // sure, what it may be (`maybe`: [{anilistId, title, cover, year,
+    // episodes, format}]). `kept`: nobody is asked.
+    static QVariantMap lookUp(const QVariantMap &series, const QVariantList &units, bool again, bool kept = false);
+    // Where a show's episodes are downloaded from: {source}, or {source,
+    // animeUrl} for one of AniList's; empty where there is no such place.
+    static QVariantMap downloadsFrom(const QString &source, int anilistId);
+    // As setMatch(), from any thread.
+    static void chooseMatch(const QString &seriesId, const QVariantMap &match);
+    // One season of it is another title: {anilistId, title}, or empty.
+    static void setSeasonMatch(const QString &seriesId, int season, const QVariantMap &match);
+
     bool webPlayerAvailable() const;
     bool nativePlayerAvailable() const;
     QString playerEngine() const;

@@ -1354,6 +1354,14 @@
             <translation>कोई नहीं</translation>
         </message>
         <message>
+            <source>Not in your folder: %1</source>
+            <translation>आपके फ़ोल्डर में नहीं: %1</translation>
+        </message>
+        <message>
+            <source>Find them</source>
+            <translation>इन्हें खोजें</translation>
+        </message>
+        <message>
             <source>Nothing left to show</source>
             <translation>दिखाने को और कुछ नहीं</translation>
         </message>
@@ -1776,12 +1784,40 @@
             <translation>सर्वर खुद चुनूं</translation>
         </message>
         <message>
+            <source>Volume boost</source>
+            <translation>वॉल्यूम बढ़ाएँ</translation>
+        </message>
+        <message>
+            <source>Translate subtitles</source>
+            <translation>सबटाइटल का अनुवाद करें</translation>
+        </message>
+        <message>
             <source>Sharper low-resolution video.</source>
             <translation>कम रिज़ॉल्यूशन वाला वीडियो ज़्यादा साफ़।</translation>
         </message>
         <message>
             <source>Sharper low-resolution video. Best needs a strong GPU.</source>
             <translation>कम रिज़ॉल्यूशन वाला वीडियो ज़्यादा साफ़। “सर्वश्रेष्ठ” के लिए दमदार GPU चाहिए।</translation>
+        </message>
+        <message>
+            <source>Yours</source>
+            <translation>आपका</translation>
+        </message>
+        <message>
+            <source>Your own shaders</source>
+            <translation>आपके अपने शेडर</translation>
+        </message>
+        <message>
+            <source>Choose files</source>
+            <translation>फ़ाइलें चुनें</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>हटाएं</translation>
+        </message>
+        <message>
+            <source>Smoother dark scenes</source>
+            <translation>अँधेरे दृश्य ज़्यादा मुलायम</translation>
         </message>
         <message>
             <source>Video decoding</source>
@@ -6075,6 +6111,26 @@
             <translation>साउंड</translation>
         </message>
         <message>
+            <source>Comic and novel pages</source>
+            <translation>कॉमिक और उपन्यास के पेज</translation>
+        </message>
+        <message>
+            <source>Corner</source>
+            <translation>कोना</translation>
+        </message>
+        <message>
+            <source>Soft background</source>
+            <translation>मुलायम पृष्ठभूमि</translation>
+        </message>
+        <message>
+            <source>Whole cover</source>
+            <translation>पूरा कवर</translation>
+        </message>
+        <message>
+            <source>Large cover</source>
+            <translation>बड़ा कवर</translation>
+        </message>
+        <message>
             <source>Spacious</source>
             <translation>खुला</translation>
         </message>
@@ -7432,8 +7488,20 @@
             <translation>नए चैप्टर डाउनलोड करें</translation>
         </message>
         <message>
-            <source>Delete chapters once read</source>
-            <translation>पढ़े हुए चैप्टर हटाएं</translation>
+            <source>Download new episodes</source>
+            <translation>नए एपिसोड डाउनलोड करें</translation>
+        </message>
+        <message>
+            <source>Audio of new episodes</source>
+            <translation>नए एपिसोड का ऑडियो</translation>
+        </message>
+        <message>
+            <source>Quality of downloaded episodes</source>
+            <translation>डाउनलोड किए एपिसोड की क्वालिटी</translation>
+        </message>
+        <message>
+            <source>Delete chapters and episodes once finished</source>
+            <translation>पूरा होने पर अध्याय और एपिसोड हटाएँ</translation>
         </message>
         <message>
             <source>Room for episodes kept downloaded</source>
@@ -8906,6 +8974,10 @@
             <translation>धीमी आवाज़ें तेज़ करें</translation>
         </message>
         <message>
+            <source>Volume boost</source>
+            <translation>वॉल्यूम बढ़ाएँ</translation>
+        </message>
+        <message>
             <source>Audio timing</source>
             <translation>ऑडियो का समय</translation>
         </message>
@@ -8920,6 +8992,14 @@
         <message>
             <source>Second subtitles</source>
             <translation>दूसरे सबटाइटल</translation>
+        </message>
+        <message>
+            <source>Translate into %1</source>
+            <translation>%1 में अनुवाद करें</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>अनुवाद करें</translation>
         </message>
         <message>
             <source>Subtitle timing</source>
@@ -8972,6 +9052,18 @@
         <message>
             <source>Rotate</source>
             <translation>घुमाएं</translation>
+        </message>
+        <message>
+            <source>Your shaders</source>
+            <translation>आपके शेडर</translation>
+        </message>
+        <message>
+            <source>Open shader files…</source>
+            <translation>शेडर फ़ाइलें खोलें…</translation>
+        </message>
+        <message>
+            <source>Smoother dark scenes</source>
+            <translation>अँधेरे दृश्य ज़्यादा मुलायम</translation>
         </message>
         <message>
             <source>Previous episode</source>
@@ -12301,6 +12393,10 @@
             <translation>बोली से साफ़ मेल नहीं मिला।</translation>
         </message>
         <message>
+            <source>These subtitles are pictures.</source>
+            <translation>ये सबटाइटल चित्र हैं।</translation>
+        </message>
+        <message>
             <source>Could not write to the download folder.</source>
             <translation>डाउनलोड फ़ोल्डर में लिखा नहीं जा सका।</translation>
         </message>
@@ -12785,8 +12881,8 @@
             <translation>%1 ने SCANCORE को साइन आउट कर दिया। सेटिंग → कनेक्शन में फिर से कनेक्ट करें।</translation>
         </message>
         <message>
-            <source>Could not reach GitHub to check for updates.</source>
-            <translation>अपडेट जाँचने के लिए GitHub तक नहीं पहुँचा जा सका।</translation>
+            <source>Could not check for updates.</source>
+            <translation>अपडेट की जाँच नहीं हो सकी।</translation>
         </message>
         <message>
             <source>Could not save the update.</source>
@@ -17606,6 +17702,10 @@
             <translation>पिन करें</translation>
         </message>
         <message>
+            <source>What was found</source>
+            <translation>क्या मिला</translation>
+        </message>
+        <message>
             <source>Hide source</source>
             <translation>स्रोत छिपाएं</translation>
         </message>
@@ -17914,6 +18014,18 @@
         <message>
             <source>Your videos</source>
             <translation>आपके वीडियो</translation>
+        </message>
+        <message>
+            <source>Find covers and episode names</source>
+            <translation>कवर और एपिसोड के नाम खोजें</translation>
+        </message>
+        <message>
+            <source>What was found</source>
+            <translation>क्या मिला</translation>
+        </message>
+        <message>
+            <source>%1 to check</source>
+            <translation>%1 जाँचने हैं</translation>
         </message>
         <message>
             <source>All files (*)</source>
@@ -20861,8 +20973,20 @@
             <translation>बंद</translation>
         </message>
         <message>
-            <source>Delete chapters once read</source>
-            <translation>पढ़े हुए चैप्टर हटाएं</translation>
+            <source>Download new episodes</source>
+            <translation>नए एपिसोड डाउनलोड करें</translation>
+        </message>
+        <message>
+            <source>Audio of new episodes</source>
+            <translation>नए एपिसोड का ऑडियो</translation>
+        </message>
+        <message>
+            <source>Quality of downloaded episodes</source>
+            <translation>डाउनलोड किए एपिसोड की क्वालिटी</translation>
+        </message>
+        <message>
+            <source>Delete chapters and episodes once finished</source>
+            <translation>पूरा होने पर अध्याय और एपिसोड हटाएँ</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -22370,6 +22494,10 @@
             <translation>लाइनों के पीछे गहरा बॉक्स</translation>
         </message>
         <message>
+            <source>Translate subtitles</source>
+            <translation>सबटाइटल का अनुवाद करें</translation>
+        </message>
+        <message>
             <source>Picture</source>
             <translation>तस्वीर</translation>
         </message>
@@ -23596,6 +23724,81 @@
         </message>
     </context>
     <context>
+        <name>VideoMatches</name>
+        <message>
+            <source>Episodes %1</source>
+            <translation>एपिसोड %1</translation>
+        </message>
+        <message>
+            <source>1 file</source>
+            <translation>1 फ़ाइल</translation>
+        </message>
+        <message>
+            <source>%1 files</source>
+            <translation>%1 फ़ाइलें</translation>
+        </message>
+        <message>
+            <source>Season %1</source>
+            <translation>सीज़न %1</translation>
+        </message>
+        <message>
+            <source>%1 episodes</source>
+            <translation>%1 एपिसोड</translation>
+        </message>
+        <message>
+            <source>Your videos</source>
+            <translation>आपके वीडियो</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%2 में से %1</translation>
+        </message>
+        <message>
+            <source>Look again</source>
+            <translation>फिर से खोजें</translation>
+        </message>
+        <message>
+            <source>To check</source>
+            <translation>जाँचने हैं</translation>
+        </message>
+        <message>
+            <source>Found</source>
+            <translation>मिल गए</translation>
+        </message>
+        <message>
+            <source>Left alone</source>
+            <translation>छोड़ दिए गए</translation>
+        </message>
+        <message>
+            <source>Maybe %1</source>
+            <translation>शायद %1</translation>
+        </message>
+        <message>
+            <source>Looking…</source>
+            <translation>खोजा जा रहा है…</translation>
+        </message>
+        <message>
+            <source>Not in the folder: %1</source>
+            <translation>फ़ोल्डर में नहीं: %1</translation>
+        </message>
+        <message>
+            <source>Take it</source>
+            <translation>यही लें</translation>
+        </message>
+        <message>
+            <source>Nothing left to check</source>
+            <translation>जाँचने को कुछ नहीं बचा</translation>
+        </message>
+        <message>
+            <source>Nothing here yet</source>
+            <translation>यहां अभी कुछ नहीं</translation>
+        </message>
+        <message>
+            <source>No videos in your folders</source>
+            <translation>आपके फ़ोल्डरों में कोई वीडियो नहीं</translation>
+        </message>
+    </context>
+    <context>
         <name>VideoPrefs</name>
         <message>
             <source>Episode </source>
@@ -23656,6 +23859,26 @@
         <message>
             <source>Best available</source>
             <translation>सबसे अच्छी उपलब्ध</translation>
+        </message>
+        <message>
+            <source>Up to %1</source>
+            <translation>%1 तक</translation>
+        </message>
+        <message>
+            <source>As in the player</source>
+            <translation>जैसा प्लेयर में है</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>बंद</translation>
+        </message>
+        <message>
+            <source>Shaders (*.glsl *.hook)</source>
+            <translation>शेडर (*.glsl *.hook)</translation>
+        </message>
+        <message>
+            <source>All files (*)</source>
+            <translation>सभी फ़ाइलें (*)</translation>
         </message>
     </context>
     <context>

@@ -1,3 +1,4 @@
+#include "core/LiveLines.h"
 #include "core/SubtitleSync.h"
 
 #include <QtTest>
@@ -15,6 +16,42 @@ class SubtitleSyncTest : public QObject {
     Q_OBJECT
 
 private slots:
+    // Lines read ahead of the picture: when each is on, what is asked for,
+    // and that nothing is asked twice.
+    void linesReadAhead() {
+        LiveLines lines;
+        // [2, 4] A, [3, 6] B over it, [9, 10] A again, looked at every quarter.
+        for (double t = 0; t < 12; t += 0.25) {
+            const bool a = t >= 2 && t < 4, b = t >= 3 && t < 6, again = t >= 9.1 && t < 10;
+            const QStringList on = QStringList{} << (a || again ? QStringList{"Wait!", "Wait!"} : QStringList()) << (b ? QStringList{"No."} : QStringList());
+            lines.heard(t, 0.25, on.join('\n'), a ? 2 : b ? 3 : again ? 9.1 : -1, b ? 6 : a ? 4 : again ? 10 : -1);
+        }
+        lines.covered(0, 12);
+        QCOMPARE(lines.knownUntil(5), 12.0);
+        QCOMPARE(lines.knownUntil(20), 20.0);
+        QCOMPARE(lines.at(1), QString());
+        QCOMPARE(lines.at(2.1), QStringLiteral("Wait!"));
+        QCOMPARE(lines.at(3.5), QStringLiteral("Wait!\nNo."));
+        QCOMPARE(lines.at(5.5), QStringLiteral("No."));
+        QCOMPARE(lines.at(7), QString());
+        QCOMPARE(lines.at(9.15), QStringLiteral("Wait!"));
+        QCOMPARE(lines.at(10), QString());
+        // Far off and few of them: not yet.
+        LiveLines later;
+        later.heard(30, 0.25, "Later.", 30, 32);
+        QVERIFY(later.ask(5).isEmpty());
+        QCOMPARE(later.ask(25), QStringList{"Later."});
+        const auto asked = lines.ask(0);
+        QCOMPARE(asked, (QStringList{"Wait!", "Wait!\nNo.", "No."}));
+        QVERIFY(lines.ask(0).isEmpty());
+        lines.told(asked, {"Halt!", "Halt!\nNein.", ""});
+        QCOMPARE(lines.at(3.5), QStringLiteral("Halt!\nNein."));
+        QCOMPARE(lines.at(9.5), QStringLiteral("Halt!"));
+        // (Without an answer as it is.)
+        QCOMPARE(lines.at(5.5), QStringLiteral("No."));
+        QCOMPARE(LiveLines::escaped("{\\b1}a\nb"), QStringLiteral("\\{\\\u2060b1}a\\Nb"));
+    }
+
     void parsesEveryFormat() {
         const auto srt = subsync::parseCues("1\r\n00:00:01,500 --> 00:00:03,000\r\nHello\r\n\r\n2\r\n01:00:00,000 --> 01:00:02,250\r\nBye\r\n");
         QCOMPARE(srt.size(), 2);

@@ -1354,6 +1354,14 @@
             <translation>Tidak ada</translation>
         </message>
         <message>
+            <source>Not in your folder: %1</source>
+            <translation>Tidak ada di folder Anda: %1</translation>
+        </message>
+        <message>
+            <source>Find them</source>
+            <translation>Cari</translation>
+        </message>
+        <message>
             <source>Nothing left to show</source>
             <translation>Tidak ada lagi yang bisa ditampilkan</translation>
         </message>
@@ -1776,12 +1784,40 @@
             <translation>Saya pilih server sendiri</translation>
         </message>
         <message>
+            <source>Volume boost</source>
+            <translation>Penguat volume</translation>
+        </message>
+        <message>
+            <source>Translate subtitles</source>
+            <translation>Terjemahkan subtitel</translation>
+        </message>
+        <message>
             <source>Sharper low-resolution video.</source>
             <translation>Video resolusi rendah lebih tajam.</translation>
         </message>
         <message>
             <source>Sharper low-resolution video. Best needs a strong GPU.</source>
             <translation>Video resolusi rendah lebih tajam. Terbaik butuh GPU yang kuat.</translation>
+        </message>
+        <message>
+            <source>Yours</source>
+            <translation>Milik Anda</translation>
+        </message>
+        <message>
+            <source>Your own shaders</source>
+            <translation>Shader Anda sendiri</translation>
+        </message>
+        <message>
+            <source>Choose files</source>
+            <translation>Pilih file</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Hapus</translation>
+        </message>
+        <message>
+            <source>Smoother dark scenes</source>
+            <translation>Adegan gelap lebih halus</translation>
         </message>
         <message>
             <source>Video decoding</source>
@@ -6074,6 +6110,26 @@
             <translation>Suara</translation>
         </message>
         <message>
+            <source>Comic and novel pages</source>
+            <translation>Halaman komik dan novel</translation>
+        </message>
+        <message>
+            <source>Corner</source>
+            <translation>Pojok</translation>
+        </message>
+        <message>
+            <source>Soft background</source>
+            <translation>Latar lembut</translation>
+        </message>
+        <message>
+            <source>Whole cover</source>
+            <translation>Sampul penuh</translation>
+        </message>
+        <message>
+            <source>Large cover</source>
+            <translation>Sampul besar</translation>
+        </message>
+        <message>
             <source>Spacious</source>
             <translation>Lapang</translation>
         </message>
@@ -7431,8 +7487,20 @@
             <translation>Unduh bab baru</translation>
         </message>
         <message>
-            <source>Delete chapters once read</source>
-            <translation>Hapus bab setelah dibaca</translation>
+            <source>Download new episodes</source>
+            <translation>Unduh episode baru</translation>
+        </message>
+        <message>
+            <source>Audio of new episodes</source>
+            <translation>Audio episode baru</translation>
+        </message>
+        <message>
+            <source>Quality of downloaded episodes</source>
+            <translation>Kualitas episode yang diunduh</translation>
+        </message>
+        <message>
+            <source>Delete chapters and episodes once finished</source>
+            <translation>Hapus bab dan episode setelah selesai</translation>
         </message>
         <message>
             <source>Room for episodes kept downloaded</source>
@@ -8905,6 +8973,10 @@
             <translation>Suara pelan lebih keras</translation>
         </message>
         <message>
+            <source>Volume boost</source>
+            <translation>Penguat volume</translation>
+        </message>
+        <message>
             <source>Audio timing</source>
             <translation>Waktu audio</translation>
         </message>
@@ -8919,6 +8991,14 @@
         <message>
             <source>Second subtitles</source>
             <translation>Subtitel kedua</translation>
+        </message>
+        <message>
+            <source>Translate into %1</source>
+            <translation>Terjemahkan ke %1</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>Terjemahkan</translation>
         </message>
         <message>
             <source>Subtitle timing</source>
@@ -8971,6 +9051,18 @@
         <message>
             <source>Rotate</source>
             <translation>Putar</translation>
+        </message>
+        <message>
+            <source>Your shaders</source>
+            <translation>Shader Anda</translation>
+        </message>
+        <message>
+            <source>Open shader files…</source>
+            <translation>Buka file shader…</translation>
+        </message>
+        <message>
+            <source>Smoother dark scenes</source>
+            <translation>Adegan gelap lebih halus</translation>
         </message>
         <message>
             <source>Previous episode</source>
@@ -12300,6 +12392,10 @@
             <translation>Tidak ada kecocokan jelas dengan ucapan.</translation>
         </message>
         <message>
+            <source>These subtitles are pictures.</source>
+            <translation>Subtitel ini berupa gambar.</translation>
+        </message>
+        <message>
             <source>Could not write to the download folder.</source>
             <translation>Tidak bisa menulis ke folder unduhan.</translation>
         </message>
@@ -12784,8 +12880,8 @@
             <translation>%1 mengeluarkan SCANCORE. Hubungkan lagi di Pengaturan → Koneksi.</translation>
         </message>
         <message>
-            <source>Could not reach GitHub to check for updates.</source>
-            <translation>Tidak dapat menghubungi GitHub untuk mencari pembaruan.</translation>
+            <source>Could not check for updates.</source>
+            <translation>Tidak dapat memeriksa pembaruan.</translation>
         </message>
         <message>
             <source>Could not save the update.</source>
@@ -17605,6 +17701,10 @@
             <translation>Sematkan</translation>
         </message>
         <message>
+            <source>What was found</source>
+            <translation>Yang ditemukan</translation>
+        </message>
+        <message>
             <source>Hide source</source>
             <translation>Sembunyikan sumber</translation>
         </message>
@@ -17909,6 +18009,18 @@
         <message>
             <source>Your videos</source>
             <translation>Video Anda</translation>
+        </message>
+        <message>
+            <source>Find covers and episode names</source>
+            <translation>Cari sampul dan nama episode</translation>
+        </message>
+        <message>
+            <source>What was found</source>
+            <translation>Yang ditemukan</translation>
+        </message>
+        <message>
+            <source>%1 to check</source>
+            <translation>%1 perlu dicek</translation>
         </message>
         <message>
             <source>All files (*)</source>
@@ -20860,8 +20972,20 @@
             <translation>Mati</translation>
         </message>
         <message>
-            <source>Delete chapters once read</source>
-            <translation>Hapus bab setelah dibaca</translation>
+            <source>Download new episodes</source>
+            <translation>Unduh episode baru</translation>
+        </message>
+        <message>
+            <source>Audio of new episodes</source>
+            <translation>Audio episode baru</translation>
+        </message>
+        <message>
+            <source>Quality of downloaded episodes</source>
+            <translation>Kualitas episode yang diunduh</translation>
+        </message>
+        <message>
+            <source>Delete chapters and episodes once finished</source>
+            <translation>Hapus bab dan episode setelah selesai</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -22369,6 +22493,10 @@
             <translation>Kotak gelap di belakang teks</translation>
         </message>
         <message>
+            <source>Translate subtitles</source>
+            <translation>Terjemahkan subtitel</translation>
+        </message>
+        <message>
             <source>Picture</source>
             <translation>Gambar</translation>
         </message>
@@ -23595,6 +23723,81 @@
         </message>
     </context>
     <context>
+        <name>VideoMatches</name>
+        <message>
+            <source>Episodes %1</source>
+            <translation>Episode %1</translation>
+        </message>
+        <message>
+            <source>1 file</source>
+            <translation>1 file</translation>
+        </message>
+        <message>
+            <source>%1 files</source>
+            <translation>%1 file</translation>
+        </message>
+        <message>
+            <source>Season %1</source>
+            <translation>Musim %1</translation>
+        </message>
+        <message>
+            <source>%1 episodes</source>
+            <translation>%1 episode</translation>
+        </message>
+        <message>
+            <source>Your videos</source>
+            <translation>Video Anda</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%1 dari %2</translation>
+        </message>
+        <message>
+            <source>Look again</source>
+            <translation>Cari lagi</translation>
+        </message>
+        <message>
+            <source>To check</source>
+            <translation>Perlu dicek</translation>
+        </message>
+        <message>
+            <source>Found</source>
+            <translation>Ditemukan</translation>
+        </message>
+        <message>
+            <source>Left alone</source>
+            <translation>Dibiarkan</translation>
+        </message>
+        <message>
+            <source>Maybe %1</source>
+            <translation>Mungkin %1</translation>
+        </message>
+        <message>
+            <source>Looking…</source>
+            <translation>Mencari…</translation>
+        </message>
+        <message>
+            <source>Not in the folder: %1</source>
+            <translation>Tidak ada di folder: %1</translation>
+        </message>
+        <message>
+            <source>Take it</source>
+            <translation>Pakai ini</translation>
+        </message>
+        <message>
+            <source>Nothing left to check</source>
+            <translation>Tidak ada lagi yang perlu dicek</translation>
+        </message>
+        <message>
+            <source>Nothing here yet</source>
+            <translation>Belum ada apa-apa di sini</translation>
+        </message>
+        <message>
+            <source>No videos in your folders</source>
+            <translation>Tidak ada video di folder Anda</translation>
+        </message>
+    </context>
+    <context>
         <name>VideoPrefs</name>
         <message>
             <source>Episode </source>
@@ -23655,6 +23858,26 @@
         <message>
             <source>Best available</source>
             <translation>Terbaik yang tersedia</translation>
+        </message>
+        <message>
+            <source>Up to %1</source>
+            <translation>Hingga %1</translation>
+        </message>
+        <message>
+            <source>As in the player</source>
+            <translation>Seperti di pemutar</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>Mati</translation>
+        </message>
+        <message>
+            <source>Shaders (*.glsl *.hook)</source>
+            <translation>Shader (*.glsl *.hook)</translation>
+        </message>
+        <message>
+            <source>All files (*)</source>
+            <translation>Semua file (*)</translation>
         </message>
     </context>
     <context>

@@ -12,6 +12,7 @@
 #include "core/SubtitleSync.h"
 #include "core/Swarm.h"
 #include "core/Task.h"
+#include "core/translation/Languages.h"
 #include "extensions/Health.h"
 #include "extensions/Host.h"
 #include "sources/local/Local.h"
@@ -161,6 +162,10 @@ struct MpvCore {
     std::atomic<int> slowestDraw{0};
     // mpv 0.38+ names subtitle borders "sub-outline-*" (older: "sub-border-*").
     bool outlineNames = true;
+    // Second subtitles have a delay of their own (0.38+).
+    bool secondDelay = true;
+    // mpv's own size and margin of subtitles, of a picture 720 high.
+    double lineSize = 38, lineMargin = 34;
     std::unique_ptr<PlainPictures> plain;
 #endif
     // The scene draws with OpenGL ES (phones; some computers): mpv's
@@ -248,6 +253,13 @@ int command(mpv_handle *mpv, const QStringList &args, quint64 reply = 0) {
 constexpr int AudioAdded = 1;
 constexpr int AudioTracks = 2;
 constexpr int RepliesPerLoad = 3;
+
+// Subtitles read ahead (readAhead): so many seconds, a look every so often,
+// each with three questions.
+constexpr quint64 AheadReplies = quint64(1) << 40;
+constexpr double AheadSeconds = 20, AheadStep = 0.25;
+constexpr quint64 LooksPerRun = 256;
+enum { AheadText, AheadStart, AheadEnd, AheadParts };
 
 // Never a synchronous call from the interface thread while a video is open:
 // mpv may be waiting on the render thread (a new video size, another
@@ -772,6 +784,13 @@ MpvPlayer::MpvPlayer(QQuickItem *parent) : QQuickFramebufferObject(parent), m_co
         mpv_free(name);
     else
         m_core->outlineNames = false;
+    if (char *name = mpv_get_property_string(mpv, "option-info/secondary-sub-delay/name"))
+        mpv_free(name);
+    else
+        m_core->secondDelay = false;
+    mpv_get_property(mpv, "sub-font-size", MPV_FORMAT_DOUBLE, &m_core->lineSize);
+    if (qint64 margin = 0; mpv_get_property(mpv, "sub-margin-y", MPV_FORMAT_INT64, &margin) >= 0)
+        m_core->lineMargin = double(margin);
     // Tests: a chattier log (SCANCORE_MPV_LOG=v).
     mpv_request_log_messages(mpv, qEnvironmentVariableIsSet("SCANCORE_MPV_LOG") ? qgetenv("SCANCORE_MPV_LOG").constData() : "warn");
     mpv_observe_property(mpv, TimePos, "time-pos", MPV_FORMAT_DOUBLE);
@@ -786,6 +805,18 @@ MpvPlayer::MpvPlayer(QQuickItem *parent) : QQuickFramebufferObject(parent), m_co
     mpv_observe_property(mpv, TrackList, "track-list", MPV_FORMAT_NODE);
     mpv_observe_property(mpv, CacheDuration, "demuxer-cache-duration", MPV_FORMAT_DOUBLE);
     mpv_observe_property(mpv, CacheSpeed, "cache-speed", MPV_FORMAT_DOUBLE);
+    m_aheadTimer = new QTimer(this);
+    m_aheadTimer->setInterval(700);
+    connect(m_aheadTimer, &QTimer::timeout, this, [this] {
+        readAhead();
+        askInterpreter();
+    });
+    for (const auto signal : {&MpvPlayer::loadedChanged, &MpvPlayer::tracksChanged, &MpvPlayer::translateSubtitlesChanged})
+        connect(this, signal, this, &MpvPlayer::interpret);
+    for (const auto signal : {&MpvPlayer::lookChanged, &MpvPlayer::subtitlePositionChanged})
+        connect(this, signal, this, &MpvPlayer::showLine);
+    for (const auto signal : {&QQuickItem::widthChanged, &QQuickItem::heightChanged})
+        connect(this, signal, this, &MpvPlayer::showLine);
     m_waitTimer = new QTimer(this);
     m_waitTimer->setInterval(1000);
     connect(m_waitTimer, &QTimer::timeout, this, &MpvPlayer::watchWait);
@@ -1130,6 +1161,8 @@ void MpvPlayer::load() {
     for (const auto &[name, value] : defaults)
         if (!m_options.contains(QLatin1String(name)))
             setString(mpv, name, QString::fromLatin1(value));
+    m_subtitleDelay = m_options.value(QStringLiteral("sub-delay")).toDouble();
+    m_subtitleSpeed = 1;
     // Subtitles turned off stay off, the file's own tracks too.
     if (m_subtitleChoice == QLatin1String("off") && m_ownSubtitle.isEmpty() && !m_options.contains(QLatin1String("sid")))
         setString(mpv, "sid", QStringLiteral("no"));
@@ -1490,6 +1523,8 @@ void MpvPlayer::drainEvents() {
                     m_reportedPosition = m_position;
                     emit positionChanged();
                 }
+                if (m_interpreting)
+                    showLine();
                 break;
             case Duration:
                 if (!has && m_core->pictureLost)
@@ -1507,7 +1542,9 @@ void MpvPlayer::drainEvents() {
                 m_cachePause = flag();
                 break;
             case Seeking:
-                m_seeking = flag();
+                // (What is on from there is known a moment later.)
+                if (std::exchange(m_seeking, flag()) && !m_seeking && m_interpreting)
+                    QTimer::singleShot(200, this, &MpvPlayer::readAhead);
                 break;
             case EofReached:
                 // (Nothing left to play as the picture went is not its end.)
@@ -1663,6 +1700,16 @@ void MpvPlayer::drainEvents() {
             }
             break;
         case MPV_EVENT_GET_PROPERTY_REPLY: {
+            if (event->reply_userdata >= AheadReplies) {
+                const auto *p = static_cast<mpv_event_property *>(event->data);
+                QVariant value;
+                if (event->error >= 0 && p->data && p->format == MPV_FORMAT_STRING)
+                    value = QString::fromUtf8(*static_cast<char **>(p->data));
+                else if (event->error >= 0 && p->data && p->format == MPV_FORMAT_DOUBLE)
+                    value = *static_cast<double *>(p->data);
+                heardAhead(event->reply_userdata - AheadReplies, value);
+                break;
+            }
             if (event->reply_userdata != m_loadRequest + AudioTracks || event->error < 0)
                 break;
             const auto *p = static_cast<mpv_event_property *>(event->data);
@@ -1804,6 +1851,8 @@ void MpvPlayer::setSubtitleSpeed(double speed) {
     if (m_core->mpv) {
         double value = std::clamp(speed, 0.5, 2.0);
         mpv_set_property_async(m_core->mpv, 0, "sub-speed", MPV_FORMAT_DOUBLE, &value);
+        m_subtitleSpeed = value;
+        showLine();
     }
 #else
     Q_UNUSED(speed)
@@ -1968,11 +2017,267 @@ Task *MpvPlayer::syncSubtitles() {
 void MpvPlayer::adjustSubtitleDelay(int milliseconds) {
 #ifdef SCANCORE_HAVE_MPV
     if (m_core->mpv) {
-        double value = m_options.value(QStringLiteral("sub-delay")).toDouble() + std::clamp(milliseconds, -30000, 30000) / 1000.0;
-        mpv_set_property_async(m_core->mpv, 0, "sub-delay", MPV_FORMAT_DOUBLE, &value);
+        m_subtitleDelay = m_options.value(QStringLiteral("sub-delay")).toDouble() + std::clamp(milliseconds, -30000, 30000) / 1000.0;
+        applySubtitleDelay();
+        showLine();
     }
 #else
     Q_UNUSED(milliseconds)
+#endif
+}
+
+void MpvPlayer::setTranslateSubtitles(bool translate) {
+    if (translate == m_translate)
+        return;
+    m_translate = translate;
+    // (Asked for once more: what failed before may work now.)
+    m_givenUp = 0;
+    m_misses = 0;
+    setTranslateProblem({});
+    emit translateSubtitlesChanged();
+}
+
+void MpvPlayer::setTranslateProblem(const QString &problem) {
+    if (problem == m_translateProblem)
+        return;
+    m_translateProblem = problem;
+    emit translateProblemChanged();
+}
+
+void MpvPlayer::applySubtitleDelay() {
+#ifdef SCANCORE_HAVE_MPV
+    // Read ahead, they are not shown: mpv has the next ones ready then.
+    if (m_core->mpv)
+        setNumber(m_core->mpv, "sub-delay", m_subtitleDelay - (m_interpreting ? AheadSeconds : 0));
+#endif
+}
+
+static QString languageCode(const QString &text);
+
+void MpvPlayer::interpret() {
+#ifdef SCANCORE_HAVE_MPV
+    if (!m_core->mpv)
+        return;
+    int track = 0;
+    QString language;
+    bool pictures = false, file = false;
+    if (m_translate && m_loaded && interpreter.translate)
+        for (const auto &item : std::as_const(m_tracks))
+            if (const auto t = item.toMap(); t.value("type") == QLatin1String("sub") && t.value("selected").toBool()) {
+                static const QSet<QString> drawn{QStringLiteral("hdmv_pgs_subtitle"), QStringLiteral("dvd_subtitle"), QStringLiteral("dvb_subtitle"),
+                                                 QStringLiteral("xsub"), QStringLiteral("dvb_teletext")};
+                track = t.value("id").toInt();
+                language = languageCode(t.value("lang").toString());
+                if (language.isEmpty())
+                    language = languageCode(t.value("title").toString());
+                pictures = drawn.contains(t.value("codec").toString());
+                file = t.value("external").toBool();
+            }
+    if (!m_loaded)
+        m_givenUp = m_misses = 0;
+    if (track != m_givenUp)
+        setTranslateProblem(pictures ? QObject::tr("These subtitles are pictures.") : QString());
+    if (!track || pictures || track == m_givenUp || !interpreter.wanted(language))
+        track = 0;
+    if (track == m_spokenTrack && m_interpreting == (track > 0))
+        return;
+    stopInterpreting();
+    if (!track)
+        return;
+    m_interpreting = true;
+    m_spokenTrack = track;
+    m_spokenLanguage = language;
+    m_spokenFile = file;
+    m_misses = 0;
+    setString(m_core->mpv, "sub-visibility", QStringLiteral("no"));
+    if (!m_core->secondDelay)
+        setString(m_core->mpv, "secondary-sid", QStringLiteral("no"));
+    applySubtitleDelay();
+    // (Once mpv has read them that far.)
+    QTimer::singleShot(200, this, &MpvPlayer::readAhead);
+    m_aheadTimer->start();
+#endif
+}
+
+void MpvPlayer::stopInterpreting() {
+#ifdef SCANCORE_HAVE_MPV
+    m_spokenTrack = 0;
+    if (!std::exchange(m_interpreting, false))
+        return;
+    m_aheadTimer->stop();
+    ++m_aheadRun;
+    m_aheadBusy = false;
+    m_interpreterTask = nullptr;
+    m_lines.clear();
+    showLine();
+    applySubtitleDelay();
+    setString(m_core->mpv, "sub-visibility", QStringLiteral("yes"));
+#endif
+}
+
+// mpv tells what is on at any time it has read the subtitles of, by how far
+// they are shifted: looked at step by step, in a few milliseconds.
+void MpvPlayer::readAhead() {
+#ifdef SCANCORE_HAVE_MPV
+    if (!m_interpreting || m_aheadBusy || m_seeking || !m_loaded)
+        return;
+    const double now = subtitleTime(m_position);
+    double until = now + AheadSeconds;
+    // A stream's own come with its picture.
+    if (!m_spokenFile && m_source.startsWith(QLatin1String("http")))
+        until = std::min(until, now + m_buffered - 0.5);
+    if (m_duration > 0)
+        until = std::min(until, subtitleTime(m_duration));
+    const double from = m_lines.knownUntil(now);
+    // (In larger steps, unless little of it is known.)
+    if (until - from < (from - now < 8 ? 0.5 : 5))
+        return;
+    m_aheadFrom = from;
+    m_aheadLooks = std::min(int(LooksPerRun) - 1, int(std::ceil((until - from) / AheadStep)));
+    m_aheadAt = m_position;
+    m_aheadSeen.clear();
+    m_aheadSeen.resize(m_aheadLooks);
+    m_aheadBusy = true;
+    ++m_aheadRun;
+    int error = 0;
+    const auto replyOf = [this](int look) { return AheadReplies + ((m_aheadRun % 65536) * LooksPerRun + look) * AheadParts; };
+    for (int i = 0; i < m_aheadLooks && error >= 0; ++i) {
+        double delay = m_position - (from + i * AheadStep) * m_subtitleSpeed;
+        const quint64 reply = replyOf(i);
+        error = mpv_set_property_async(m_core->mpv, 0, "sub-delay", MPV_FORMAT_DOUBLE, &delay);
+        for (const auto &[part, name, format] : {std::tuple{AheadText, "sub-text", MPV_FORMAT_STRING}, {AheadStart, "sub-start", MPV_FORMAT_DOUBLE},
+                                                 {AheadEnd, "sub-end", MPV_FORMAT_DOUBLE}})
+            if (error >= 0)
+                error = mpv_get_property_async(m_core->mpv, reply + part, name, format);
+    }
+    if (error >= 0)
+        error = mpv_get_property_async(m_core->mpv, replyOf(m_aheadLooks), "time-pos", MPV_FORMAT_DOUBLE);
+    applySubtitleDelay();
+    // mpv has too much to do: again later.
+    if (error < 0) {
+        ++m_aheadRun;
+        m_aheadBusy = false;
+    }
+#endif
+}
+
+void MpvPlayer::heardAhead(quint64 reply, const QVariant &value) {
+#ifdef SCANCORE_HAVE_MPV
+    const int part = int(reply % AheadParts), look = int(reply / AheadParts % LooksPerRun);
+    if (!m_aheadBusy || reply / AheadParts / LooksPerRun != m_aheadRun % 65536)
+        return;
+    if (look < m_aheadLooks) {
+        auto &seen = m_aheadSeen[look];
+        if (part == AheadText)
+            seen.text = value.toString();
+        else
+            (part == AheadStart ? seen.start : seen.end) = value.isValid() ? value.toDouble() : -1;
+        return;
+    }
+    m_aheadBusy = false;
+    // The viewer went elsewhere meanwhile, and so did the looks.
+    if (!value.isValid() || std::abs(value.toDouble() - m_aheadAt) > 0.6)
+        return;
+    for (int i = 0; i < m_aheadLooks; ++i)
+        m_lines.heard(m_aheadFrom + i * AheadStep, AheadStep, m_aheadSeen.at(i).text, m_aheadSeen.at(i).start, m_aheadSeen.at(i).end);
+    m_lines.covered(m_aheadFrom, m_aheadFrom + m_aheadLooks * AheadStep);
+    askInterpreter();
+    showLine();
+#else
+    Q_UNUSED(reply)
+    Q_UNUSED(value)
+#endif
+}
+
+void MpvPlayer::askInterpreter() {
+    if (!m_interpreting || m_interpreterTask)
+        return;
+    const auto lines = m_lines.ask(subtitleTime(m_position));
+    if (lines.isEmpty())
+        return;
+    auto *task = interpreter.translate(lines, m_spokenLanguage);
+    if (!task)
+        return m_lines.forget(lines);
+    m_interpreterTask = task;
+    const auto over = [this, task] {
+        task->deleteLater();
+        // (Else another track or video since.)
+        const bool mine = m_interpreterTask == task;
+        if (mine)
+            m_interpreterTask = nullptr;
+        return mine;
+    };
+    connect(task, &Task::finished, this, [this, over, lines](const QVariant &result) {
+        if (!over())
+            return;
+        m_misses = 0;
+        m_lines.told(lines, result.toStringList());
+        showLine();
+        askInterpreter();
+    });
+    connect(task, &Task::failed, this, [this, over, lines](const QString &error) {
+        if (!over())
+            return;
+        m_lines.forget(lines);
+        // Twice in a row: as they are for the rest of this video, and why.
+        if (++m_misses < 2)
+            return;
+        m_givenUp = m_spokenTrack;
+        stopInterpreting();
+        setTranslateProblem(error);
+    });
+}
+
+void MpvPlayer::showLine() {
+#ifdef SCANCORE_HAVE_MPV
+    if (!m_core->mpv || (!m_interpreting && m_lineDrawn.isEmpty()))
+        return;
+    m_lineShown = m_interpreting ? m_lines.at(subtitleTime(m_position)) : QString();
+    QString event;
+    const int across = height() > 0 ? std::clamp(int(std::lround(720 * width() / height())), 200, 6000) : 1280;
+    if (!m_lineShown.isEmpty()) {
+        // As setLook() has mpv draw its own.
+        const auto number = [&](const char *key, double fallback) { return m_look.value(QLatin1String(key), fallback).toDouble(); };
+        const auto color = m_look.value(QStringLiteral("subtitleColor")).toString();
+        const QColor ink(QColor::isValidColorName(color) ? color : QStringLiteral("#ffffff"));
+        const bool box = m_look.value(QStringLiteral("subtitleBox")).toBool();
+        event = QStringLiteral("{\\an2\\pos(%1,%2)\\fs%3\\bord%4\\shad0\\b0\\1c&H%5&\\3c&H000000&\\3a&H%6&}")
+                    .arg(across / 2)
+                    .arg(std::clamp(720 * m_subtitlePosition / 100.0 - m_core->lineMargin, 40.0, 716.0))
+                    .arg(m_core->lineSize * std::clamp(number("subtitleScale", 1), 0.5, 3.0))
+                    .arg(box ? 7.0 : std::clamp(number("subtitleOutline", 3), 0.0, 10.0))
+                    .arg(QStringLiteral("%1%2%3").arg(ink.blue(), 2, 16, QLatin1Char('0')).arg(ink.green(), 2, 16, QLatin1Char('0')).arg(ink.red(), 2, 16, QLatin1Char('0')))
+                    .arg(box ? QStringLiteral("4F") : QStringLiteral("00")) +
+                LiveLines::escaped(m_lineShown);
+    }
+    if (const auto drawn = event.isEmpty() ? event : QString::number(across) + event; drawn == m_lineDrawn)
+        return;
+    else
+        m_lineDrawn = drawn;
+    const auto data = event.toUtf8();
+    char *keys[] = {const_cast<char *>("name"), const_cast<char *>("id"), const_cast<char *>("format"), const_cast<char *>("data"),
+                    const_cast<char *>("res_x"), const_cast<char *>("res_y"), const_cast<char *>("z")};
+    mpv_node values[7];
+    const auto text = [&](int i, const char *value) {
+        values[i].format = MPV_FORMAT_STRING;
+        values[i].u.string = const_cast<char *>(value);
+    };
+    const auto number = [&](int i, qint64 value) {
+        values[i].format = MPV_FORMAT_INT64;
+        values[i].u.int64 = value;
+    };
+    text(0, "osd-overlay");
+    number(1, 1);
+    text(2, event.isEmpty() ? "none" : "ass-events");
+    text(3, data.constData());
+    number(4, across);
+    number(5, 720);
+    number(6, 0);
+    mpv_node_list list{7, values, keys};
+    mpv_node all;
+    all.format = MPV_FORMAT_NODE_MAP;
+    all.u.list = &list;
+    mpv_command_node_async(m_core->mpv, 0, &all);
 #endif
 }
 
@@ -2000,7 +2305,17 @@ namespace {
 // With `passes` 0 or more, only that many of them, for switching them on in
 // steps. `all`: also the ones that wait for a larger picture (turning the
 // phone, full screen), without the last of each, which enlarges it.
-QStringList sharpenShaders(const QString &mode, int passes, bool all, int *total) {
+QStringList sharpenShaders(const QString &mode, const QStringList &own, int passes, bool all, int *total) {
+    // The viewer's own come whole, one file after another.
+    if (mode == QLatin1String("own")) {
+        QStringList files;
+        for (const auto &file : own)
+            if (QFileInfo(file).isFile())
+                files.append(file);
+        if (total)
+            *total += int(files.size());
+        return passes < 0 ? files : files.mid(0, passes);
+    }
     static const QHash<QString, QStringList> modes{
         {QStringLiteral("fast"),
          {"Clamp_Highlights", "Restore_CNN_M", "Upscale_CNN_x2_M", "AutoDownscalePre_x2", "AutoDownscalePre_x4", "Upscale_CNN_x2_S"}},
@@ -2093,10 +2408,22 @@ void MpvPlayer::setLook(const QVariantMap &look) {
         setString(mpv, "video-rotate", QString::number(turn));
     }
     // Only when it changes: the sound stops for a moment as filters go in.
-    const bool even = look.value(QStringLiteral("evenVolume")).toBool();
-    if (even != m_evenVolume) {
-        m_evenVolume = even;
-        setString(mpv, "af", even ? QStringLiteral("lavfi=[dynaudnorm=f=250:g=15:p=0.9:m=6]") : QString());
+    QStringList filters;
+    if (look.value(QStringLiteral("evenVolume")).toBool())
+        filters.append(QStringLiteral("dynaudnorm=f=250:g=15:p=0.9:m=6"));
+    // Louder than the video is, its loud parts held just under full.
+    if (const double boost = std::clamp(number("boost", 1), 1.0, 4.0); boost > 1.01)
+        filters.append(QStringLiteral("volume=%1,alimiter=limit=0.97:level=0").arg(boost));
+    if (const auto filter = filters.isEmpty() ? QString() : QStringLiteral("lavfi=[%1]").arg(filters.join(QLatin1Char(','))); filter != m_soundFilter) {
+        m_soundFilter = filter;
+        setString(mpv, "af", filter);
+    }
+    // Dark scenes without steps between their shades.
+    if (const bool smooth = look.value(QStringLiteral("smooth")).toBool(); smooth != m_smooth) {
+        m_smooth = smooth;
+        setString(mpv, "deband-iterations", QStringLiteral("2"));
+        setString(mpv, "deband-grain", QStringLiteral("16"));
+        setString(mpv, "deband", smooth ? QStringLiteral("yes") : QStringLiteral("no"));
     }
     // The sound as the file has it, for a receiver to decode. (Of DTS-HD the
     // part every DTS receiver knows: the whole, and TrueHD, need eight
@@ -2129,17 +2456,19 @@ void MpvPlayer::applySharpen(bool fresh) {
     if (!m_core->mpv)
         return;
     auto mode = (m_tv && m_software) || m_core->plain ? QStringLiteral("off") : m_look.value(QStringLiteral("sharpen")).toString();
+    const auto own = mode == QLatin1String("own") ? m_look.value(QStringLiteral("shaders")).toStringList() : QStringList();
     // Best's networks come out tinted and checkered in mpv's OpenGL ES
     // renderer (desktop OpenGL draws them right): Fast there.
     if (mode == QLatin1String("hq") && m_core->gles)
         mode = QStringLiteral("fast");
-    if (mode == m_sharpen && !fresh)
+    if (mode == m_sharpen && own == m_ownShaders && !fresh)
         return;
     m_sharpen = mode;
+    m_ownShaders = own;
     m_sharpenPasses = 0;
     m_sharpenStep = 2;
     m_sharpenTotal = 0;
-    sharpenShaders(mode, 0, !m_tv, &m_sharpenTotal);
+    sharpenShaders(mode, own, 0, !m_tv, &m_sharpenTotal);
     // A list, so no separator (":" or ";" by system) gets in the way.
     setStrings(m_core->mpv, "glsl-shaders", {});
     m_core->draws = 0;
@@ -2174,7 +2503,7 @@ void MpvPlayer::sharpenMore() {
     else if (slowest < 40)
         m_sharpenStep *= 4;
     m_sharpenPasses = std::min(m_sharpenPasses + m_sharpenStep, m_sharpenTotal);
-    setStrings(m_core->mpv, "glsl-shaders", sharpenShaders(m_sharpen, last ? -1 : m_sharpenPasses, !m_tv, nullptr));
+    setStrings(m_core->mpv, "glsl-shaders", sharpenShaders(m_sharpen, m_ownShaders, last ? -1 : m_sharpenPasses, !m_tv, nullptr));
     m_core->draws = 0;
     m_core->slowestDraw = 0;
     m_sharpenSince.restart();
@@ -2374,6 +2703,18 @@ QStringList subtitleWishes(const QString &choice) {
 }
 
 } // namespace
+
+// …and as a code ("en"); "" when that cannot be told.
+static QString languageCode(const QString &text) {
+    const auto known = translation::canonical(text);
+    if (!known.isEmpty() || text.trimmed().isEmpty())
+        return known;
+    const auto name = subtitleLanguage(text);
+    for (int l = QLocale::C + 1; l <= QLocale::LastLanguage; ++l)
+        if (QLocale::languageToString(QLocale::Language(l)).compare(name, Qt::CaseInsensitive) == 0)
+            return translation::canonical(QLocale::languageToCode(QLocale::Language(l)));
+    return {};
+}
 
 int MpvPlayer::subtitleIndex() const {
     if (m_subtitleChoice == QLatin1String("off"))

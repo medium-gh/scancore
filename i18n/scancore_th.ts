@@ -1354,6 +1354,14 @@
             <translation>ไม่มี</translation>
         </message>
         <message>
+            <source>Not in your folder: %1</source>
+            <translation>ไม่มีในโฟลเดอร์ของคุณ: %1</translation>
+        </message>
+        <message>
+            <source>Find them</source>
+            <translation>ค้นหา</translation>
+        </message>
+        <message>
             <source>Nothing left to show</source>
             <translation>ไม่มีอะไรให้แสดงแล้ว</translation>
         </message>
@@ -1776,12 +1784,40 @@
             <translation>เลือกเซิร์ฟเวอร์เอง</translation>
         </message>
         <message>
+            <source>Volume boost</source>
+            <translation>เพิ่มเสียง</translation>
+        </message>
+        <message>
+            <source>Translate subtitles</source>
+            <translation>แปลคำบรรยาย</translation>
+        </message>
+        <message>
             <source>Sharper low-resolution video.</source>
             <translation>วิดีโอความละเอียดต่ำคมชัดขึ้น</translation>
         </message>
         <message>
             <source>Sharper low-resolution video. Best needs a strong GPU.</source>
             <translation>วิดีโอความละเอียดต่ำคมชัดขึ้น ระดับดีที่สุดต้องใช้ GPU แรง</translation>
+        </message>
+        <message>
+            <source>Yours</source>
+            <translation>ของคุณ</translation>
+        </message>
+        <message>
+            <source>Your own shaders</source>
+            <translation>เชดเดอร์ของคุณเอง</translation>
+        </message>
+        <message>
+            <source>Choose files</source>
+            <translation>เลือกไฟล์</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>นำออก</translation>
+        </message>
+        <message>
+            <source>Smoother dark scenes</source>
+            <translation>ฉากมืดเนียนขึ้น</translation>
         </message>
         <message>
             <source>Video decoding</source>
@@ -6074,6 +6110,26 @@
             <translation>เสียง</translation>
         </message>
         <message>
+            <source>Comic and novel pages</source>
+            <translation>หน้าคอมิกและนิยาย</translation>
+        </message>
+        <message>
+            <source>Corner</source>
+            <translation>มุม</translation>
+        </message>
+        <message>
+            <source>Soft background</source>
+            <translation>พื้นหลังนุ่ม</translation>
+        </message>
+        <message>
+            <source>Whole cover</source>
+            <translation>ปกเต็ม</translation>
+        </message>
+        <message>
+            <source>Large cover</source>
+            <translation>ปกใหญ่</translation>
+        </message>
+        <message>
             <source>Spacious</source>
             <translation>กว้างขวาง</translation>
         </message>
@@ -7431,8 +7487,20 @@
             <translation>ดาวน์โหลดตอนใหม่</translation>
         </message>
         <message>
-            <source>Delete chapters once read</source>
-            <translation>ลบตอนเมื่ออ่านแล้ว</translation>
+            <source>Download new episodes</source>
+            <translation>ดาวน์โหลดตอนใหม่</translation>
+        </message>
+        <message>
+            <source>Audio of new episodes</source>
+            <translation>เสียงของตอนใหม่</translation>
+        </message>
+        <message>
+            <source>Quality of downloaded episodes</source>
+            <translation>คุณภาพของตอนที่ดาวน์โหลด</translation>
+        </message>
+        <message>
+            <source>Delete chapters and episodes once finished</source>
+            <translation>ลบบทและตอนเมื่ออ่านหรือดูจบ</translation>
         </message>
         <message>
             <source>Room for episodes kept downloaded</source>
@@ -8905,6 +8973,10 @@
             <translation>เสียงพูดเบาดังขึ้น</translation>
         </message>
         <message>
+            <source>Volume boost</source>
+            <translation>เพิ่มเสียง</translation>
+        </message>
+        <message>
             <source>Audio timing</source>
             <translation>จังหวะเสียง</translation>
         </message>
@@ -8919,6 +8991,14 @@
         <message>
             <source>Second subtitles</source>
             <translation>คำบรรยายที่สอง</translation>
+        </message>
+        <message>
+            <source>Translate into %1</source>
+            <translation>แปลเป็น %1</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>แปล</translation>
         </message>
         <message>
             <source>Subtitle timing</source>
@@ -8971,6 +9051,18 @@
         <message>
             <source>Rotate</source>
             <translation>หมุน</translation>
+        </message>
+        <message>
+            <source>Your shaders</source>
+            <translation>เชดเดอร์ของคุณ</translation>
+        </message>
+        <message>
+            <source>Open shader files…</source>
+            <translation>เปิดไฟล์เชดเดอร์…</translation>
+        </message>
+        <message>
+            <source>Smoother dark scenes</source>
+            <translation>ฉากมืดเนียนขึ้น</translation>
         </message>
         <message>
             <source>Previous episode</source>
@@ -12300,6 +12392,10 @@
             <translation>ไม่พบส่วนที่ตรงกับเสียงพูดชัดเจน</translation>
         </message>
         <message>
+            <source>These subtitles are pictures.</source>
+            <translation>คำบรรยายนี้เป็นรูปภาพ</translation>
+        </message>
+        <message>
             <source>Could not write to the download folder.</source>
             <translation>เขียนลงโฟลเดอร์ดาวน์โหลดไม่ได้</translation>
         </message>
@@ -12784,8 +12880,8 @@
             <translation>%1 ออกจากระบบ SCANCORE แล้ว เชื่อมต่ออีกครั้งใน การตั้งค่า → การเชื่อมต่อ</translation>
         </message>
         <message>
-            <source>Could not reach GitHub to check for updates.</source>
-            <translation>เชื่อมต่อ GitHub เพื่อตรวจหาอัปเดตไม่ได้</translation>
+            <source>Could not check for updates.</source>
+            <translation>ตรวจหาการอัปเดตไม่ได้</translation>
         </message>
         <message>
             <source>Could not save the update.</source>
@@ -17605,6 +17701,10 @@
             <translation>ปักหมุด</translation>
         </message>
         <message>
+            <source>What was found</source>
+            <translation>สิ่งที่พบ</translation>
+        </message>
+        <message>
             <source>Hide source</source>
             <translation>ซ่อนแหล่ง</translation>
         </message>
@@ -17913,6 +18013,18 @@
         <message>
             <source>Your videos</source>
             <translation>วิดีโอของคุณ</translation>
+        </message>
+        <message>
+            <source>Find covers and episode names</source>
+            <translation>ค้นหาปกและชื่อตอน</translation>
+        </message>
+        <message>
+            <source>What was found</source>
+            <translation>สิ่งที่พบ</translation>
+        </message>
+        <message>
+            <source>%1 to check</source>
+            <translation>ต้องตรวจ %1</translation>
         </message>
         <message>
             <source>All files (*)</source>
@@ -20860,8 +20972,20 @@
             <translation>ปิด</translation>
         </message>
         <message>
-            <source>Delete chapters once read</source>
-            <translation>ลบตอนเมื่ออ่านแล้ว</translation>
+            <source>Download new episodes</source>
+            <translation>ดาวน์โหลดตอนใหม่</translation>
+        </message>
+        <message>
+            <source>Audio of new episodes</source>
+            <translation>เสียงของตอนใหม่</translation>
+        </message>
+        <message>
+            <source>Quality of downloaded episodes</source>
+            <translation>คุณภาพของตอนที่ดาวน์โหลด</translation>
+        </message>
+        <message>
+            <source>Delete chapters and episodes once finished</source>
+            <translation>ลบบทและตอนเมื่ออ่านหรือดูจบ</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -22369,6 +22493,10 @@
             <translation>กล่องสีเข้มหลังข้อความ</translation>
         </message>
         <message>
+            <source>Translate subtitles</source>
+            <translation>แปลคำบรรยาย</translation>
+        </message>
+        <message>
             <source>Picture</source>
             <translation>ภาพ</translation>
         </message>
@@ -23595,6 +23723,81 @@
         </message>
     </context>
     <context>
+        <name>VideoMatches</name>
+        <message>
+            <source>Episodes %1</source>
+            <translation>ตอนที่ %1</translation>
+        </message>
+        <message>
+            <source>1 file</source>
+            <translation>1 ไฟล์</translation>
+        </message>
+        <message>
+            <source>%1 files</source>
+            <translation>%1 ไฟล์</translation>
+        </message>
+        <message>
+            <source>Season %1</source>
+            <translation>ซีซัน %1</translation>
+        </message>
+        <message>
+            <source>%1 episodes</source>
+            <translation>%1 ตอน</translation>
+        </message>
+        <message>
+            <source>Your videos</source>
+            <translation>วิดีโอของคุณ</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%1 จาก %2</translation>
+        </message>
+        <message>
+            <source>Look again</source>
+            <translation>ค้นหาอีกครั้ง</translation>
+        </message>
+        <message>
+            <source>To check</source>
+            <translation>ต้องตรวจ</translation>
+        </message>
+        <message>
+            <source>Found</source>
+            <translation>พบแล้ว</translation>
+        </message>
+        <message>
+            <source>Left alone</source>
+            <translation>ปล่อยไว้</translation>
+        </message>
+        <message>
+            <source>Maybe %1</source>
+            <translation>อาจเป็น %1</translation>
+        </message>
+        <message>
+            <source>Looking…</source>
+            <translation>กำลังค้นหา…</translation>
+        </message>
+        <message>
+            <source>Not in the folder: %1</source>
+            <translation>ไม่มีในโฟลเดอร์: %1</translation>
+        </message>
+        <message>
+            <source>Take it</source>
+            <translation>ใช้อันนี้</translation>
+        </message>
+        <message>
+            <source>Nothing left to check</source>
+            <translation>ไม่มีอะไรต้องตรวจแล้ว</translation>
+        </message>
+        <message>
+            <source>Nothing here yet</source>
+            <translation>ยังไม่มีอะไรที่นี่</translation>
+        </message>
+        <message>
+            <source>No videos in your folders</source>
+            <translation>ไม่มีวิดีโอในโฟลเดอร์ของคุณ</translation>
+        </message>
+    </context>
+    <context>
         <name>VideoPrefs</name>
         <message>
             <source>Episode </source>
@@ -23655,6 +23858,26 @@
         <message>
             <source>Best available</source>
             <translation>ดีที่สุดที่มี</translation>
+        </message>
+        <message>
+            <source>Up to %1</source>
+            <translation>สูงสุด %1</translation>
+        </message>
+        <message>
+            <source>As in the player</source>
+            <translation>เหมือนในเครื่องเล่น</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>ปิด</translation>
+        </message>
+        <message>
+            <source>Shaders (*.glsl *.hook)</source>
+            <translation>เชดเดอร์ (*.glsl *.hook)</translation>
+        </message>
+        <message>
+            <source>All files (*)</source>
+            <translation>ไฟล์ทั้งหมด (*)</translation>
         </message>
     </context>
     <context>

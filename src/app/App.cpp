@@ -12,6 +12,7 @@
 #include "Downloads.h"
 #include "CrashLog.h"
 #include "Library.h"
+#include "OwnVideos.h"
 #include "Sync.h"
 #include "SignInPages.h"
 #include "Touch.h"
@@ -191,6 +192,12 @@ const QVariantMap kDefaults{
     {"subtitleColor", "#ffffff"},
     {"subtitleBox", false},
     {"animeSharpen", "off"},
+    // The viewer's own mpv shaders on computers (their files; animeSharpen
+    // "own"), and dark scenes without steps between their shades.
+    {"playerShaders", QVariantList()},
+    {"playerSmooth", false},
+    // So many times as loud as the video is.
+    {"playerBoost", 1},
     // Android's video decoding: "copy" (MediaCodec, frames copied back),
     // "direct" (into OpenGL; faster, froze on some phones), "off", or
     // "auto": direct on a TV, copy on a phone.
@@ -225,6 +232,8 @@ const QVariantMap kDefaults{
     {"subtitleChoice", ""},
     // The language of the second subtitles; "" for none.
     {"subtitleSecond", ""},
+    // Subtitles in another language than the reader's are translated.
+    {"subtitleTranslate", false},
     {"libraryCheckHours", 2},
     // Which saved series the check looks at, and when it runs by itself.
     {"updateLists", QVariantList{"reading", "planned", "paused", "completed"}},
@@ -237,6 +246,12 @@ const QVariantMap kDefaults{
     {"updateOnlyCharging", false},
     // New chapters of series on these lists download by themselves.
     {"autoDownloadLists", QVariantList{}},
+    // The same for episodes, whose voice may be another than the player's
+    // ("": as there), and how high any downloaded video is (0: as the source
+    // has it, streams up to 1080).
+    {"autoDownloadEpisodeLists", QVariantList{}},
+    {"autoDownloadAudio", QString()},
+    {"downloadHeight", 0},
     // A downloaded chapter is deleted once read.
     {"deleteAfterRead", false},
     // What the shows whose next episodes stay downloaded may take together.
@@ -271,6 +286,8 @@ const QVariantMap kDefaults{
     {"chapterThumbnails", false},
     {"localFolders", QVariantList()},
     {"videoFolders", QVariantList()},
+    // Own videos named as shows are: looked up for covers, names and tracking.
+    {"matchVideos", true},
     {"audiobookFolders", QVariantList()},
     {"comicDownloadFolder", QString()},
     {"animeDownloadFolder", QString()},
@@ -296,6 +313,8 @@ const QVariantMap kDefaults{
     {"libraryView", "grid"},
     {"anonymousPosts", false},
     {"coverSize", "default"},
+    // The top of a comic's or a novel's page: "corner", "depth", "middle" or "cover".
+    {"detailsLook", "corner"},
     {"libraryCoverSize_comic", "inherit"},
     {"libraryCoverSize_novel", "inherit"},
     {"libraryCoverSize_anime", "inherit"},
@@ -860,7 +879,7 @@ namespace {
 // rate, where the sidebar or dock sits.
 const QStringList &lookKeys() {
     static const QStringList keys{"theme", "accent", "customAccent", "customTheme", "uiMode", "roundness", "barRoundness",
-                                  "coverSize", "motionSpeed", "reducedMotion", "retroCase", "retroTitle",
+                                  "coverSize", "detailsLook", "motionSpeed", "reducedMotion", "retroCase", "retroTitle",
                                   "retroTitleColor", "retroLiveTiles", "homeGreeting", "homeName", "videoSection", "showsKind"};
     return keys;
 }
@@ -913,6 +932,8 @@ void App::setSetting(const QString &key, const QVariant &input) {
         anime::Registry::rebuild();
         emit manifestChanged();
     }
+    if (key == QLatin1String("videoFolders") || key == QLatin1String("matchVideos"))
+        OwnVideos::instance()->look();
     if (key == QLatin1String("imageCacheMB")) {
         ImageCache::setBudget(std::max<qint64>(128, value.toLongLong()) * 1024 * 1024);
         // A smaller limit takes effect now, not at the next start.
@@ -1952,7 +1973,10 @@ void App::startBackgroundWork() {
     connect(recovery, &QTimer::timeout, this, &App::checkRecovery);
     recovery->start(3600000);
     QTimer::singleShot(60000, this, &App::checkRecovery);
-    QTimer::singleShot(25000, this, [] { Library::instance()->followOwnFiles(); });
+    QTimer::singleShot(25000, this, [] {
+        Library::instance()->followOwnFiles();
+        OwnVideos::instance()->look();
+    });
     // New chapters reach the notification area (and the system's
     // notifications) from Library::checkUpdates itself; a new SCANCORE
     // from here.

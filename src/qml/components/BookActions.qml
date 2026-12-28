@@ -10,6 +10,7 @@ Row {
     property var library: ({})          // {id, media}
     property bool saved: false
     property var quick: []              // [{icon, text, run, visible}]: the first shows
+    property int diameter: 44
     signal toggled()
     signal more(Item anchor)
     readonly property bool keeps: !!library.id
@@ -19,23 +20,23 @@ Row {
     LibraryButton {
         visible: row.keeps
         named: true
-        width: row.width - (row.first ? 3 : 2) * (44 + row.spacing)
-        diameter: 44
+        width: row.width - (row.first ? 3 : 2) * (row.diameter + row.spacing)
+        diameter: row.diameter
         series: row.library
         saved: row.saved
         onFlipped: row.toggled()
     }
     ScButton {
         visible: !row.keeps && !!row.first
-        width: row.width - 44 - row.spacing
-        height: 44
+        width: row.width - row.diameter - row.spacing
+        height: row.diameter
         text: row.first ? row.first.text : ""
         iconName: row.first ? row.first.icon : ""
         onClicked: row.first.run(this)
     }
     HeartButton {
         visible: row.keeps
-        diameter: 44
+        diameter: row.diameter
         series: row.library
         saved: row.saved
         onWanted: row.toggled()
@@ -43,7 +44,7 @@ Row {
     IconButton {
         id: often
         visible: row.keeps && !!row.first
-        diameter: 44
+        diameter: row.diameter
         iconSize: 20
         filled: true
         iconColor: Theme.text
@@ -53,7 +54,7 @@ Row {
     }
     IconButton {
         id: rest
-        diameter: 44
+        diameter: row.diameter
         iconSize: 20
         filled: true
         iconColor: Theme.text

@@ -1128,6 +1128,28 @@ private slots:
         auto at = [](const QVariant &best) { return best.isNull() ? QStringLiteral("none") : QStringLiteral("%1/%2").arg(best.toMap().value("hoster").toInt()).arg(best.toMap().value("video").toInt()); };
         // A preferred video wins over earlier ones, but only on a hoster that answered.
         QCOMPARE(at(anime::bestVideo({hoster("ready", {video("a"), video("b", true)}), hoster("loading")})), QStringLiteral("0/1"));
+        // Downloads in the quality asked for.
+        QCOMPARE(anime::heightNamed(QStringLiteral("Server 2 - 1080p")), 1080);
+        QCOMPARE(anime::heightNamed(QStringLiteral("1280x720 h264")), 720);
+        QCOMPARE(anime::heightNamed(QStringLiteral("Auto (HLS)")), 0);
+        QCOMPARE(anime::heightNamed(QStringLiteral("4K HDR")), 2160);
+        const auto named = [](const QStringList &titles) {
+            QVariantList videos;
+            for (const auto &title : titles)
+                videos.append(QVariantMap{{"title", title}, {"url", title}});
+            return QVariantList{QVariantMap{{"state", "ready"}, {"videos", videos}}};
+        };
+        const auto left = [&](const QStringList &titles, int height) {
+            QStringList out;
+            for (const auto &v : anime::withinHeight(named(titles), height).first().toMap().value("videos").toList())
+                out.append(v.toMap().value("title").toString());
+            return out.join(QLatin1Char('|'));
+        };
+        QCOMPARE(left({"1080p", "720p", "480p", "Auto"}, 720), QStringLiteral("720p"));
+        QCOMPARE(left({"1080p", "480p"}, 720), QStringLiteral("480p"));
+        QCOMPARE(left({"1080p", "2160p"}, 720), QStringLiteral("1080p"));
+        QCOMPARE(left({"1080p", "Auto"}, 720), QStringLiteral("Auto"));
+        QCOMPARE(left({"1080p", "Auto"}, 0), QStringLiteral("1080p|Auto"));
         QCOMPARE(at(anime::bestVideo({hoster("ready", {video("a")}), hoster("ready", {video("b", true)})})), QStringLiteral("1/0"));
         // Then the first with an address, then one that can still get one.
         QCOMPARE(at(anime::bestVideo({hoster("failed"), hoster("ready", {video("", false, false), video("c")})})), QStringLiteral("1/1"));

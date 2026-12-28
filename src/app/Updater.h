@@ -2,6 +2,7 @@
 
 #include <functional>
 
+#include <QJsonObject>
 #include <QObject>
 #include <QPointer>
 #include <QQmlEngine>
@@ -13,7 +14,8 @@ class QFile;
 
 namespace sc {
 
-// Checks GitHub releases and updates the app in place:
+// Checks GitHub releases, and where GitHub does not answer the same list on
+// scancore.onl, and updates the app in place:
 // - Linux AppImage: downloads the new AppImage, swaps it over the running file
 //   and restarts.
 // - Windows: downloads the installer and runs it silently; it relaunches the app.
@@ -75,6 +77,13 @@ signals:
     void progressChanged();
 
 private:
+    // Asks one place for the newest release, the next one without an answer.
+    void ask(int place);
+    // A release as GitHub's API tells it: its version, notes and files.
+    void take(const QJsonObject &release);
+    // The same version's files at the next place, as this one's did not
+    // come; `error` when there is none.
+    void tryElsewhere(const QString &error);
     // Checks the downloaded file against the release's signature, then
     // `ready`; a file that does not match is deleted.
     void checkSignature(const QString &path, const std::function<void()> &ready);
@@ -111,6 +120,8 @@ private:
     // The asset's Ed25519 signature (<asset>.sig on the release).
     QString m_signatureUrl;
     QString m_error;
+    // Which place the release's addresses are from.
+    int m_place = 0;
     qint64 m_size = 0;
     double m_progress = 0;
     bool m_quiet = false;

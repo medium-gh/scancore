@@ -460,11 +460,13 @@ namespace {
 const QString kKeepPref = QStringLiteral("queue.keep.");
 // In a download's `extra`: SCANCORE's own choice, not the reader's.
 const QString kKept = QStringLiteral("\"kept\":true");
+// A new episode, as its list has them downloaded (Library::checkUpdates).
+const QString kAuto = QStringLiteral("\"auto\":true");
 
 // Downloaded ahead of being asked for: never on mobile data.
 bool byItself(const QVariantMap &row) {
     const auto extra = row.value(QStringLiteral("extra")).toString();
-    return extra == QLatin1String("ahead") || extra.contains(kKept);
+    return extra == QLatin1String("ahead") || extra.contains(kKept) || extra.contains(kAuto);
 }
 
 qint64 episodeSize(const QString &folder) {
@@ -683,7 +685,8 @@ void Downloads::pump() {
                              .arg(marks.isEmpty() ? QString() : QStringLiteral(" AND d.id NOT IN (%1)").arg(marks.join(',')),
                                   novelRunning ? QStringLiteral(" AND d.series_id NOT LIKE 'novel:%'") : QString(),
                                   suitableNetwork(true) ? QString()
-                                      : QStringLiteral(" AND COALESCE(d.extra,'') <> 'ahead' AND instr(COALESCE(d.extra,''), '\"kept\":true') = 0"));
+                                      : QStringLiteral(" AND COALESCE(d.extra,'') <> 'ahead' AND instr(COALESCE(d.extra,''), '\"kept\":true') = 0 "
+                                                       "AND instr(COALESCE(d.extra,''), '\"auto\":true') = 0"));
         const auto row = Database::one(sql, exclude);
         if (row.isEmpty())
             return;
@@ -959,9 +962,10 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
                 QMetaObject::invokeMethod(this, [this] { notify(); });
             };
             auto headers = headersOf(video);
+            const int asked = Database::pref(QStringLiteral("setting.downloadHeight")).toInt(), tallest = asked > 0 ? asked : 1080;
             video::Saved saved;
             try {
-                saved = video::save(QUrl(video.value(QStringLiteral("url")).toString()), headers, work, progress, space);
+                saved = video::save(QUrl(video.value(QStringLiteral("url")).toString()), headers, work, progress, space, tallest);
             } catch (const Error &e) {
                 // A player's address can expire (signed links); the source
                 // is asked once more.
@@ -969,7 +973,7 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
                     throw;
                 video = ask();
                 headers = headersOf(video);
-                saved = video::save(QUrl(video.value(QStringLiteral("url")).toString()), headers, work, progress, space);
+                saved = video::save(QUrl(video.value(QStringLiteral("url")).toString()), headers, work, progress, space, tallest);
             }
             // Subtitles and separate audio tracks beside it. One that cannot
             // be fetched leaves the episode without it, not undownloaded.

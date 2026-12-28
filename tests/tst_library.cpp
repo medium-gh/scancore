@@ -410,6 +410,22 @@ private slots:
         QTEST(name.episode, "episode");
         QTEST(name.year, "year");
     }
+    // Two episodes in one file, and what a name says of where it is from.
+    void videoNamesFurther() {
+        const auto two = local::readVideoName("Lamp.Harbour.S01E02-E03.1080p.WEB-DL.mkv");
+        QCOMPARE(two.number, 2.0);
+        QCOMPARE(two.last, 3.0);
+        QVERIFY(two.marked);
+        const auto pair = local::readVideoName("[Group] Lamp Harbour - 05-06 [1080p].mkv");
+        QCOMPARE(pair.number, 5.0);
+        QCOMPARE(pair.last, 6.0);
+        const auto one = local::readVideoName("Lamp Harbour - 07.mkv");
+        QVERIFY(one.last < 0);
+        QVERIFY(!one.marked);
+        QVERIFY(!local::readVideoName("Holiday in Rome.mp4").marked);
+        // (A title with a number of its own after it is no pair.)
+        QVERIFY(local::readVideoName("Lamp Harbour - 08 - 100 Boats.mkv").last < 0);
+    }
 
     // A folder of videos becomes shows with their seasons, and films.
     void playlists() {
@@ -547,6 +563,29 @@ private slots:
         QCOMPARE(source->episodes(shows["Two Tides"]).size(), 2);
         QCOMPARE(source->episodes(shows["Ocean 11"]).size(), 1);
         QCOMPARE(source->browse("search", 1, "tides").items.size(), 1);
+
+        // What of them may be looked up by name: shows and releases, not
+        // what somebody filmed.
+        QVERIFY(put("Birthday at the lake.mp4"));
+        local::forgetVideos();
+        const auto own = local::ownShows(true);
+        QCOMPARE(own.size(), 5);
+        const auto called = [&](const QString &title) {
+            return *std::find_if(own.begin(), own.end(), [&](const auto &show) { return show.title == title; });
+        };
+        const auto lamp = called("Lamp Harbour");
+        QVERIFY(lamp.named && !lamp.film);
+        QVERIFY(!called("Birthday at the lake").named);
+        QHash<int, QList<double>> seasons;
+        for (const auto &part : lamp.parts)
+            seasons.insert(part.season, part.numbers);
+        QCOMPARE(seasons.value(1), (QList<double>{1, 2}));
+        QCOMPARE(seasons.value(2), (QList<double>{1}));
+        // (As its page counts them.)
+        int first = 0;
+        for (const auto &value : local::unitsOf(lamp))
+            first += value.toMap().value("season").toInt() == 1;
+        QCOMPARE(first, 2);
         QVERIFY(QFile::remove(scratch.filePath("Two Tides - 01.mkv")));
     }
 

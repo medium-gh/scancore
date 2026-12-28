@@ -43,7 +43,8 @@ TvPage {
                 { value: "#b8f5ff", label: qsTr("Light blue") }], App.settings.subtitleColor || "#ffffff", { preview: "colour" }),
             page.segmented(qsTr("Outline"), "captions", "subtitleOutline", [{ value: 1.5, label: qsTr("Thin") }, { value: 3, label: qsTr("Normal") }, { value: 5, label: qsTr("Thick") }],
                            Number(App.settings.subtitleOutline), { off: App.settings.subtitleBox === true }),
-            page.toggle(qsTr("Dark box behind the lines"), "square", "subtitleBox", false)] },
+            page.toggle(qsTr("Dark box behind the lines"), "square", "subtitleBox", false),
+            Object.assign(page.toggle(qsTr("Translate subtitles"), "languages", "subtitleTranslate", false), { shown: Translator.textReady })] },
         { label: qsTr("Picture"), shown: page.player, rows: [
             page.choice(qsTr("Fit"), "crop", "playerFit", [{ value: "fit", label: qsTr("Fit") }, { value: "crop", label: qsTr("Crop to fill") },
                 { value: "stretch", label: qsTr("Stretch") }, { value: "original", label: qsTr("Original size") }], App.settings.playerFit || "fit"),

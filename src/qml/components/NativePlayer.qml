@@ -62,8 +62,10 @@ Item {
                 subtitleChoice: root.trackPrefs.subtitleLanguage || App.settings.subtitleChoice || ""
                 look: ({ subtitleScale: Number(App.settings.subtitleScale) || 1, subtitleOutline: Number(App.settings.subtitleOutline),
                          subtitleColor: App.settings.subtitleColor || "#ffffff", subtitleBox: App.settings.subtitleBox === true,
-                         sharpen: App.settings.animeSharpen || "off", fit: App.settings.playerFit || "fit",
-                         evenVolume: App.settings.playerEvenVolume === true, turn: root.turned })
+                         sharpen: VideoPrefs.sharpen, fit: App.settings.playerFit || "fit",
+                         evenVolume: App.settings.playerEvenVolume === true, boost: VideoPrefs.boost, smooth: App.settings.playerSmooth === true,
+                         shaders: VideoPrefs.shaders, turn: root.turned })
+                translateSubtitles: App.settings.subtitleTranslate === true
                 ownSubtitle: root.ownSubtitle
                 secondSubtitle: App.settings.subtitleSecond || ""
                 subtitlePosition: 100
@@ -164,6 +166,21 @@ Item {
     function chooseSubtitles() {
         if (subtitleDialog.item) subtitleDialog.item.open()
         else subtitleDialog.active = true
+    }
+    // The viewer's own mpv shaders, for every video.
+    Loader {
+        id: shaderDialog
+        active: false
+        sourceComponent: FileDialog {
+            fileMode: FileDialog.OpenFiles
+            nameFilters: VideoPrefs.shaderFiles
+            onAccepted: VideoPrefs.shadeWith(selectedFiles)
+        }
+        onLoaded: item.open()
+    }
+    function chooseShaders() {
+        if (shaderDialog.item) shaderDialog.item.open()
+        else shaderDialog.active = true
     }
     // Looks for more of them (SubtitleFinder), with a page of its own there.
     property var finder: null
@@ -417,6 +434,8 @@ Item {
             out.push({ key: "evenVolume", under: "audio", look: "switch", icon: "volume-2", label: qsTr("Even volume"), value: even ? qsTr("On") : qsTr("Off"),
                        choices: [false, true].map(on => ({ label: on ? qsTr("On") : qsTr("Off"), detail: on ? qsTr("Quiet voices louder") : "", selected: on === even,
                                                           pick: () => App.setSetting("playerEvenVolume", on) })) })
+            out.push({ key: "boost", under: "audio", look: "chips", icon: "volume-2", label: qsTr("Volume boost"), value: VideoPrefs.boostName(VideoPrefs.boost), keep: true,
+                       choices: VideoPrefs.boosts.map(b => ({ label: b.label, selected: b.value === VideoPrefs.boost, pick: () => App.setSetting("playerBoost", b.value) })) })
             out.push({ key: "audioTiming", under: "audio", look: "chips", icon: "clock", label: qsTr("Audio timing"), value: root.audioOffset + " ms", keep: true,
                        choices: root.steps(root.audioOffset, [-250, -50, 0, 50, 250], root.setAudioOffset) })
         }
@@ -436,6 +455,13 @@ Item {
                 out.push({ key: "secondSubtitles", under: "subtitles", icon: "languages", label: qsTr("Second subtitles"), value: second ? name(second) : qsTr("Off"),
                            choices: [{ label: qsTr("Off"), selected: !second, pick: () => root.selectSecond(null) }]
                                .concat(subs.filter(t => !t.selected).map(t => ({ label: name(t), selected: t.second === true, pick: () => root.selectSecond(t) }))) })
+            if (now && Translator.textReady) {
+                const on = App.settings.subtitleTranslate === true, into = Translator.targets.find(t => t.value === Translator.target)
+                out.push({ key: "translateSubtitles", under: "subtitles", look: "switch", icon: "languages", label: into ? qsTr("Translate into %1").arg(into.label) : qsTr("Translate"),
+                           value: on ? qsTr("On") : qsTr("Off"),
+                           choices: [false, true].map(v => ({ label: v ? qsTr("On") : qsTr("Off"), detail: v ? player.translateProblem : "", selected: v === on,
+                                                              pick: () => App.setSetting("subtitleTranslate", v) })) })
+            }
             if (now) {
                 out.push({ key: "subtitleTiming", under: "subtitles", look: "chips", icon: "clock", label: qsTr("Subtitle timing"), value: subtitleOffset + " ms", keep: true,
                            choices: root.steps(root.subtitleOffset, [-500, -100, 0, 100, 500], (ms) => { if (!ms) root.player.setSubtitleSpeed(1); root.setOffset(ms) })
@@ -471,9 +497,16 @@ Item {
         const sharpens = [{ value: "off", label: qsTr("Off") },
                           { value: "fast", label: qsTr("Fast"), detail: root.phone ? "" : qsTr("Most graphics cards") }]
             .concat(root.phone ? [] : [{ value: "hq", label: qsTr("Best"), detail: qsTr("Needs a strong graphics card") }])
-        const sharpen = root.phone && App.settings.animeSharpen === "hq" ? "fast" : App.settings.animeSharpen || "off"
+            .concat(VideoPrefs.shaders.length ? [{ value: "own", label: qsTr("Your shaders"), detail: VideoPrefs.shaders.map(f => f.split(/[\\/]/).pop()).join(", ") }] : [])
+        const sharpen = VideoPrefs.sharpen
         out.push({ key: "sharpen", icon: "sparkles", label: qsTr("Sharpen (Anime4K)"), value: (sharpens.find(s => s.value === sharpen) || sharpens[0]).label,
-                   choices: sharpens.map(s => ({ label: s.label, detail: s.detail || "", selected: s.value === sharpen, pick: () => App.setSetting("animeSharpen", s.value) })) })
+                   choices: sharpens.map(s => ({ label: s.label, detail: s.detail || "", selected: s.value === sharpen, pick: () => App.setSetting("animeSharpen", s.value) }))
+                       .concat(VideoPrefs.canShade ? [{ label: qsTr("Open shader files…"), pick: () => root.chooseShaders() }] : []) })
+        if (!App.tv) {
+            const smooth = App.settings.playerSmooth === true
+            out.push({ key: "smooth", under: "sharpen", look: "switch", icon: "moon", label: qsTr("Smoother dark scenes"), value: smooth ? qsTr("On") : qsTr("Off"),
+                       choices: [false, true].map(on => ({ label: on ? qsTr("On") : qsTr("Off"), selected: on === smooth, pick: () => App.setSetting("playerSmooth", on) })) })
+        }
         if (App.tv && App.screenHasRates()) {
             const match = App.settings.tvMatchRefresh === true
             out.push({ key: "match", look: "switch", icon: "tv-minimal", label: qsTr("Match the TV to the video"), value: match ? qsTr("On") : qsTr("Off"),
@@ -518,8 +551,9 @@ Item {
         subtitles: root.video.subtitles || []
         look: ({ subtitleScale: Number(App.settings.subtitleScale) || 1, subtitleOutline: Number(App.settings.subtitleOutline),
                  subtitleColor: App.settings.subtitleColor || "#ffffff", subtitleBox: App.settings.subtitleBox === true,
-                 sharpen: App.settings.animeSharpen || "off", fit: App.settings.playerFit || "fit", turn: root.turned,
-                 evenVolume: App.settings.playerEvenVolume === true, passthrough: App.tv && App.settings.tvPassthrough === true,
+                 sharpen: VideoPrefs.sharpen, fit: App.settings.playerFit || "fit", turn: root.turned,
+                 evenVolume: App.settings.playerEvenVolume === true, boost: VideoPrefs.boost, smooth: !App.tv && App.settings.playerSmooth === true,
+                 shaders: VideoPrefs.shaders, passthrough: App.tv && App.settings.tvPassthrough === true,
                  matchScreen: App.tv && App.settings.tvMatchRefresh === true })
         audio: root.video.audio || []
         startAt: root.returnPending ? root.returnPosition : root.startAt
@@ -528,6 +562,7 @@ Item {
         audioLanguages: root.trackPrefs.audioLanguage || VideoPrefs.audioLanguages
         subtitleChoice: root.trackPrefs.subtitleLanguage || App.settings.subtitleChoice || ""
         ownSubtitle: root.ownSubtitle
+        translateSubtitles: App.settings.subtitleTranslate === true
         secondSubtitle: App.settings.subtitleSecond || ""
         secondPosition: root.topLift > 0 ? Math.round((root.topLift + 6) / Math.max(1, root.height) * 100) : 0
         // Above the controls while they show.

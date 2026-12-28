@@ -1354,6 +1354,14 @@
             <translation>Wala</translation>
         </message>
         <message>
+            <source>Not in your folder: %1</source>
+            <translation>Wala sa folder mo: %1</translation>
+        </message>
+        <message>
+            <source>Find them</source>
+            <translation>Hanapin sila</translation>
+        </message>
+        <message>
             <source>Nothing left to show</source>
             <translation>Wala nang maipapakita</translation>
         </message>
@@ -1776,12 +1784,40 @@
             <translation>Ako ang pipili ng server</translation>
         </message>
         <message>
+            <source>Volume boost</source>
+            <translation>Palakasin ang volume</translation>
+        </message>
+        <message>
+            <source>Translate subtitles</source>
+            <translation>Isalin ang mga subtitle</translation>
+        </message>
+        <message>
             <source>Sharper low-resolution video.</source>
             <translation>Mas malinaw na mababang resolution na video.</translation>
         </message>
         <message>
             <source>Sharper low-resolution video. Best needs a strong GPU.</source>
             <translation>Mas malinaw na mababang resolution na video. Kailangan ng malakas na GPU ang Pinakamahusay.</translation>
+        </message>
+        <message>
+            <source>Yours</source>
+            <translation>Sa iyo</translation>
+        </message>
+        <message>
+            <source>Your own shaders</source>
+            <translation>Sarili mong mga shader</translation>
+        </message>
+        <message>
+            <source>Choose files</source>
+            <translation>Pumili ng mga file</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Alisin</translation>
+        </message>
+        <message>
+            <source>Smoother dark scenes</source>
+            <translation>Mas makinis na madidilim na eksena</translation>
         </message>
         <message>
             <source>Video decoding</source>
@@ -6075,6 +6111,26 @@
             <translation>Tunog</translation>
         </message>
         <message>
+            <source>Comic and novel pages</source>
+            <translation>Mga page ng komiks at nobela</translation>
+        </message>
+        <message>
+            <source>Corner</source>
+            <translation>Sulok</translation>
+        </message>
+        <message>
+            <source>Soft background</source>
+            <translation>Malambot na background</translation>
+        </message>
+        <message>
+            <source>Whole cover</source>
+            <translation>Buong cover</translation>
+        </message>
+        <message>
+            <source>Large cover</source>
+            <translation>Malaking cover</translation>
+        </message>
+        <message>
             <source>Spacious</source>
             <translation>Maluwag</translation>
         </message>
@@ -7432,8 +7488,20 @@
             <translation>I-download ang mga bagong kabanata</translation>
         </message>
         <message>
-            <source>Delete chapters once read</source>
-            <translation>Burahin ang mga kabanatang nabasa na</translation>
+            <source>Download new episodes</source>
+            <translation>I-download ang mga bagong episode</translation>
+        </message>
+        <message>
+            <source>Audio of new episodes</source>
+            <translation>Audio ng mga bagong episode</translation>
+        </message>
+        <message>
+            <source>Quality of downloaded episodes</source>
+            <translation>Kalidad ng mga na-download na episode</translation>
+        </message>
+        <message>
+            <source>Delete chapters and episodes once finished</source>
+            <translation>Burahin ang mga kabanata at episode kapag tapos na</translation>
         </message>
         <message>
             <source>Room for episodes kept downloaded</source>
@@ -8906,6 +8974,10 @@
             <translation>Palakasin ang mahihinang boses</translation>
         </message>
         <message>
+            <source>Volume boost</source>
+            <translation>Palakasin ang volume</translation>
+        </message>
+        <message>
             <source>Audio timing</source>
             <translation>Timing ng audio</translation>
         </message>
@@ -8920,6 +8992,14 @@
         <message>
             <source>Second subtitles</source>
             <translation>Pangalawang subtitle</translation>
+        </message>
+        <message>
+            <source>Translate into %1</source>
+            <translation>Isalin sa %1</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>Isalin</translation>
         </message>
         <message>
             <source>Subtitle timing</source>
@@ -8972,6 +9052,18 @@
         <message>
             <source>Rotate</source>
             <translation>I-rotate</translation>
+        </message>
+        <message>
+            <source>Your shaders</source>
+            <translation>Mga shader mo</translation>
+        </message>
+        <message>
+            <source>Open shader files…</source>
+            <translation>Buksan ang mga shader file…</translation>
+        </message>
+        <message>
+            <source>Smoother dark scenes</source>
+            <translation>Mas makinis na madidilim na eksena</translation>
         </message>
         <message>
             <source>Previous episode</source>
@@ -12301,6 +12393,10 @@
             <translation>Walang malinaw na tugma sa pagsasalita.</translation>
         </message>
         <message>
+            <source>These subtitles are pictures.</source>
+            <translation>Mga larawan ang mga subtitle na ito.</translation>
+        </message>
+        <message>
             <source>Could not write to the download folder.</source>
             <translation>Hindi makasulat sa folder ng download.</translation>
         </message>
@@ -12785,8 +12881,8 @@
             <translation>Na-sign out ng %1 ang SCANCORE. Kumonekta ulit sa Settings → Mga koneksyon.</translation>
         </message>
         <message>
-            <source>Could not reach GitHub to check for updates.</source>
-            <translation>Hindi maabot ang GitHub para tingnan ang mga update.</translation>
+            <source>Could not check for updates.</source>
+            <translation>Hindi masuri kung may update.</translation>
         </message>
         <message>
             <source>Could not save the update.</source>
@@ -17606,6 +17702,10 @@
             <translation>I-pin</translation>
         </message>
         <message>
+            <source>What was found</source>
+            <translation>Mga nahanap</translation>
+        </message>
+        <message>
             <source>Hide source</source>
             <translation>Itago ang source</translation>
         </message>
@@ -17914,6 +18014,18 @@
         <message>
             <source>Your videos</source>
             <translation>Mga video mo</translation>
+        </message>
+        <message>
+            <source>Find covers and episode names</source>
+            <translation>Hanapin ang mga cover at pangalan ng episode</translation>
+        </message>
+        <message>
+            <source>What was found</source>
+            <translation>Mga nahanap</translation>
+        </message>
+        <message>
+            <source>%1 to check</source>
+            <translation>%1 ang titingnan</translation>
         </message>
         <message>
             <source>All files (*)</source>
@@ -20861,8 +20973,20 @@
             <translation>Off</translation>
         </message>
         <message>
-            <source>Delete chapters once read</source>
-            <translation>Burahin ang mga kabanatang nabasa na</translation>
+            <source>Download new episodes</source>
+            <translation>I-download ang mga bagong episode</translation>
+        </message>
+        <message>
+            <source>Audio of new episodes</source>
+            <translation>Audio ng mga bagong episode</translation>
+        </message>
+        <message>
+            <source>Quality of downloaded episodes</source>
+            <translation>Kalidad ng mga na-download na episode</translation>
+        </message>
+        <message>
+            <source>Delete chapters and episodes once finished</source>
+            <translation>Burahin ang mga kabanata at episode kapag tapos na</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -22370,6 +22494,10 @@
             <translation>Madilim na kahon sa likod ng teksto</translation>
         </message>
         <message>
+            <source>Translate subtitles</source>
+            <translation>Isalin ang mga subtitle</translation>
+        </message>
+        <message>
             <source>Picture</source>
             <translation>Larawan</translation>
         </message>
@@ -23596,6 +23724,81 @@
         </message>
     </context>
     <context>
+        <name>VideoMatches</name>
+        <message>
+            <source>Episodes %1</source>
+            <translation>Episode %1</translation>
+        </message>
+        <message>
+            <source>1 file</source>
+            <translation>1 file</translation>
+        </message>
+        <message>
+            <source>%1 files</source>
+            <translation>%1 file</translation>
+        </message>
+        <message>
+            <source>Season %1</source>
+            <translation>Season %1</translation>
+        </message>
+        <message>
+            <source>%1 episodes</source>
+            <translation>%1 episode</translation>
+        </message>
+        <message>
+            <source>Your videos</source>
+            <translation>Mga video mo</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%1 sa %2</translation>
+        </message>
+        <message>
+            <source>Look again</source>
+            <translation>Maghanap ulit</translation>
+        </message>
+        <message>
+            <source>To check</source>
+            <translation>Titingnan</translation>
+        </message>
+        <message>
+            <source>Found</source>
+            <translation>Nahanap</translation>
+        </message>
+        <message>
+            <source>Left alone</source>
+            <translation>Hindi ginalaw</translation>
+        </message>
+        <message>
+            <source>Maybe %1</source>
+            <translation>Baka %1</translation>
+        </message>
+        <message>
+            <source>Looking…</source>
+            <translation>Naghahanap…</translation>
+        </message>
+        <message>
+            <source>Not in the folder: %1</source>
+            <translation>Wala sa folder: %1</translation>
+        </message>
+        <message>
+            <source>Take it</source>
+            <translation>Kunin ito</translation>
+        </message>
+        <message>
+            <source>Nothing left to check</source>
+            <translation>Wala nang titingnan</translation>
+        </message>
+        <message>
+            <source>Nothing here yet</source>
+            <translation>Wala pang laman dito</translation>
+        </message>
+        <message>
+            <source>No videos in your folders</source>
+            <translation>Walang video sa mga folder mo</translation>
+        </message>
+    </context>
+    <context>
         <name>VideoPrefs</name>
         <message>
             <source>Episode </source>
@@ -23656,6 +23859,26 @@
         <message>
             <source>Best available</source>
             <translation>Pinakamahusay na mayroon</translation>
+        </message>
+        <message>
+            <source>Up to %1</source>
+            <translation>Hanggang %1</translation>
+        </message>
+        <message>
+            <source>As in the player</source>
+            <translation>Gaya ng sa player</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>Off</translation>
+        </message>
+        <message>
+            <source>Shaders (*.glsl *.hook)</source>
+            <translation>Mga shader (*.glsl *.hook)</translation>
+        </message>
+        <message>
+            <source>All files (*)</source>
+            <translation>Lahat ng file (*)</translation>
         </message>
     </context>
     <context>

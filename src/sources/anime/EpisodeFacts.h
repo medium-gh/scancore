@@ -56,6 +56,15 @@ QSet<int> seasonsOf(const QVariantList &units);
 // addresses and numbers stay the source's; what is not known, too.
 QVariantList dressed(const QVariantList &units, const QHash<QString, QVariantMap> &known);
 
+// The episodes that are out (`known`, as above) and not among the files of
+// `units`, by season (0: all in one list): [{season, numbers, text: "5–7,
+// 13"}]. Seasons none of whose episodes are there say nothing.
+QVariantList missingAmong(const QVariantList &units, const QHash<QString, QVariantMap> &known);
+// The seasons of `units` nothing is known of.
+QVariantList lostSeasons(const QVariantList &units, const QHash<QString, QVariantMap> &known);
+// "5–7, 13".
+QString ranges(const QList<int> &numbers);
+
 // How far each of AniList's titles among a source's episodes (dressed) was
 // watched: {id: highest of its own episodes among `done` (their keys)}, 0 for
 // one not begun.

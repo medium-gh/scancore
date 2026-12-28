@@ -29,7 +29,12 @@ Item {
     readonly property bool overTop: true
     readonly property real inset: Router.shell?.topInset ?? 0
     // Wide windows: what is known of it in a column of its own.
-    readonly property bool side: !Theme.compact && width >= 860
+    readonly property bool wide: !Theme.compact && width >= 860
+    // How its top looks (BookHead): the reader's choice. The two with the
+    // cover in front have a head of their own across a wide page.
+    readonly property string look: ["depth", "middle", "cover"].indexOf(App.settings.detailsLook) >= 0 ? App.settings.detailsLook : "corner"
+    readonly property bool banner: wide && (look === "middle" || look === "cover")
+    readonly property bool side: wide && !banner
     readonly property real sideWidth: side ? Math.round(Math.max(260, Math.min(340, width * 0.3))) : 0
     // The bar at the bottom goes on reading (TabBar); elsewhere the page has
     // the button.
@@ -343,7 +348,7 @@ Item {
     // Rows (two to a line where there is room), or a grid of tiles.
     readonly property bool grid: (chapterSettings.layout || App.settings.chapterLayout || "list") === "grid"
     readonly property real listWidth: list.width - 2 * Theme.gutter
-    readonly property int columns: grid ? Math.max(2, Math.floor(listWidth / 240)) : !Theme.compact && listWidth >= 600 ? 2 : 1
+    readonly property int columns: grid ? Math.max(2, Math.floor(listWidth / 240)) : Theme.compact || listWidth < 600 ? 1 : banner && listWidth >= 900 ? 3 : 2
     readonly property string coverReferer: media === "comic" ? Comics.imageReferer(url) : ""
     // Comick's catalogue id: the comic's own when opened from the catalogue,
     // else its title matched there. It ties the series to its comments and
@@ -635,6 +640,20 @@ Item {
 
     Arrive { id: arrive }
 
+    // Behind the column and the page's own text, gone as the list goes up.
+    Loader {
+        active: page.side && page.look === "depth"
+        y: -page.inset
+        width: parent.width
+        height: page.inset + 216
+        opacity: Math.max(0, 1 - Math.max(0, list.contentY - list.originY) / 160)
+        visible: opacity > 0
+        sourceComponent: SoftGround {
+            from: 0.24
+            source: page.shown.cover || ""
+            referer: page.coverReferer
+        }
+    }
     Loader {
         active: page.side
         width: page.sideWidth
@@ -642,6 +661,7 @@ Item {
         y: -page.inset
         sourceComponent: BookSide {
             inset: page.inset
+            card: page.look === "depth"
             series: page.shown
             referer: page.coverReferer
             facts: page.facts
@@ -659,6 +679,8 @@ Item {
         }
     }
 
+    readonly property var headFacts: [series.year ? String(series.year) : "", Router.word(shown.status), rated,
+                                      task && task.ok && task.result.offline ? qsTr("Offline copy") : ""]
     readonly property real barHeight: side ? 0 : bar.height
     ListView {
         id: list
@@ -784,7 +806,8 @@ Item {
         header: Column {
             id: top
             readonly property real slotY: slot.y
-            readonly property BookHead head: headSlot.item
+            // (A BookHead or a BookBanner.)
+            readonly property var head: headSlot.item
             width: list.width
             onHeightChanged: {
                 // At once, or a frame in between shows the page moved down
@@ -798,11 +821,37 @@ Item {
                 active: !page.side
                 visible: active
                 width: parent.width
-                sourceComponent: BookHead {
+                sourceComponent: page.banner ? broad : upright
+            }
+            Component {
+                id: broad
+                BookBanner {
                     series: page.shown
                     referer: page.coverReferer
-                    facts: [page.series.year ? String(page.series.year) : "", Router.word(page.shown.status), page.rated,
-                            page.task && page.task.ok && page.task.result.offline ? qsTr("Offline copy") : ""]
+                    facts: page.headFacts
+                    saved: page.saved
+                    library: ({ id: page.seriesId, media: page.media })
+                    quick: page.quick
+                    iconName: page.carriesOn.icon
+                    primaryText: page.carriesOn.title
+                    primaryDetail: page.carriesOn.detail
+                    share: page.carriesOn.share
+                    busy: page.busy
+                    scrolled: list.contentY - list.originY
+                    inset: page.inset
+                    barHeight: bar.height
+                    onPrimary: page.carriesOn.run()
+                    onToggled: page.toggleSave()
+                    onMore: (anchor) => page.openMore(anchor)
+                }
+            }
+            Component {
+                id: upright
+                BookHead {
+                    look: page.look
+                    series: page.shown
+                    referer: page.coverReferer
+                    facts: page.headFacts
                     saved: page.saved
                     library: ({ id: page.seriesId, media: page.media })
                     quick: page.quick
@@ -849,6 +898,7 @@ Item {
                     width: Math.min(parent.width, 620)
                     lines: 4
                     leading: 23
+                    color: page.look === "depth" ? Theme.mix(Theme.text, Theme.textMuted, 0.36) : Theme.textMuted
                     font.pixelSize: Math.round(15 * Theme.textScale)
                 }
                 Item { width: 1; height: 14 }
@@ -1148,7 +1198,7 @@ Item {
             sourceComponent: AboutPanel {
                 series: page.shown
                 // (Said at the top already.)
-                summary: !page.side && !page.fresh
+                summary: !page.wide && !page.fresh
                 facts: page.side ? [] : page.facts
                 rows: [
                     { visible: !page.local && !page.sourceless && Trackers.anyConnected, icon: "link", label: qsTr("Tracking"), value: Router.trackedOn(page.seriesId) || qsTr("Off"), run: () => tracking.open() },
@@ -1305,7 +1355,7 @@ Item {
     DetailsBar {
         id: bar
         visible: !page.side
-        readonly property BookHead head: list.headerItem ? list.headerItem.head : null
+        readonly property var head: list.headerItem ? list.headerItem.head : null
         // (The page itself starts under the status bar.)
         y: -page.inset
         inset: page.inset
@@ -1313,6 +1363,8 @@ Item {
         ground: head ? head.ground : 0
         named: head ? head.named : 0
         moreShown: ground
+        overArt: page.look !== "corner"
+        rests: page.banner ? 16 : 0
         onMore: (anchor) => page.openMore(anchor)
     }
 

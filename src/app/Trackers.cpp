@@ -14,6 +14,7 @@
 #include "sources/anime/EpisodeFacts.h"
 #include "sources/catalogue/Catalogue.h"
 #include "sources/catalogue/Tmdb.h"
+#include "sources/local/LocalVideos.h"
 
 #include <algorithm>
 #include <atomic>
@@ -499,6 +500,9 @@ int progressOf(const QString &seriesId) {
 
 QString mediaOf(const QString &seriesId, const QString &media) {
     if (media != QLatin1String("anime"))
+        return media;
+    // (Own videos: what they were found to be.)
+    if (seriesId.startsWith(QStringLiteral("anime:%1:").arg(local::kVideosKey)) && Database::pref(QStringLiteral("show.match:") + seriesId).toMap().value("anilistId").toInt() > 0)
         return media;
     const auto extra = seriesExtra(seriesId);
     const auto kind = extra.value("mediaKind").toString();

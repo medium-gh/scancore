@@ -1354,6 +1354,14 @@
             <translation>Không có</translation>
         </message>
         <message>
+            <source>Not in your folder: %1</source>
+            <translation>Không có trong thư mục của bạn: %1</translation>
+        </message>
+        <message>
+            <source>Find them</source>
+            <translation>Tìm</translation>
+        </message>
+        <message>
             <source>Nothing left to show</source>
             <translation>Không còn gì để hiện</translation>
         </message>
@@ -1776,12 +1784,40 @@
             <translation>Tôi tự chọn máy chủ</translation>
         </message>
         <message>
+            <source>Volume boost</source>
+            <translation>Tăng âm lượng</translation>
+        </message>
+        <message>
+            <source>Translate subtitles</source>
+            <translation>Dịch phụ đề</translation>
+        </message>
+        <message>
             <source>Sharper low-resolution video.</source>
             <translation>Video độ phân giải thấp nét hơn.</translation>
         </message>
         <message>
             <source>Sharper low-resolution video. Best needs a strong GPU.</source>
             <translation>Video độ phân giải thấp nét hơn. Mức Tốt nhất cần GPU mạnh.</translation>
+        </message>
+        <message>
+            <source>Yours</source>
+            <translation>Của bạn</translation>
+        </message>
+        <message>
+            <source>Your own shaders</source>
+            <translation>Shader riêng của bạn</translation>
+        </message>
+        <message>
+            <source>Choose files</source>
+            <translation>Chọn tệp</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Gỡ</translation>
+        </message>
+        <message>
+            <source>Smoother dark scenes</source>
+            <translation>Cảnh tối mượt hơn</translation>
         </message>
         <message>
             <source>Video decoding</source>
@@ -6074,6 +6110,26 @@
             <translation>Âm thanh</translation>
         </message>
         <message>
+            <source>Comic and novel pages</source>
+            <translation>Trang truyện tranh và tiểu thuyết</translation>
+        </message>
+        <message>
+            <source>Corner</source>
+            <translation>Góc</translation>
+        </message>
+        <message>
+            <source>Soft background</source>
+            <translation>Nền dịu</translation>
+        </message>
+        <message>
+            <source>Whole cover</source>
+            <translation>Toàn bộ bìa</translation>
+        </message>
+        <message>
+            <source>Large cover</source>
+            <translation>Bìa lớn</translation>
+        </message>
+        <message>
             <source>Spacious</source>
             <translation>Thoáng</translation>
         </message>
@@ -7431,8 +7487,20 @@
             <translation>Tải chương mới</translation>
         </message>
         <message>
-            <source>Delete chapters once read</source>
-            <translation>Xóa chương sau khi đọc</translation>
+            <source>Download new episodes</source>
+            <translation>Tải tập mới</translation>
+        </message>
+        <message>
+            <source>Audio of new episodes</source>
+            <translation>Âm thanh của tập mới</translation>
+        </message>
+        <message>
+            <source>Quality of downloaded episodes</source>
+            <translation>Chất lượng tập đã tải</translation>
+        </message>
+        <message>
+            <source>Delete chapters and episodes once finished</source>
+            <translation>Xóa chương và tập sau khi xem xong</translation>
         </message>
         <message>
             <source>Room for episodes kept downloaded</source>
@@ -8905,6 +8973,10 @@
             <translation>Làm to giọng nói nhỏ</translation>
         </message>
         <message>
+            <source>Volume boost</source>
+            <translation>Tăng âm lượng</translation>
+        </message>
+        <message>
             <source>Audio timing</source>
             <translation>Độ trễ âm thanh</translation>
         </message>
@@ -8919,6 +8991,14 @@
         <message>
             <source>Second subtitles</source>
             <translation>Phụ đề thứ hai</translation>
+        </message>
+        <message>
+            <source>Translate into %1</source>
+            <translation>Dịch sang %1</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>Dịch</translation>
         </message>
         <message>
             <source>Subtitle timing</source>
@@ -8971,6 +9051,18 @@
         <message>
             <source>Rotate</source>
             <translation>Xoay</translation>
+        </message>
+        <message>
+            <source>Your shaders</source>
+            <translation>Shader của bạn</translation>
+        </message>
+        <message>
+            <source>Open shader files…</source>
+            <translation>Mở tệp shader…</translation>
+        </message>
+        <message>
+            <source>Smoother dark scenes</source>
+            <translation>Cảnh tối mượt hơn</translation>
         </message>
         <message>
             <source>Previous episode</source>
@@ -12300,6 +12392,10 @@
             <translation>Không khớp rõ với lời nói.</translation>
         </message>
         <message>
+            <source>These subtitles are pictures.</source>
+            <translation>Phụ đề này là hình ảnh.</translation>
+        </message>
+        <message>
             <source>Could not write to the download folder.</source>
             <translation>Không ghi được vào thư mục tải.</translation>
         </message>
@@ -12784,8 +12880,8 @@
             <translation>%1 đã đăng xuất SCANCORE. Hãy kết nối lại trong Cài đặt → Kết nối.</translation>
         </message>
         <message>
-            <source>Could not reach GitHub to check for updates.</source>
-            <translation>Không thể kết nối GitHub để kiểm tra bản cập nhật.</translation>
+            <source>Could not check for updates.</source>
+            <translation>Không thể kiểm tra bản cập nhật.</translation>
         </message>
         <message>
             <source>Could not save the update.</source>
@@ -17605,6 +17701,10 @@
             <translation>Ghim</translation>
         </message>
         <message>
+            <source>What was found</source>
+            <translation>Những gì đã tìm thấy</translation>
+        </message>
+        <message>
             <source>Hide source</source>
             <translation>Ẩn nguồn</translation>
         </message>
@@ -17913,6 +18013,18 @@
         <message>
             <source>Your videos</source>
             <translation>Video của bạn</translation>
+        </message>
+        <message>
+            <source>Find covers and episode names</source>
+            <translation>Tìm bìa và tên tập</translation>
+        </message>
+        <message>
+            <source>What was found</source>
+            <translation>Những gì đã tìm thấy</translation>
+        </message>
+        <message>
+            <source>%1 to check</source>
+            <translation>%1 cần kiểm tra</translation>
         </message>
         <message>
             <source>All files (*)</source>
@@ -20860,8 +20972,20 @@
             <translation>Tắt</translation>
         </message>
         <message>
-            <source>Delete chapters once read</source>
-            <translation>Xóa chương sau khi đọc</translation>
+            <source>Download new episodes</source>
+            <translation>Tải tập mới</translation>
+        </message>
+        <message>
+            <source>Audio of new episodes</source>
+            <translation>Âm thanh của tập mới</translation>
+        </message>
+        <message>
+            <source>Quality of downloaded episodes</source>
+            <translation>Chất lượng tập đã tải</translation>
+        </message>
+        <message>
+            <source>Delete chapters and episodes once finished</source>
+            <translation>Xóa chương và tập sau khi xem xong</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -22369,6 +22493,10 @@
             <translation>Hộp tối sau chữ</translation>
         </message>
         <message>
+            <source>Translate subtitles</source>
+            <translation>Dịch phụ đề</translation>
+        </message>
+        <message>
             <source>Picture</source>
             <translation>Ảnh</translation>
         </message>
@@ -23595,6 +23723,81 @@
         </message>
     </context>
     <context>
+        <name>VideoMatches</name>
+        <message>
+            <source>Episodes %1</source>
+            <translation>Tập %1</translation>
+        </message>
+        <message>
+            <source>1 file</source>
+            <translation>1 tệp</translation>
+        </message>
+        <message>
+            <source>%1 files</source>
+            <translation>%1 tệp</translation>
+        </message>
+        <message>
+            <source>Season %1</source>
+            <translation>Mùa %1</translation>
+        </message>
+        <message>
+            <source>%1 episodes</source>
+            <translation>%1 tập</translation>
+        </message>
+        <message>
+            <source>Your videos</source>
+            <translation>Video của bạn</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%1 trên %2</translation>
+        </message>
+        <message>
+            <source>Look again</source>
+            <translation>Tìm lại</translation>
+        </message>
+        <message>
+            <source>To check</source>
+            <translation>Cần kiểm tra</translation>
+        </message>
+        <message>
+            <source>Found</source>
+            <translation>Đã tìm thấy</translation>
+        </message>
+        <message>
+            <source>Left alone</source>
+            <translation>Để nguyên</translation>
+        </message>
+        <message>
+            <source>Maybe %1</source>
+            <translation>Có thể là %1</translation>
+        </message>
+        <message>
+            <source>Looking…</source>
+            <translation>Đang tìm…</translation>
+        </message>
+        <message>
+            <source>Not in the folder: %1</source>
+            <translation>Không có trong thư mục: %1</translation>
+        </message>
+        <message>
+            <source>Take it</source>
+            <translation>Chọn cái này</translation>
+        </message>
+        <message>
+            <source>Nothing left to check</source>
+            <translation>Không còn gì để kiểm tra</translation>
+        </message>
+        <message>
+            <source>Nothing here yet</source>
+            <translation>Chưa có gì ở đây</translation>
+        </message>
+        <message>
+            <source>No videos in your folders</source>
+            <translation>Không có video trong thư mục của bạn</translation>
+        </message>
+    </context>
+    <context>
         <name>VideoPrefs</name>
         <message>
             <source>Episode </source>
@@ -23655,6 +23858,26 @@
         <message>
             <source>Best available</source>
             <translation>Tốt nhất hiện có</translation>
+        </message>
+        <message>
+            <source>Up to %1</source>
+            <translation>Tối đa %1</translation>
+        </message>
+        <message>
+            <source>As in the player</source>
+            <translation>Như trong trình phát</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>Tắt</translation>
+        </message>
+        <message>
+            <source>Shaders (*.glsl *.hook)</source>
+            <translation>Shader (*.glsl *.hook)</translation>
+        </message>
+        <message>
+            <source>All files (*)</source>
+            <translation>Mọi tệp (*)</translation>
         </message>
     </context>
     <context>

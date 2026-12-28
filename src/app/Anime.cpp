@@ -6,6 +6,7 @@
 
 #include <optional>
 #include "Library.h"
+#include "OwnVideos.h"
 #include "Platform.h"
 #include "MpvPlayer.h"
 #include "Resolve.h"
@@ -1585,6 +1586,8 @@ void keepMatch(const QString &seriesId, const QVariantMap &match, int chosen) {
 // the show, else for all of them (Settings → Shows). A server knows its own.
 bool wantsNames(const QString &seriesId, bool server) {
     const auto saved = Database::pref(matchKey(seriesId)).toMap();
+    if (seriesId.startsWith(QStringLiteral("anime:%1:").arg(local::kVideosKey)))
+        return !saved.value("own").toBool() && (OwnVideos::looksUp() || saved.contains("anilistId") || saved.contains("tmdbId") || saved.contains("seasons"));
     if (saved.value("by").toString() == QLatin1String("you"))
         return !saved.value("own").toBool();
     return !server && Database::pref(QStringLiteral("setting.sourceEpisodeNames")).toString() != QLatin1String("source");
@@ -1604,8 +1607,8 @@ QJsonArray titlesNamed(const QString &title) {
     const auto data = graphql(
         QStringLiteral("query ($q: String) { Page(perPage: 12) { media(search: $q, type: ANIME, sort: SEARCH_MATCH) { id idMal title { romaji english "
                        "native userPreferred } synonyms format status(version: 2) episodes seasonYear startDate { year } popularity "
-                       "nextAiringEpisode { episode } } } }"),
-        {{"q", name}}, QStringLiteral("anilist:named:") + titleKey(name), 7 * 86400);
+                       "coverImage { large } nextAiringEpisode { episode } } } }"),
+        {{"q", name}}, QStringLiteral("anilist:named2:") + titleKey(name), 7 * 86400);
     return data.value("Page").toObject().value("media").toArray();
 }
 
@@ -1635,7 +1638,17 @@ QVariantMap matchFor(const QVariantMap &series, const QVariantList &units, bool 
         return {};
     const auto title = series.value("title").toString(), other = series.value("catalogTitle").toString();
     const QStringList names = other.isEmpty() || other == title ? QStringList{title} : QStringList{title, other};
-    const int last = std::max<int>(units.size() == 1 ? 1 : 0, anime::numbersOf(units).last), year = series.value("year").toInt();
+    const bool file = series.value("source").toString() == local::kVideosKey;
+    int last = std::max<int>(units.size() == 1 ? 1 : 0, anime::numbersOf(units).last);
+    const int year = series.value("year").toInt();
+    // (Of several seasons in one folder the first: the name is that one's.)
+    if (const auto seasons = anime::seasonsOf(units); file && seasons.size() > 1) {
+        const int first = *std::min_element(seasons.begin(), seasons.end());
+        last = 0;
+        for (const auto &value : units)
+            if (const auto unit = value.toMap(); unit.value("season").toInt() == first)
+                last = std::max(last, unit.value("episode").toInt());
+    }
     QVariantMap found;
     for (const auto &name : names)
         if (const auto m = anime::sameShow(titlesNamed(name), names, last, year); !m.isEmpty()) {
@@ -1661,6 +1674,8 @@ QVariantMap matchFor(const QVariantMap &series, const QVariantList &units, bool 
     }
     if (AsKept::now())
         return found;
+    if (file && !found.isEmpty())
+        found.insert("by", QStringLiteral("name"));
     keepMatch(seriesId, found.isEmpty() ? QVariantMap{{"none", true}, {"at", Database::now()}} : found, chosen);
     return found;
 }
@@ -1737,6 +1752,54 @@ QHash<QString, QVariantMap> knownOnAniList(int anilistId, const QVariantList &un
         id = sequelOf(m);
     }
     return known;
+}
+
+// The seasons somebody said the title of: that one's episodes, whatever was
+// taken for them.
+void seasonsPicked(QHash<QString, QVariantMap> &known, const QVariantMap &picked, const QVariantList &units, QList<int> *used) {
+    for (auto it = picked.cbegin(); it != picked.cend(); ++it) {
+        const int id = it.value().toMap().value("anilistId").toInt(), season = it.key().toInt();
+        if (id <= 0 || season <= 0)
+            continue;
+        const auto rows = episodeRows(mediaObject(id), aniZip(id));
+        known.removeIf([from = it.key() + QLatin1Char(':')](const auto &row) { return row.key().startsWith(from); });
+        // (Counted on from the season before.)
+        int first = 0;
+        for (const auto &value : units)
+            if (const auto unit = value.toMap(); unit.value("season").toInt() == season && unit.value("episode").toInt() > 0)
+                first = first ? std::min(first, unit.value("episode").toInt()) : unit.value("episode").toInt();
+        const int before = first > rows.size() ? first - 1 : 0;
+        for (const auto &value : rows) {
+            auto row = value.toMap();
+            row.insert("anilistId", id);
+            known.insert(QStringLiteral("%1:%2").arg(season).arg(before + row.value("number").toInt()), row);
+        }
+        if (!used->contains(id))
+            used->append(id);
+    }
+}
+
+// Which title each season is, where that is not the one the show was found
+// as: {"2": {anilistId, title, cover}}.
+QVariantMap titlesOfSeasons(const QHash<QString, QVariantMap> &known, const QVariantList &units, int anilistId) {
+    QHash<int, QHash<int, int>> counts;
+    for (const auto &value : units) {
+        const auto unit = value.toMap();
+        const int season = unit.value("season").toInt();
+        const auto row = season > 0 ? known.constFind(QStringLiteral("%1:%2").arg(season).arg(unit.value("episode").toInt())) : known.cend();
+        if (row != known.cend() && row->value("anilistId").toInt() > 0)
+            ++counts[season][row->value("anilistId").toInt()];
+    }
+    QVariantMap out;
+    for (auto it = counts.cbegin(); it != counts.cend(); ++it) {
+        const auto most = std::max_element(it->cbegin(), it->cend());
+        if (most.key() == anilistId)
+            continue;
+        const auto m = mediaObject(most.key());
+        out.insert(QString::number(it.key()), QVariantMap{{"anilistId", most.key()}, {"title", ::sc::title(m)},
+                                                          {"cover", m.value("coverImage").toObject().value("large").toString()}});
+    }
+    return out;
 }
 
 QHash<QString, QVariantMap> knownOnTmdb(int tmdbId, int season, const QVariantList &units, const QString &title) {
@@ -1832,10 +1895,27 @@ QVariantMap knownPage(QVariantMap page, bool byName, QList<int> *used = nullptr)
     }
     if (file)
         tellAbout(series, match.value("about").toMap());
-    const auto known = anilistId > 0 ? knownOnAniList(anilistId, units, title, &titles)
-                     : match.value("kind").toString() == QLatin1String("movie")
+    auto known = anilistId > 0 ? knownOnAniList(anilistId, units, title, &titles)
+                     : match.value("kind").toString() == QLatin1String("movie") || match.value("tmdbId").toInt() <= 0
                          ? QHash<QString, QVariantMap>()
                          : knownOnTmdb(match.value("tmdbId").toInt(), match.value("season").toInt(), units, title);
+    if (file) {
+        // (As many as were here then: one more is looked up again.)
+        match.insert("parts", int(anime::seasonsOf(units).size()));
+        seasonsPicked(known, match.value("seasons").toMap(), units, &titles);
+        if (const auto lost = anime::lostSeasons(units, known); lost.isEmpty())
+            match.remove("lost");
+        else
+            match.insert("lost", lost);
+        if (const auto each = titlesOfSeasons(known, units, anilistId); each.isEmpty())
+            match.remove("titles");
+        else
+            match.insert("titles", each);
+        if (const auto missing = anime::missingAmong(units, known); !missing.isEmpty())
+            series.insert("missing", missing);
+        else
+            series.remove("missing");
+    }
     if (used)
         *used = titles;
     if (anilistId > 0 && !match.contains("banner"))
@@ -1958,8 +2038,10 @@ QString Anime::sourceLabel(const QString &key) const {
 }
 
 Task *Anime::browse(const QString &key, const QString &listing, int page, const QString &query, const QVariantList &filters, bool refresh) {
-    if (key == local::kVideosKey)
+    if (key == local::kVideosKey) {
         Library::instance()->followOwnFiles();
+        OwnVideos::instance()->look();
+    }
     return Task::run([key, listing, page, query, filters, refresh]() -> QVariant {
         auto source = requireSource(key);
         // Popular and latest pages change slowly; a search is asked afresh.
@@ -2109,9 +2191,9 @@ Task *Anime::sourceAnime(const QString &url, const QVariantMap &summary) {
         // As it was last time, while the source is asked again.
         const auto pageKey = own->key = QStringLiteral("anime-page:%1%2").arg(url, seasons ? QStringLiteral(":seasons") : QString());
         const auto seriesId = Library::idFor(QStringLiteral("anime"), source->key(), url);
-        // (Files on this device are nobody else's business by their names.)
+        // (Files on this device only where they are named as shows are.)
         own->wanted = wantsNames(seriesId, source->isServer());
-        own->byName = own->wanted && !source->nsfw() && source->key() != local::kVideosKey;
+        own->byName = own->wanted && !source->nsfw() && (source->key() != local::kVideosKey || OwnVideos::mayAsk(url));
         // (For a show not looked up yet, while the source answers.)
         QFuture<void> ahead;
         if (own->byName && !seasons && Database::pref(matchKey(seriesId)).toMap().isEmpty())
@@ -2338,6 +2420,64 @@ Task *Anime::watchedOf(const QVariantList &anilistIds) {
     });
 }
 
+QVariantMap Anime::lookUp(const QVariantMap &series, const QVariantList &units, bool again, bool kept) {
+    const auto key = matchKey(series.value("id").toString());
+    QVariantMap page{{"series", series}, {"episodes", units}};
+    if (kept) {
+        try {
+            AsKept nobody;
+            page = knownPage(page, false);
+        } catch (const Error &) {
+        }
+    } else {
+        if (again && Database::pref(key).toMap().value("none").toBool()) {
+            QMutexLocker locker(&g_matching);
+            Database::setPref(key, QVariant());
+        }
+        page = knownPage(page, true);
+    }
+    auto match = Database::pref(key).toMap();
+    // Nothing sure: what AniList has by that name, to choose from.
+    if (!kept && match.value("none").toBool() && !match.contains("maybe")) {
+        const int chosen = matchesChosen();
+        QVariantList maybe;
+        for (const auto &value : titlesNamed(series.value("title").toString())) {
+            const auto m = value.toObject();
+            if (m.value("format").toString() == QLatin1String("MUSIC") || maybe.size() >= 6)
+                continue;
+            maybe.append(QVariantMap{{"anilistId", m.value("id").toInt()}, {"title", ::sc::title(m)}, {"format", m.value("format").toString()},
+                                     {"year", m.value("seasonYear").toInt(m.value("startDate").toObject().value("year").toInt())},
+                                     {"episodes", m.value("episodes").toInt()},
+                                     {"cover", m.value("coverImage").toObject().value("large").toString()}});
+        }
+        match.insert("maybe", maybe);
+        keepMatch(series.value("id").toString(), match, chosen);
+    }
+    return {{"match", match}, {"missing", page.value("series").toMap().value("missing")}};
+}
+
+void Anime::setSeasonMatch(const QString &seriesId, int season, const QVariantMap &match) {
+    QMutexLocker locker(&g_matching);
+    ++g_chosen;
+    auto saved = Database::pref(matchKey(seriesId)).toMap();
+    auto seasons = saved.value("seasons").toMap();
+    if (match.isEmpty())
+        seasons.remove(QString::number(season));
+    else
+        seasons.insert(QString::number(season), match);
+    if (seasons.isEmpty())
+        saved.remove("seasons");
+    else
+        saved.insert("seasons", seasons);
+    if (!saved.contains("anilistId") && !saved.contains("tmdbId")) {
+        saved.remove("none");
+        saved.remove("maybe");
+        if (!seasons.isEmpty())
+            saved.insert("by", QStringLiteral("you"));
+    }
+    Database::setPref(matchKey(seriesId), saved.isEmpty() ? QVariant() : QVariant(saved));
+}
+
 QVariantMap Anime::matchOf(const QString &seriesId) const { return Database::pref(matchKey(seriesId)).toMap(); }
 
 int Anime::episodeAfter(const QString &seriesId, int number) const {
@@ -2355,7 +2495,9 @@ int Anime::episodeAfter(const QString &seriesId, int number) const {
     return next <= known.value(QLatin1String("last")).toInt() ? next : number + 1;
 }
 
-void Anime::setMatch(const QString &seriesId, const QVariantMap &match) {
+void Anime::setMatch(const QString &seriesId, const QVariantMap &match) { chooseMatch(seriesId, match); }
+
+void Anime::chooseMatch(const QString &seriesId, const QVariantMap &match) {
     auto chosen = match;
     if (!chosen.isEmpty())
         chosen.insert("by", QStringLiteral("you"));
@@ -2464,6 +2606,15 @@ Task *Anime::watchFrom(const QVariantMap &media, const QStringList &only) {
             Database::cachePut(cacheKey, QJsonDocument::fromVariant(result).toJson(QJsonDocument::Compact), 86400);
         return result;
     });
+}
+
+QVariantMap Anime::downloadsFrom(const QString &source, int anilistId) {
+    if (anilistId > 0) {
+        const auto chosen = Database::pref(providerKey(anilistId)).toMap();
+        const auto key = chosen.value("source").toString();
+        return !key.isEmpty() && anime::Registry::byKey(key) ? QVariantMap{{"source", key}, {"animeUrl", chosen.value("url")}} : QVariantMap();
+    }
+    return !source.isEmpty() && source != local::kVideosKey && anime::Registry::byKey(source) ? QVariantMap{{"source", source}} : QVariantMap();
 }
 
 QVariantMap Anime::provider(int anilistId) const {
@@ -2959,6 +3110,8 @@ QVariantMap Anime::videoForDownload(const QString &key, const QString &episodeUr
             value = hoster;
         }
     }
+    // In the quality downloads are to have (Settings → Library).
+    hosters = anime::withinHeight(hosters, Database::pref(QStringLiteral("setting.downloadHeight")).toInt());
     // The server picked last time in the player, else the source's best.
     QVariantMap video;
     const auto wanted = App::instance()->settings().value(QStringLiteral("animeHoster")).toString();
