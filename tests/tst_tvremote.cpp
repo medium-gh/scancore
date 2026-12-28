@@ -680,10 +680,17 @@ private slots:
         QTRY_COMPARE(phone.state(), Remote::Ready);
         // It does not ask while keys come, so its silence means nothing.
         QSignalSpy state(&phone, &Remote::stateChanged);
+        qint64 longest = 0;
         for (int i = 0; i < 6; ++i) {
+            QElapsedTimer apart;
+            apart.start();
             phone.key(19);
             QTest::qWait(100);
+            longest = std::max(longest, apart.elapsed());
         }
+        // (A computer too busy to press them makes a silence of its own.)
+        if (longest > 250)
+            QSKIP("This computer is too busy for it");
         QCOMPARE(state.size(), 0);
         // Nothing either way: gone, and found again.
         QTRY_COMPARE(phone.state(), Remote::Lost);

@@ -52,6 +52,8 @@ constexpr qint64 kStuckMs = 8000, kNoAnswerMs = 30000;
 constexpr qint64 kTooManyMs = 5000;
 // Nothing from anywhere for this long: the network is gone.
 constexpr qint64 kGoneMs = 60000;
+// Not one answer since the start: nobody is there.
+constexpr qint64 kNobodyMs = 120000;
 
 std::atomic_bool g_gentle = false;
 
@@ -69,6 +71,9 @@ void keepPace(const QString &host, int target) {
     g_known.insert(host, target);
 }
 
+// (Another port is another server.)
+QString siteOf(const QUrl &url) { return url.host().toLower() + (url.port() < 0 ? QString() : QLatin1Char(':') + QString::number(url.port())); }
+
 Error stoppedError() { return Error(QStringLiteral("Cancelled"), 499); }
 Error answered(int status) { return Error(QObject::tr("The video server answered %1.").arg(status), status); }
 
@@ -76,7 +81,7 @@ Error answered(int status) { return Error(QObject::tr("The video server answered
 // derives from it.
 class Crew {
 public:
-    Crew(const QUrl &url, int first) : m_pace(kMost, knownPace(url.host().toLower(), first)), m_host(url.host().toLower()) {}
+    Crew(const QUrl &url, int first) : m_pace(kMost, knownPace(siteOf(url), first)), m_host(url.host()), m_site(siteOf(url)) {}
     virtual ~Crew() = default;
 
     void run() {
@@ -93,7 +98,7 @@ public:
             drop(*hand);
         m_hands.clear();
         // (What did not work is as good to know.)
-        keepPace(m_host, m_pace.target());
+        keepPace(m_site, m_pace.target());
         if (m_problem)
             std::rethrow_exception(m_problem);
     }
@@ -360,13 +365,15 @@ private:
         }
         if (m_over)
             return;
+        if (m_answer == 0 && m_moved == 0 && at > kNobodyMs)
+            throw Error(QObject::tr("The download stopped: %1").arg(QObject::tr("%1 took too long to respond.").arg(m_host)));
         every();
         if (!g_gentle)
             m_pace.look(at, busy(), more());
         fill();
     }
 
-    QString m_host;
+    QString m_host, m_site;
     QEventLoop m_loop;
     QElapsedTimer m_clock;
     qint64 m_pausedUntil = 0, m_pushed = -1;

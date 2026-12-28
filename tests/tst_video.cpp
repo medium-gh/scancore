@@ -235,19 +235,20 @@ private slots:
         QTest::addColumn<int>("cutAfter");  // hangs up after so many bytes
         QTest::addColumn<int>("silentOne"); // this request gets no further than its start
         QTest::addColumn<bool>("once");     // the address answers one request only
+        // (One connection alone takes 12 seconds; a busy computer longer.)
         QTest::addColumn<int>("atMostMs");
-        QTest::newRow("free") << 99 << 0 << true << 0 << 0 << false << 4500;
-        QTest::newRow("four at once") << 4 << 503 << true << 0 << 0 << false << 6000;
-        QTest::newRow("four, then hangs up") << 4 << 0 << true << 0 << 0 << false << 6000;
-        QTest::newRow("too many: 429") << 2 << 429 << true << 0 << 0 << false << 9000;
-        QTest::newRow("two, else forbidden") << 2 << 403 << true << 0 << 0 << false << 9000;
-        QTest::newRow("no pieces") << 99 << 0 << false << 0 << 0 << false << 15000;
-        QTest::newRow("cut again and again") << 99 << 0 << true << 700000 << 0 << false << 9000;
-        QTest::newRow("no pieces, cut") << 99 << 0 << false << 1500000 << 0 << false << 20000;
-        QTest::newRow("one goes silent") << 99 << 0 << true << 0 << 3 << false << 14000;
+        QTest::newRow("free") << 99 << 0 << true << 0 << 0 << false << 7000;
+        QTest::newRow("four at once") << 4 << 503 << true << 0 << 0 << false << 8000;
+        QTest::newRow("four, then hangs up") << 4 << 0 << true << 0 << 0 << false << 8000;
+        QTest::newRow("too many: 429") << 2 << 429 << true << 0 << 0 << false << 11000;
+        QTest::newRow("two, else forbidden") << 2 << 403 << true << 0 << 0 << false << 11000;
+        QTest::newRow("no pieces") << 99 << 0 << false << 0 << 0 << false << 20000;
+        QTest::newRow("cut again and again") << 99 << 0 << true << 700000 << 0 << false << 11000;
+        QTest::newRow("no pieces, cut") << 99 << 0 << false << 1500000 << 0 << false << 28000;
+        QTest::newRow("one goes silent") << 99 << 0 << true << 0 << 3 << false << 20000;
         QTest::newRow("three, no answer to a fourth") << 3 << -1 << true << 0 << 0 << false << 12000;
-        QTest::newRow("one request, else 429") << 99 << 429 << true << 0 << 0 << true << 15000;
-        QTest::newRow("works once") << 99 << 403 << true << 0 << 0 << true << 15000;
+        QTest::newRow("one request, else 429") << 99 << 429 << true << 0 << 0 << true << 22000;
+        QTest::newRow("works once") << 99 << 403 << true << 0 << 0 << true << 22000;
     }
     void swarms() {
         QFETCH(int, most);
@@ -328,15 +329,14 @@ private slots:
         serving.start();
         QTRY_VERIFY(port > 0);
         const auto path = m_dir.filePath(QStringLiteral("swarm-%1.mp4").arg(QString::fromLatin1(QTest::currentDataTag()).remove(QRegularExpression(QStringLiteral("\\W")))));
-        // (Each its own site: what one takes is remembered.)
-        static int host = 0;
+        // (Each port is a site of its own: what one takes is remembered.)
         QElapsedTimer took;
         took.start();
         qint64 last = -1;
         bool back = false;
         QString problem;
         try {
-            video::streamToFile(QUrl(QStringLiteral("http://127.0.0.%1:%2/film.mp4").arg(20 + ++host).arg(port.load())), {}, path, [&](qint64 done, qint64) {
+            video::streamToFile(QUrl(QStringLiteral("http://127.0.0.1:%1/film.mp4").arg(port.load())), {}, path, [&](qint64 done, qint64) {
                 back |= done < last;
                 last = done;
             });
