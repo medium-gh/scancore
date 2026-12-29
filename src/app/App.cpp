@@ -1876,8 +1876,6 @@ Task *App::saveRecovery() {
         if (QFileInfo::exists(dest)) throw Error(QStringLiteral("A copy already exists."));
         copyBackup(path, dest);
         validateBackup(dest);
-        if (const auto outside = Database::pref(key + ".outside").toString(); !outside.isEmpty())
-            copyOutside(outside, path);
         int valid = 0;
         for (const auto &file : dir.entryInfoList({key + "-*.scancore"}, QDir::Files | QDir::NoSymLinks, QDir::Name | QDir::Reversed)) {
             if (!recoveryName(file.fileName())) continue;
@@ -1885,6 +1883,10 @@ Task *App::saveRecovery() {
             if (++valid > 3) QFile::remove(file.absoluteFilePath());
         }
         Database::setPref(key + ".last", Database::now());
+        // (Last: a folder that is gone must not keep the copies here from
+        // being tidied, or have a new one made at every look.)
+        if (const auto outside = Database::pref(key + ".outside").toString(); !outside.isEmpty())
+            copyOutside(outside, path);
         return info.value("entries");
     });
     if (!busy) {

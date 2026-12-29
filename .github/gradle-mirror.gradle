@@ -1,0 +1,27 @@
+// Copied into ~/.gradle/init.d on GitHub's machines: Maven Central turns them
+// away at times ("429 Too Many Requests"). Google's copy of it is asked first;
+// what is not there still comes from the repositories the builds name.
+def first = { repositories ->
+    repositories.maven {
+        name = 'CentralMirror'
+        url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+        content {
+            excludeGroupByRegex 'com\\.android.*'
+            excludeGroupByRegex 'androidx.*'
+        }
+    }
+}
+beforeSettings { settings ->
+    first(settings.pluginManagement.repositories)
+    first(settings.dependencyResolutionManagement.repositories)
+    // (Naming one repository for plugins takes Gradle's own away, and the
+    // app's build names none.)
+    if (!new File(settings.rootDir, 'settings.gradle.kts').exists())
+        settings.pluginManagement.repositories.gradlePluginPortal()
+}
+beforeProject { project ->
+    first(project.buildscript.repositories)
+    // (The host's are in its settings; a project with its own drops those.)
+    if (project.rootProject.name != 'scancore-host')
+        first(project.repositories)
+}

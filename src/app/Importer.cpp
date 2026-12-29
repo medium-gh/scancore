@@ -349,7 +349,7 @@ int store(const QVariantMap &series, const QString &list, const QVariantList &un
                                 .toVariantMap();
             bool changed = false;
             for (auto it = item.settings.cbegin(); it != item.settings.cend(); ++it)
-                if (!settings.contains(it.key())) {
+                if (settings.value(it.key()).isNull()) { // (a restored library has them empty)
                     settings.insert(it.key(), it.value());
                     changed = true;
                 }

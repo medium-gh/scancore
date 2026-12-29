@@ -34,7 +34,10 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Library update checks carry on after a restart (LibraryCheckJob). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- %%INSERT_PERMISSIONS -->
+    <!-- Qt's own list is left out on purpose (its INSERT_PERMISSIONS
+         marker): the web view would add Location and Qt Core the shared
+         storage, and SCANCORE uses neither. A permission that is needed
+         goes into this file by hand. -->
     <!-- Reading novels aloud: Android 11+ only lets apps see the
          text-to-speech engines they declare they look for. -->
     <queries>

@@ -211,7 +211,7 @@ SettingsPane {
             id: outside
             readonly property string folder: { App.dependOn(App.settings); return App.recoveryOutside() }
             visible: Qt.platform.os === "android" && pane.scheduled && Downloads.hasFolderPicker()
-            iconName: "folder"
+            iconName: "folder-open"
             title: qsTr("Copies in a folder too")
             description: folder ? Router.folderName(folder) : qsTr("Stay after uninstalling")
             Row {

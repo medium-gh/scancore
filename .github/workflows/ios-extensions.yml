@@ -140,6 +140,9 @@ jobs:
           java-version: |
             27
             21
+      # Google's copy of Maven Central first, which does not turn these machines away.
+      - name: Gradle mirror
+        run: mkdir -p ~/.gradle/init.d && cp .github/gradle-mirror.gradle ~/.gradle/init.d/
       - name: Build
         working-directory: host
         run: ./gradlew --no-daemon :ios:hostJars :testext:apk :testext:cs3 :testext:eapk

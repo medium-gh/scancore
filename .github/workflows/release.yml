@@ -771,6 +771,9 @@ jobs:
           key: gradle-android-${{ hashFiles('host/**/*.kts', 'host/gradle/**', 'host/gradle.properties', 'packaging/android/build.gradle') }}
           restore-keys: gradle-android-
 
+      # Google's copy of Maven Central first, which does not turn these machines away.
+      - name: Gradle mirror
+        run: mkdir -p ~/.gradle/init.d && cp .github/gradle-mirror.gradle ~/.gradle/init.d/
       - name: Signed APK
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}

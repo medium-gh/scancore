@@ -98,6 +98,10 @@ jobs:
           }
           Write-Host "MSVC $($after['VCToolsVersion']) from $vs"
 
+      # Google's copy of Maven Central first, which does not turn these machines away.
+      - name: Gradle mirror
+        shell: bash
+        run: mkdir -p ~/.gradle/init.d && cp .github/gradle-mirror.gradle ~/.gradle/init.d/
       # The extension host (host/) and its tests.
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:

@@ -37,6 +37,7 @@ Your own videos sort themselves, subtitles can be looked for and translated whil
 - **Fixed on TV:** the remote goes to the next episode when it is offered, also while the controls are up.
 - **Fixed:** the player held on to a little more of the system with every frame, which could slow a computer down after hours of watching.
 - **Updates on Mac and iPhone** are only announced once the file for them is there.
+- **No Location on Android.** SCANCORE had it on its list of permissions because of a building block, and never used it. It is gone, and so is Storage.
 
 ## 4.4.1 — 2026-12-28
 
