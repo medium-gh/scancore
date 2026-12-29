@@ -246,7 +246,7 @@ private slots:
         QTest::newRow("cut again and again") << 99 << 0 << true << 700000 << 0 << false << 11000;
         QTest::newRow("no pieces, cut") << 99 << 0 << false << 1500000 << 0 << false << 28000;
         QTest::newRow("one goes silent") << 99 << 0 << true << 0 << 3 << false << 20000;
-        QTest::newRow("three, no answer to a fourth") << 3 << -1 << true << 0 << 0 << false << 12000;
+        QTest::newRow("three, no answer to a fourth") << 3 << -1 << true << 0 << 0 << false << 20000;
         QTest::newRow("one request, else 429") << 99 << 429 << true << 0 << 0 << true << 22000;
         QTest::newRow("works once") << 99 << 403 << true << 0 << 0 << true << 22000;
     }

@@ -1682,6 +1682,29 @@ private slots:
         QCOMPARE(Database::pref(QStringLiteral("setting.theme")).toString(), QStringLiteral("dark"));
     }
 
+    // A further connection still on its way as the library is closed: nothing
+    // opens the file after that, or makes a new one in its place.
+    void closedMeansClosed() {
+        const auto previous = Database::path();
+        const auto path = m_dir.filePath(QStringLiteral("closed.db"));
+        std::atomic_int opened = 0;
+        Database::beforeOpening([&] {
+            QThread::msleep(300);
+            ++opened;
+        });
+        const auto tidy = qScopeGuard([&] {
+            Database::close();
+            Database::beforeOpening({});
+            Database::open(previous);
+        });
+        Database::open(path);
+        Database::close();
+        QVERIFY(opened > 0);
+        QVERIFY(QFile::rename(path, path + QStringLiteral(".moved")));
+        QThread::msleep(500);
+        QVERIFY(!QFile::exists(path));
+    }
+
     // A library with broken pages, one that is no database any more, and one
     // that is only from before an upgrade.
     void damagedLibrary() {

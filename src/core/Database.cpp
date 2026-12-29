@@ -440,12 +440,15 @@ public:
             more();
     }
 
+    // Whether none is on its way any more.
+    bool opened(int msecs) { return opener().waitForDone(msecs); }
+
     bool finish(int msecs) {
         {
             QMutexLocker lock(&m_mutex);
             m_finished = true;
         }
-        return opener().waitForDone(msecs);
+        return opened(msecs);
     }
 
     void trim() {
@@ -688,7 +691,13 @@ void Database::open(const QString &path) {
 
 QString Database::path() { return g_path; }
 
-void Database::close() { Links::all().startOver(g_path); }
+void Database::close() {
+    Links::all().startOver(g_path);
+    // One still being opened would make a new file where this one was, or take
+    // the journal of the next one there away with it as it closes.
+    if (!Links::all().opened(20000))
+        qWarning("A further connection to the library is still being opened");
+}
 
 bool Database::finish(int msecs) { return Links::all().finish(msecs); }
 
