@@ -11265,12 +11265,12 @@
             <translation>सिंक के लिए %1</translation>
         </message>
         <message>
-            <source>GIF picture</source>
-            <translation>GIF तस्वीर</translation>
+            <source>Animated avatar</source>
+            <translation>एनिमेटेड अवतार</translation>
         </message>
         <message>
-            <source>Picture banner</source>
-            <translation>तस्वीर वाला बैनर</translation>
+            <source>Animated banner</source>
+            <translation>एनिमेटेड बैनर</translation>
         </message>
         <message>
             <source>Plus badge</source>
@@ -11289,8 +11289,12 @@
             <translation>प्रति माह</translation>
         </message>
         <message>
-            <source>Get Plus</source>
-            <translation>Plus लें</translation>
+            <source>Plus is an optional subscription that helps cover development and server costs.</source>
+            <translation>Plus एक वैकल्पिक सदस्यता है जो ऐप के विकास और सर्वर का खर्च उठाने में मदद करती है।</translation>
+        </message>
+        <message>
+            <source>Support SCANCORE</source>
+            <translation>SCANCORE का समर्थन करें</translation>
         </message>
         <message>
             <source>Renews until you cancel</source>

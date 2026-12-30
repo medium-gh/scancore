@@ -11264,12 +11264,12 @@
             <translation>%1 eşitleme</translation>
         </message>
         <message>
-            <source>GIF picture</source>
-            <translation>GIF resim</translation>
+            <source>Animated avatar</source>
+            <translation>Hareketli avatar</translation>
         </message>
         <message>
-            <source>Picture banner</source>
-            <translation>Resimli afiş</translation>
+            <source>Animated banner</source>
+            <translation>Hareketli banner</translation>
         </message>
         <message>
             <source>Plus badge</source>
@@ -11288,8 +11288,12 @@
             <translation>aylık</translation>
         </message>
         <message>
-            <source>Get Plus</source>
-            <translation>Plus'a geç</translation>
+            <source>Plus is an optional subscription that helps cover development and server costs.</source>
+            <translation>Plus, geliştirme ve sunucu masraflarını karşılamaya yardımcı olan isteğe bağlı bir aboneliktir.</translation>
+        </message>
+        <message>
+            <source>Support SCANCORE</source>
+            <translation>SCANCORE’u destekle</translation>
         </message>
         <message>
             <source>Renews until you cancel</source>

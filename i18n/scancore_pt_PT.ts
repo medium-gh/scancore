@@ -11265,12 +11265,12 @@
             <translation>%1 de sincronização</translation>
         </message>
         <message>
-            <source>GIF picture</source>
-            <translation>Imagem GIF</translation>
+            <source>Animated avatar</source>
+            <translation>Avatar animado</translation>
         </message>
         <message>
-            <source>Picture banner</source>
-            <translation>Faixa com imagem</translation>
+            <source>Animated banner</source>
+            <translation>Faixa animada</translation>
         </message>
         <message>
             <source>Plus badge</source>
@@ -11289,8 +11289,12 @@
             <translation>por mês</translation>
         </message>
         <message>
-            <source>Get Plus</source>
-            <translation>Obter o Plus</translation>
+            <source>Plus is an optional subscription that helps cover development and server costs.</source>
+            <translation>O Plus é uma subscrição opcional que ajuda a cobrir os custos de desenvolvimento e dos servidores.</translation>
+        </message>
+        <message>
+            <source>Support SCANCORE</source>
+            <translation>Apoiar o SCANCORE</translation>
         </message>
         <message>
             <source>Renews until you cancel</source>

@@ -11264,12 +11264,12 @@
             <translation>%1 sinkronisasi</translation>
         </message>
         <message>
-            <source>GIF picture</source>
-            <translation>Gambar GIF</translation>
+            <source>Animated avatar</source>
+            <translation>Avatar animasi</translation>
         </message>
         <message>
-            <source>Picture banner</source>
-            <translation>Banner bergambar</translation>
+            <source>Animated banner</source>
+            <translation>Banner animasi</translation>
         </message>
         <message>
             <source>Plus badge</source>
@@ -11288,8 +11288,12 @@
             <translation>per bulan</translation>
         </message>
         <message>
-            <source>Get Plus</source>
-            <translation>Dapatkan Plus</translation>
+            <source>Plus is an optional subscription that helps cover development and server costs.</source>
+            <translation>Plus adalah langganan opsional yang membantu membiayai pengembangan aplikasi dan server.</translation>
+        </message>
+        <message>
+            <source>Support SCANCORE</source>
+            <translation>Dukung SCANCORE</translation>
         </message>
         <message>
             <source>Renews until you cancel</source>

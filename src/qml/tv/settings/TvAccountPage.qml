@@ -58,6 +58,7 @@ TvPage {
             { kind: "page", label: qsTr("Signed-in devices"), icon: "monitor", value: page.sessions.length ? String(page.sessions.length) : "", run: () => page.pane.openPage(sessionsPage) }] },
         { rows: [
             { kind: "page", label: qsTr("Plus"), icon: "sparkles", value: !page.user.plus ? qsTr("Free") : page.user.plusUntil ? qsTr("Until %1").arg(new Date(page.user.plusUntil).toLocaleDateString(Router.locale, Locale.ShortFormat)) : qsTr("On"),
+              sub: page.user.plus ? "" : qsTranslate("PlusCard", "Support SCANCORE"),
               run: () => page.pane.link(qsTr("Plus"), Account.site + "/plus") },
             { kind: "action", label: page.signingOut ? qsTr("Signing out…") : qsTr("Sign out"), icon: "log-out", busy: !!page.signingOut, run: () => page.askSignOut() },
             { kind: "action", label: qsTr("Delete account"), icon: "trash", danger: true, shown: page.canDelete, run: () => page.pane.openPage(deletePage) }] }

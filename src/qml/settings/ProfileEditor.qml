@@ -216,15 +216,14 @@ Dialog {
                 spacing: 8
                 ScButton { text: qsTr("Avatar") + (editor.avatar ? " ✓" : ""); onClicked: { editor.kind = "avatar"; picker.active = true } }
                 ScButton {
-                    text: qsTr("Banner") + (!editor.user.plus ? " · " + qsTr("Plus") : editor.banner ? " ✓" : "")
+                    text: qsTr("Banner") + (editor.banner ? " ✓" : "")
                     onClicked: {
-                        if (!editor.user.plus) { App.openUrl(Account.site + "/plus"); return }
                         editor.kind = "banner"
                         picker.active = true
                     }
                 }
                 Loader {
-                    active: !!editor.user.plus && !!(editor.user.bannerUrl || editor.banner) && !editor.removeBanner
+                    active: !!(editor.user.bannerUrl || editor.banner) && !editor.removeBanner
                     sourceComponent: ScButton { text: qsTr("Remove"); variant: "ghost"; onClicked: { editor.banner = null; editor.removeBanner = true } }
                 }
             }
@@ -243,7 +242,7 @@ Dialog {
                         onClicked: {
                             editor.shade = modelData
                             editor.banner = null
-                            editor.removeBanner = !!editor.user.plus && !!editor.user.bannerUrl
+                            editor.removeBanner = !!editor.user.bannerUrl
                         }
                         background: Rectangle {
                             radius: Theme.radiusMd
