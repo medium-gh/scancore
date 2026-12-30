@@ -7,9 +7,31 @@ import Scancore
 Item {
     id: run
     property int at: 0
+    property var bookTask
+    function openBook() {
+        const url = Qt.resolvedUrl("../fixtures/smoke/smoke-novel.epub").toString()
+        bookTask = Novels.book(url, { title: "Smoke Novel", source: "local", sourceUrl: url, media: "novel" })
+        bookTask.finished.connect(book => Router.openNovelReader(book, book.chapters, 0))
+        bookTask.failed.connect(error => console.warn("PHONE FAILED", error))
+    }
+    function passage(item) {
+        if (item.objectName === "novelPassage" && item.length >= 4 && item.visible) return item
+        for (const child of item.children) {
+            const result = passage(child)
+            if (result) return result
+        }
+        return null
+    }
+    function selectWord() {
+        const field = passage(run.Window.window.contentItem.parent)
+        if (!field) throw new Error("No text in the novel reader")
+        field.select(0, Math.min(12, field.length))
+    }
     readonly property var steps: [
         ["home", () => {}, 6000],
-        ["settings", () => Router.openSettings(""), 2500],
+        ["novel", openBook, 4000],
+        ["selection", selectWord, 2000],
+        ["settings", () => { Router.back(); Router.openSettings("") }, 2500],
         ["extensions", () => Router.openExtensions(), 4000],
         ["site-check", () => Router.openSiteCheck("https://example.com/"), 9000],
         ["youtube-music", () => { Router.back(); Router.openYtmSignIn() }, 9000],

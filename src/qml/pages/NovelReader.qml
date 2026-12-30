@@ -144,6 +144,51 @@ Rectangle {
         else { startAt = { block: place.block }; load(place.chapter) }
     }
     property var selection: null
+    readonly property string menuText: selection?.selectedText || ""
+    property bool nativeMenu: false
+    property bool draggingHandle: false
+    function hideReaderMenu() {
+        menuDelay.stop()
+        if (nativeMenu) App.readerMenu(reader, Qt.rect(0, 0, 0, 0), [])
+        nativeMenu = false
+    }
+    function updateReaderMenu() {
+        if (Qt.platform.os !== "ios") return
+        hideReaderMenu()
+        if (visible && menuText && !draggingHandle) menuDelay.restart()
+    }
+    onMenuTextChanged: updateReaderMenu()
+    onSelectionChanged: updateReaderMenu()
+    onDraggingHandleChanged: updateReaderMenu()
+    onVisibleChanged: if (selection) updateReaderMenu()
+    onWidthChanged: if (selection) updateReaderMenu()
+    onHeightChanged: if (selection) updateReaderMenu()
+    Timer {
+        id: menuDelay
+        interval: 120
+        onTriggered: {
+            const t = reader.selection
+            if (!t || !reader.menuText || reader.draggingHandle) return
+            const a = t.positionToRectangle(t.selectionStart)
+            const b = t.positionToRectangle(t.selectionEnd)
+            const pos = t.mapToItem(reader, a.y === b.y ? Math.min(a.x, b.x) : 0, a.y)
+            const area = Qt.rect(pos.x, pos.y, a.y === b.y ? Math.max(2, Math.abs(b.x - a.x)) : t.width, b.y + b.height - a.y)
+            const mark = App.settings.incognito || !reader.series.id ? "" : t.overlaps ? qsTr("Remove highlight") : qsTr("Highlight")
+            reader.nativeMenu = App.readerMenu(reader, area, [qsTr("Copy"), qsTr("Look up"), mark, qsTranslate("ThemeSettings", "Share"),
+                                                           qsTranslate("LibraryPage", "Select all")])
+        }
+    }
+    function readerAction(action) {
+        if (!selection) return
+        if (action === 2) return saveHighlight(selection.overlaps)
+        if (action === 4) {
+            selection.selectAll()
+            updateReaderMenu()
+            return
+        }
+        if (action === 0) App.copy(menuText)
+        clearSelection()
+    }
     function clearSelection() {
         const old = selection
         selection = null
@@ -227,6 +272,7 @@ Rectangle {
         function selectAt(at) {
             cursorPosition = positionAt(at.x, at.y)
             selectWord()
+            reader.updateReaderMenu()
         }
         // Draw behind the original glyphs. No rewriting HTML around links,
         // emphasis, entities or the sentence currently being read aloud.
@@ -292,6 +338,7 @@ Rectangle {
             width: 40
             height: 40
             preventStealing: true
+            onPressedChanged: reader.draggingHandle = pressed
             onPositionChanged: mouse => {
                 if (!field || !pressed) return
                 const p = mapToItem(field, mouse.x, mouse.y + (index ? -14 : 14))
@@ -310,7 +357,7 @@ Rectangle {
     }
     Rectangle {
         z: 13
-        visible: !!reader.selection
+        visible: !!reader.selection && !reader.nativeMenu && !menuDelay.running && !reader.draggingHandle
         anchors.horizontalCenter: parent.horizontalCenter
         y: {
             const field = reader.selection
@@ -561,6 +608,7 @@ Rectangle {
         Activity.setMedia("novel", reader.series.id || "")
     }
     Component.onDestruction: {
+        hideReaderMenu()
         App.tidySoon()
         if (turned) App.setOrientation("")
         App.setSystemBars(true)

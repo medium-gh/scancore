@@ -323,7 +323,7 @@ Popup {
 
     contentItem: Column {
         clip: root.flowing
-        TextField {
+        ScTextField {
             id: input
             width: parent.width
             height: 60

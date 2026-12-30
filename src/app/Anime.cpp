@@ -2809,6 +2809,13 @@ Task *Anime::dubFrom(const QVariantMap &media, const QString &audio, double numb
 bool Anime::hasTorBox() const { return debrid::connected(); }
 bool Anime::disconnectTorBox() { return debrid::disconnect(); }
 
+Task *Anime::pairTorBox() {
+    return Task::run([]() -> QVariant {
+        debrid::pairAccount([](const QVariantMap &challenge) { Task::report(challenge); });
+        return true;
+    });
+}
+
 Task *Anime::connectTorBox(const QString &key) {
     return Task::run([key]() -> QVariant {
         debrid::connectAccount(key);

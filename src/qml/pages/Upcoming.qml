@@ -237,7 +237,7 @@ Item {
                 onPicked: value => page.everything = value === "all"
             }
             Item { width: 1; height: 8 }
-            TextField {
+            ScTextField {
                 id: upcomingSearch
                 x: Theme.gutter
                 width: Math.min(320, Math.max(160, parent.width - 2 * Theme.gutter))

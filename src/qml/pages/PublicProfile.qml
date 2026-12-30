@@ -342,7 +342,7 @@ Item {
                     x: Theme.gutter
                     width: Math.min(720, parent.width - 2 * x)
                     spacing: 4
-                    TextArea {
+                    ScTextArea {
                         id: draft
                         visible: page.signedIn
                         width: parent.width

@@ -3,7 +3,7 @@ import QtQuick.Controls.Basic
 import Scancore
 
 // Pill search input with icon, clear button and focus glow.
-TextField {
+ScTextField {
     id: field
     property bool large: false
     // As the heads of the tabs have it: a quiet capsule, no line round it.

@@ -255,6 +255,7 @@ public:
     // A word or passage from a novel: the device's dictionary or translator,
     // or Wiktionary where it has none.
     Q_INVOKABLE void lookUp(const QString &text) const;
+    Q_INVOKABLE bool readerMenu(QObject *owner, const QRectF &selection, const QStringList &labels) const;
     // A comic page as a file of its own, to copy, save or share:
     // {path, suffix, mime}. Its own bytes (a JPEG stays one), or a PNG for
     // AVIF, which few other apps open.

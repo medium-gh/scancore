@@ -355,7 +355,7 @@ Dialog {
             }
             FormField { id: pronouns; width: parent.width; label: qsTr("Pronouns"); text: editor.user.pronouns || ""; onAccepted: editor.save() }
             Text { text: qsTr("Bio") + "  " + bio.length + "/300"; font.family: Theme.fontSans; font.pixelSize: Theme.textSm; color: Theme.textMuted }
-            TextArea {
+            ScTextArea {
                 id: bio
                 width: parent.width
                 height: 90

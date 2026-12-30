@@ -66,6 +66,7 @@ class Addons : public QObject {
     QString m_query;
     QString m_download;
     int m_calls = 0;
+    int m_polls = 0;
 
     QStringList asked(const QString &part = {}) {
         QMutexLocker lock(&m_mutex);
@@ -85,7 +86,18 @@ class Addons : public QObject {
             const auto path = request.url.path();
             const QUrlQuery q(request.url);
             QJsonValue data;
-            if (path.endsWith("/requestdl")) {
+            if (path.endsWith("/device/start") && q.queryItemValue("app") == "SCANCORE" && request.headers.isEmpty()) {
+                data = QJsonObject{{"code", "012345"}, {"device_code", "private-device-code"}, {"interval", 1}, {"expires_in", 10}};
+            } else if (path.endsWith("/device/token") && request.method == "POST"
+                       && request.headers.contains(qMakePair(QByteArray("Content-Type"), QByteArray("application/json")))
+                       && QJsonDocument::fromJson(request.body).object().value("device_code").toString() == "private-device-code") {
+                if (++m_polls == 1) {
+                    r.status = 400;
+                    r.body = R"({"success":false,"error":"DEVICE_CODE_NOT_USED"})";
+                    return r;
+                }
+                data = QJsonObject{{"access_token", "test-key"}, {"token_type", "Bearer"}};
+            } else if (path.endsWith("/requestdl")) {
                 if (q.queryItemValue("token") != "test-key" || q.queryItemValue("torrent_id") != "123"
                     || q.queryItemValue("redirect") != "false")
                     return r;
@@ -357,6 +369,25 @@ private slots:
         QCOMPARE(choices.last().toObject().value("hash").toString(), QString(40, 'b'));
         QVERIFY(!QJsonDocument(choices).toJson().contains("tracker"));
         QCOMPARE(m_calls, 0);
+    }
+
+    void devicePairing() {
+        QVERIFY(!debrid::connected());
+        QVariantMap shown;
+        {
+            const auto cancelled = std::make_shared<std::atomic_bool>(false);
+            CancelScope scope(cancelled);
+            QVERIFY_THROWS_EXCEPTION(Error, debrid::pairAccount([&](const QVariantMap &) { cancelled->store(true); }));
+        }
+        QVERIFY(!debrid::connected());
+        QCOMPARE(m_polls, 0);
+        debrid::pairAccount([&](const QVariantMap &value) { shown = value; });
+        QCOMPARE(m_polls, 2);
+        QCOMPARE(shown.value("code").toString(), QStringLiteral("012345"));
+        QCOMPARE(shown.value("url").toString(), QStringLiteral("https://torbox.app/oauth/device?app=SCANCORE&code=012345"));
+        QVERIFY(!QJsonDocument::fromVariant(shown).toJson().contains("private-device-code"));
+        QVERIFY(debrid::connected());
+        QVERIFY(debrid::disconnect());
     }
 
     void manualTransfers() {

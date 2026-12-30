@@ -54,7 +54,7 @@ Column {
         font.pixelSize: Theme.textLg
         font.weight: Font.DemiBold
     }
-    TextArea {
+    ScTextArea {
         id: noteBox
         width: parent.width
         implicitHeight: Math.max(110, contentHeight + 24)

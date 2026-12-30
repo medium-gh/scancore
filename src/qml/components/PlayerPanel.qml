@@ -209,7 +209,7 @@ Item {
             width: head.width
             height: panel.asks ? 52 : 0
             visible: height > 0
-            TextField {
+            ScTextField {
                 id: field
                 objectName: "panelSearch"
                 x: 16

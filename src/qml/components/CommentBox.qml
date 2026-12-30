@@ -29,7 +29,7 @@ Column {
     spacing: 0
     Component.onCompleted: if (ready) Qt.callLater(begin)
 
-    TextArea {
+    ScTextArea {
         id: area
         width: parent.width
         height: Math.max(44, contentHeight + topPadding + bottomPadding)

@@ -646,7 +646,7 @@ SettingsPane {
                     border.width: 1
                     border.color: importLayoutField.activeFocus ? Theme.accent : Theme.border
                 }
-                TextArea {
+                ScTextArea {
                     id: importLayoutField
                     placeholderText: "{\"version\":1,\"page\":\"home\",\"layout\":{}}"
                     placeholderTextColor: Theme.textFaint

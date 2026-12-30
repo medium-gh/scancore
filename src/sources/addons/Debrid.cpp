@@ -3,6 +3,7 @@
 #include "core/Profiles.h"
 
 #include <QFile>
+#include <QElapsedTimer>
 #include <QJsonArray>
 #include <QCoreApplication>
 #include <QRegularExpression>
@@ -56,7 +57,8 @@ Error failed() { return Error(QCoreApplication::translate("Debrid", "TorBox requ
 QJsonValue api(const QByteArray &key, const QString &path, const QByteArray &body = {}) {
     if (CancelScope::cancelled())
         throw Error(QStringLiteral("Cancelled"), 499);
-    if (!valid(key))
+    const bool pairing = path.startsWith(QLatin1String("user/auth/device/"));
+    if (!pairing && !valid(key))
         throw Error(QCoreApplication::translate("Debrid", "Check your TorBox API key."), 401);
     Request req;
     req.url = QUrl(QStringLiteral("https://api.torbox.app/v1/api/") + path);
@@ -68,12 +70,12 @@ QJsonValue api(const QByteArray &key, const QString &path, const QByteArray &bod
         QUrlQuery query(req.url);
         query.addQueryItem(QStringLiteral("token"), QString::fromLatin1(key));
         req.url.setQuery(query);
-    } else {
+    } else if (!pairing) {
         req.headers.append(qMakePair(QByteArray("Authorization"), "Bearer " + key));
     }
     if (!body.isEmpty()) {
         req.method = "POST";
-        req.headers.append(qMakePair(QByteArray("Content-Type"), QByteArray("multipart/form-data; boundary=scancore-form")));
+        req.headers.append(qMakePair(QByteArray("Content-Type"), QByteArray(pairing ? "application/json" : "multipart/form-data; boundary=scancore-form")));
         req.body = body;
     }
     req.guard = [url = req.url](const QUrl &next) { return next == url ? QString() : QStringLiteral("Redirect refused"); };
@@ -86,6 +88,8 @@ QJsonValue api(const QByteArray &key, const QString &path, const QByteArray &bod
         throw failed();
     }
     const auto json = QJsonDocument::fromJson(response.body).object();
+    if (pairing && response.status == 400 && json.value("error").toString() == QLatin1String("DEVICE_CODE_NOT_USED"))
+        return QJsonValue(QJsonValue::Undefined);
     if (response.status == 401 || response.status == 403 || json.value("error").toString() == QLatin1String("BAD_TOKEN"))
         throw Error(QCoreApplication::translate("Debrid", "Check your TorBox API key."), response.status);
     if (response.status == 429)
@@ -154,6 +158,47 @@ void connectAccount(const QString &input) {
     if (!file.open(QIODevice::WriteOnly) || !file.setPermissions(QFile::ReadOwner | QFile::WriteOwner)
         || file.write(key) != key.size() || !file.commit())
         throw Error(QCoreApplication::translate("Debrid", "Could not save the API key."));
+}
+
+void pairAccount(const std::function<void(const QVariantMap &)> &show) {
+    const auto path = keyPath();
+    if (path.isEmpty())
+        throw failed();
+    QElapsedTimer timer;
+    timer.start();
+    const auto start = api({}, QStringLiteral("user/auth/device/start?app=SCANCORE")).toObject();
+    const auto secret = start.value("device_code").toString();
+    const auto code = start.value("code").toString();
+    const auto interval = start.value("interval").toInt();
+    const auto expires = qMin(600, start.value("expires_in").toInt());
+    static const QRegularExpression digits(QStringLiteral("\\A[0-9]{6}\\z"));
+    if (secret.isEmpty() || !digits.match(code).hasMatch() || interval < 1 || interval >= expires)
+        throw failed();
+
+    // Only the public digits go to the browser. The device credential stays
+    // here, separate from the challenge displayed by QML.
+    const auto url = QStringLiteral("https://torbox.app/oauth/device?app=SCANCORE&code=") + code;
+    show({{"code", code}, {"url", url}, {"seconds", expires}});
+    const auto body = QJsonDocument(QJsonObject{{"device_code", secret}}).toJson(QJsonDocument::Compact);
+    while (timer.elapsed() < expires * 1000) {
+        const auto next = timer.elapsed() + interval * 1000;
+        while (timer.elapsed() < next && timer.elapsed() < expires * 1000) {
+            if (CancelScope::cancelled())
+                throw Error(QStringLiteral("Cancelled"), 499);
+            QThread::msleep(100);
+        }
+        if (timer.elapsed() >= expires * 1000 || path != keyPath())
+            break;
+        const auto data = api({}, QStringLiteral("user/auth/device/token"), body);
+        if (data.isUndefined())
+            continue;
+        const auto key = data.toObject().value("access_token").toString();
+        if (key.isEmpty() || path != keyPath())
+            throw failed();
+        connectAccount(key);
+        return;
+    }
+    throw Error(QCoreApplication::translate("TvSignIn", "That code ran out"), 410);
 }
 
 QVariantMap resolve(const QVariantMap &source) {

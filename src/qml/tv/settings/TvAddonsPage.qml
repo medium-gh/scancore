@@ -60,8 +60,11 @@ TvPage {
         if (Router.addonLink) { const link = Router.addonLink; Router.addonLink = ""; Qt.callLater(() => page.add(link)) }
     }
     property bool linked: Anime.hasTorBox()
+    TorBoxPairing { id: pairing; onLinked: page.linked = Anime.hasTorBox() }
     groups: [
         { rows: [
+            { kind: "action", label: "TorBox · " + qsTranslate("TvSignIn", "Sign in with your phone"), icon: "link",
+              shown: !Profiles.restricted && !page.linked, run: () => pairing.open() },
             { kind: "text", label: "TorBox · " + qsTranslate("TvSourcesPage", "API key"), icon: "key", secret: true,
               maximum: 256, value: "", shown: !Profiles.restricted && !page.linked,
               set: t => page.send(Anime.connectTorBox(t), () => { page.linked = Anime.hasTorBox() }) },

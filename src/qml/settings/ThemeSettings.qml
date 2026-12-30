@@ -932,7 +932,7 @@ SettingsPane {
             visible: pane.custom
             iconName: "type"
             title: qsTr("Name")
-            TextField {
+            ScTextField {
                 width: Theme.compact ? pane.width - 70 : 220
                 height: 36
                 text: Theme.customTheme.name || ""

@@ -294,7 +294,7 @@ Item {
                 x: Theme.gutter
                 width: Math.max(120, list.width - 2 * Theme.gutter)
                 spacing: 8
-                TextField {
+                ScTextField {
                     id: updatesSearch
                     width: Math.min(260, parent.width)
                     height: 36

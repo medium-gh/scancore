@@ -104,7 +104,7 @@ SheetDialog {
             onClicked: { sheet.close(); Router.showPeople("find") }
         }
     }
-    TextField {
+    ScTextField {
         id: note
         visible: Social.friends.length > 0
         width: parent.width

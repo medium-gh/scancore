@@ -60,7 +60,7 @@ Column {
             }
         }
     }
-    TextField {
+    ScTextField {
         id: input
         width: parent.width
         implicitHeight: 46

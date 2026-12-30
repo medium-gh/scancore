@@ -145,7 +145,7 @@ Dialog {
                 font.pixelSize: Theme.textSm
                 font.weight: Font.Medium
             }
-            TextArea {
+            ScTextArea {
                 id: descriptionBox
                 width: parent.width
                 implicitHeight: Math.max(110, Math.min(260, contentHeight + 24))

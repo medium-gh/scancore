@@ -215,7 +215,7 @@ AbstractButton {
                 width: parent.width
                 height: 34
                 visible: menu.searchable || control.count > 0
-                TextField {
+                ScTextField {
                     id: findField
                     visible: menu.searchable
                     width: parent.width - (clearAll.visible ? clearAll.width + 6 : 0)

@@ -71,6 +71,11 @@ Item {
 
     property bool linked: Anime.hasTorBox()
     property var linking: null
+    TorBoxPairing {
+        id: pairing
+        onLinked: page.linked = Anime.hasTorBox()
+        onManual: account.open()
+    }
     ConfirmDialog {
         id: account
         heading: "TorBox"
@@ -172,7 +177,7 @@ Item {
                     iconName: "key"
                     loading: !!page.linking && page.linking.loading
                     enabled: !loading
-                    onClicked: account.open()
+                    onClicked: page.linked ? account.open() : pairing.open()
                 }
                 Repeater {
                     model: page.addons.length

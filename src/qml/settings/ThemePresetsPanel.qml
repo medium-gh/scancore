@@ -345,7 +345,7 @@ SettingsGroup {
         Flow {
             width: Theme.compact ? parent.controlLimit : implicitWidth
             spacing: 8
-            TextField {
+            ScTextField {
                 id: nameField
                 width: Theme.compact ? Math.max(120, parent.width - 156) : 160
                 height: 36
@@ -671,7 +671,7 @@ SettingsGroup {
                     border.width: 1
                     border.color: importField.activeFocus ? Theme.accent : Theme.border
                 }
-                TextArea {
+                ScTextArea {
                     id: importField
                     placeholderText: "{\"name\":\"Night\",\"settings\":{\"theme\":\"dark\"}}"
                     placeholderTextColor: Theme.textFaint

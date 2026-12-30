@@ -1498,6 +1498,28 @@ test('ThemePresetsPanel.filterPresets matches name and summaryText case-insensit
   assert.deepEqual(Array.from(ctx.filterPresets(list, 'nonexistent')), [])
 })
 
+test('native reader actions use the active passage and preserve select-all', () => {
+  const src = readQml('src/qml/pages/NovelReader.qml')
+  const events = []
+  const ctx = vm.createContext({
+    selection: { overlaps: true, selectAll() { events.push('all') } },
+    menuText: 'Sample text',
+    App: { copy(t) { events.push(t) } },
+    updateReaderMenu() { events.push('refresh') },
+    saveHighlight(remove) { events.push(remove ? 'remove' : 'highlight') },
+    clearSelection() { events.push('clear') }
+  })
+  vm.runInContext(extractFunction(src, 'readerAction'), ctx)
+  ctx.readerAction(4)
+  ctx.readerAction(2)
+  ctx.selection.overlaps = false
+  ctx.readerAction(2)
+  ctx.readerAction(0)
+  ctx.selection = null
+  ctx.readerAction(0)
+  assert.deepEqual(events, ['all', 'refresh', 'remove', 'highlight', 'Sample text', 'clear'])
+})
+
 test('torrent actions require a manual choice, including after reconnect', () => {
   const src = readQml('src/qml/pages/WatchPage.qml')
   const calls = []

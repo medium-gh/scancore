@@ -248,7 +248,7 @@ Popup {
                     Rectangle { width: parent.width / 2; height: parent.height; color: picker.current }
                 }
             }
-            TextField {
+            ScTextField {
                 id: hexField
                 width: parent.width - 64 - 10 - revert.width - 10
                 height: 36

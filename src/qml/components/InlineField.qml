@@ -3,7 +3,7 @@ import QtQuick.Controls.Basic
 import Scancore
 
 // A small single-line input for a settings row.
-TextField {
+ScTextField {
     implicitHeight: 38
     leftPadding: 14
     rightPadding: 14

@@ -224,6 +224,11 @@ set_source_files_properties(qml/theme/Theme.qml qml/theme/Motion.qml qml/glass/G
 set_source_files_properties(qml/settings/ThemePresetsPanel.qml
     PROPERTIES QT_QML_SKIP_CACHEGEN TRUE)
 
+# Android qmlcachegen also crashes on this page on both ABIs (run 52746439036).
+if(ANDROID AND Qt6_VERSION VERSION_EQUAL "6.12.1")
+    set_source_files_properties(qml/pages/ExtensionsDiagnostics.qml PROPERTIES QT_QML_SKIP_CACHEGEN TRUE)
+endif()
+
 if(NOT SCANCORE_QML_CACHE)
     set(SCANCORE_QML_FLAGS NO_CACHEGEN)
 endif()
@@ -454,8 +459,8 @@ elseif(APPLE AND NOT IOS)
 elseif(IOS)
     # Audiobooks play in the system's player (there is no libmpv).
     enable_language(OBJCXX)
-    target_sources(scancore PRIVATE app/MediaControls_mac.mm app/SystemPlayer.h app/SystemPlayer.mm)
-    set_source_files_properties(app/MediaControls_mac.mm app/SystemPlayer.mm PROPERTIES COMPILE_FLAGS "-fobjc-arc")
+    target_sources(scancore PRIVATE app/MediaControls_mac.mm app/SystemPlayer.h app/SystemPlayer.mm app/ReaderMenu.mm)
+    set_source_files_properties(app/MediaControls_mac.mm app/SystemPlayer.mm app/ReaderMenu.mm PROPERTIES COMPILE_FLAGS "-fobjc-arc")
     target_link_libraries(scancore PRIVATE "-framework AVFoundation" "-framework CoreMedia" "-framework MediaPlayer" "-framework UIKit")
 endif()
 # Keeping the screen on while a video plays (app/KeepAwake.cpp).

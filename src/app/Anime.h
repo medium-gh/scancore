@@ -216,6 +216,7 @@ public:
     // A lazy hoster's videos: [video]
     Q_INVOKABLE sc::Task *hosterVideos(const QString &source, const QString &hosterId);
     Q_INVOKABLE bool hasTorBox() const;
+    Q_INVOKABLE sc::Task *pairTorBox();
     Q_INVOKABLE sc::Task *connectTorBox(const QString &key);
     Q_INVOKABLE bool disconnectTorBox();
     Q_INVOKABLE sc::Task *torBoxVideo(const QVariantMap &torrent);

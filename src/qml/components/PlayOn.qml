@@ -223,7 +223,7 @@ Popup {
                 visible: sheet.typing
                 width: parent.width
                 height: 48
-                TextField {
+                ScTextField {
                     id: address
                     x: 4
                     anchors.verticalCenter: parent.verticalCenter

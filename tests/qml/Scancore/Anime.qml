@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 QtObject {
+    function pairTorBox() { return Comics.task() }
     // The answers are given by the tests: orders[n].succeed(…).
     property var orders: []
     property var looks: []

@@ -2167,6 +2167,10 @@ void App::removeCrashReport(const QString &file) { crashlog::remove(file); }
 QString App::diagnostics() const { return crashlog::diagnostics(); }
 QString App::sanitizeDiagnostics(const QString &text) const { return crashlog::sanitize(text); }
 bool App::shareText(const QString &text, const QString &subject) const { return platform::shareText(text, subject); }
+#ifndef Q_OS_IOS
+bool App::readerMenu(QObject *, const QRectF &, const QStringList &) const { return false; }
+#endif
+
 void App::lookUp(const QString &text) const {
     // "word," and "“word" are asked as the word.
     static const QRegularExpression edges(QStringLiteral("^[\\s\\p{P}]+|[\\s\\p{P}]+$"));
