@@ -26223,4 +26223,47 @@
             <translation>YouTube Music ไม่ยอมรับการลงชื่อเข้าใช้ ลองอีกครั้ง</translation>
         </message>
     </context>
+    <context>
+        <name>Debrid</name>
+        <message>
+            <source>TorBox request failed.</source>
+            <translation>คำขอไปยัง TorBox ล้มเหลว</translation>
+        </message>
+        <message>
+            <source>Check your TorBox API key.</source>
+            <translation>ตรวจสอบคีย์ API ของ TorBox</translation>
+        </message>
+        <message>
+            <source>Try again later.</source>
+            <translation>ลองอีกครั้งภายหลัง</translation>
+        </message>
+        <message>
+            <source>No matching video file.</source>
+            <translation>ไม่พบไฟล์วิดีโอที่ตรงกัน</translation>
+        </message>
+        <message>
+            <source>Could not save the API key.</source>
+            <translation>บันทึกคีย์ API ไม่ได้</translation>
+        </message>
+        <message>
+            <source>Still downloading in TorBox. Try again later.</source>
+            <translation>TorBox กำลังดาวน์โหลด ลองอีกครั้งภายหลัง</translation>
+        </message>
+        <message>
+            <source>Enter your TorBox API key. It stays on this device.</source>
+            <translation>ป้อนคีย์ API ของ TorBox คีย์จะบันทึกไว้ในอุปกรณ์นี้เท่านั้น</translation>
+        </message>
+        <message>
+            <source>Open in torrent app</source>
+            <translation>เปิดในแอปทอร์เรนต์</translation>
+        </message>
+        <message>
+            <source>Add to TorBox and play</source>
+            <translation>เพิ่มไปยัง TorBox แล้วเล่น</translation>
+        </message>
+        <message>
+            <source>Could not open a torrent app.</source>
+            <translation>เปิดแอปทอร์เรนต์ไม่ได้</translation>
+        </message>
+    </context>
 </TS>

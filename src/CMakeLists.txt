@@ -84,6 +84,7 @@ add_library(scancore_core STATIC
     sources/servers/Opds.cpp
     sources/servers/Jellyfin.cpp
     sources/addons/Addon.cpp
+    sources/addons/Debrid.cpp
     sources/novels/Registry.cpp
     sources/novels/TextBlocks.cpp
 )

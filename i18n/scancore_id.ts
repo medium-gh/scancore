@@ -26223,4 +26223,47 @@
             <translation>YouTube Music tidak menerima proses masuk. Coba lagi.</translation>
         </message>
     </context>
+    <context>
+        <name>Debrid</name>
+        <message>
+            <source>TorBox request failed.</source>
+            <translation>Permintaan TorBox gagal.</translation>
+        </message>
+        <message>
+            <source>Check your TorBox API key.</source>
+            <translation>Periksa kunci API TorBox Anda.</translation>
+        </message>
+        <message>
+            <source>Try again later.</source>
+            <translation>Coba lagi nanti.</translation>
+        </message>
+        <message>
+            <source>No matching video file.</source>
+            <translation>Tidak ada berkas video yang cocok.</translation>
+        </message>
+        <message>
+            <source>Could not save the API key.</source>
+            <translation>Kunci API tidak dapat disimpan.</translation>
+        </message>
+        <message>
+            <source>Still downloading in TorBox. Try again later.</source>
+            <translation>TorBox masih mengunduh. Coba lagi nanti.</translation>
+        </message>
+        <message>
+            <source>Enter your TorBox API key. It stays on this device.</source>
+            <translation>Masukkan kunci API TorBox Anda. Kunci hanya disimpan di perangkat ini.</translation>
+        </message>
+        <message>
+            <source>Open in torrent app</source>
+            <translation>Buka di aplikasi torrent</translation>
+        </message>
+        <message>
+            <source>Add to TorBox and play</source>
+            <translation>Tambahkan ke TorBox dan putar</translation>
+        </message>
+        <message>
+            <source>Could not open a torrent app.</source>
+            <translation>Tidak dapat membuka aplikasi torrent.</translation>
+        </message>
+    </context>
 </TS>

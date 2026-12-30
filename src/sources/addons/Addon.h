@@ -44,7 +44,7 @@ std::unique_ptr<ext::AnimeSource> createSource(const servers::Server &server);
 // What the Add-ons page says of one, from its manifest: {id, source, address,
 // host, known (there is a manifest), name, version, about, logo, adult,
 // streams, subtitles, details, catalogues: [{key, name, type, searches, on}],
-// peerToPeer (its streams are nothing SCANCORE plays), needsSetup,
+// peerToPeer (manual handoff or debrid), needsSetup,
 // configurable, setup (its own page for that), usable, hooks (asks to hear
 // what is played and saved), events (it may)}.
 QVariantMap about(const servers::Server &server, const QJsonObject &manifest);

@@ -215,6 +215,11 @@ public:
     Q_INVOKABLE void playbackTold(const QString &source, const QString &error) const;
     // A lazy hoster's videos: [video]
     Q_INVOKABLE sc::Task *hosterVideos(const QString &source, const QString &hosterId);
+    Q_INVOKABLE bool hasTorBox() const;
+    Q_INVOKABLE sc::Task *connectTorBox(const QString &key);
+    Q_INVOKABLE bool disconnectTorBox();
+    Q_INVOKABLE sc::Task *torBoxVideo(const QVariantMap &torrent);
+    Q_INVOKABLE bool openMagnet(const QString &hash) const;
     // A video's final address, for the one about to play: video
     Q_INVOKABLE sc::Task *resolveVideo(const QString &source, const QString &videoId);
     Q_INVOKABLE sc::Task *videoThumbnails(const QString &source, const QString &videoId);

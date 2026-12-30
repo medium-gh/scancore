@@ -261,9 +261,12 @@ Rectangle {
     // No video yet: what to say about it, and what can be done.
     readonly property bool noVideo: !player.item || (nativeStream && !currentUrl)
     readonly property bool gettingVideo: finding || (App.tv && opening && currentUrl.length > 0) || (videosTask !== null && videosTask.loading) || (resolveTask !== null && resolveTask.loading)
-    readonly property bool choosing: nativeStream && !currentId && streams.length > 0 && VideoPrefs.pickMyself
+    readonly property bool torBox: Anime.nativePlayerAvailable && Anime.hasTorBox()
+    readonly property bool hasTransfers: streams.some(s => !!s.torrent)
+    readonly property bool choosing: nativeStream && !currentId && streams.length > 0
+        && (VideoPrefs.pickMyself || (hasTransfers && (!!playError || !streams.some(s => s.type === "video"))))
     readonly property string noteText: finding ? (App.tv ? qsTr("Looking on your show sources…") : qsTr("Looking for %1 on your show sources…").arg(media.title || ""))
-        : choosing ? ""
+        : choosing ? playError
         : ownMissing ? qsTr("Its source is not installed here.")
         : nativeStream ? (playError || (videosTask && !videosTask.loading
             ? (videosTask.ok ? (videosTask.result.message || "") : videosTask.error) : ""))
@@ -297,9 +300,9 @@ Rectangle {
     readonly property var noteActions: {
         const list = [], answered = videosTask !== null && !videosTask.loading && (!currentId || heldOffline)
         if (App.tv && choosing)
-            list.push({ label: qsTr("Choose a quality"), icon: "sliders-horizontal", choices: streams.map(s => ({ label: s.quality, run: () => pickServer(s) })) })
+            list.push({ label: hasTransfers ? qsTr("Server") : qsTr("Choose a quality"), icon: "sliders-horizontal", choices: streams.map(s => ({ label: s.quality, run: () => pickServer(s) })) })
         else if (choosing)
-            list.push({ label: qsTr("Choose a quality"), icon: "sliders-horizontal", run: () => openPanel("from") })
+            list.push({ label: hasTransfers ? qsTr("Server") : qsTr("Choose a quality"), icon: "sliders-horizontal", run: () => openPanel("from") })
         if (!ownMissing && answered && !pickedHosterTask && (!streams.length || !!playError))
             list.push({ label: qsTr("Try again"), icon: "refresh-cw", run: () => load(index) })
         if (canPick && hasSources && !finding && (!nativeStream || answered))
@@ -319,6 +322,18 @@ Rectangle {
             for (const v of (h.videos || []))
                 if (!v.localServer)
                     out.push({ id: v.id, url: v.url, quality: (h.name && !String(v.title || "").startsWith(h.name) ? h.name + " · " : "") + (v.title || qsTr("Video")), hoster: h.name, type: "video", video: v })
+            // Only the picker sees these. Autoplay and downloads rank videos.
+            for (const t of (h.torrents || [])) {
+                const id = t.hash + ":" + t.fileIdx
+                const title = t.title || t.filename || t.hash
+                const external = qsTranslate("Debrid", "Open in torrent app")
+                if (torBox) {
+                    const play = qsTranslate("Debrid", "Add to TorBox and play")
+                    out.push({ id: "debrid:" + id, type: "debrid", torrent: t, hoster: play,
+                               quality: play + " · " + title, video: { title: title, initialized: false } })
+                }
+                out.push({ id: "magnet:" + id, type: "magnet", torrent: t, hoster: external, quality: external + " · " + title })
+            }
         }
         return out
     }
@@ -348,7 +363,7 @@ Rectangle {
 
     // Where it plays from, in two words: the source and the quality.
     readonly property var stream: streams.find(s => isCurrent(s)) || null
-    readonly property string placeName: offline ? qsTr("Downloaded") : choosing ? qsTr("Choose a quality")
+    readonly property string placeName: offline ? qsTr("Downloaded") : choosing ? (hasTransfers ? qsTr("Server") : qsTr("Choose a quality"))
         : provider.sourceLabel || (finding ? qsTr("Looking…") : qsTr("Watch from"))
     readonly property string placeDetail: {
         if (!nativeStream || choosing) return ""
@@ -356,10 +371,11 @@ Rectangle {
         const server = stream && !offline ? serverName(stream) : ""
         return tall ? tall + "p" : server !== placeName ? server : ""
     }
-    readonly property bool canChoosePlace: !offline && !casting && (sourceChips.length > 0 || streams.length > 1)
+    readonly property bool canChoosePlace: !offline && !casting && (sourceChips.length > 0 || streams.length > 1 || hasTransfers)
     // A server and its video, apart: "Server A", "1080p".
     function serverName(s) { return s.type === "hoster" || !s.hoster ? s.quality : s.hoster }
     function serverDetail(s) {
+        if (s.torrent) return s.torrent.title || s.torrent.filename || s.torrent.hash
         if (failedIds[s.id]) return qsTr("Not working")
         if (s.type === "hoster" || !s.hoster || !s.video) return ""
         const said = String(s.video.title || "")
@@ -723,10 +739,15 @@ Rectangle {
         pickedHosterTask = null
         pickGrace.stop()
         if (stream.type === "hoster") return loadHoster(stream)
-        if (stream.type === "video") {
+        if (stream.type === "magnet") {
+            if (!Anime.openMagnet(stream.torrent.hash))
+                Router.toast(qsTranslate("Debrid", "Could not open a torrent app."), "error")
+            return
+        }
+        if (stream.type === "video" || stream.type === "debrid") {
             // A new server goes on from where this one was.
             if (progressReady && position > 5) resumeAt = position
-            return playVideo(stream)
+            return playVideo(stream, true)
         }
         currentUrl = stream.url
         App.setSetting("animeServer", stream.quality)
@@ -869,8 +890,9 @@ Rectangle {
                 }
         return out
     }
-    function playVideo(stream) {
-        if (!stream) return
+    function playVideo(stream, manual = false) {
+        if (!stream || (stream.torrent && (!manual || stream.type !== "debrid"))) return
+        const debrid = stream.type === "debrid"
         dropSubtitles()
         const previous = resolveTask
         resolveTask = null
@@ -882,11 +904,11 @@ Rectangle {
         // Jellyfin: where the server says the episode was left (in another
         // of its apps, say), unless it already plays here.
         if (position <= 5 && !refreshedStream && (stream.video.resume || 0) > 5) resumeAt = stream.video.resume
-        App.setSetting("animeHoster", stream.hoster || "")
+        if (!debrid) App.setSetting("animeHoster", stream.hoster || "")
         // Only the video that plays asks for its final address.
         if (stream.video.initialized === false || !stream.url) {
             currentUrl = ""
-            const task = Anime.resolveVideo(provider.source, stream.id)
+            const task = debrid ? Anime.torBoxVideo(stream.torrent) : Anime.resolveVideo(provider.source, stream.id)
             resolveTask = task
             task.finished.connect((v) => {
                 if (watch.resolveTask !== task) return
@@ -896,7 +918,11 @@ Rectangle {
                 watch.currentUrl = v.url
             })
             task.failed.connect((error) => {
-                if (task.status !== 499 && watch.resolveTask === task) watch.videoFailed(error, task.status)
+                if (task.status === 499 || watch.resolveTask !== task) return
+                if (debrid) {
+                    watch.currentId = ""
+                    watch.playError = error
+                } else watch.videoFailed(error, task.status)
             })
         } else {
             resolveTask = null
@@ -997,7 +1023,11 @@ Rectangle {
             if (App.offline()) return
             watch.heldOffline = false
             const stream = watch.streams.find(s => s.id === watch.currentId)
-            if (stream) watch.playVideo(stream)
+            if (stream && stream.torrent) {
+                // Leave a fresh account request to the user.
+                watch.currentId = ""
+                watch.playError = qsTranslate("Debrid", "Try again later.")
+            } else if (stream) watch.playVideo(stream)
             else watch.load(watch.index, true)
         }
     }
@@ -1008,7 +1038,7 @@ Rectangle {
     // is asked again if its address has expired by then).
     readonly property var downloads: { App.dependOn(Downloads.revision); return series.id ? Downloads.states(series.id) : ({}) }
     readonly property var downloadJob: downloads[episode.key] || null
-    readonly property bool canDownload: nativeStream && !offline && !!provider.source && provider.source !== "aniyomi:local" && Anime.nativePlayerAvailable
+    readonly property bool canDownload: nativeStream && !stream?.torrent && !offline && !!provider.source && provider.source !== "aniyomi:local" && Anime.nativePlayerAvailable
     // An episode marked by hand, in the lists here.
     function mark(ep, on) { Library.markUnits(series, [ep], on) }
     function downloadEpisode() {
@@ -1193,7 +1223,7 @@ Rectangle {
     }
 
     function isCurrent(stream) {
-        return stream.type === "video" ? currentId === stream.id : stream.type !== "hoster" && currentUrl === stream.url
+        return (stream.type === "video" || stream.torrent) ? currentId === stream.id : stream.type !== "hoster" && currentUrl === stream.url
     }
 
     WatchFromDialog {
@@ -1549,7 +1579,7 @@ Rectangle {
                 const on = c.key === (provider.source || "")
                 return { label: c.label, detail: on ? qsTr("Playing") : "", selected: on, pick: () => pickSource(c.key) }
             }).concat([{ label: qsTr("All sources"), detail: String(Anime.sources().filter(s => s.enabled).length), pick: () => watchFrom.start(media, false) }]) })
-        if (streams.length > 1)
+        if (streams.length > 1 || hasTransfers)
             from.push({ key: "server", label: qsTr("Server"), choices: streams.map(s => ({ label: serverName(s), detail: serverDetail(s), selected: isCurrent(s), pick: () => pickServer(s) })) })
         return from
     }
@@ -1755,7 +1785,7 @@ Rectangle {
             enabled: !watch.controlsLocked
             // A system web view draws above everything in the window, so it
             // steps aside while the comments panel is open.
-            visible: !(watch.systemView && (comments.visible || panel.opened))
+            visible: !watch.choosing && !(watch.systemView && (comments.visible || panel.opened))
             // SCANCORE's player stays for the whole page (servers and
             // episodes change under it); a web player comes with its page.
             // One binding decides, so the two never mix while it changes.

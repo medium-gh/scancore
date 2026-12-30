@@ -26224,4 +26224,47 @@
             <translation>YouTube Music ने साइन इन स्वीकार नहीं किया। फिर से कोशिश करें।</translation>
         </message>
     </context>
+    <context>
+        <name>Debrid</name>
+        <message>
+            <source>TorBox request failed.</source>
+            <translation>TorBox का अनुरोध विफल रहा।</translation>
+        </message>
+        <message>
+            <source>Check your TorBox API key.</source>
+            <translation>अपनी TorBox API कुंजी जाँचें।</translation>
+        </message>
+        <message>
+            <source>Try again later.</source>
+            <translation>बाद में फिर कोशिश करें।</translation>
+        </message>
+        <message>
+            <source>No matching video file.</source>
+            <translation>कोई मेल खाती वीडियो फ़ाइल नहीं मिली।</translation>
+        </message>
+        <message>
+            <source>Could not save the API key.</source>
+            <translation>API कुंजी सहेजी नहीं जा सकी।</translation>
+        </message>
+        <message>
+            <source>Still downloading in TorBox. Try again later.</source>
+            <translation>TorBox अभी डाउनलोड कर रहा है। बाद में फिर कोशिश करें।</translation>
+        </message>
+        <message>
+            <source>Enter your TorBox API key. It stays on this device.</source>
+            <translation>अपनी TorBox API कुंजी डालें। यह सिर्फ़ इस डिवाइस पर सहेजी जाती है।</translation>
+        </message>
+        <message>
+            <source>Open in torrent app</source>
+            <translation>टोरेंट ऐप में खोलें</translation>
+        </message>
+        <message>
+            <source>Add to TorBox and play</source>
+            <translation>TorBox में जोड़ें और चलाएँ</translation>
+        </message>
+        <message>
+            <source>Could not open a torrent app.</source>
+            <translation>टोरेंट ऐप नहीं खुल सका।</translation>
+        </message>
+    </context>
 </TS>

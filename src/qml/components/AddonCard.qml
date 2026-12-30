@@ -29,7 +29,6 @@ Rectangle {
     // What is wrong with it, if anything: { words, tint }.
     readonly property var problem: !addon.known ? (trouble ? { words: trouble, tint: Theme.danger } : null)
         : addon.needsSetup ? { words: qsTr("Has to be set up first"), tint: Theme.warning }
-        : addon.peerToPeer ? { words: qsTr("Its streams are peer-to-peer, which SCANCORE does not play"), tint: addon.usable ? Theme.warning : Theme.danger }
         : !addon.usable ? { words: qsTr("Nothing in it that SCANCORE can use"), tint: Theme.danger }
         : trouble ? { words: trouble, tint: Theme.danger }
         : !testing && outcome && tester.results[addon.source] && !tester.results[addon.source].ok ? { words: outcome, tint: Theme.danger }

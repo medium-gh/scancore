@@ -26223,4 +26223,47 @@
             <translation>YouTube Music에서 로그인을 받아들이지 않았습니다. 다시 시도하세요.</translation>
         </message>
     </context>
+    <context>
+        <name>Debrid</name>
+        <message>
+            <source>TorBox request failed.</source>
+            <translation>TorBox 요청에 실패했습니다.</translation>
+        </message>
+        <message>
+            <source>Check your TorBox API key.</source>
+            <translation>TorBox API 키를 확인하세요.</translation>
+        </message>
+        <message>
+            <source>Try again later.</source>
+            <translation>나중에 다시 시도하세요.</translation>
+        </message>
+        <message>
+            <source>No matching video file.</source>
+            <translation>일치하는 동영상 파일이 없습니다.</translation>
+        </message>
+        <message>
+            <source>Could not save the API key.</source>
+            <translation>API 키를 저장할 수 없습니다.</translation>
+        </message>
+        <message>
+            <source>Still downloading in TorBox. Try again later.</source>
+            <translation>TorBox에서 다운로드 중입니다. 나중에 다시 시도하세요.</translation>
+        </message>
+        <message>
+            <source>Enter your TorBox API key. It stays on this device.</source>
+            <translation>TorBox API 키를 입력하세요. 이 기기에만 저장됩니다.</translation>
+        </message>
+        <message>
+            <source>Open in torrent app</source>
+            <translation>토렌트 앱에서 열기</translation>
+        </message>
+        <message>
+            <source>Add to TorBox and play</source>
+            <translation>TorBox에 추가하고 재생</translation>
+        </message>
+        <message>
+            <source>Could not open a torrent app.</source>
+            <translation>토렌트 앱을 열 수 없습니다.</translation>
+        </message>
+    </context>
 </TS>

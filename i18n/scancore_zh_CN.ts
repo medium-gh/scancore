@@ -26223,4 +26223,47 @@
             <translation>YouTube Music 未接受登录。请重试。</translation>
         </message>
     </context>
+    <context>
+        <name>Debrid</name>
+        <message>
+            <source>TorBox request failed.</source>
+            <translation>TorBox 请求失败。</translation>
+        </message>
+        <message>
+            <source>Check your TorBox API key.</source>
+            <translation>请检查你的 TorBox API 密钥。</translation>
+        </message>
+        <message>
+            <source>Try again later.</source>
+            <translation>请稍后重试。</translation>
+        </message>
+        <message>
+            <source>No matching video file.</source>
+            <translation>没有匹配的视频文件。</translation>
+        </message>
+        <message>
+            <source>Could not save the API key.</source>
+            <translation>无法保存 API 密钥。</translation>
+        </message>
+        <message>
+            <source>Still downloading in TorBox. Try again later.</source>
+            <translation>TorBox 仍在下载，请稍后重试。</translation>
+        </message>
+        <message>
+            <source>Enter your TorBox API key. It stays on this device.</source>
+            <translation>请输入 TorBox API 密钥。密钥仅保存在此设备上。</translation>
+        </message>
+        <message>
+            <source>Open in torrent app</source>
+            <translation>在种子下载应用中打开</translation>
+        </message>
+        <message>
+            <source>Add to TorBox and play</source>
+            <translation>添加到 TorBox 并播放</translation>
+        </message>
+        <message>
+            <source>Could not open a torrent app.</source>
+            <translation>无法打开种子下载应用。</translation>
+        </message>
+    </context>
 </TS>

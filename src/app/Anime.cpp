@@ -25,6 +25,8 @@
 #include "extensions/Host.h"
 #include "sources/Manifest.h"
 #include "sources/addons/Addon.h"
+#include "sources/addons/Debrid.h"
+#include <QDesktopServices>
 #include "sources/anime/EpisodeFacts.h"
 #include "sources/anime/Kitsu.h"
 #include "sources/anime/OnlineSubtitles.h"
@@ -2804,6 +2806,25 @@ Task *Anime::dubFrom(const QVariantMap &media, const QString &audio, double numb
     });
 }
 
+bool Anime::hasTorBox() const { return debrid::connected(); }
+bool Anime::disconnectTorBox() { return debrid::disconnect(); }
+
+Task *Anime::connectTorBox(const QString &key) {
+    return Task::run([key]() -> QVariant {
+        debrid::connectAccount(key);
+        return true;
+    });
+}
+
+Task *Anime::torBoxVideo(const QVariantMap &torrent) {
+    return Task::run([torrent]() -> QVariant { return debrid::resolve(torrent); });
+}
+
+bool Anime::openMagnet(const QString &hash) const {
+    const auto uri = debrid::magnet(hash);
+    return profiles::maturity() == profiles::All && !uri.isEmpty() && QDesktopServices::openUrl(QUrl(uri));
+}
+
 Task *Anime::videos(const QString &key, const QString &episodeUrl, const QString &animeUrl, double number, const QString &audio) {
     return Task::run([key, episodeUrl, animeUrl, number, audio]() -> QVariant {
         auto source = requireSource(key);
@@ -2821,6 +2842,8 @@ Task *Anime::videos(const QString &key, const QString &episodeUrl, const QString
         for (const auto &value : source->hosters(url)) {
             const auto h = value.toObject();
             QVariantMap hoster{{"id", h.value("id").toString()}, {"name", h.value("name").toString()}, {"lazy", h.value("lazy").toBool()}};
+            if (h.contains("torrents") && profiles::maturity() == profiles::All)
+                hoster.insert("torrents", h.value("torrents").toArray().toVariantList());
             if (h.contains("videos")) {
                 hoster.insert("state", QStringLiteral("ready"));
                 hoster.insert("videos", anime::videoList(h.value("videos").toArray()));
@@ -2850,7 +2873,9 @@ Task *Anime::videos(const QString &key, const QString &episodeUrl, const QString
             out.insert("best", anime::bestVideo(hosters));
             Task::report(out);
         });
-        if (out.value("best").isNull())
+        if (out.value("best").isNull() && std::none_of(hosters.cbegin(), hosters.cend(), [](const QVariant &h) {
+                return !h.toMap().value("torrents").toList().isEmpty();
+            }))
             out.insert("message", hosters.isEmpty() ? QStringLiteral("%1 has no videos for this episode.").arg(source->label())
                                                     : QObject::tr("None of the servers had a video that plays here."));
         return out;

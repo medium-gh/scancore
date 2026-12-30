@@ -26223,4 +26223,47 @@
             <translation>YouTube Music 未接受登入。請再試一次。</translation>
         </message>
     </context>
+    <context>
+        <name>Debrid</name>
+        <message>
+            <source>TorBox request failed.</source>
+            <translation>TorBox 請求失敗。</translation>
+        </message>
+        <message>
+            <source>Check your TorBox API key.</source>
+            <translation>請檢查你的 TorBox API 金鑰。</translation>
+        </message>
+        <message>
+            <source>Try again later.</source>
+            <translation>請稍後再試。</translation>
+        </message>
+        <message>
+            <source>No matching video file.</source>
+            <translation>沒有相符的影片檔。</translation>
+        </message>
+        <message>
+            <source>Could not save the API key.</source>
+            <translation>無法儲存 API 金鑰。</translation>
+        </message>
+        <message>
+            <source>Still downloading in TorBox. Try again later.</source>
+            <translation>TorBox 仍在下載，請稍後再試。</translation>
+        </message>
+        <message>
+            <source>Enter your TorBox API key. It stays on this device.</source>
+            <translation>請輸入 TorBox API 金鑰。金鑰只會儲存在此裝置上。</translation>
+        </message>
+        <message>
+            <source>Open in torrent app</source>
+            <translation>在 BT 下載應用程式中開啟</translation>
+        </message>
+        <message>
+            <source>Add to TorBox and play</source>
+            <translation>加入 TorBox 並播放</translation>
+        </message>
+        <message>
+            <source>Could not open a torrent app.</source>
+            <translation>無法開啟 BT 下載應用程式。</translation>
+        </message>
+    </context>
 </TS>

@@ -26224,4 +26224,47 @@
             <translation>Hindi tinanggap ng YouTube Music ang pag-sign in. Subukan ulit.</translation>
         </message>
     </context>
+    <context>
+        <name>Debrid</name>
+        <message>
+            <source>TorBox request failed.</source>
+            <translation>Nabigo ang kahilingan sa TorBox.</translation>
+        </message>
+        <message>
+            <source>Check your TorBox API key.</source>
+            <translation>Tingnan ang API key mo sa TorBox.</translation>
+        </message>
+        <message>
+            <source>Try again later.</source>
+            <translation>Subukan ulit mamaya.</translation>
+        </message>
+        <message>
+            <source>No matching video file.</source>
+            <translation>Walang tugmang video.</translation>
+        </message>
+        <message>
+            <source>Could not save the API key.</source>
+            <translation>Hindi na-save ang API key.</translation>
+        </message>
+        <message>
+            <source>Still downloading in TorBox. Try again later.</source>
+            <translation>Nagda-download pa ang TorBox. Subukan ulit mamaya.</translation>
+        </message>
+        <message>
+            <source>Enter your TorBox API key. It stays on this device.</source>
+            <translation>Ilagay ang API key mo sa TorBox. Dito lang ito ise-save sa device na ito.</translation>
+        </message>
+        <message>
+            <source>Open in torrent app</source>
+            <translation>Buksan sa torrent app</translation>
+        </message>
+        <message>
+            <source>Add to TorBox and play</source>
+            <translation>Idagdag sa TorBox at i-play</translation>
+        </message>
+        <message>
+            <source>Could not open a torrent app.</source>
+            <translation>Hindi mabuksan ang torrent app.</translation>
+        </message>
+    </context>
 </TS>

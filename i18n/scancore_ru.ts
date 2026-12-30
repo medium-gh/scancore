@@ -26225,4 +26225,47 @@
             <translation>YouTube Music не принял вход. Попробуйте ещё раз.</translation>
         </message>
     </context>
+    <context>
+        <name>Debrid</name>
+        <message>
+            <source>TorBox request failed.</source>
+            <translation>Ошибка запроса к TorBox.</translation>
+        </message>
+        <message>
+            <source>Check your TorBox API key.</source>
+            <translation>Проверьте ключ API TorBox.</translation>
+        </message>
+        <message>
+            <source>Try again later.</source>
+            <translation>Повторите попытку позже.</translation>
+        </message>
+        <message>
+            <source>No matching video file.</source>
+            <translation>Подходящий видеофайл не найден.</translation>
+        </message>
+        <message>
+            <source>Could not save the API key.</source>
+            <translation>Не удалось сохранить ключ API.</translation>
+        </message>
+        <message>
+            <source>Still downloading in TorBox. Try again later.</source>
+            <translation>Загрузка в TorBox ещё идёт. Повторите попытку позже.</translation>
+        </message>
+        <message>
+            <source>Enter your TorBox API key. It stays on this device.</source>
+            <translation>Введите ключ API TorBox. Он сохраняется только на этом устройстве.</translation>
+        </message>
+        <message>
+            <source>Open in torrent app</source>
+            <translation>Открыть в торрент-клиенте</translation>
+        </message>
+        <message>
+            <source>Add to TorBox and play</source>
+            <translation>Добавить в TorBox и воспроизвести</translation>
+        </message>
+        <message>
+            <source>Could not open a torrent app.</source>
+            <translation>Не удалось открыть торрент-клиент.</translation>
+        </message>
+    </context>
 </TS>

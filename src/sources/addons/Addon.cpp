@@ -1,10 +1,11 @@
 // HTTP add-ons as anime sources (see Addon.h): catalogues to browse and
 // search, a film's or show's page and episodes from its "meta", and the
-// streams of an episode as one hoster with a video per stream. Only streams
-// with a plain address are kept: peer-to-peer, Usenet, archive and
-// YouTube streams are left out, as are add-ons that offer nothing else.
+// streams of an episode as one hoster. Magnets are separate manual actions,
+// never videos that autoplay, downloads or a source test can open.
 
 #include "Addon.h"
+#include "Debrid.h"
+#include "core/Profiles.h"
 
 #include "core/Database.h"
 #include "core/Http.h"
@@ -222,7 +223,7 @@ public:
         } catch (const Error &) {
             return {};
         }
-        if (peerToPeerOnly(m))
+        if (peerToPeerOnly(m) && profiles::maturity() != profiles::All)
             return {};
         const auto stream = resourceOf(m, QStringLiteral("stream"));
         const QString type = kind == QLatin1String("movie") ? QStringLiteral("movie") : QStringLiteral("series");
@@ -570,16 +571,16 @@ private:
     // subtitle add-ons are asked about the one that is picked: subtitlesFor.)
     QJsonArray hosters(const QString &link) {
         const auto l = parse(link);
-        const auto m = manifest(m_server);
-        if (peerToPeerOnly(m))
-            throw Error(QObject::tr("%1 only offers peer-to-peer streams, which SCANCORE does not play.").arg(m_server.label), 404);
+        const bool allowTransfers = profiles::maturity() == profiles::All;
         const auto streams = fetch(m_base, QStringLiteral("stream"), l.type, l.id, {}, 25000).value(QStringLiteral("streams")).toArray();
-        static const QRegularExpression archive(QStringLiteral(R"(\.(zip|rar|7z|tar|tgz|gz|exe|msi|scr|apk)(\?|$))"), QRegularExpression::CaseInsensitiveOption);
-        QJsonArray videos;
+        static const QRegularExpression archive(QStringLiteral(R"(\.(zip|rar|7z|tar|tgz|gz|exe|msi|scr|apk|torrent)([?#]|$))"), QRegularExpression::CaseInsensitiveOption);
+        QJsonArray videos, torrents;
         for (const auto &v : streams) {
             const auto s = v.toObject();
             const auto url = s.value(QStringLiteral("url")).toString();
-            if (url.isEmpty() || archive.match(url).hasMatch() || !(url.startsWith(QLatin1String("http://")) || url.startsWith(QLatin1String("https://"))))
+            const bool direct = url.startsWith(QLatin1String("http://")) || url.startsWith(QLatin1String("https://"));
+            const auto hash = !direct && allowTransfers ? debrid::hashOf(s) : QString();
+            if ((!direct && hash.isEmpty()) || (direct && archive.match(url).hasMatch()))
                 continue;
             const auto hints = s.value(QStringLiteral("behaviorHints")).toObject();
             auto name = s.value(QStringLiteral("name")).toString().simplified();
@@ -593,6 +594,15 @@ private:
                               {"title", lines.isEmpty() ? (name.isEmpty() ? m_server.label : name)
                                                         : (name.isEmpty() ? lines.join(QStringLiteral(" · ")) : name + QStringLiteral(" · ") + lines.join(QStringLiteral(" · ")))},
                               {"resolution", resolutionOf(name + QLatin1Char(' ') + description)}};
+            if (!hash.isEmpty()) {
+                const int index = s.value("fileIdx").toInt(-1);
+                if ((s.contains("fileIdx") && index < 0) || torrents.size() >= 100)
+                    continue;
+                torrents.append(QJsonObject{{"hash", hash}, {"fileIdx", index},
+                                             {"title", video.value("title").toString().left(180)},
+                                             {"filename", hints.value("filename").toString().left(512)}});
+                continue;
+            }
             if (const auto headers = hints.value(QStringLiteral("proxyHeaders")).toObject().value(QStringLiteral("request")).toObject(); !headers.isEmpty())
                 video.insert("headers", headers);
             QJsonArray subs;
@@ -613,9 +623,9 @@ private:
                 video.insert("videoHash", hash);
             videos.append(video);
         }
-        if (videos.isEmpty())
+        if (videos.isEmpty() && torrents.isEmpty())
             throw Error(QObject::tr("%1 has no stream SCANCORE can play for this.").arg(m_server.label), 404);
-        return {QJsonObject{{"id", QStringLiteral("addon")}, {"name", m_server.label}, {"lazy", false}, {"videos", videos}}};
+        return {QJsonObject{{"id", QStringLiteral("addon")}, {"name", m_server.label}, {"lazy", false}, {"videos", videos}, {"torrents", torrents}}};
     }
 };
 
@@ -710,7 +720,7 @@ QVariantMap about(const servers::Server &server, const QJsonObject &m) {
                                       {"searches", searches(c)},
                                       {"on", !server.hiddenCatalogues.contains(key)}});
     }
-    const bool peers = peerToPeerOnly(m), streams = resourceOf(m, QStringLiteral("stream")).offered,
+    const bool peers = peerToPeerOnly(m), streams = resourceOf(m, QStringLiteral("stream")).offered && (!peers || profiles::maturity() == profiles::All),
                subtitles = resourceOf(m, QStringLiteral("subtitles")).offered, details = resourceOf(m, QStringLiteral("meta")).offered;
     const bool needsSetup = hints.value(QStringLiteral("configurationRequired")).toBool();
     const auto logo = m.value(QStringLiteral("logo")).toString();
@@ -724,7 +734,7 @@ QVariantMap about(const servers::Server &server, const QJsonObject &m) {
             {"about", m.value(QStringLiteral("description")).toString().simplified()},
             {"logo", logo.isEmpty() ? QString() : QUrl(under(baseUrl(server.url), QStringLiteral("/manifest.json"))).resolved(QUrl(logo)).toString()},
             {"adult", hints.value(QStringLiteral("adult")).toBool()},
-            {"streams", streams && !peers},
+            {"streams", streams},
             {"subtitles", subtitles},
             {"details", details},
             {"catalogues", catalogues},
@@ -732,7 +742,7 @@ QVariantMap about(const servers::Server &server, const QJsonObject &m) {
             {"needsSetup", needsSetup},
             {"configurable", needsSetup || hints.value(QStringLiteral("configurable")).toBool()},
             {"setup", under(baseUrl(server.url), QStringLiteral("/configure"))},
-            {"usable", !needsSetup && ((streams && !peers) || subtitles || !catalogues.isEmpty())},
+            {"usable", !needsSetup && (streams || subtitles || !catalogues.isEmpty())},
             {"hooks", resourceOf(m, QStringLiteral("player")).offered || resourceOf(m, QStringLiteral("library")).offered},
             {"events", server.events}};
 }

@@ -213,7 +213,8 @@ static bool shows(ext::AnimeSource &source, Steps &step, const QString &known = 
         int videos = 0, asked = 0;
         const auto hosters = source.hosters(first.value(QStringLiteral("url")).toString(), first.value(QStringLiteral("name")).toString());
         for (const auto &v : hosters)
-            videos += int(v.toObject().value(QStringLiteral("videos")).toArray().size());
+            videos += int(v.toObject().value(QStringLiteral("videos")).toArray().size()
+                          + v.toObject().value(QStringLiteral("torrents")).toArray().size());
         for (const auto &v : hosters) {
             const auto hoster = v.toObject();
             if (videos > 0 || asked >= kTitles)
@@ -245,8 +246,7 @@ static QVariantList runAddon(const servers::Server &server, ext::AnimeSource &so
     if (about.value("needsSetup").toBool())
         throw Error(QObject::tr("Set this add-on up first, then paste the address it gives you."), 428);
     if (!about.value("usable").toBool())
-        throw Error(about.value("peerToPeer").toBool() ? QObject::tr("This add-on only offers peer-to-peer streams, which SCANCORE does not play.")
-                                                       : QObject::tr("This add-on has nothing SCANCORE can use."), 422);
+        throw Error(QObject::tr("This add-on has nothing SCANCORE can use."), 422);
     const auto film = QStringLiteral("tt0111161");
     bool lists = false, searches = false;
     for (const auto &v : about.value("catalogues").toList()) {

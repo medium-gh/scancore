@@ -26223,4 +26223,47 @@
             <translation>YouTube Music oturum açmayı kabul etmedi. Yeniden dene.</translation>
         </message>
     </context>
+    <context>
+        <name>Debrid</name>
+        <message>
+            <source>TorBox request failed.</source>
+            <translation>TorBox isteği başarısız oldu.</translation>
+        </message>
+        <message>
+            <source>Check your TorBox API key.</source>
+            <translation>TorBox API anahtarınızı kontrol edin.</translation>
+        </message>
+        <message>
+            <source>Try again later.</source>
+            <translation>Daha sonra tekrar deneyin.</translation>
+        </message>
+        <message>
+            <source>No matching video file.</source>
+            <translation>Eşleşen video dosyası yok.</translation>
+        </message>
+        <message>
+            <source>Could not save the API key.</source>
+            <translation>API anahtarı kaydedilemedi.</translation>
+        </message>
+        <message>
+            <source>Still downloading in TorBox. Try again later.</source>
+            <translation>TorBox hâlâ indiriyor. Daha sonra tekrar deneyin.</translation>
+        </message>
+        <message>
+            <source>Enter your TorBox API key. It stays on this device.</source>
+            <translation>TorBox API anahtarınızı girin. Yalnızca bu cihazda saklanır.</translation>
+        </message>
+        <message>
+            <source>Open in torrent app</source>
+            <translation>Torrent uygulamasında aç</translation>
+        </message>
+        <message>
+            <source>Add to TorBox and play</source>
+            <translation>TorBox’a ekle ve oynat</translation>
+        </message>
+        <message>
+            <source>Could not open a torrent app.</source>
+            <translation>Torrent uygulaması açılamadı.</translation>
+        </message>
+    </context>
 </TS>

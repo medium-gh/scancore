@@ -9,6 +9,7 @@ Save different Home layouts, share reader and theme presets, and export the part
 - **Home.** Rearrange sections, rename shelves, choose their size and style, and save the result under a name. Switch between layouts or share one as JSON.
 - **Appearance and accessibility.** Try two new visual styles, adjust glass and page transitions, and preview text size and motion. The existing look stays the default.
 - **Library.** Sort by source or progress, reverse the order, invert a selection, change favourites in bulk, or pick a random title. Export filtered titles as CSV. A copied library health summary leaves out reading titles.
+- **Add-ons.** Open magnet links in your torrent app or connect TorBox under Settings → Sources → Add-ons and choose a torrent to play. Both actions require a manual selection.
 - **Reading and playback.** Duplicate and share reading presets, preview subtitles, and adjust player controls. Novels show estimated reading time.
 - **Downloads and sources.** See low storage warnings, filter downloads and installed extensions, and review a shared extension setup before installing it.
 - **Settings.** Search remembers recent queries. Home, Accessibility, Notifications and Advanced each have their own page.

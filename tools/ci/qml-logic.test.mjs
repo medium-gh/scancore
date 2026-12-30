@@ -1497,3 +1497,39 @@ test('ThemePresetsPanel.filterPresets matches name and summaryText case-insensit
   assert.deepEqual(Array.from(ctx.filterPresets(list, 'dark'), p => p.id), ['1', '3'])
   assert.deepEqual(Array.from(ctx.filterPresets(list, 'nonexistent')), [])
 })
+
+test('torrent actions require a manual choice, including after reconnect', () => {
+  const src = readQml('src/qml/pages/WatchPage.qml')
+  const calls = []
+  const hash = 'a'.repeat(40)
+  const h = { name: 'Mock', videos: [], torrents: [{ hash, fileIdx: 0, title: 'Episode' }] }
+  const ctx = vm.createContext({
+    nativeStream: true, torBox: false, videoState: { hosters: [h] },
+    qsTranslate: (_, text) => text, qsTr: text => text,
+    pickGrace: { stop() {} }, progressReady: false, resolveTask: null,
+    currentId: '', position: 0, refreshedStream: false, dropSubtitles() {}, resetSamples() {},
+    Anime: {
+      openMagnet(id) { calls.push(id); return true },
+      torBoxVideo(t) {
+        calls.push(t.fileIdx)
+        return { finished: { connect() {} }, failed: { connect() {} } }
+      }
+    }
+  })
+  const choices = () => vm.runInContext(extractBlockProp(src, 'streams'), ctx)
+  const [external] = choices()
+  assert.equal(choices().length, 1)
+  assert.equal(external.type, 'magnet')
+  ctx.torBox = true
+  h.videos = [{ id: 'direct', url: 'https://cdn.test/video', title: 'Direct' }]
+  const [direct, play, magnet] = choices()
+  assert.equal(direct.type, 'video')
+  assert.equal(play.type, 'debrid')
+  vm.runInContext(extractFunction(src, 'playVideo') + '\n' + extractFunction(src, 'pickServer'), ctx)
+  ctx.playVideo(play)
+  ctx.playVideo(magnet)
+  assert.deepEqual(calls, [])
+  ctx.pickServer(magnet)
+  ctx.pickServer(play)
+  assert.deepEqual(calls, [hash, 0])
+})

@@ -26223,4 +26223,47 @@
             <translation>YouTube Music không chấp nhận đăng nhập. Hãy thử lại.</translation>
         </message>
     </context>
+    <context>
+        <name>Debrid</name>
+        <message>
+            <source>TorBox request failed.</source>
+            <translation>Yêu cầu đến TorBox thất bại.</translation>
+        </message>
+        <message>
+            <source>Check your TorBox API key.</source>
+            <translation>Kiểm tra khóa API TorBox của bạn.</translation>
+        </message>
+        <message>
+            <source>Try again later.</source>
+            <translation>Hãy thử lại sau.</translation>
+        </message>
+        <message>
+            <source>No matching video file.</source>
+            <translation>Không có tệp video phù hợp.</translation>
+        </message>
+        <message>
+            <source>Could not save the API key.</source>
+            <translation>Không thể lưu khóa API.</translation>
+        </message>
+        <message>
+            <source>Still downloading in TorBox. Try again later.</source>
+            <translation>TorBox vẫn đang tải xuống. Hãy thử lại sau.</translation>
+        </message>
+        <message>
+            <source>Enter your TorBox API key. It stays on this device.</source>
+            <translation>Nhập khóa API TorBox của bạn. Khóa chỉ được lưu trên thiết bị này.</translation>
+        </message>
+        <message>
+            <source>Open in torrent app</source>
+            <translation>Mở trong ứng dụng torrent</translation>
+        </message>
+        <message>
+            <source>Add to TorBox and play</source>
+            <translation>Thêm vào TorBox và phát</translation>
+        </message>
+        <message>
+            <source>Could not open a torrent app.</source>
+            <translation>Không thể mở ứng dụng torrent.</translation>
+        </message>
+    </context>
 </TS>

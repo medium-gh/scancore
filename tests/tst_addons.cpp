@@ -5,6 +5,8 @@
 // (Http's test handler).
 
 #include "core/Database.h"
+#include "core/Profiles.h"
+#include "sources/addons/Debrid.h"
 #include "core/Http.h"
 #include "extensions/AnimeSource.h"
 #include "extensions/Host.h"
@@ -62,6 +64,8 @@ class Addons : public QObject {
     QHash<QString, QJsonArray> m_subtitles;
     QSet<QString> m_broken;
     QString m_query;
+    QString m_download;
+    int m_calls = 0;
 
     QStringList asked(const QString &part = {}) {
         QMutexLocker lock(&m_mutex);
@@ -72,6 +76,36 @@ class Addons : public QObject {
 
     std::optional<Response> answer(const Request &request) {
         const auto host = request.url.host();
+        if (host == QLatin1String("api.torbox.app")) {
+            ++m_calls;
+            Response r;
+            r.status = 401;
+            if (!request.ownCookies || !request.guard || request.guard(QUrl("https://other.test")).isEmpty())
+                return r;
+            const auto path = request.url.path();
+            const QUrlQuery q(request.url);
+            QJsonValue data;
+            if (path.endsWith("/requestdl")) {
+                if (q.queryItemValue("token") != "test-key" || q.queryItemValue("torrent_id") != "123"
+                    || q.queryItemValue("redirect") != "false")
+                    return r;
+                data = m_download.isEmpty() ? "https://cdn.test/" + q.queryItemValue("file_id") : m_download;
+            } else if (!request.headers.contains(qMakePair(QByteArray("Authorization"), QByteArray("Bearer test-key")))) {
+                return r;
+            } else if (path.endsWith("/user/me")) {
+                data = QJsonObject{{"id", 1}};
+            } else if (path.endsWith("/createtorrent") && request.method == "POST"
+                       && request.body.contains("magnet:?xt=urn:btih:") && request.body.contains("seed\"\r\n\r\n3")) {
+                data = QJsonObject{{"torrent_id", 123}};
+            } else if (path.endsWith("/myitem") && q.queryItemValue("id") == "123") {
+                data = QJsonObject{{"files", QJsonArray{QJsonObject{{"id", 0}, {"name", "folder/one.mp4"}, {"size", 100}},
+                                                       QJsonObject{{"id", 1}, {"name", "two.mkv"}, {"size", 200}},
+                                                       QJsonObject{{"id", 2}, {"name", "other.exe"}, {"size", 500}}}}};
+            } else return r;
+            r.status = 200;
+            r.body = QJsonDocument(QJsonObject{{"success", true}, {"data", data}}).toJson();
+            return r;
+        }
         if (!host.endsWith(QLatin1String(".test")))
             return std::nullopt;
         const auto path = request.url.path(QUrl::FullyDecoded);
@@ -142,6 +176,12 @@ class Addons : public QObject {
             return r;
         }
         if (path.startsWith(QLatin1String("/stream/"))) {
+            if (host == QLatin1String("peers.test")) {
+                json({{"streams", QJsonArray{QJsonObject{{"infoHash", QString(40, 'a')}, {"fileIdx", 0}},
+                                             stream("https://cdn.test/a.torrent#fragment", "Torrent"),
+                                             stream("magnet:?xt=urn:btih:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB&tr=tracker", "Magnet")}}});
+                return r;
+            }
             json({{"streams",
                    QJsonArray{
                        QJsonObject{{"infoHash", "aa"}, {"name", "Peers"}},
@@ -195,6 +235,7 @@ private slots:
     void initTestCase() {
         QStandardPaths::setTestModeEnabled(true);
         QVERIFY(m_dir.isValid());
+        profiles::load(m_dir.path());
         Database::open(m_dir.filePath(QStringLiteral("library.db")));
         Http::setTestHandler([this](const Request &request) { return answer(request); });
     }
@@ -217,7 +258,7 @@ private slots:
 
     void cleanupTestCase() { Http::setTestHandler({}); }
 
-    // Peer-to-peer, YouTube and archive streams are left out; the rest keep
+    // Malformed hashes, YouTube and archive streams are left out; the rest keep
     // what later picks need.
     void streams() {
         use({addon("s", "streams.test")});
@@ -247,7 +288,7 @@ private slots:
         // (One that needs what SCANCORE cannot give is not offered.)
         QCOMPARE(keys, (QStringList{"movie/top", "series/new", "series/found"}));
         const auto peers = of(addon("p", "peers.test"));
-        QVERIFY(peers.value("peerToPeer").toBool() && !peers.value("streams").toBool() && !peers.value("usable").toBool());
+        QVERIFY(peers.value("peerToPeer").toBool() && peers.value("streams").toBool() && peers.value("usable").toBool());
         const auto setup = of(addon("c", "setup.test"));
         QVERIFY(setup.value("needsSetup").toBool() && !setup.value("usable").toBool());
         QCOMPARE(setup.value("setup").toString(), QStringLiteral("https://setup.test/configure"));
@@ -297,13 +338,57 @@ private slots:
         QCOMPARE(run("l"), (QStringList{"popular ok", "search ok", "details ok", "episodes ok", "videos ok"}));
         QCOMPARE(run("s"), (QStringList{"episodes ok", "videos ok"}));
         QCOMPARE(run("1"), QStringList{"subtitles ok"});
-        QVERIFY_THROWS_EXCEPTION(Error, run("p"));
+        QCOMPARE(run("p"), (QStringList{"episodes ok", "videos ok"}));
         QVERIFY_THROWS_EXCEPTION(Error, run("c"));
     }
 
     void onlyPeers() {
         use({addon("p", "peers.test")});
-        QVERIFY_THROWS_EXCEPTION(Error, source("p")->hosters(episode("p")));
+        const auto hosters = source("p")->hosters(episode("p"));
+        QCOMPARE(hosters.size(), 1);
+        const auto row = hosters.first().toObject();
+        QVERIFY(row.value("videos").toArray().isEmpty());
+        auto ready = row.toVariantMap();
+        ready.insert("state", "ready");
+        QVERIFY(anime::bestVideo({ready}).isNull());
+        const auto choices = row.value("torrents").toArray();
+        QCOMPARE(choices.size(), 2);
+        QCOMPARE(choices.first().toObject().value("fileIdx").toInt(-1), 0);
+        QCOMPARE(choices.last().toObject().value("hash").toString(), QString(40, 'b'));
+        QVERIFY(!QJsonDocument(choices).toJson().contains("tracker"));
+        QCOMPARE(m_calls, 0);
+    }
+
+    void manualTransfers() {
+        const QString hash(40, 'a');
+        QCOMPARE(debrid::magnet(QString(32, 'A')), "magnet:?xt=urn:btih:" + QString(40, '0'));
+        QVERIFY(debrid::magnet(hash + "&tr=evil").isEmpty());
+        QVERIFY(!debrid::connected());
+        QVariantMap source{{"hash", hash}};
+        QVERIFY_THROWS_EXCEPTION(Error, debrid::resolve(source));
+        QVERIFY_THROWS_EXCEPTION(Error, debrid::connectAccount("invalid"));
+        debrid::connectAccount(" test-key ");
+        QVERIFY(debrid::connected());
+        const auto before = m_calls;
+        profiles::setMaturity(profiles::active(), profiles::Kids);
+        QVERIFY(!debrid::connected());
+        QVERIFY_THROWS_EXCEPTION(Error, debrid::resolve(source));
+        QVERIFY_THROWS_EXCEPTION(Error, debrid::connectAccount("test-key"));
+        QCOMPARE(m_calls, before);
+        profiles::setMaturity(profiles::active(), profiles::All);
+        QVERIFY(debrid::connected());
+        QCOMPARE(debrid::resolve(source).value("url").toString(), QStringLiteral("https://cdn.test/1"));
+        source.insert("fileIdx", 0);
+        QCOMPARE(debrid::resolve(source).value("filename").toString(), QStringLiteral("one.mp4"));
+        source.insert("fileIdx", 2);
+        QVERIFY_THROWS_EXCEPTION(Error, debrid::resolve(source));
+        source.remove("fileIdx");
+        m_download = "https://cdn.test/?x=test-key";
+        QVERIFY_THROWS_EXCEPTION(Error, debrid::resolve(source));
+        m_download = "file:///bad";
+        QVERIFY_THROWS_EXCEPTION(Error, debrid::resolve(source));
+        QVERIFY(debrid::disconnect());
+        QVERIFY(!debrid::connected());
     }
 
     // The streams come without asking a single subtitle add-on.

@@ -41,8 +41,7 @@ Item {
             else if (a.needsSetup) {
                 page.unready = a
                 page.said = qsTr("Set %1 up on its own page first, then paste the address it gives you.").arg(a.name)
-            } else if (!a.usable) page.said = a.peerToPeer ? qsTr("%1 only has peer-to-peer streams, which SCANCORE does not play.").arg(a.name)
-                                                          : qsTr("%1 has nothing SCANCORE can use.").arg(a.name)
+            } else if (!a.usable) page.said = qsTr("%1 has nothing SCANCORE can use.").arg(a.name)
             else {
                 page.wrong = false
                 field.clear()
@@ -68,6 +67,32 @@ Item {
     Component.onCompleted: {
         for (const a of addons) if (!a.known) refresh(a.id)
         if (link) { field.text = link; add() }
+    }
+
+    property bool linked: Anime.hasTorBox()
+    property var linking: null
+    ConfirmDialog {
+        id: account
+        heading: "TorBox"
+        asksText: !page.linked
+        secret: true
+        textLimit: 256
+        placeholder: qsTranslate("TvSourcesPage", "API key")
+        message: page.linked ? qsTranslate("TvConnectionsPage", "Disconnect %1?").arg("TorBox")
+                             : qsTranslate("Debrid", "Enter your TorBox API key. It stays on this device.")
+        confirmText: page.linked ? qsTranslate("TvConnectionsPage", "Disconnect") : qsTranslate("TvSyncPage", "Connect")
+        onRejected: value = ""
+        onConfirmed: {
+            if (page.linked) {
+                if (Anime.disconnectTorBox()) page.linked = false
+                else Router.toast(qsTranslate("Debrid", "TorBox request failed."), "error")
+                return
+            }
+            page.linking = Anime.connectTorBox(value)
+            value = ""
+            page.linking.finished.connect(() => { page.linked = Anime.hasTorBox() })
+            page.linking.failed.connect(error => Router.toast(error, "error"))
+        }
     }
 
     SourceTester { id: tests }
@@ -140,6 +165,14 @@ Item {
                     text: qsTr("Set it up")
                     iconName: "external-link"
                     onClicked: App.openUrl(page.unready.setup)
+                }
+                ScButton {
+                    visible: !Profiles.restricted
+                    text: "TorBox · " + account.confirmText
+                    iconName: "key"
+                    loading: !!page.linking && page.linking.loading
+                    enabled: !loading
+                    onClicked: account.open()
                 }
                 Repeater {
                     model: page.addons.length

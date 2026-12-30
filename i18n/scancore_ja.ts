@@ -26223,4 +26223,47 @@
             <translation>YouTube Music がサインインを受け付けませんでした。もう一度お試しください。</translation>
         </message>
     </context>
+    <context>
+        <name>Debrid</name>
+        <message>
+            <source>TorBox request failed.</source>
+            <translation>TorBox へのリクエストに失敗しました。</translation>
+        </message>
+        <message>
+            <source>Check your TorBox API key.</source>
+            <translation>TorBox の API キーを確認してください。</translation>
+        </message>
+        <message>
+            <source>Try again later.</source>
+            <translation>後でもう一度お試しください。</translation>
+        </message>
+        <message>
+            <source>No matching video file.</source>
+            <translation>一致する動画ファイルがありません。</translation>
+        </message>
+        <message>
+            <source>Could not save the API key.</source>
+            <translation>API キーを保存できませんでした。</translation>
+        </message>
+        <message>
+            <source>Still downloading in TorBox. Try again later.</source>
+            <translation>TorBox でダウンロード中です。後でもう一度お試しください。</translation>
+        </message>
+        <message>
+            <source>Enter your TorBox API key. It stays on this device.</source>
+            <translation>TorBox の API キーを入力してください。この端末にのみ保存されます。</translation>
+        </message>
+        <message>
+            <source>Open in torrent app</source>
+            <translation>トレントアプリで開く</translation>
+        </message>
+        <message>
+            <source>Add to TorBox and play</source>
+            <translation>TorBox に追加して再生</translation>
+        </message>
+        <message>
+            <source>Could not open a torrent app.</source>
+            <translation>トレントアプリを開けませんでした。</translation>
+        </message>
+    </context>
 </TS>

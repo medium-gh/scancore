@@ -32,8 +32,7 @@ TvPage {
             page.wrong = true
             if (page.addons.some(x => x.address === a.address)) page.outcome = qsTranslate("AddonsPage", "You have this one already.")
             else if (a.needsSetup) page.outcome = qsTranslate("AddonsPage", "Set %1 up on its own page first, then paste the address it gives you.").arg(a.name) + "\n" + a.setup
-            else if (!a.usable) page.outcome = a.peerToPeer ? qsTranslate("AddonsPage", "%1 only has peer-to-peer streams, which SCANCORE does not play.").arg(a.name)
-                                                           : qsTranslate("AddonsPage", "%1 has nothing SCANCORE can use.").arg(a.name)
+            else if (!a.usable) page.outcome = qsTranslate("AddonsPage", "%1 has nothing SCANCORE can use.").arg(a.name)
             else {
                 page.wrong = false
                 page.outcome = qsTranslate("AddonsPage", "%1 added").arg(a.name)
@@ -50,7 +49,6 @@ TvPage {
     function problem(a) {
         const h = health[a.source], said = tester.describe(a.source)
         return !a.known ? page.troubles[a.id] || "" : a.needsSetup ? qsTranslate("AddonCard", "Has to be set up first")
-            : a.peerToPeer ? qsTranslate("AddonCard", "Its streams are peer-to-peer, which SCANCORE does not play")
             : !a.usable ? qsTranslate("AddonCard", "Nothing in it that SCANCORE can use")
             : page.troubles[a.id] ? page.troubles[a.id]
             : tester.testing === a.source ? "" : said ? (tester.results[a.source] && !tester.results[a.source].ok ? said : "")
@@ -61,7 +59,17 @@ TvPage {
         for (const a of addons) if (!a.known) refresh(a.id)
         if (Router.addonLink) { const link = Router.addonLink; Router.addonLink = ""; Qt.callLater(() => page.add(link)) }
     }
+    property bool linked: Anime.hasTorBox()
     groups: [
+        { rows: [
+            { kind: "text", label: "TorBox · " + qsTranslate("TvSourcesPage", "API key"), icon: "key", secret: true,
+              maximum: 256, value: "", shown: !Profiles.restricted && !page.linked,
+              set: t => page.send(Anime.connectTorBox(t), () => { page.linked = Anime.hasTorBox() }) },
+            { kind: "action", label: "TorBox · " + qsTranslate("TvConnectionsPage", "Disconnect"), icon: "unlink",
+              shown: !Profiles.restricted && page.linked, run: () => {
+                  if (Anime.disconnectTorBox()) page.linked = false
+                  else Router.toast(qsTranslate("Debrid", "TorBox request failed."), "error")
+              } }] },
         { rows: page.addons.map(a => ({ kind: "page", label: a.name, icon: "puzzle", sub: page.facts(a), error: page.problem(a), busy: tester.testing === a.source,
             value: page.health[a.source] ? page.health[a.source].worked + "/" + page.health[a.source].recent.length : "",
             run: () => { page.refresh(a.id); page.pane.openPage(onePage, { which: a.id }) } })) },
