@@ -77,6 +77,8 @@ SettingsPane {
         property real from: 0
         property real to: 1
         property string suffix: "%"
+        property bool percent: true
+        property int decimals: 0
         signal moved(real value)
         spacing: 12
         ScSlider {
@@ -88,8 +90,10 @@ SettingsPane {
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            width: 40
-            text: Math.round(level.value * 100) + level.suffix
+            width: 44
+            text: (level.percent ? Math.round(level.value * 100)
+                : level.decimals > 0 ? Number(level.value.toFixed(level.decimals))
+                : Math.round(level.value)) + level.suffix
             color: Theme.textMuted
             font.family: Theme.fontSans
             font.pixelSize: Theme.textSm
@@ -122,7 +126,7 @@ SettingsPane {
                         colors: modelData.value === "custom" ? Theme.generate(Theme.customBase)
                               : Theme.palettes[modelData.value] || Theme.palettes.dark
                     }
-                    // Custom: its background picture, when it has one.
+                    // Show the background picture preview when one is set.
                     Image {
                         anchors.fill: parent
                         visible: modelData.value === "custom" && Theme.backgroundSource.length > 0 && status === Image.Ready
@@ -152,6 +156,171 @@ SettingsPane {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    SettingsGroup {
+        title: qsTr("Style & Material")
+        SettingRow {
+            iconName: "sparkles"
+            title: qsTr("Visual style")
+            description: qsTr("Adjust corner geometry, hairlines and card depth")
+            Segmented {
+                options: [{ value: "default", label: qsTr("Default") }, { value: "yugen", label: qsTr("Yugen") }, { value: "editorial", label: qsTr("Editorial") }]
+                value: App.settings.visualStyle || "default"
+                onPicked: (v) => App.setSetting("visualStyle", v)
+            }
+        }
+        Flow {
+            x: 16
+            width: parent.width - 32
+            topPadding: 4
+            bottomPadding: 12
+            spacing: 10
+            Repeater {
+                model: [
+                    { value: "default", label: qsTr("Default"), r: 8, bg: Theme.surface2, border: Theme.border },
+                    { value: "yugen", label: qsTr("Yugen"), r: Theme.radiusLg, bg: Theme.tonalCard, border: Theme.rimGlow },
+                    { value: "editorial", label: qsTr("Editorial"), r: 2, bg: Theme.surface, border: Theme.hairline }
+                ]
+                AbstractButton {
+                    id: stylePreview
+                    required property var modelData
+                    readonly property bool selected: (App.settings.visualStyle || "default") === modelData.value
+                    width: Math.max(96, Math.floor((parent.width - 20) / 3))
+                    height: 62
+                    hoverEnabled: true
+                    Accessible.name: modelData.label
+                    Accessible.checkable: true
+                    Accessible.checked: selected
+                    onClicked: App.setSetting("visualStyle", modelData.value)
+                    scale: Motion.pulseScale(pressed)
+                    Behavior on scale { NumberAnimation { duration: Motion.fast } }
+                    background: Rectangle {
+                        radius: stylePreview.modelData.r
+                        color: stylePreview.modelData.bg
+                        border.width: stylePreview.selected || stylePreview.visualFocus ? 2 : 1
+                        border.color: stylePreview.selected || stylePreview.visualFocus ? Theme.accent : stylePreview.modelData.border
+                        Behavior on border.color { ColorAnimation { duration: Motion.fast } }
+                    }
+                    contentItem: Column {
+                        anchors.fill: parent
+                        anchors.margins: 10
+                        spacing: 6
+                        Row {
+                            spacing: 6
+                            Rectangle {
+                                width: 18
+                                height: 18
+                                radius: stylePreview.modelData.value === "editorial" ? 2 : stylePreview.modelData.value === "yugen" ? 6 : 4
+                                color: Theme.accent
+                                opacity: stylePreview.selected ? 1 : 0.72
+                            }
+                            Rectangle {
+                                width: Math.max(24, stylePreview.width - 52)
+                                height: 6
+                                anchors.verticalCenter: parent.verticalCenter
+                                radius: stylePreview.modelData.value === "editorial" ? 1 : 3
+                                color: Theme.textMuted
+                                opacity: 0.45
+                            }
+                        }
+                        Text {
+                            text: stylePreview.modelData.label
+                            color: stylePreview.selected ? Theme.text : Theme.textMuted
+                            font.family: Theme.fontSans
+                            font.pixelSize: Theme.textXs
+                            font.weight: stylePreview.selected ? Font.DemiBold : Font.Normal
+                        }
+                    }
+                }
+            }
+        }
+        SettingRow {
+            iconName: "palette"
+            title: qsTr("Material You")
+            description: qsTr("Follow system highlight colour when Mono accent is selected")
+            Toggle { checked: App.settings.materialYou === true; onToggled: App.setSetting("materialYou", checked) }
+        }
+        SettingRow {
+            iconName: "zap"
+            title: qsTr("Page transitions")
+            description: qsTr("Choose how screens animate when navigating")
+            wide: Theme.compact
+            Segmented {
+                width: Theme.compact ? parent.controlLimit : implicitWidth
+                fill: Theme.compact
+                options: [{ value: "slide", label: qsTr("Slide") }, { value: "fade", label: qsTr("Fade") },
+                          { value: "scale", label: qsTr("Scale") }, { value: "minimal", label: qsTr("Minimal") },
+                          { value: "none", label: qsTr("None") }]
+                value: Motion.transitionStyle
+                onPicked: (v) => App.setSetting("transitionStyle", v)
+            }
+        }
+    }
+
+    SettingsGroup {
+        visible: Theme.glass
+        title: qsTr("Glass")
+        SettingRow {
+            iconName: "sliders-horizontal"
+            title: qsTr("Blur intensity")
+            wide: Theme.compact
+            Flow {
+                width: Theme.compact ? parent.controlLimit : implicitWidth
+                spacing: 8
+                Level {
+                    from: 0; to: 16; suffix: " px"; percent: false; decimals: 1
+                    value: Theme.glassBlur
+                    onMoved: (v) => App.setSetting("glassBlur", Math.round(v * 2) / 2)
+                }
+                ScButton { text: qsTr("Reset"); compact: true; variant: "ghost"; visible: Math.abs(Theme.glassBlur - 6.0) > 0.01; onClicked: App.setSetting("glassBlur", 6.0) }
+            }
+        }
+        SettingRow {
+            iconName: "palette"
+            title: qsTr("Tint strength")
+            wide: Theme.compact
+            Flow {
+                width: Theme.compact ? parent.controlLimit : implicitWidth
+                spacing: 8
+                Level {
+                    from: 0.10; to: 0.90
+                    value: Theme.glassTint
+                    onMoved: (v) => App.setSetting("glassTint", Math.round(v * 100) / 100)
+                }
+                ScButton { text: qsTr("Reset"); compact: true; variant: "ghost"; visible: Math.abs(Theme.glassTint - 0.38) > 0.01; onClicked: App.setSetting("glassTint", 0.38) }
+            }
+        }
+        SettingRow {
+            iconName: "sun"
+            title: qsTr("Surface opacity")
+            wide: Theme.compact
+            Flow {
+                width: Theme.compact ? parent.controlLimit : implicitWidth
+                spacing: 8
+                Level {
+                    from: 0.20; to: 1.0
+                    value: Theme.glassOpacity
+                    onMoved: (v) => App.setSetting("glassOpacity", Math.round(v * 100) / 100)
+                }
+                ScButton { text: qsTr("Reset"); compact: true; variant: "ghost"; visible: Math.abs(Theme.glassOpacity - 0.85) > 0.01; onClicked: App.setSetting("glassOpacity", 0.85) }
+            }
+        }
+        SettingRow {
+            iconName: "maximize"
+            title: qsTr("Rim highlight")
+            wide: Theme.compact
+            Flow {
+                width: Theme.compact ? parent.controlLimit : implicitWidth
+                spacing: 8
+                Level {
+                    from: 0.0; to: 1.0
+                    value: Theme.glassRim
+                    onMoved: (v) => App.setSetting("glassRim", Math.round(v * 100) / 100)
+                }
+                ScButton { text: qsTr("Reset"); compact: true; variant: "ghost"; visible: Math.abs(Theme.glassRim - 0.50) > 0.01; onClicked: App.setSetting("glassRim", 0.50) }
             }
         }
     }
@@ -222,6 +391,12 @@ SettingsPane {
         }
     }
 
+    function contrastRatio(fg, bg) {
+        const l1 = Theme.luminance(fg)
+        const l2 = Theme.luminance(bg)
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
+    }
+
     SettingsGroup {
         title: qsTr("Accent")
         Flow {
@@ -243,6 +418,9 @@ SettingsPane {
                     width: 52
                     height: 62
                     hoverEnabled: true
+                    Accessible.name: modelData.label
+                    Accessible.checkable: true
+                    Accessible.checked: selected
                     onClicked: {
                         if (isCustom) accentPicker.edit(fill)
                         App.setSetting("accent", modelData.value)
@@ -256,7 +434,7 @@ SettingsPane {
                             radius: 18
                             color: "transparent"
                             border.width: 2
-                            border.color: swatch.selected ? Theme.text : swatch.hovered ? Theme.borderStrong : "transparent"
+                            border.color: swatch.selected || swatch.visualFocus ? Theme.text : swatch.hovered ? Theme.borderStrong : "transparent"
                             Behavior on border.color { ColorAnimation { duration: Motion.fast } }
                             // Custom: a colour wheel around its colour.
                             Image {
@@ -299,6 +477,129 @@ SettingsPane {
                         }
                     }
                     background: null
+                }
+            }
+        }
+        Item {
+            id: contrastItem
+            width: parent.width
+            height: contrastRow.height + 16
+            readonly property real ratio: contrastRatio(Theme.accentInk, Theme.accent)
+            readonly property string grade: ratio >= 7.0 ? "AAA" : ratio >= 4.5 ? "AA" : qsTr("Low")
+            readonly property color badgeColor: ratio >= 4.5 ? Theme.success : Theme.warning
+            Row {
+                id: contrastRow
+                x: 16
+                y: 2
+                spacing: 8
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: badgeLabel.implicitWidth + 12
+                    height: Math.max(20, badgeLabel.implicitHeight + 6)
+                    radius: Theme.pill(height)
+                    color: Theme.alpha(contrastItem.badgeColor, 0.16)
+                    border.width: 1
+                    border.color: Theme.alpha(contrastItem.badgeColor, 0.35)
+                    Text {
+                        id: badgeLabel
+                        anchors.centerIn: parent
+                        text: contrastItem.grade + " · " + contrastItem.ratio.toFixed(1) + ":1"
+                        color: contrastItem.badgeColor
+                        font.family: Theme.fontMono
+                        font.pixelSize: Math.round(10 * Theme.textScale)
+                        font.weight: Font.DemiBold
+                    }
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("Accent text contrast")
+                    color: Theme.textMuted
+                    font.family: Theme.fontSans
+                    font.pixelSize: Theme.textXs
+                }
+            }
+        }
+        // High-contrast check: live WCAG swatch pair (body text on base & accent button).
+        Item {
+            width: parent.width
+            height: wcagRow.height + 16
+            Row {
+                id: wcagRow
+                x: 16
+                y: 2
+                width: parent.width - 32
+                spacing: 10
+                Repeater {
+                    model: [
+                        { label: qsTr("Body text"), fg: Theme.text, bg: Theme.base },
+                        { label: qsTr("Accent button"), fg: Theme.accentInk, bg: Theme.accent }
+                    ]
+                    Rectangle {
+                        id: wcagCard
+                        required property var modelData
+                        readonly property real ratio: pane.contrastRatio(modelData.fg, modelData.bg)
+                        readonly property string grade: ratio >= 7.0 ? "AAA" : ratio >= 4.5 ? "AA" : qsTr("Low")
+                        readonly property color statusColor: ratio >= 4.5 ? Theme.success : Theme.warning
+                        width: Math.floor((wcagRow.width - wcagRow.spacing) / 2)
+                        height: 48
+                        radius: Theme.radiusMd
+                        color: modelData.bg
+                        border.width: 1
+                        border.color: Theme.border
+                        Row {
+                            anchors.fill: parent
+                            anchors.leftMargin: 10
+                            anchors.rightMargin: 10
+                            spacing: 8
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "Aa"
+                                color: wcagCard.modelData.fg
+                                font.family: Theme.fontDisplay
+                                font.pixelSize: Theme.textLg
+                                font.weight: Font.Bold
+                            }
+                            Column {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - 32 - wcagPill.width - 16
+                                Text {
+                                    width: parent.width
+                                    text: wcagCard.modelData.label
+                                    color: wcagCard.modelData.fg
+                                    font.family: Theme.fontSans
+                                    font.pixelSize: Theme.textXs
+                                    font.weight: Font.DemiBold
+                                    elide: Text.ElideRight
+                                }
+                                Text {
+                                    width: parent.width
+                                    text: wcagCard.ratio.toFixed(1) + ":1"
+                                    color: Theme.alpha(wcagCard.modelData.fg, 0.78)
+                                    font.family: Theme.fontMono
+                                    font.pixelSize: Math.round(10 * Theme.textScale)
+                                }
+                            }
+                            Rectangle {
+                                id: wcagPill
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: wcagGrade.implicitWidth + 10
+                                height: 18
+                                radius: 9
+                                color: Theme.alpha(wcagCard.statusColor, 0.2)
+                                border.width: 1
+                                border.color: Theme.alpha(wcagCard.statusColor, 0.45)
+                                Text {
+                                    id: wcagGrade
+                                    anchors.centerIn: parent
+                                    text: wcagCard.grade
+                                    color: wcagCard.statusColor
+                                    font.family: Theme.fontMono
+                                    font.pixelSize: Math.round(9 * Theme.textScale)
+                                    font.weight: Font.Bold
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -454,7 +755,7 @@ SettingsPane {
     }
 
     SettingsGroup {
-        visible: pane.custom
+        visible: !Theme.eink
         title: qsTr("Background")
         note: qsTr("Up to 40 MB")
 
@@ -474,7 +775,14 @@ SettingsPane {
                     anchors.fill: parent
                     source: Theme.backgroundSource
                     sourceSize.width: 720
-                    fillMode: Image.PreserveAspectCrop
+                    fillMode: {
+                        switch (Theme.customTheme.backgroundFit) {
+                        case "contain": return Image.PreserveAspectFit
+                        case "tile": return Image.Tile
+                        case "stretch": return Image.Stretch
+                        default: return Image.PreserveAspectCrop
+                        }
+                    }
                     asynchronous: true
                 }
                 Rectangle {
@@ -533,6 +841,17 @@ SettingsPane {
                 onMoved: (v) => pane.update({ backgroundBlur: Math.round(v * 100) / 100 })
             }
         }
+        SettingRow {
+            visible: !pane.custom && Theme.backgroundSource.length > 0
+            title: qsTr("Card opacity")
+            description: qsTr("Lower values show more of the background picture.")
+            Level {
+                value: Theme.clamp(Number(Theme.customTheme.panelOpacity), 0.2, 1, 0.85)
+                from: 0.2
+                to: 1
+                onMoved: (v) => pane.update({ panelOpacity: Math.round(v * 100) / 100 })
+            }
+        }
     }
 
     // Themes people shared in the SCANCORE repository.
@@ -559,6 +878,7 @@ SettingsPane {
                     detail: installTask && installTask.loading ? qsTr("Downloading…") : modelData.author ? qsTr("by ") + modelData.author : ""
                     selected: pane.custom && Theme.customTheme.name === modelData.name
                     onClicked: {
+                        if (installTask && installTask.loading) return
                         installTask = Customize.installTheme(modelData.file)
                         installTask.finished.connect((theme) => Router.applyTheme(theme))
                         installTask.failed.connect((error) => Router.toast(error, "error"))
@@ -603,6 +923,8 @@ SettingsPane {
             font.pixelSize: Theme.textSm
         }
     }
+
+    ThemePresetsPanel {}
 
     SettingsGroup {
         title: qsTr("Share")
@@ -694,7 +1016,7 @@ SettingsPane {
         fileMode: FileDialog.SaveFile
         defaultSuffix: "sct"
         nameFilters: [qsTr("SCANCORE theme (*.sct)")]
-        selectedFile: (Theme.customTheme.name || "scancore-theme").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").toLowerCase() + ".sct"
+        selectedFile: ((Theme.customTheme.name || "").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").toLowerCase() || "scancore-theme") + ".sct"
         onAccepted: {
             const theme = Object.assign({}, pane.custom ? Theme.customTheme : {},
                                         { accent: Theme.customAccent ? String(Theme.accent).slice(0, 7) : "", look: Router.currentLook() })

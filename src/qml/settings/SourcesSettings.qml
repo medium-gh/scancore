@@ -44,6 +44,41 @@ SettingsPane {
 
     MigrateDialog { id: migrate }
 
+    readonly property int builtinCount: {
+        App.dependOn(Extensions.revision)
+        return Comics.builtinSources().length
+    }
+    readonly property int extensionSourceCount: {
+        App.dependOn(Extensions.revision)
+        return Math.max(0, comicKeys.length - builtinCount)
+    }
+    property var refreshSourcesTask: null
+    function refreshSourceList() {
+        if (refreshSourcesTask && refreshSourcesTask.loading) return
+        const task = App.refreshSources()
+        refreshSourcesTask = task
+        task.finished.connect(() => Router.toast(qsTr("Source list refreshed"), "success"))
+        task.failed.connect((err) => Router.toast(err || qsTr("Could not refresh sources"), "error"))
+    }
+
+    SettingsGroup {
+        title: qsTr("Overview")
+        SettingRow {
+            iconName: "globe"
+            title: qsTr("Built-in vs extensions")
+            description: qsTr("%1 built-in · %2 extension sources · list v%3")
+                .arg(pane.builtinCount).arg(pane.extensionSourceCount).arg(App.manifestVersion)
+            ScButton {
+                text: qsTr("Refresh")
+                iconName: "refresh-cw"
+                compact: true
+                variant: "tonal"
+                loading: !!pane.refreshSourcesTask && pane.refreshSourcesTask.loading
+                onClicked: pane.refreshSourceList()
+            }
+        }
+    }
+
     // Where each page's search looks (the same switch as under its search
     // field), and how several sources' results show.
     SettingsGroup {

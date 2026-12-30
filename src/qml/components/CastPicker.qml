@@ -27,9 +27,30 @@ Dialog {
     modal: true
     focus: true
     padding: 20
+    property bool manualOpen: false
+    property string manualKind: "chromecast"
     onOpened: {
         ipField.text = ""
+        manualOpen = false
+        manualKind = "chromecast"
+        manualNameField.text = ""
+        manualAddressField.text = ""
+        manualPortField.text = ""
         Cast.search()
+    }
+
+    function submitManualDevice() {
+        const addr = manualAddressField.text.trim()
+        if (!addr.length) return
+        const name = manualNameField.text.trim()
+        const rawPort = parseInt(manualPortField.text.trim(), 10)
+        const fallbackPort = manualKind === "roku" ? 8060 : 8009
+        const port = !isNaN(rawPort) && rawPort > 0 && rawPort <= 65535 ? rawPort : fallbackPort
+        Cast.addDevice(manualKind, name, addr, port)
+        Router.toast(qsTr("Added %1").arg(name || addr), "success")
+        manualNameField.text = ""
+        manualAddressField.text = ""
+        manualPortField.text = ""
     }
 
     Overlay.modal: Rectangle { color: Theme.overlay }
@@ -165,6 +186,66 @@ Dialog {
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm
                 wrapMode: Text.Wrap
+            }
+            ScButton {
+                compact: true
+                variant: "ghost"
+                iconName: dialog.manualOpen ? "chevron-up" : "plus"
+                text: dialog.manualOpen ? qsTr("Hide manual setup") : qsTr("Add device manually")
+                onClicked: dialog.manualOpen = !dialog.manualOpen
+            }
+            Column {
+                width: parent.width
+                visible: dialog.manualOpen
+                spacing: 8
+                Flow {
+                    width: parent.width
+                    spacing: 6
+                    Repeater {
+                        model: [
+                            { key: "chromecast", label: qsTr("Chromecast") },
+                            { key: "dlna", label: qsTr("DLNA URL") },
+                            { key: "roku", label: qsTr("Roku") },
+                            { key: "remote", label: qsTr("Remote") }
+                        ]
+                        Chip {
+                            required property var modelData
+                            text: modelData.label
+                            selected: dialog.manualKind === modelData.key
+                            onClicked: dialog.manualKind = modelData.key
+                        }
+                    }
+                }
+                InlineField {
+                    id: manualNameField
+                    width: parent.width
+                    placeholderText: qsTr("Device name (optional)")
+                }
+                Row {
+                    width: parent.width
+                    spacing: 8
+                    InlineField {
+                        id: manualAddressField
+                        width: dialog.manualKind === "dlna" ? parent.width : parent.width - manualPortField.width - 8
+                        placeholderText: dialog.manualKind === "dlna" ? qsTr("http://192.168.1.20:8080/desc.xml") : qsTr("IP or host")
+                        inputMethodHints: Qt.ImhUrlCharactersOnly | Qt.ImhNoAutoUppercase
+                        onAccepted: dialog.submitManualDevice()
+                    }
+                    InlineField {
+                        id: manualPortField
+                        visible: dialog.manualKind !== "dlna"
+                        width: 84
+                        placeholderText: dialog.manualKind === "roku" ? "8060" : "8009"
+                        inputMethodHints: Qt.ImhDigitsOnly
+                        onAccepted: dialog.submitManualDevice()
+                    }
+                }
+                ScButton {
+                    text: qsTr("Add device")
+                    iconName: "plus"
+                    enabled: manualAddressField.text.trim().length > 0
+                    onClicked: dialog.submitManualDevice()
+                }
             }
             Text {
                 width: parent.width

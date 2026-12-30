@@ -33,6 +33,9 @@ QString hexColour(const QString &text) {
 // Settings with a fixed set of values.
 const QHash<QString, QStringList> &choices() {
     static const QHash<QString, QStringList> c{
+        {"visualStyle", {"default", "yugen", "editorial"}},
+        {"transitionStyle", {"slide", "fade", "minimal", "scale", "none"}},
+        {"motionIntensity", {"full", "subtle", "off"}},
         {"navStyle", {"sidebar", "floating", "rail", "dock"}},
         {"navSide", {"left", "right"}},
         {"dockSide", {"bottom", "top"}},
@@ -48,6 +51,7 @@ const QHash<QString, QStringList> &choices() {
     return c;
 }
 
+const QStringList kBools{"materialYou"};
 const QStringList kColours{"readerRailUnread", "readerRailRead", "readerRailCurrent", "novelCustomBg", "novelCustomText"};
 const QStringList kPages{"home", "comics", "comics-top", "novels", "novels-top", "anime", "shows", "shows-tv", "shows-movie"};
 const QStringList kModes{"system", "light", "dark", "black", "custom"};
@@ -59,11 +63,22 @@ QJsonObject sanitizeSettings(const QJsonObject &in) {
         if (it.value().contains(value))
             out.insert(it.key(), value);
     }
+    for (const auto &key : kBools)
+        if (in.value(key).isBool())
+            out.insert(key, in.value(key).toBool());
     for (const auto &key : kColours) {
         const auto value = hexColour(in.value(key).toString());
         if (!value.isEmpty())
             out.insert(key, value);
     }
+    if (in.value("glassBlur").isDouble())
+        out.insert("glassBlur", std::clamp(in.value("glassBlur").toDouble(), 0.0, 16.0));
+    if (in.value("glassTint").isDouble())
+        out.insert("glassTint", std::clamp(in.value("glassTint").toDouble(), 0.10, 0.90));
+    if (in.value("glassOpacity").isDouble())
+        out.insert("glassOpacity", std::clamp(in.value("glassOpacity").toDouble(), 0.20, 1.0));
+    if (in.value("glassRim").isDouble())
+        out.insert("glassRim", std::clamp(in.value("glassRim").toDouble(), 0.0, 1.0));
     if (in.value("textScale").isDouble())
         out.insert("textScale", std::clamp(in.value("textScale").toDouble(), 0.8, 1.4));
     if (in.value("readerProgressWidth").isDouble())
@@ -101,9 +116,41 @@ QJsonObject sanitizePage(const QJsonObject &in) {
             continue;
         const auto l = it.value().toObject();
         QJsonObject look;
-        for (const auto *field : {"style", "size"})
-            if (isWord(l.value(field).toString(), 20))
-                look.insert(field, l.value(field).toString());
+        const auto style = l.value("style").toString();
+        static const QStringList kStyles{"row", "grid", "list", "chart", "tiles", "deck", "stills", "day", "places"};
+        if (kStyles.contains(style))
+            look.insert("style", style);
+        const auto size = l.value("size").toString();
+        static const QStringList kSizes{"small", "medium", "large"};
+        if (kSizes.contains(size))
+            look.insert("size", size);
+        if (l.value("title").isString()) {
+            QString title;
+            const auto raw = l.value("title").toString();
+            title.reserve(std::min<qsizetype>(raw.size(), 60));
+            for (const QChar ch : raw) {
+                if (ch.unicode() < 0x20 || ch.unicode() == 0x7f)
+                    continue;
+                title.append(ch);
+            }
+            title = title.trimmed().left(60);
+            if (!title.isEmpty())
+                look.insert("title", title);
+        }
+        if (l.value("columns").isDouble())
+            look.insert("columns", std::clamp(int(std::lround(l.value("columns").toDouble())), 0, 6));
+        const auto spacing = l.value("spacing").toString();
+        static const QStringList kSpacings{"compact", "default", "spacious"};
+        if (kSpacings.contains(spacing))
+            look.insert("spacing", spacing);
+        const auto coverShape = l.value("coverShape").toString();
+        static const QStringList kCoverShapes{"portrait", "square", "wide"};
+        if (kCoverShapes.contains(coverShape))
+            look.insert("coverShape", coverShape);
+        const auto background = l.value("background").toString();
+        static const QStringList kBackgrounds{"none", "tonal", "glass", "accent"};
+        if (kBackgrounds.contains(background))
+            look.insert("background", background);
         if (l.value("count").isDouble())
             look.insert("count", std::clamp(int(l.value("count").toDouble()), 0, 200));
         for (const auto *field : {"subtitles", "progress", "apart"})

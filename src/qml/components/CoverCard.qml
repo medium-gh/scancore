@@ -122,8 +122,10 @@ AbstractButton {
             id: coverWrap
             width: parent.width
             height: width * card.coverRatio
-            y: card.hovered ? -4 : 0
-            Behavior on y { NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
+            transform: Translate {
+                y: card.hovered ? -4 : 0
+                Behavior on y { NumberAnimation { duration: Motion.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.smoothSettle } }
+            }
 
             // Soft shadow that deepens and spreads on hover.
             Shadow {
@@ -144,7 +146,7 @@ AbstractButton {
                 onFailedChanged: if (failed && card.item.id && card.item.progressAt !== undefined) Library.refreshCover(card.item.id)
                 zoom: card.hovered ? 1.06 : 1
                 Behavior on zoom { NumberAnimation { duration: Motion.slow; easing.type: Easing.OutCubic } }
-                scale: card.pressed ? 0.975 : 1
+                scale: Motion.pulseScale(card.pressed)
                 Behavior on scale { NumberAnimation { duration: Motion.fast } }
             }
 

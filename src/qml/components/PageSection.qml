@@ -173,7 +173,7 @@ Item {
                         spacing: 1
                         Text {
                             width: parent.width
-                            text: section.label
+                            text: (section.look && section.look.title) ? section.look.title : section.label
                             elide: Text.ElideRight
                             color: Theme.text
                             font.family: Theme.fontDisplay
@@ -232,6 +232,27 @@ Item {
     }
 
     // ------------------------------------------------ content
+    Rectangle {
+        id: sectionBg
+        readonly property string kind: section.look && section.look.background ? section.look.background : "none"
+        visible: kind !== "none" && section.shown && !(section.editing && section.userHidden)
+        x: Math.max(0, Theme.gutter - 10)
+        y: holder.y - 6
+        width: Math.max(0, parent.width - 2 * x)
+        height: holder.childrenRect.height + 12
+        radius: Theme.radiusLg
+        color: kind === "accent" ? Theme.alpha(Theme.accent, 0.08)
+            : kind === "tonal" ? Theme.surface2
+            : kind === "glass" ? (Theme.glass ? "transparent" : Theme.surface2)
+            : "transparent"
+        border.width: kind === "glass" && Theme.glass ? 0 : (kind !== "none" ? 1 : 0)
+        border.color: kind === "accent" ? Theme.alpha(Theme.accent, 0.22) : Theme.border
+        Loader {
+            active: sectionBg.visible && sectionBg.kind === "glass" && Theme.glass
+            anchors.fill: parent
+            sourceComponent: GlassCard { radius: Theme.radiusLg; tint: Theme.glassTint }
+        }
+    }
     Item {
         id: holder
         y: section.editing ? bar.height + 4 : 0
@@ -287,13 +308,33 @@ Item {
                     }
                 }
                 LookRow {
+                    title: qsTr("Title")
+                    InlineField {
+                        width: parent.width
+                        maximumLength: 60
+                        placeholderText: section.label
+                        text: section.look.title || ""
+                        onEditingFinished: PageLayout.setLook(section.arranger.page, section.key, "title", text.trim())
+                    }
+                }
+                LookRow {
                     title: qsTr("Show as")
                     Segmented {
                         options: (section.body && section.body.form ? [{ value: section.body.form, label: section.body.formWord }] : [])
-                            .concat([{ value: "row", label: qsTr("Row") }, { value: "grid", label: qsTr("Grid") }])
+                            .concat([{ value: "row", label: qsTr("Row") }, { value: "grid", label: qsTr("Grid") }, { value: "list", label: qsTr("List") }])
                             .concat(section.body && section.body.charts ? [{ value: "chart", label: qsTr("Chart") }] : [])
                         value: section.look.style
                         onPicked: (v) => PageLayout.setLook(section.arranger.page, section.key, "style", v)
+                    }
+                }
+                LookRow {
+                    visible: section.look.style === "grid"
+                    title: qsTr("Columns")
+                    Segmented {
+                        options: [{ value: 0, label: qsTr("Auto") }, { value: 2, label: "2" }, { value: 3, label: "3" },
+                                  { value: 4, label: "4" }, { value: 5, label: "5" }, { value: 6, label: "6" }]
+                        value: Number(section.look.columns) || 0
+                        onPicked: (v) => PageLayout.setLook(section.arranger.page, section.key, "columns", v)
                     }
                 }
                 LookRow {
@@ -302,6 +343,32 @@ Item {
                         options: [{ value: "small", label: qsTr("Small") }, { value: "medium", label: qsTr("Medium") }, { value: "large", label: qsTr("Large") }]
                         value: section.look.size
                         onPicked: (v) => PageLayout.setLook(section.arranger.page, section.key, "size", v)
+                    }
+                }
+                LookRow {
+                    title: qsTr("Spacing")
+                    Segmented {
+                        options: [{ value: "compact", label: qsTr("Compact") }, { value: "default", label: qsTr("Default") }, { value: "spacious", label: qsTr("Spacious") }]
+                        value: section.look.spacing || "default"
+                        onPicked: (v) => PageLayout.setLook(section.arranger.page, section.key, "spacing", v)
+                    }
+                }
+                LookRow {
+                    title: qsTr("Cover shape")
+                    Segmented {
+                        options: [{ value: "portrait", label: qsTr("Portrait") }, { value: "square", label: qsTr("Square") }, { value: "wide", label: qsTr("Wide") }]
+                        value: section.look.coverShape || "portrait"
+                        onPicked: (v) => PageLayout.setLook(section.arranger.page, section.key, "coverShape", v)
+                    }
+                }
+                LookRow {
+                    title: qsTr("Background")
+                    Select {
+                        width: parent.width
+                        model: [{ value: "none", label: qsTr("None") }, { value: "tonal", label: qsTr("Tonal") },
+                                { value: "glass", label: qsTr("Glass") }, { value: "accent", label: qsTr("Accent") }]
+                        value: section.look.background || "none"
+                        onPicked: (v) => PageLayout.setLook(section.arranger.page, section.key, "background", v)
                     }
                 }
                 LookRow {

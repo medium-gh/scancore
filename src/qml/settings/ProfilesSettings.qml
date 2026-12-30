@@ -119,9 +119,11 @@ SettingsPane {
         property string color: pane.colors[0]
         property int maturity: 0
         property bool locked: false
+        property string nameError: ""
         function start(p) {
             profile = p
             nameField.text = p ? (p.name || "") : ""
+            nameError = ""
             color = p && p.color ? p.color : pane.colors[Profiles.list.length % pane.colors.length]
             maturity = p ? (p.maturity || 0) : 0
             locked = p ? p.locked === true : false
@@ -130,7 +132,17 @@ SettingsPane {
         }
         function save() {
             const name = nameField.text.trim()
-            if (!profile && !name) return
+            if (!name && (!profile || profile.id !== "default")) {
+                nameError = qsTr("Enter a name for this profile.")
+                return
+            }
+            const lower = (name || qsTr("Main")).toLowerCase()
+            const duplicate = Profiles.list.some(p => (!profile || p.id !== profile.id) && pane.nameOf(p).trim().toLowerCase() === lower)
+            if (duplicate) {
+                nameError = qsTr("A profile with that name already exists.")
+                return
+            }
+            nameError = ""
             if (profile) {
                 Profiles.rename(profile.id, name, color)
                 Profiles.setMaturity(profile.id, maturity)
@@ -179,7 +191,9 @@ SettingsPane {
                 id: nameField
                 width: parent.width
                 label: qsTr("Name")
+                problem: editor.nameError
                 placeholder: editor.profile && editor.profile.id === "default" ? qsTr("Main") : ""
+                onTextChanged: if (editor.nameError) editor.nameError = ""
                 onAccepted: editor.save()
             }
             Flow {
@@ -188,14 +202,32 @@ SettingsPane {
                 Repeater {
                     model: pane.colors
                     delegate: Rectangle {
+                        id: swatch
                         required property string modelData
                         width: 30
                         height: 30
                         radius: 15
                         color: modelData
+                        activeFocusOnTab: true
+                        Accessible.role: Accessible.RadioButton
+                        Accessible.name: qsTr("Profile color %1").arg(modelData)
+                        Accessible.checked: editor.color === modelData
+                        Accessible.onPressAction: editor.color = swatch.modelData
+                        Keys.onReturnPressed: editor.color = swatch.modelData
+                        Keys.onEnterPressed: editor.color = swatch.modelData
+                        Keys.onSpacePressed: editor.color = swatch.modelData
                         border.width: editor.color === modelData ? 3 : 0
                         border.color: Theme.text
-                        TapHandler { onTapped: editor.color = parent.modelData }
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: -3
+                            radius: 18
+                            color: "transparent"
+                            border.width: 2
+                            border.color: Theme.accent
+                            visible: swatch.activeFocus
+                        }
+                        TapHandler { onTapped: editor.color = swatch.modelData }
                     }
                 }
             }
@@ -215,6 +247,16 @@ SettingsPane {
                     options: pane.levels
                     value: editor.maturity
                     onPicked: (v) => editor.maturity = v
+                }
+                Text {
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: editor.maturity === 2 ? qsTr("Shows only kid-friendly titles and hides mature content.")
+                        : editor.maturity === 1 ? qsTr("Hides 18+ and adult-only titles from browse and search.")
+                        : qsTr("Shows every title available from your sources.")
+                    color: Theme.textFaint
+                    font.family: Theme.fontSans
+                    font.pixelSize: Theme.textXs
                 }
             }
             Row {

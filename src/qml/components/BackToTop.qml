@@ -21,7 +21,7 @@ AbstractButton {
     focusPolicy: Qt.NoFocus
     enabled: shown
     opacity: shown ? 1 : 0
-    scale: shown ? (pressed ? 0.9 : 1) : 0.6
+    scale: shown ? Motion.pulseScale(pressed, 0.9) : 0.6
     visible: opacity > 0.01
     Behavior on opacity { NumberAnimation { duration: Motion.normal } }
     Behavior on scale { NumberAnimation { duration: Motion.normal; easing.type: Easing.OutBack } }

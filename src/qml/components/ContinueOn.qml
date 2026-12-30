@@ -12,12 +12,28 @@ IconButton {
 
     visible: Live.devices.length > 0 && seriesId !== "" && !App.settings.incognito
     iconName: "arrow-right-left"
-    tip: qsTr("Continue on another device")
+    tip: Live.connected
+        ? qsTr("Continue on another device (%1 online)").arg(Live.devices.length)
+        : qsTr("Continue on another device (reconnecting)")
     onClicked: menu.openAt(root, 0, root.height, Live.devices.map(device => ({
         text: device.name,
         icon: (device.platform === "android" || device.platform === "ios") ? "smartphone" : "monitor",
         run: () => root.send(device)
     })))
+
+    Rectangle {
+        width: 8
+        height: 8
+        radius: 4
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.topMargin: 4
+        anchors.rightMargin: 4
+        color: Live.connected ? Theme.success : Theme.warning
+        border.width: 1.5
+        border.color: Theme.base
+        Accessible.ignored: true
+    }
 
     function send(device) {
         if (root.save) root.save()

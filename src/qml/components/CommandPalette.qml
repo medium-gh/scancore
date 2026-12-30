@@ -59,66 +59,169 @@ Popup {
     onAboutToHide: if (flowing) grow.target = 0
     onClosed: { from = Qt.rect(0, 0, 0, 0); focusPending = false }
 
+    readonly property var paletteRecent: App.settings.incognito ? [] : Array.from(App.settings.paletteRecent || []).slice(0, 5)
+    function rememberSearch(text) {
+        if (App.settings.incognito) return
+        const t = String(text || "").trim()
+        if (!t || t === ">" || t.length < 2) return
+        const lower = t.toLowerCase()
+        const next = [t].concat(paletteRecent.filter(x => String(x).toLowerCase() !== lower)).slice(0, 5)
+        App.setSetting("paletteRecent", next)
+    }
+    readonly property var parsedQuery: {
+        const raw = input.text.trim()
+        if (raw.startsWith(">")) return { mode: "commands", query: raw.slice(1).trim(), raw: raw }
+        if (raw.toLowerCase().startsWith("c:")) return { mode: "comic", query: raw.slice(2).trim(), raw: raw }
+        if (raw.toLowerCase().startsWith("n:")) return { mode: "novel", query: raw.slice(2).trim(), raw: raw }
+        if (raw.toLowerCase().startsWith("s:")) return { mode: "anime", query: raw.slice(2).trim(), raw: raw }
+        return { mode: "all", query: raw, raw: raw }
+    }
+
     readonly property var actions: {
-        const q = input.text.trim()
+        const pq = parsedQuery
+        const q = pq.query
+        const mode = pq.mode
         const out = []
-        for (const entry of q ? found : [])
-            out.push({ group: qsTr("Yours"), icon: entry.media === "anime" ? "tv" : entry.media === "novel" ? "book-text" : "book-open",
-                       label: entry.title, detail: !entry.unitKey ? "" : entry.media === "anime" ? VideoPrefs.unitLine(entry) : Router.unitDetail(entry),
-                       cover: entry.cover, run: () => Router.openSeries(entry, null) })
-        if (q.length > 0) {
-            out.push({ group: qsTr("Search"), icon: "book-open", label: qsTr("Search comics for “") + q + "”", run: () => searchIn("comics", q) })
-            out.push({ group: qsTr("Search"), icon: "book-text", label: qsTr("Search novels for “") + q + "”", run: () => searchIn("novels", q) })
-            out.push({ group: qsTr("Search"), icon: "tv", label: qsTr("Search shows for “") + q + "”", run: () => searchIn("anime", q) })
+        if (mode !== "commands") {
+            const matched = q ? found.filter(entry => mode === "all" || entry.media === mode) : []
+            for (const entry of matched)
+                out.push({ group: qsTr("Yours"), icon: entry.media === "anime" ? "tv" : entry.media === "novel" ? "book-text" : "book-open",
+                           label: entry.title, detail: !entry.unitKey ? "" : entry.media === "anime" ? VideoPrefs.unitLine(entry) : Router.unitDetail(entry),
+                           cover: entry.cover, run: () => { rememberSearch(pq.raw); Router.openSeries(entry, null) } })
+            if (q.length > 0) {
+                if (mode === "all" || mode === "comic")
+                    out.push({ group: qsTr("Search"), icon: "book-open", label: qsTr("Search comics for “") + q + "”", run: () => { rememberSearch(pq.raw); searchIn("comics", q) } })
+                if (mode === "all" || mode === "novel")
+                    out.push({ group: qsTr("Search"), icon: "book-text", label: qsTr("Search novels for “") + q + "”", run: () => { rememberSearch(pq.raw); searchIn("novels", q) } })
+                if (mode === "all" || mode === "anime")
+                    out.push({ group: qsTr("Search"), icon: "tv", label: qsTr("Search shows for “") + q + "”", run: () => { rememberSearch(pq.raw); searchIn("anime", q) } })
+            }
         }
         const lower = q.toLowerCase()
-        for (const entry of q ? [] : recent) {
-            if (out.length > 14) break
-            out.push({ group: qsTr("Recent"), icon: entry.media === "anime" ? "tv" : entry.media === "novel" ? "book-text" : "book-open",
-                       label: entry.title, detail: entry.media === "anime" ? VideoPrefs.unitLine(entry) : Router.unitDetail(entry), cover: entry.cover, run: () => Router.resume(entry) })
+        if (!pq.raw) {
+            for (const saved of paletteRecent)
+                out.push({ group: qsTr("Recent searches"), icon: "history", label: String(saved), detail: qsTr("Search again"),
+                           keepOpen: true, run: () => { input.text = String(saved); input.forceActiveFocus() } })
+            for (const entry of recent) {
+                if (out.length > 16) break
+                out.push({ group: qsTr("Recent"), icon: entry.media === "anime" ? "tv" : entry.media === "novel" ? "book-text" : "book-open",
+                           label: entry.title, detail: entry.media === "anime" ? VideoPrefs.unitLine(entry) : Router.unitDetail(entry), cover: entry.cover, run: () => Router.resume(entry) })
+            }
         }
-        const pages = [["home", qsTr("Home"), "house"], ["comics", qsTr("Comics"), "book-open"], ["novels", qsTr("Novels"), "book-text"],
-                       ["anime", qsTranslate("ShowsPage", "Shows"), "tv"],
-                       ["library", qsTr("Library"), "library"], ["history", qsTr("History"), "history"],
-                       ["activity", qsTr("Activity"), "activity"], ["feed", qsTr("Feed"), "rss"], ["latest", qsTr("Latest"), "flame"],
-                       ["downloads", qsTr("Downloads"), "download"], ["settings", qsTr("Settings"), "settings"]]
-        // Phones have no More: Notifications and Music (when its tab is not
-        // shown) are found here.
-        if (Theme.compact) {
-            pages.splice(5, 0, ["notifications", qsTranslate("TabBar", "Notifications"), "bell"])
-            if (Router.sectionShown("music")) pages.splice(1, 0, ["music", qsTranslate("TabBar", "Music"), "music"])
+        if (mode === "all") {
+            const pages = [["home", qsTr("Home"), "house"], ["comics", qsTr("Comics"), "book-open"], ["novels", qsTr("Novels"), "book-text"],
+                           ["anime", qsTranslate("ShowsPage", "Shows"), "tv"],
+                           ["library", qsTr("Library"), "library"], ["history", qsTr("History"), "history"],
+                           ["activity", qsTr("Activity"), "activity"], ["feed", qsTr("Feed"), "rss"], ["latest", qsTr("Latest"), "flame"],
+                           ["downloads", qsTr("Downloads"), "download"], ["settings", qsTr("Settings"), "settings"]]
+            // Phones have no More: Notifications and Music (when its tab is not
+            // shown) are found here.
+            if (Theme.compact) {
+                pages.splice(5, 0, ["notifications", qsTranslate("TabBar", "Notifications"), "bell"])
+                if (Router.sectionShown("music")) pages.splice(1, 0, ["music", qsTranslate("TabBar", "Music"), "music"])
+            }
+            for (const [key, label, icon] of pages)
+                if (!lower || label.toLowerCase().includes(lower))
+                    out.push({ group: qsTr("Pages"), icon: icon, label: qsTr("Go to ") + label, run: () => Router.go(key) })
         }
-        for (const [key, label, icon] of pages)
-            if (!lower || label.toLowerCase().includes(lower))
-                out.push({ group: qsTr("Pages"), icon: icon, label: qsTr("Go to ") + label, run: () => Router.go(key) })
-        const commands = [
-            { icon: Theme.dark ? "sun" : "moon", label: Theme.dark ? qsTr("Switch to the light theme") : qsTr("Switch to the dark theme"),
-              run: () => App.setSetting("theme", Theme.dark ? "light" : "dark") },
-            { icon: "sparkles", label: Motion.reduced ? qsTr("Turn animations back on") : qsTr("Reduce motion"),
-              run: () => App.setSetting("reducedMotion", !Motion.reduced) },
-            { icon: "refresh-cw", label: qsTr("Check the library for new chapters"), run: () => checkLibrary() },
-            { icon: "venetian-mask", label: App.settings.incognito === true ? qsTr("Turn incognito off") : qsTr("Turn incognito on"),
-              run: () => Router.setIncognito(App.settings.incognito !== true) }
-        ]
-        if (TvRemote.offered)
-            commands.push({ icon: "remote", label: qsTranslate("TvRemoteSheet", "TV remote"), run: () => Router.openTvRemote() })
-        if (Lock.enabled)
-            commands.push({ icon: "lock", label: qsTr("Lock SCANCORE"), run: () => Lock.lockNow() })
-        if (Account.signedIn && !Account.localOnly)
-            commands.push({ icon: "cloud", label: qsTr("Sync with scancore.onl"), run: () => Account.sync() })
-        if (!App.mobile)
-            commands.push({ icon: "keyboard", label: qsTr("Keyboard shortcuts"), detail: "?", run: () => Router.shell.openShortcuts() })
-        for (const c of commands)
-            if (!lower || c.label.toLowerCase().includes(lower))
-                out.push(Object.assign({ group: qsTr("Commands") }, c))
+        if (mode === "all" || mode === "commands") {
+            const commands = [
+                { icon: Theme.dark ? "sun" : "moon", label: Theme.dark ? qsTr("Switch to the light theme") : qsTr("Switch to the dark theme"),
+                  run: () => App.setSetting("theme", Theme.dark ? "light" : "dark") },
+                { icon: "palette", label: qsTr("Cycle visual style"), detail: Theme.visualStyle,
+                  run: () => {
+                      const order = ["default", "yugen", "editorial"]
+                      const idx = order.indexOf(Theme.visualStyle)
+                      const next = order[(idx + 1) % order.length]
+                      App.setSetting("visualStyle", next)
+                      Router.toast(qsTr("Visual style: %1").arg(next))
+                  } },
+                { icon: "layers", label: qsTr("Cycle page transitions"), detail: Motion.transitionStyle,
+                  run: () => {
+                      const order = ["slide", "fade", "minimal", "scale", "none"]
+                      const idx = order.indexOf(Motion.transitionStyle)
+                      const next = order[(idx + 1) % order.length]
+                      App.setSetting("transitionStyle", next)
+                      Router.toast(qsTr("Page transitions: %1").arg(next))
+                  } },
+                { icon: "gauge", label: qsTr("Cycle animation speed"), detail: App.settings.motionSpeed || "default",
+                  run: () => {
+                      const order = ["relaxed", "default", "snappy"]
+                      const cur = App.settings.motionSpeed || "default"
+                      const idx = order.indexOf(cur)
+                      const next = order[(idx + 1) % order.length]
+                      App.setSetting("motionSpeed", next)
+                      Router.toast(qsTr("Animation speed: %1").arg(next))
+                  } },
+                { icon: "sparkles", label: qsTr("Cycle motion intensity"), detail: Motion.motionIntensity,
+                  run: () => {
+                      const order = ["full", "subtle", "off"]
+                      const idx = order.indexOf(Motion.motionIntensity)
+                      const next = order[(idx + 1) % order.length]
+                      App.setSetting("motionIntensity", next)
+                      Router.toast(qsTr("Motion intensity: %1").arg(next))
+                  } },
+                { icon: "activity", label: qsTr("Daily activity & goals"), run: () => Router.go("activity") },
+                { icon: "sparkles", label: Motion.reduced ? qsTr("Turn animations back on") : qsTr("Reduce motion"),
+                  run: () => App.setSetting("reducedMotion", !Motion.reduced) },
+                { icon: "refresh-cw", label: qsTr("Check the library for new chapters"), run: () => checkLibrary() },
+                { icon: "refresh-cw", label: qsTr("Refresh sources"), detail: qsTr("Extensions & catalogues"), run: () => refreshAllSources() },
+                { icon: "puzzle", label: qsTr("Extensions"), run: () => Router.openExtensions() },
+                { icon: "wrench", label: qsTr("Diagnostics"), run: () => Router.openExtensionsDiagnostics() },
+                { icon: "activity", label: qsTr("Library health"), run: () => Router.openLibraryCare() },
+                { icon: "sparkles", label: qsTr("Your year / Wrapped"), run: () => Router.openWrapped(new Date().getFullYear()) },
+                { icon: "refresh-cw", label: qsTr("Check extension updates"), run: () => { extTask = Extensions.refreshRepositories(); Router.toast(qsTr("Checking extension updates…")) } },
+                { icon: "house", label: qsTr("Home settings"), run: () => Router.openSettings("home") },
+                { icon: "palette", label: qsTr("Theme settings"), run: () => Router.openSettings("theme") },
+                { icon: "trash", label: qsTr("Clear image cache"), run: () => { App.clearCache(); Router.toast(qsTr("Image cache cleared")) } },
+                { icon: "copy", label: qsTr("Copy diagnostics report"), run: () => { App.copy(App.sanitizeDiagnostics(App.diagnostics())); Router.toast(qsTr("Diagnostics report copied")) } },
+                { icon: "venetian-mask", label: App.settings.incognito === true ? qsTr("Turn incognito off") : qsTr("Turn incognito on"),
+                  run: () => Router.setIncognito(App.settings.incognito !== true) }
+            ]
+            if (TvRemote.offered)
+                commands.push({ icon: "remote", label: qsTranslate("TvRemoteSheet", "TV remote"), run: () => Router.openTvRemote() })
+            if (Lock.enabled)
+                commands.push({ icon: "lock", label: qsTr("Lock SCANCORE"), run: () => Lock.lockNow() })
+            if (Account.signedIn && !Account.localOnly)
+                commands.push({ icon: "cloud", label: qsTr("Sync with scancore.onl"), run: () => Account.sync() })
+            if (!App.mobile)
+                commands.push({ icon: "keyboard", label: qsTr("Keyboard shortcuts"), detail: "?", run: () => Router.shell.openShortcuts() })
+            App.dependOn(PageLayout.revision)
+            const homeLayouts = PageLayout.savedLayouts("home") || []
+            for (let i = 0; i < homeLayouts.length; i++) {
+                const entry = homeLayouts[i]
+                if (!entry || !entry.name) continue
+                const layoutName = String(entry.name)
+                commands.push({
+                    icon: "layout-grid",
+                    label: qsTr("Layout: %1").arg(layoutName),
+                    detail: qsTr("Home"),
+                    run: () => {
+                        if (PageLayout.applyNamedLayout("home", layoutName))
+                            Router.toast(qsTr("Applied layout: %1").arg(layoutName), "success")
+                        else
+                            Router.toast(qsTr("Could not apply layout"), "error")
+                    }
+                })
+            }
+            for (const c of commands)
+                if (!lower || c.label.toLowerCase().includes(lower))
+                    out.push(Object.assign({ group: qsTr("Commands") }, c))
+        }
         return out
     }
 
     // Held here so the check is not cancelled when the palette closes.
     property var checkTask: null
+    property var extTask: null
+    property var sourcesTask: null
     function checkLibrary() {
         Router.toast(qsTr("Checking your library for new chapters…"))
         checkTask = Library.checkUpdates()
+    }
+    function refreshAllSources() {
+        Router.toast(qsTr("Refreshing sources…"))
+        sourcesTask = App.refreshSources()
     }
     Connections {
         target: root.checkTask
@@ -126,6 +229,16 @@ Popup {
             if (result.newUnits === 0) Router.toast(qsTr("Everything is up to date"))
         }
         function onFailed(error) { Router.toast(error, "error") }
+    }
+    Connections {
+        target: root.extTask
+        function onFinished() { Router.toast(qsTr("Extensions checked")) }
+        function onFailed(error) { Router.toast(error, "error") }
+    }
+    Connections {
+        target: root.sourcesTask
+        function onFinished() { Router.toast(qsTr("Sources refreshed"), "success") }
+        function onFailed(error) { Router.toast(error || qsTr("Could not refresh sources"), "error") }
     }
 
     function searchIn(section, q) { Router.searchFor(section, q) }
@@ -146,10 +259,10 @@ Popup {
     // The library's and the history's titles that match, first of all.
     property var found: []
     property var findTask: null
-    Timer { id: look; interval: 60; onTriggered: root.findTask = Library.find(input.text, 5) }
+    Timer { id: look; interval: 60; onTriggered: { if (root.parsedQuery.mode !== "commands" && root.parsedQuery.query) root.findTask = Library.find(root.parsedQuery.query, 8) } }
     Connections {
         target: root.findTask
-        function onFinished(result) { if (input.text.trim()) root.found = Array.from(result) }
+        function onFinished(result) { if (root.parsedQuery.query) root.found = Array.from(result) }
     }
     Connections {
         target: root.historyTask
@@ -159,7 +272,7 @@ Popup {
     function runSelected() {
         const action = actions[selected]
         if (!action) return
-        close()
+        if (!action.keepOpen) close()
         action.run()
     }
 
@@ -216,7 +329,7 @@ Popup {
             height: 60
             leftPadding: 54
             rightPadding: 20
-            placeholderText: qsTr("Search comics, novels and shows or jump to a page")
+            placeholderText: qsTr("Search (c: n: s: or > for commands)")
             placeholderTextColor: Theme.textFaint
             color: Theme.text
             font.family: Theme.fontSans
@@ -238,7 +351,7 @@ Popup {
             }
             onTextChanged: {
                 root.selected = 0
-                if (text.trim()) look.restart()
+                if (root.parsedQuery.mode !== "commands" && root.parsedQuery.query) look.restart()
                 else { look.stop(); root.found = [] }
             }
             Keys.onDownPressed: root.selected = Math.min(root.actions.length - 1, root.selected + 1)

@@ -37,7 +37,7 @@ AbstractButton {
             : chip.hovered ? Theme.surface3 : Theme.surface2
         border.width: chip.excluded ? 1.5 : chip.selected || chip.glassy || chip.roomy ? 0 : 1
         border.color: chip.excluded ? Theme.accent : Theme.border
-        scale: chip.pressed && !chip.glassy ? 0.96 : 1
+        scale: Motion.pulseScale(chip.pressed && !chip.glassy)
         GlassControl { visible: chip.glassy; radius: parent.radius; pressed: chip.pressed; hovered: chip.hovered }
         Behavior on color { ColorAnimation { duration: Motion.fast } }
         Behavior on scale { NumberAnimation { duration: Motion.fast } }

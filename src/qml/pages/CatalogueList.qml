@@ -86,6 +86,36 @@ Item {
                 showBack: true
             }
 
+            // Novel catalogue ranking list switcher (#57).
+            Flickable {
+                visible: page.novel
+                width: parent.width
+                height: visible ? rankingRow.height : 0
+                contentWidth: rankingRow.width + 2 * Theme.gutter
+                flickableDirection: Flickable.HorizontalFlick
+                boundsBehavior: Flickable.StopAtBounds
+                clip: true
+                Row {
+                    id: rankingRow
+                    x: Theme.gutter
+                    spacing: 8
+                    Repeater {
+                        model: ["trending", "popular", "top", "newest", "lightnovels", "updated", "completed"]
+                        Chip {
+                            required property string modelData
+                            text: Router.listTitle(modelData)
+                            selected: page.listKey === modelData
+                            onClicked: {
+                                if (page.listKey === modelData) return
+                                page.listKey = modelData
+                                page.periods = (modelData === "trending")
+                                page.reload()
+                            }
+                        }
+                    }
+                }
+            }
+
             Item {
                 visible: page.periods
                 x: Theme.gutter

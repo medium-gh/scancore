@@ -19,6 +19,11 @@ Column {
         App.setSetting(key, [t].concat(items.filter(x => String(x).toLowerCase() !== lower)).slice(0, 8))
     }
 
+    function remove(text) {
+        const lower = String(text).toLowerCase()
+        App.setSetting(key, items.filter(x => String(x).toLowerCase() !== lower))
+    }
+
     readonly property bool hasContent: items.length > 0
     visible: hasContent
     width: parent ? parent.width : 400
@@ -51,11 +56,22 @@ Column {
     ChipRow {
         Repeater {
             model: root.items
-            Chip {
+            Row {
                 required property var modelData
-                text: String(modelData)
-                iconName: "history"
-                onClicked: root.picked(String(modelData))
+                spacing: 0
+                Chip {
+                    text: String(modelData)
+                    iconName: "history"
+                    onClicked: root.picked(String(modelData))
+                }
+                IconButton {
+                    iconName: "x"
+                    tip: qsTr("Remove “%1”").arg(String(modelData))
+                    width: 28
+                    height: 28
+                    anchors.verticalCenter: parent.verticalCenter
+                    onClicked: root.remove(modelData)
+                }
             }
         }
     }

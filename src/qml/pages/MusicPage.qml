@@ -267,6 +267,23 @@ MusicFeed {
             topPadding: page.views.length > 0 ? 4 : 12
             spacing: Theme.sectionGap
 
+            // Quick action: shuffle every currently visible song.
+            Item {
+                readonly property var pool: page.listed.length > 0 ? page.listed : (page.everything ? page.saved.concat(page.mine) : page.quick)
+                visible: pool.length > 1
+                x: page.side
+                width: page.contentWidth
+                height: shuffleAllBtn.implicitHeight
+                ScButton {
+                    id: shuffleAllBtn
+                    compact: true
+                    iconName: "shuffle"
+                    text: qsTr("Shuffle all (%1)").arg(parent.pool.length)
+                    Accessible.name: qsTr("Shuffle all %1 visible songs").arg(parent.pool.length)
+                    onClicked: page.shuffle(parent.pool)
+                }
+            }
+
             // A source that did not answer.
             Rectangle {
                 visible: page.failing !== null

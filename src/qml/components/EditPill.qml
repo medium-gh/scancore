@@ -18,7 +18,7 @@ Item {
         focusPolicy: Qt.TabFocus
         Accessible.name: label.text
         onClicked: foot.clicked()
-        scale: pressed ? 0.97 : 1
+        scale: Motion.pulseScale(pressed, 0.97)
         Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutQuad } }
         background: Rectangle {
             radius: Theme.pill(height)

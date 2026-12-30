@@ -1183,6 +1183,7 @@ private slots:
         const QJsonObject in{
             {"mode", "dark"}, {"accentName", "violet"},
             {"settings", QJsonObject{{"navStyle", "dock"}, {"roundness", "blobby"}, {"textScale", 9},
+                                     {"motionIntensity", "subtle"}, {"transitionStyle", "scale"}, {"glassBlur", 99},
                                      {"readerRailCurrent", "#000"}, {"readerRailRead", "red"}, {"libraryCheckHours", 1},
                                      {"readerProgressWidth", 6.2}}},
             {"pages", QJsonObject{
@@ -1196,6 +1197,9 @@ private slots:
         QCOMPARE(out.value("accentName").toString(), QStringLiteral("violet"));
         const auto settings = out.value("settings").toObject();
         QCOMPARE(settings.value("navStyle").toString(), QStringLiteral("dock"));
+        QCOMPARE(settings.value("motionIntensity").toString(), QStringLiteral("subtle"));
+        QCOMPARE(settings.value("transitionStyle").toString(), QStringLiteral("scale"));
+        QCOMPARE(settings.value("glassBlur").toDouble(), 16.0);
         QVERIFY(!settings.contains("roundness"));
         QCOMPARE(settings.value("textScale").toDouble(), 1.4);
         QCOMPARE(settings.value("readerRailCurrent").toString(), QStringLiteral("#000000"));

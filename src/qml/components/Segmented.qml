@@ -43,8 +43,8 @@ Rectangle {
         visible: !!target
         x: target ? target.x + 4 : 4
         width: target ? target.width : 0
-        Behavior on x { enabled: pill.placed; NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
-        Behavior on width { enabled: pill.placed; NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
+        Behavior on x { enabled: pill.placed; NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.smoothLiquid } }
+        Behavior on width { enabled: pill.placed; NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.smoothLiquid } }
     }
 
     Row {

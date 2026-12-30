@@ -78,6 +78,17 @@ SheetDialog {
             }
         }
     }
+    Segmented {
+        width: parent.width
+        fill: true
+        Accessible.name: qsTr("Sort direction")
+        options: [
+            { value: "asc", label: qsTr("Ascending ↑") },
+            { value: "desc", label: qsTr("Descending ↓") }
+        ]
+        value: sheet.library.sortDir
+        onPicked: (v) => sheet.library.setSortDir(v)
+    }
     Column {
         visible: sheet.library.tight
         width: parent.width

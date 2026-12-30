@@ -42,6 +42,7 @@ StackView {
         if (!App.tv) return
         // (The page has taken the focus by now: the control it came from.)
         if (depth > tvDepth && Router.shell) tvOpeners[depth - 2] = Router.shell.lastControl()
+        else if (depth < tvDepth) tvOpeners.length = Math.max(0, depth - 1)
         tvDepth = depth
         tvFocus.tries = 0
         tvFocus.restart()
@@ -80,7 +81,7 @@ StackView {
             const item = get(i, StackView.DontLoad)
             if (item) item.transform = []
         }
-        if (currentItem) { currentItem.opacity = 1; currentItem.y = 0; currentItem.z = 0 }
+        if (currentItem) { currentItem.opacity = 1; currentItem.y = 0; currentItem.z = 0; currentItem.scale = 1 }
         grower.visible = false
         inTurn.angle = 0
         outTurn.angle = 0
@@ -92,10 +93,10 @@ StackView {
         midway = busy
         pop()
     }
-    onBusyChanged: if (!busy) { settle(); midway = false }
+    onBusyChanged: if (!busy) { settle(); midway = false; pruneOrigins() }
     // Immediate changes run no transition (and busy never changes).
     onCurrentItemChanged: {
-        if (!busy) settle()
+        if (!busy) { settle(); pruneOrigins() }
         tvShown()
     }
 
@@ -183,6 +184,129 @@ StackView {
             NumberAnimation { property: "x"; to: 48; duration: Motion.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.accelerate }
         }
     }
+    Transition {
+        id: fadeIn
+        SequentialAnimation {
+            PropertyAction { property: "x"; value: 0 }
+            PropertyAction { property: "opacity"; value: 0 }
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.arrive; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.smoothFadeIn }
+        }
+    }
+    Transition {
+        id: fadeOut
+        NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Motion.leave; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.smoothFadeOut }
+    }
+    Transition {
+        id: minimalIn
+        SequentialAnimation {
+            PropertyAction { property: "x"; value: 0 }
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.fast; easing.type: Easing.OutQuad }
+        }
+    }
+    Transition {
+        id: minimalOut
+        NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Math.round(Motion.fast * 0.6); easing.type: Easing.InQuad }
+    }
+    Transition {
+        id: fadeBackIn
+        SequentialAnimation {
+            ScriptAction {
+                script: {
+                    const item = fadeBackIn.ViewTransition.item
+                    if (stack.midway || !item) return
+                    item.x = 0
+                    item.opacity = 0
+                }
+            }
+            NumberAnimation { property: "opacity"; to: 1; duration: Motion.arrive; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.smoothFadeIn }
+        }
+    }
+    Transition {
+        id: fadeBackOut
+        NumberAnimation { property: "opacity"; to: 0; duration: Motion.leave; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.smoothFadeOut }
+    }
+    Transition {
+        id: minimalBackIn
+        SequentialAnimation {
+            ScriptAction {
+                script: {
+                    const item = minimalBackIn.ViewTransition.item
+                    if (stack.midway || !item) return
+                    item.x = 0
+                    item.opacity = 0
+                }
+            }
+            NumberAnimation { property: "opacity"; to: 1; duration: Motion.fast; easing.type: Easing.OutQuad }
+        }
+    }
+    Transition {
+        id: minimalBackOut
+        NumberAnimation { property: "opacity"; to: 0; duration: Math.round(Motion.fast * 0.6); easing.type: Easing.InQuad }
+    }
+    Transition {
+        id: scaleIn
+        ParallelAnimation {
+            PropertyAction { property: "x"; value: 0 }
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.arrive; easing.type: Easing.OutCubic }
+            NumberAnimation { property: "scale"; from: 0.96; to: 1; duration: Motion.normal; easing.type: Easing.OutCubic }
+        }
+    }
+    Transition {
+        id: scaleOut
+        ParallelAnimation {
+            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Motion.leave; easing.type: Easing.InQuad }
+            NumberAnimation { property: "scale"; from: 1; to: 1.02; duration: Motion.leave; easing.type: Easing.InQuad }
+        }
+    }
+    Transition {
+        id: scaleBackIn
+        SequentialAnimation {
+            ScriptAction {
+                script: {
+                    const item = scaleBackIn.ViewTransition.item
+                    if (stack.midway || !item) return
+                    item.x = 0
+                    item.opacity = 0
+                    item.scale = 1.02
+                }
+            }
+            ParallelAnimation {
+                NumberAnimation { property: "opacity"; to: 1; duration: Motion.arrive; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "scale"; to: 1; duration: Motion.normal; easing.type: Easing.OutCubic }
+            }
+        }
+    }
+    Transition {
+        id: scaleBackOut
+        ParallelAnimation {
+            NumberAnimation { property: "opacity"; to: 0; duration: Motion.leave; easing.type: Easing.InQuad }
+            NumberAnimation { property: "scale"; to: 0.96; duration: Motion.leave; easing.type: Easing.InQuad }
+        }
+    }
+    Transition {
+        id: noneIn
+        SequentialAnimation {
+            PropertyAction { property: "x"; value: 0 }
+            PropertyAction { property: "scale"; value: 1 }
+            PropertyAction { property: "opacity"; value: 1 }
+        }
+    }
+    Transition {
+        id: noneOut
+        PropertyAction { property: "opacity"; value: 0 }
+    }
+    Transition {
+        id: noneBackIn
+        SequentialAnimation {
+            PropertyAction { property: "x"; value: 0 }
+            PropertyAction { property: "scale"; value: 1 }
+            PropertyAction { property: "opacity"; value: 1 }
+        }
+    }
+    Transition {
+        id: noneBackOut
+        PropertyAction { property: "opacity"; value: 0 }
+    }
 
     // ------------------------------------------------------------ back swipe
     // The page follows the finger and shows the one it came from behind it.
@@ -254,6 +378,7 @@ StackView {
         if (page) { page.x = 0; page.scale = 1; page.opacity = 1; page.z = 0 }
         if (under && under !== currentItem) { under.visible = false; under.opacity = 0 }
         if (under) under.x = 0
+        pruneOrigins()
     }
     ParallelAnimation {
         id: letting
@@ -261,7 +386,7 @@ StackView {
         NumberAnimation { target: stack; property: "peekAt"; to: letting.leave ? 1 : 0; duration: Motion.normal; easing.type: Easing.OutCubic }
         NumberAnimation { target: stack; property: "peekOut"; to: letting.leave ? 1 : 0; duration: Motion.normal; easing.type: Easing.OutCubic }
         onFinished: {
-            const page = stack.peekPage, gone = leave && page === stack.currentItem
+            const page = stack.peekPage, gone = leave && !!page && page === stack.currentItem
             if (gone) {
                 // (Not drawn once more in its old place on its way out.)
                 stack.peeking = false
@@ -270,6 +395,7 @@ StackView {
                 const under = stack.peekUnder
                 stack.peekUnder = null
                 stack.pop(StackView.Immediate)
+                stack.pruneOrigins()
                 if (under) { under.x = 0; under.opacity = 1; under.visible = true }
             } else {
                 stack.peekClear()
@@ -306,6 +432,22 @@ StackView {
     // Each grown page's control (pages that slid in have none).
     property var originOf: new Map()
     property int growRevision: 0
+    function pruneOrigins() {
+        if (originOf.size === 0) return
+        const alive = new Set()
+        for (let i = 0; i < depth; ++i) {
+            const it = get(i, StackView.DontLoad)
+            if (it) alive.add(it)
+        }
+        let removed = false
+        originOf.forEach((_origin, item) => {
+            if (!alive.has(item)) {
+                originOf.delete(item)
+                removed = true
+            }
+        })
+        if (removed) growRevision++
+    }
     function pushFrom(origin, url, props) {
         growFrom = growing && origin && origin.visible ? origin : null
         grower.origin = growFrom
@@ -314,7 +456,7 @@ StackView {
         growFrom = null
         growRevision++
     }
-    readonly property bool growing: !Theme.retro && !Motion.reduced
+    readonly property bool growing: !Theme.retro && !Motion.reduced && Motion.transitionStyle !== "none"
     // The page shown grew from a control still there: back folds it in.
     readonly property Item growBack: {
         growRevision
@@ -428,10 +570,10 @@ StackView {
     }
 
     readonly property bool turnstile: Theme.retro && !Motion.reduced
-    pushEnter: turnstile ? turnForwardIn : growFrom ? growIn : slideIn
-    pushExit: turnstile ? turnForwardOut : growFrom ? growUnder : slideOut
-    popEnter: turnstile ? turnBackIn : growBack ? growReturn : slideBackIn
-    popExit: turnstile ? turnBackOut : growBack ? shrinkOut : slideBackOut
+    pushEnter: turnstile ? turnForwardIn : growFrom ? growIn : Motion.transitionStyle === "none" ? noneIn : Motion.transitionStyle === "scale" ? scaleIn : Motion.transitionStyle === "fade" ? fadeIn : Motion.transitionStyle === "minimal" ? minimalIn : slideIn
+    pushExit: turnstile ? turnForwardOut : growFrom ? growUnder : Motion.transitionStyle === "none" ? noneOut : Motion.transitionStyle === "scale" ? scaleOut : Motion.transitionStyle === "fade" ? fadeOut : Motion.transitionStyle === "minimal" ? minimalOut : slideOut
+    popEnter: turnstile ? turnBackIn : growBack ? growReturn : Motion.transitionStyle === "none" ? noneBackIn : Motion.transitionStyle === "scale" ? scaleBackIn : Motion.transitionStyle === "fade" ? fadeBackIn : Motion.transitionStyle === "minimal" ? minimalBackIn : slideBackIn
+    popExit: turnstile ? turnBackOut : growBack ? shrinkOut : Motion.transitionStyle === "none" ? noneBackOut : Motion.transitionStyle === "scale" ? scaleBackOut : Motion.transitionStyle === "fade" ? fadeBackOut : Motion.transitionStyle === "minimal" ? minimalBackOut : slideBackOut
     replaceEnter: pushEnter
     replaceExit: pushExit
 }

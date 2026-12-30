@@ -63,6 +63,56 @@ Item {
         mergeTask.failed.connect((error) => Router.toast(error, "error"))
     }
 
+    function formatHealthReport(choicesList, rep) {
+        const c = choicesList || []
+        const r = rep || ({ gaps: [], sources: [], failing: [], stalled: [], duplicates: [] })
+        const lines = [
+            "SCANCORE Library Health Report",
+            "Sync conflicts: " + c.length,
+            "Offline gaps: " + (r.gaps || []).length,
+            "Dead sources: " + (r.sources || []).length,
+            "Not answering: " + (r.failing || []).length,
+            "Stopped updating: " + (r.stalled || []).length,
+            "Duplicate groups: " + (r.duplicates || []).length
+        ]
+        if ((r.sources || []).length > 0) {
+            lines.push("", "Dead sources:")
+            for (const s of r.sources.slice(0, 15))
+                lines.push("- " + sourceLabel(s) + " (" + s.count + " series, " + s.days + " days)")
+        }
+        return lines.join("\n")
+    }
+    readonly property var sourceBreakdown: {
+        App.dependOn(Library.revision)
+        const out = []
+        const kinds = [
+            { media: "comic", label: qsTr("Comics") },
+            { media: "novel", label: qsTr("Novels") },
+            { media: "anime", label: qsTranslate("ShowsPage", "Shows") }
+        ]
+        for (let i = 0; i < kinds.length; i++) {
+            const k = kinds[i]
+            const counts = Library.sourceCounts(k.media) || {}
+            const keys = Object.keys(counts)
+            for (let j = 0; j < keys.length; j++) {
+                const key = keys[j]
+                const n = Number(counts[key] || 0)
+                if (n > 0) {
+                    out.push({
+                        media: k.media,
+                        mediaLabel: k.label,
+                        source: key,
+                        label: page.sourceLabel({ media: k.media, source: key }),
+                        count: n
+                    })
+                }
+            }
+        }
+        out.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+        return out
+    }
+    property bool allSourcesShown: false
+
     MigrateDialog {
         id: migrate
         onMigrated: page.reload()
@@ -81,6 +131,111 @@ Item {
             PageHeader {
                 title: qsTr("Library health")
                 showBack: true
+                ScButton {
+                    text: qsTr("Copy summary")
+                    iconName: "copy"
+                    variant: "ghost"
+                    compact: true
+                    enabled: page.task && page.task.ok
+                    onClicked: {
+                        App.copy(page.formatHealthReport(page.choices, page.report))
+                        Router.toast(qsTr("Health report copied"), "success")
+                    }
+                }
+                ScButton {
+                    text: qsTr("Recount")
+                    iconName: "check-check"
+                    variant: "ghost"
+                    compact: true
+                    onClicked: {
+                        Upkeep.recount()
+                        Router.toast(qsTr("Badge count refreshed"), "info")
+                    }
+                }
+                ScButton {
+                    text: qsTr("Refresh")
+                    iconName: "refresh-cw"
+                    variant: "ghost"
+                    compact: true
+                    onClicked: page.reload()
+                }
+            }
+
+            Flow {
+                visible: !page.empty
+                x: Theme.gutter
+                width: column.width - 2 * Theme.gutter
+                spacing: 8
+                Repeater {
+                    model: [
+                        { label: qsTr("Conflicts"), count: page.choices.length, color: Theme.warning },
+                        { label: qsTr("Offline gaps"), count: page.report.gaps.length, color: Theme.accent },
+                        { label: qsTr("Dead sources"), count: page.report.sources.length, color: Theme.danger },
+                        { label: qsTr("Failing"), count: page.report.failing.length, color: Theme.danger },
+                        { label: qsTr("Stalled"), count: page.report.stalled.length, color: Theme.warning },
+                        { label: qsTr("Duplicates"), count: page.report.duplicates.length, color: Theme.textMuted }
+                    ].filter(item => item.count > 0)
+                    Rectangle {
+                        required property var modelData
+                        height: 28
+                        width: chipText.implicitWidth + 20
+                        radius: 14
+                        color: Theme.alpha(modelData.color, 0.14)
+                        Text {
+                            id: chipText
+                            anchors.centerIn: parent
+                            text: modelData.label + ": " + modelData.count
+                            color: modelData.color
+                            font.family: Theme.fontSans
+                            font.pixelSize: Theme.textXs
+                            font.weight: Font.DemiBold
+                        }
+                    }
+                }
+            }
+
+            SettingsGroup {
+                visible: page.sourceBreakdown.length > 0
+                x: Theme.gutter
+                width: column.width - 2 * Theme.gutter
+                title: qsTr("Sources in library")
+                note: page.sourceBreakdown.length === 1 ? qsTr("1 active source") : qsTr("%1 active sources").arg(page.sourceBreakdown.length)
+                Flow {
+                    x: 16
+                    width: parent.width - 32
+                    topPadding: 10
+                    bottomPadding: 12
+                    spacing: 8
+                    Repeater {
+                        model: page.allSourcesShown ? page.sourceBreakdown : page.sourceBreakdown.slice(0, 20)
+                        Rectangle {
+                            required property var modelData
+                            height: 28
+                            width: srcText.implicitWidth + 20
+                            radius: 14
+                            color: Theme.surface2
+                            border.width: 1
+                            border.color: Theme.border
+                            Text {
+                                id: srcText
+                                anchors.centerIn: parent
+                                text: modelData.label + " · " + modelData.count
+                                textFormat: Text.PlainText
+                                color: Theme.textMuted
+                                font.family: Theme.fontSans
+                                font.pixelSize: Theme.textXs
+                                font.features: { "tnum": 1 }
+                            }
+                        }
+                    }
+                    ScButton {
+                        visible: page.sourceBreakdown.length > 20
+                        compact: true
+                        variant: "ghost"
+                        text: page.allSourcesShown ? qsTr("Show fewer") : qsTr("Show all %1").arg(page.sourceBreakdown.length)
+                        onClicked: page.allSourcesShown = !page.allSourcesShown
+                    }
+                }
             }
 
             Repeater {

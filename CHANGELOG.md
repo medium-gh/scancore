@@ -2,6 +2,19 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 4.6.0 — Unreleased
+
+Save different Home layouts, share reader and theme presets, and export the part of your library you’re looking at.
+
+- **Home.** Rearrange sections, rename shelves, choose their size and style, and save the result under a name. Switch between layouts or share one as JSON.
+- **Appearance and accessibility.** Try two new visual styles, adjust glass and page transitions, and preview text size and motion. The existing look stays the default.
+- **Library.** Sort by source or progress, reverse the order, invert a selection, change favourites in bulk, or pick a random title. Export filtered titles as CSV. A copied library health summary leaves out reading titles.
+- **Reading and playback.** Duplicate and share reading presets, preview subtitles, and adjust player controls. Novels show estimated reading time.
+- **Downloads and sources.** See low storage warnings, filter downloads and installed extensions, and review a shared extension setup before installing it.
+- **Settings.** Search remembers recent queries. Home, Accessibility, Notifications and Advanced each have their own page.
+
+Thanks to [shadowguarda](https://github.com/shadowguarda/scancore/tree/1c32746b3) for the original implementations and tests adapted for this update.
+
 ## 4.5.0 — 2026-12-29
 
 Your own videos sort themselves, subtitles can be looked for and translated while you watch, one button downloads what you need for a trip, a damaged library repairs itself, and you choose how the page of a comic or a novel looks.

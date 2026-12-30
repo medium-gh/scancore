@@ -41,7 +41,7 @@ ListView {
                 id: picture
                 width: cards.side
                 height: width
-                scale: card.pressed ? 0.97 : 1
+                scale: Motion.pulseScale(card.pressed, 0.97)
                 Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
                 PlaylistArt {
                     anchors.fill: parent

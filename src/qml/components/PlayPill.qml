@@ -27,7 +27,7 @@ AbstractButton {
     background: Rectangle {
         radius: Theme.pill(height)
         color: Theme.accent
-        scale: pill.pressed ? 0.975 : 1
+        scale: Motion.pulseScale(pill.pressed, 0.975)
         Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutQuad } }
         // The same shape again, seen only along its lower edge.
         Item {

@@ -11,12 +11,19 @@ Item {
     readonly property var keeps: ["everything", "media"]
     readonly property Flickable scroller: flick
     property string media: ""
+    property string searchText: ""
     property int day: 0
     property int week: 0
     readonly property bool wide: width >= 880
     readonly property string today: isoOf(new Date())
     readonly property var dates: { const from = new Date(today + "T12:00:00"); return Array.from({ length: 14 }, (_, i) => { const d = new Date(from); d.setDate(d.getDate() + i); return d }) }
     function isoOf(d) { return Qt.formatDate(d, "yyyy-MM-dd") }
+    function matchesSearch(it, q) {
+        if (!q) return true
+        if (String(it.title || "").toLowerCase().indexOf(q) >= 0) return true
+        if (String(it.unit || "").toLowerCase().indexOf(q) >= 0) return true
+        return false
+    }
 
     // ------------------------------------------------ yours
     property var radar: Upkeep.radar(14)
@@ -73,21 +80,29 @@ Item {
 
     // {media, id, title, cover, at, exact, late, unit, open}: one thing due.
     readonly property var due: {
+        const q = searchText.trim().toLowerCase()
         const out = {}
         for (const d of dates) out[isoOf(d)] = []
         for (const d of mine || []) for (const it of d.items) {
             const anime = it.media === "anime"
             if (!out[d.day] || (media && it.media !== media)) continue
-            out[d.day].push({ media: it.media, id: anime ? Anime.seriesId(it.anilistId) : it.seriesId, title: it.title, cover: it.cover, at: it.at, exact: !it.guess, late: it.late === true,
-                unit: anime ? (it.unit > 0 ? qsTr("Episode %1").arg(it.unit) : qsTr("Next episode")) : it.unit > 0 ? qsTr("Chapter %1").arg(it.unit) : qsTr("Next chapter"), entry: it })
+            const row = { media: it.media, id: anime ? Anime.seriesId(it.anilistId) : it.seriesId, title: it.title, cover: it.cover, at: it.at, exact: !it.guess, late: it.late === true,
+                unit: anime ? (it.unit > 0 ? qsTr("Episode %1").arg(it.unit) : qsTr("Next episode")) : it.unit > 0 ? qsTr("Chapter %1").arg(it.unit) : qsTr("Next chapter"), entry: it }
+            if (matchesSearch(row, q)) out[d.day].push(row)
         }
-        if (!media || media === "anime") for (const s of shows) if (out[s.airDate])
-            out[s.airDate].push({ media: "anime", id: s.entry.id, title: s.title, cover: s.cover, at: 0, exact: false, late: false,
-                unit: qsTr("S%1 E%2").arg(s.season).arg(s.number) + (s.episodeTitle ? " · " + s.episodeTitle : ""), series: s.entry })
+        if (!media || media === "anime") for (const s of shows) if (out[s.airDate]) {
+            const row = { media: "anime", id: s.entry.id, title: s.title, cover: s.cover, at: 0, exact: false, late: false,
+                unit: qsTr("S%1 E%2").arg(s.season).arg(s.number) + (s.episodeTitle ? " · " + s.episodeTitle : ""), series: s.entry }
+            if (matchesSearch(row, q)) out[s.airDate].push(row)
+        }
         return out
     }
-    readonly property var aired: (airing[day] || []).map(a => ({ media: "anime", id: "", title: a.title, cover: a.coverSmall || a.cover, at: a.airingAt, exact: true, late: false, series: a,
-        unit: !a.airingEpisode ? "" : (a.airingEpisodeLast ? qsTr("Episodes %1–%2").arg(a.airingEpisode).arg(a.airingEpisodeLast) : qsTr("Episode %1").arg(a.airingEpisode)) + (a.episodes ? qsTr(" of ") + a.episodes : "") }))
+    readonly property var aired: {
+        const q = searchText.trim().toLowerCase()
+        const mapped = (airing[day] || []).map(a => ({ media: "anime", id: "", title: a.title, cover: a.coverSmall || a.cover, at: a.airingAt, exact: true, late: false, series: a,
+            unit: !a.airingEpisode ? "" : (a.airingEpisodeLast ? qsTr("Episodes %1–%2").arg(a.airingEpisode).arg(a.airingEpisodeLast) : qsTr("Episode %1").arg(a.airingEpisode)) + (a.episodes ? qsTr(" of ") + a.episodes : "") }))
+        return q ? mapped.filter(it => matchesSearch(it, q)) : mapped
+    }
     readonly property var rows: everything ? aired : due[isoOf(dates[day])] || []
     readonly property bool waits: everything ? !airing[day] : mine === null
     readonly property bool quiet: !everything && mine !== null && !radar.loading && Object.keys(due).every(k => !due[k].length)
@@ -221,7 +236,46 @@ Item {
                 value: page.everything ? "all" : ""
                 onPicked: value => page.everything = value === "all"
             }
-            Item { width: 1; height: page.wide ? 14 : 10 }
+            Item { width: 1; height: 8 }
+            TextField {
+                id: upcomingSearch
+                x: Theme.gutter
+                width: Math.min(320, Math.max(160, parent.width - 2 * Theme.gutter))
+                height: 36
+                leftPadding: 34
+                rightPadding: text.length > 0 ? 30 : 12
+                placeholderText: qsTr("Filter upcoming titles…")
+                placeholderTextColor: Theme.textFaint
+                color: Theme.text
+                font.family: Theme.fontSans
+                font.pixelSize: Theme.textSm
+                text: page.searchText
+                onTextChanged: page.searchText = text
+                background: Rectangle {
+                    radius: Theme.radiusMd
+                    color: Theme.surface2
+                    border.width: 1
+                    border.color: upcomingSearch.activeFocus ? Theme.accent : Theme.border
+                }
+                Icon {
+                    x: 11
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "search"
+                    size: 14
+                    color: Theme.textFaint
+                }
+                IconButton {
+                    visible: upcomingSearch.text.length > 0
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    diameter: 28
+                    iconSize: 13
+                    iconName: "x"
+                    tip: qsTr("Clear")
+                    onClicked: upcomingSearch.text = ""
+                }
+            }
+            Item { width: 1; height: page.wide ? 12 : 10 }
 
             // A phone's days: a week at a time, the next behind it.
             ListView {
@@ -450,7 +504,7 @@ Item {
                 end: 40
                 task: page.waits ? asked : null
                 empty: !page.waits && (page.wide && !page.everything ? page.quiet : page.rows.length === 0)
-                emptyTitle: page.quiet ? qsTr("Nothing expected soon") : qsTr("Nothing on this day")
+                emptyTitle: page.searchText.trim().length > 0 ? qsTr("Nothing matches") : page.quiet ? qsTr("Nothing expected soon") : qsTr("Nothing on this day")
                 emptyIcon: "calendar"
                 onRetry: { if (page.everything) { page.airingTask = null; page.loadAiring() } else page.radar = Upkeep.radar(14) }
             }

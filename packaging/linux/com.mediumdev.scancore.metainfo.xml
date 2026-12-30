@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="4.6.0" type="development" date="2026-12-30">
+      <description>
+        <p>Save and share Home layouts, theme and reading presets. Sort and export filtered library lists, preview text and motion, and see low storage warnings in Downloads.</p>
+      </description>
+    </release>
     <release version="4.5.0" date="2026-12-29">
       <description>
         <p>Your own videos get their cover, title and episode names by themselves and say which episodes are missing, the subtitle menu looks for subtitles in your add-ons and your other sources and can translate the lines while you watch, new episodes of the lists you choose download by themselves, one button downloads what you need for a trip, the player goes to a lower quality when the connection cannot keep up, a source that fails says why and can be repaired, an extension can go back to the version before, a damaged library repairs itself, the page of a comic or a novel has four looks to choose from, the reader’s page bar shows small pictures of the pages, you can give titles a score that your trackers are told too, the volume goes up to 300%, dark scenes can be smoothed, volume and brightness can show at the side while the phone is upright, Discord shows SCANCORE’s name and logo on Android, and menus no longer jump when something in them comes in late.</p>

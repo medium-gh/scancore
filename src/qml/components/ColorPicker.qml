@@ -253,7 +253,7 @@ Popup {
                 width: parent.width - 64 - 10 - revert.width - 10
                 height: 36
                 text: picker.hex
-                font.family: Theme.fontSans
+                font.family: Theme.fontMono
                 font.pixelSize: Theme.textMd
                 font.capitalization: Font.AllUppercase
                 color: Theme.text
@@ -264,7 +264,9 @@ Popup {
                     radius: Theme.radiusMd
                     color: Theme.surface2
                     border.width: 1
-                    border.color: hexField.activeFocus ? Theme.accent : Theme.border
+                    border.color: hexField.activeFocus && hexField.text.length > 0 && !/^#?[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(hexField.text)
+                        ? Theme.danger
+                        : hexField.activeFocus ? Theme.accent : Theme.border
                 }
                 onEditingFinished: {
                     let t = text.startsWith("#") ? text : "#" + text

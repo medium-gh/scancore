@@ -12,6 +12,7 @@ Dialog {
     property bool destructive: false
     // A text field (a list's name, say): its text is `value`.
     property bool asksText: false
+    property int textLimit: secret ? 128 : 60
     property alias value: field.text
     property string placeholder
     // The text field hides what is typed (a password).
@@ -95,7 +96,7 @@ Dialog {
             visible: dialog.asksText
             width: parent.width
             placeholderText: dialog.placeholder
-            maximumLength: dialog.secret ? 128 : 60
+            maximumLength: dialog.textLimit
             echoMode: dialog.secret ? TextInput.Password : TextInput.Normal
             onAccepted: dialog.confirm()
         }

@@ -406,13 +406,14 @@ Rectangle {
     readonly property ReadingPreset preset: ReadingPreset { series: reader.series; media: "novel" }
     function opt(name) { return preset.prefs && preset.prefs[name] !== undefined ? preset.prefs[name] : App.settings[name] }
     function setOpt(name, value) { if (preset.current) preset.set({ [name]: value }); else App.setSetting(name, value) }
-    function newPreset(name) {
+    function presetSnapshot() {
         const prefs = {}
         for (const key of ["novelTheme", "novelFont", "novelWeight", "novelSize", "novelLineHeight", "novelParagraphSpacing", "novelWidth", "novelMargin",
                            "novelLandscape", "novelJustify", "novelIndent", "novelContinuous", "novelTapPages", "novelDim", "novelAutoScrollSpeed"])
             if (opt(key) !== undefined) prefs[key] = opt(key)
-        preset.add(name, prefs)
+        return prefs
     }
+    function newPreset(name) { preset.add(name, presetSnapshot()) }
     // A page at a time: by the sides of the screen (always on e-ink, which
     // should not scroll), by swiping sideways and by the volume keys.
     readonly property bool tapPages: opt("novelTapPages") === true
@@ -701,6 +702,51 @@ Rectangle {
         const share = seen ? wide / seen : 0
         counted = { unit: unit.key, words: Math.round(chars * ((1 - share) / 6 + share / 1.7)) }
         return counted.words
+    }
+    function countChapterWords(blockList) {
+        if (!Array.isArray(blockList) || blockList.length === 0) return 0
+        let chars = 0, seen = 0, wide = 0
+        for (let i = 0; i < blockList.length; ++i) {
+            const b = blockList[i]
+            const text = String((b && b.text) || "")
+            chars += text.length
+            if (seen > 6000) continue
+            seen += text.length
+            wide += (text.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/g) || []).length
+        }
+        const share = seen ? wide / seen : 0
+        return Math.round(chars * ((1 - share) / 6 + share / 1.7))
+    }
+    readonly property int chapterWords: countChapterWords(blocks)
+    function estimateReadMinutes(totalWords, progress, wpm) {
+        const w = Math.max(0, Number(totalWords) || 0)
+        const p = Math.min(1, Math.max(0, Number(progress) || 0))
+        const rate = Math.max(60, Number(wpm) || 230)
+        if (w <= 0 || p >= 1) return 0
+        return (w * (1 - p)) / rate
+    }
+    readonly property real remainingReadMinutes: chapterWords > 0 ? estimateReadMinutes(chapterWords, seekArea.displayed, 230) : 0
+    function formatSleepCountdown(endsAtMs, nowMs) {
+        const diffSec = Math.max(0, Math.ceil(((Number(endsAtMs) || 0) - (Number(nowMs) || 0)) / 1000))
+        if (diffSec <= 0) return "0:00"
+        const h = Math.floor(diffSec / 3600)
+        const m = Math.floor((diffSec % 3600) / 60)
+        const s = diffSec % 60
+        const pad = n => (n < 10 ? "0" : "") + n
+        return h > 0 ? (h + ":" + pad(m) + ":" + pad(s)) : (m + ":" + pad(s))
+    }
+    function resetChapterLook() {
+        setOpt("novelTheme", "app")
+        setOpt("novelFont", Theme.fontSerif)
+        setOpt("novelWeight", Font.Normal)
+        setOpt("novelSize", 19)
+        setOpt("novelLineHeight", 1.5)
+        setOpt("novelParagraphSpacing", 0.9)
+        setOpt("novelWidth", 720)
+        setOpt("novelMargin", 32)
+        setOpt("novelJustify", false)
+        setOpt("novelIndent", false)
+        setOpt("novelDim", 0)
     }
     // The chapter is not back at its place yet: its start is not where
     // reading stopped.
@@ -1209,64 +1255,131 @@ Rectangle {
         visible: opacity > 0
     }
 
-    // While reading aloud: back a sentence, play or pause, on a sentence,
-    // the sleep timer and stop.
+    // While reading aloud: progress/sleep readout, paragraph scrubber,
+    // chapter skip, back/on a sentence, play or pause, sleep timer and stop.
     Rectangle {
+        id: speechBar
         z: 2
         visible: reader.readingHere
+        property real nowMs: Date.now()
+        Timer {
+            interval: 1000
+            repeat: true
+            running: reader.readingHere && ReadAloud.sleepMode === "minutes"
+            onTriggered: speechBar.nowMs = Date.now()
+        }
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
         // Over the buttons at the bottom, while they are up.
         anchors.bottomMargin: 24 + reader.insetBottom + (dock.shown ? dock.height + dock.gap - 12 : 0)
         Behavior on anchors.bottomMargin { NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
-        width: speechRow.width + 16
-        height: 52
-        radius: Theme.pill(height)
+        width: Math.min(reader.width - 32, Math.max(speechRow.implicitWidth + 24, 280))
+        height: speechColumn.implicitHeight + 16
+        radius: Math.min(24, Theme.pill(height))
         color: Theme.alpha(String(reader.look.chrome).slice(0, 7), 0.96)
         border.width: 1
         border.color: Theme.alpha(String(reader.look.text).slice(0, 7), 0.12)
-        Row {
-            id: speechRow
+        Column {
+            id: speechColumn
             anchors.centerIn: parent
+            width: parent.width - 20
             spacing: 4
-            IconButton {
-                iconName: "skip-back"
-                iconColor: reader.look.text
-                tip: qsTr("Previous sentence")
-                onClicked: ReadAloud.skip(-1)
+            Row {
+                width: parent.width
+                spacing: 8
+                Text {
+                    id: speechProgressText
+                    text: Math.round(ReadAloud.progress * 100) + "%"
+                        + (ReadAloud.blocks.length > 0 ? " · ¶ " + (Math.max(0, ReadAloud.block) + 1) + "/" + ReadAloud.blocks.length : "")
+                    color: reader.look.muted
+                    font.family: Theme.fontSans
+                    font.pixelSize: Theme.textXs
+                }
+                Item { width: Math.max(0, parent.width - speechProgressText.implicitWidth - sleepReadout.implicitWidth - 16); height: 1 }
+                Text {
+                    id: sleepReadout
+                    visible: ReadAloud.sleepMode !== "off"
+                    text: ReadAloud.sleepMode === "chapter"
+                        ? qsTr("Sleep: end of ch.")
+                        : qsTr("Sleep: %1").arg(reader.formatSleepCountdown(ReadAloud.sleepEndsAt, speechBar.nowMs))
+                    color: Theme.accent
+                    font.family: Theme.fontSans
+                    font.pixelSize: Theme.textXs
+                }
             }
-            IconButton {
-                iconName: ReadAloud.playing ? "pause" : "play"
-                iconColor: reader.look.text
-                tip: ReadAloud.playing ? qsTr("Pause") : qsTr("Go on reading aloud")
-                onClicked: ReadAloud.toggle()
+            ScSlider {
+                id: blockScrubber
+                visible: ReadAloud.blocks.length > 1
+                width: parent.width
+                from: 0
+                to: Math.max(1, ReadAloud.blocks.length - 1)
+                stepSize: 1
+                Accessible.name: qsTr("Jump to paragraph")
+                onMoved: ReadAloud.seekBlock(Math.round(value))
+                Binding {
+                    target: blockScrubber
+                    property: "value"
+                    when: !blockScrubber.pressed
+                    value: Math.max(0, Math.min(ReadAloud.blocks.length - 1, ReadAloud.block))
+                }
             }
-            IconButton {
-                iconName: "skip-forward"
-                iconColor: reader.look.text
-                tip: qsTr("Next sentence")
-                onClicked: ReadAloud.skip(1)
-            }
-            IconButton {
-                id: sleepButton
-                iconName: "moon"
-                iconColor: ReadAloud.sleepMode !== "off" ? Theme.accent : reader.look.text
-                tip: ReadAloud.sleepMode === "minutes" ? qsTr("Sleep timer: stops at %1").arg(Router.clock(new Date(ReadAloud.sleepEndsAt)))
-                    : ReadAloud.sleepMode === "chapter" ? qsTr("Sleep timer: stops at the end of the chapter") : qsTr("Sleep timer")
-                onClicked: sleepMenu.openAt(sleepButton, 0, -sleepMenu.implicitHeight - 8, [
-                    { text: qsTr("Off"), checked: ReadAloud.sleepMode === "off", run: () => ReadAloud.setSleep(0) },
-                    { text: qsTr("In 15 minutes"), run: () => ReadAloud.setSleep(15) },
-                    { text: qsTr("In 30 minutes"), run: () => ReadAloud.setSleep(30) },
-                    { text: qsTr("In 45 minutes"), run: () => ReadAloud.setSleep(45) },
-                    { text: qsTr("In an hour"), run: () => ReadAloud.setSleep(60) },
-                    { text: qsTr("At the end of the chapter"), checked: ReadAloud.sleepMode === "chapter", run: () => ReadAloud.setSleep(-1) }
-                ])
-            }
-            IconButton {
-                iconName: "x"
-                iconColor: reader.look.text
-                tip: qsTr("Stop reading aloud")
-                onClicked: reader.stopSpeaking()
+            Row {
+                id: speechRow
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: 2
+                IconButton {
+                    iconName: "chevron-left"
+                    iconColor: reader.look.text
+                    enabled: reader.index > 0
+                    tip: qsTr("Previous chapter")
+                    onClicked: ReadAloud.skipChapter(-1)
+                }
+                IconButton {
+                    iconName: "skip-back"
+                    iconColor: reader.look.text
+                    tip: qsTr("Previous sentence")
+                    onClicked: ReadAloud.skip(-1)
+                }
+                IconButton {
+                    iconName: ReadAloud.playing ? "pause" : "play"
+                    iconColor: reader.look.text
+                    tip: ReadAloud.playing ? qsTr("Pause") : qsTr("Go on reading aloud")
+                    onClicked: ReadAloud.toggle()
+                }
+                IconButton {
+                    iconName: "skip-forward"
+                    iconColor: reader.look.text
+                    tip: qsTr("Next sentence")
+                    onClicked: ReadAloud.skip(1)
+                }
+                IconButton {
+                    iconName: "chevron-right"
+                    iconColor: reader.look.text
+                    enabled: reader.index + 1 < reader.chapters.length
+                    tip: qsTr("Next chapter")
+                    onClicked: ReadAloud.skipChapter(1)
+                }
+                IconButton {
+                    id: sleepButton
+                    iconName: "moon"
+                    iconColor: ReadAloud.sleepMode !== "off" ? Theme.accent : reader.look.text
+                    tip: ReadAloud.sleepMode === "minutes" ? qsTr("Sleep timer: stops at %1").arg(Router.clock(new Date(ReadAloud.sleepEndsAt)))
+                        : ReadAloud.sleepMode === "chapter" ? qsTr("Sleep timer: stops at the end of the chapter") : qsTr("Sleep timer")
+                    onClicked: sleepMenu.openAt(sleepButton, 0, -sleepMenu.implicitHeight - 8, [
+                        { text: qsTr("Off"), checked: ReadAloud.sleepMode === "off", run: () => ReadAloud.setSleep(0) },
+                        { text: qsTr("In 15 minutes"), run: () => ReadAloud.setSleep(15) },
+                        { text: qsTr("In 30 minutes"), run: () => ReadAloud.setSleep(30) },
+                        { text: qsTr("In 45 minutes"), run: () => ReadAloud.setSleep(45) },
+                        { text: qsTr("In an hour"), run: () => ReadAloud.setSleep(60) },
+                        { text: qsTr("At the end of the chapter"), checked: ReadAloud.sleepMode === "chapter", run: () => ReadAloud.setSleep(-1) }
+                    ])
+                }
+                IconButton {
+                    iconName: "x"
+                    iconColor: reader.look.text
+                    tip: qsTr("Stop reading aloud")
+                    onClicked: reader.stopSpeaking()
+                }
             }
         }
     }
@@ -1421,6 +1534,7 @@ Rectangle {
             Text {
                 id: novelUnitLine
                 text: Math.round(seekArea.displayed * 100) + "% · " + (reader.index + 1) + qsTr(" of ") + reader.chapters.length + " · " + Router.unitText(reader.unit.title)
+                    + (reader.blocks.length > 0 ? " · " + (reader.remainingReadMinutes <= 0 ? qsTr("Done") : reader.remainingReadMinutes < 1 ? qsTr("<1 min left") : qsTr("~%1 min left").arg(Math.ceil(reader.remainingReadMinutes))) : "")
                     + (reader.task && reader.task.ok && reader.task.result.offline ? qsTr(" · Downloaded") : "")
                     + (App.settings.incognito === true ? qsTr(" · Incognito") : "")
                 color: reader.look.muted
@@ -1746,6 +1860,7 @@ Rectangle {
             preset: opts.reader.preset
             onPicked: (id) => opts.reader.preset.pick(id)
             onNamed: (name) => opts.reader.newPreset(name)
+            onUpdateRequested: (id) => updateFrom(id, opts.reader.presetSnapshot())
         }
         OptionLabel { text: qsTr("Theme") }
         Flow {
@@ -1811,6 +1926,13 @@ Rectangle {
         ScSlider { width: parent.width; from: 0; to: 0.8; stepSize: 0.05; value: Number(opts.reader.opt("novelDim")) || 0; onMoved: opts.reader.setOpt("novelDim", Math.round(value * 100) / 100) }
         OptionLabel { text: qsTr("Auto-scroll speed · %1").arg(Number(opts.reader.opt("novelAutoScrollSpeed")) || 40) }
         ScSlider { width: parent.width; from: 10; to: 200; stepSize: 5; value: Number(opts.reader.opt("novelAutoScrollSpeed")) || 40; onMoved: opts.reader.setOpt("novelAutoScrollSpeed", value) }
+        ScButton {
+            compact: true
+            iconName: "rotate-ccw"
+            text: qsTr("Reset chapter look")
+            Accessible.name: qsTr("Reset chapter look to defaults")
+            onClicked: opts.reader.resetChapterLook()
+        }
 
         // Key profiles (Settings → Keyboard), once there are any.
         OptionLabel { visible: keysSelect.visible; text: qsTr("Keys for this series") }

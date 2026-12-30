@@ -30,12 +30,25 @@ Item {
     readonly property bool wtrLink: /^https:\/\/(www\.)?wtr-lab\.com(\/|$)/i.test(query)
     readonly property bool multiResults: !bookLink && !!found && !catalogResults && source !== "local" && !(mode === "picked" && picks.length === 1)
     property var searchTask: null
+    property var browseTask: null
+    property var browseItems: []
+    property int browsePage: 0
+    property bool browseHasNext: true
+    property int browseGeneration: 0
+    readonly property bool sitePicked: source !== "all" && source !== "local" && allSources.some(s => s.key === source && s.canBrowse)
+    property var siteFilterDefaults: []
+    property var siteFilterStates: []
+    readonly property var siteFiltersTask: sitePicked ? Novels.filters(source) : null
+    readonly property int siteFilterCount: sitePicked && siteFilterDefaults.length ? siteSheet.changes(siteFilterStates, siteFilterDefaults) : 0
+    readonly property bool siteFiltering: siteFilterCount > 0
+    readonly property bool browsingSource: sitePicked && siteFiltering
     readonly property string folderList: JSON.stringify(App.settings.localFolders || [])
     onFolderListChanged: if (source === "local" && searchTask && !bookLink) run(query)
     // The results so far: sources answer one by one, so the grid fills
     // while the slower ones are still searching.
-    readonly property var found: !searchTask ? null : searchTask.ok ? searchTask.result : searchTask.loading ? (searchTask.partial || null) : null
-    readonly property int stillSearching: found && searchTask.loading ? (found.pending || 0) : 0
+    readonly property var found: browsingSource ? ({ books: browseItems, providers: [] })
+        : !searchTask ? null : searchTask.ok ? searchTask.result : searchTask.loading ? (searchTask.partial || null) : null
+    readonly property int stillSearching: found && searchTask && searchTask.loading ? (found.pending || 0) : 0
     // Catalogue results are matched against reading sources when opened.
     readonly property bool useCatalog: mode === "catalogue"
     // A bool between the setting and the task: every setting change runs
@@ -89,11 +102,11 @@ Item {
     property var libraryTask: Library.entries("novel")
     // Books on this device are listed without a search.
     readonly property bool browsingLocal: source === "local" && query.length === 0
-    readonly property bool searching: !editing && (query.length > 0 || source === "local")
+    readonly property bool searching: !editing && (query.length > 0 || source === "local" || browsingSource)
     // Edit page: arrange the sections (PageLayout).
     property bool editing: false
     // For the shell letting this tab go (Main.qml).
-    readonly property bool inUse: editing || query.length > 0 || mode === "local"
+    readonly property bool inUse: editing || query.length > 0 || browsingSource || mode === "local"
     readonly property Flickable scroller: flick
     PageArranger {
         id: idleLayout
@@ -113,7 +126,36 @@ Item {
         }
         if (source === "local") run("")
     }
+    function freshSite() {
+        page.siteFilterDefaults = []
+        page.siteFilterStates = []
+    }
+    function clearSiteFilters() {
+        page.siteFilterStates = page.siteFilterDefaults
+        page.run(field.text)
+    }
+    function moreSource() {
+        if (!browsingSource || (browseTask && browseTask.loading) || !browseHasNext) return
+        const generation = browseGeneration
+        const next = browsePage + 1
+        browseTask = Novels.browse(source, "search", next, query, siteFilterStates)
+        browseTask.finished.connect((result) => {
+            if (generation !== page.browseGeneration) return
+            const list = (result && result.items) || []
+            const seen = new Set(page.browseItems.map(item => item.id || item.sourceUrl || item.url))
+            const fresh = list.filter(item => {
+                const k = item.id || item.sourceUrl || item.url
+                if (seen.has(k)) return false
+                seen.add(k)
+                return true
+            })
+            page.browseItems = page.browseItems.concat(fresh)
+            page.browsePage = next
+            page.browseHasNext = !!(result && result.hasNextPage)
+        })
+    }
     function choose(m) {
+        freshSite()
         page.here = m === "local"
         App.setSetting("novelSource", page.here && !page.catalogueOn ? "local" : "all")
         if (m !== "local") App.setSetting("novelSearch", m)
@@ -123,6 +165,7 @@ Item {
     SourcePickSheet {
         id: pickSheet
         onChosen: (keys) => {
+            page.freshSite()
             page.here = false
             App.setSetting("novelSearchPicks", keys)
             App.setSetting("novelSource", "all")
@@ -250,19 +293,30 @@ Item {
         }
     }
 
-    Component.onDestruction: if (searchTask?.loading) searchTask.cancel()
+    Component.onDestruction: {
+        if (searchTask?.loading) searchTask.cancel()
+        if (browseTask?.loading) browseTask.cancel()
+    }
     property bool pinnedRun: false
     function run(text, pinned = false) {
         pinnedRun = pinned
         if (searchTask?.loading) searchTask.cancel()
         if (Router.takeRepositoryLink(text)) return
         query = text.trim()
+        browseGeneration += 1
+        if (browseTask && browseTask.loading) browseTask.cancel()
+        browseTask = null
+        browseItems = []
+        browsePage = 0
+        browseHasNext = true
         if (query.length > 0 && !bookLink) recent.remember(query)
         catalogFailed = false
         // A pasted book link goes to the sources, which open it.
         searchTask = bookLink ? Novels.search(query, "all")
+            : browsingSource ? null
             : query.length > 0 && useCatalog ? Novels.catalog(query)
             : (query.length > 0 && source !== "") || source === "local" ? Novels.search(query, source) : null
+        if (browsingSource) moreSource()
         flick.scrollTo(0)
     }
 
@@ -276,6 +330,21 @@ Item {
     }
 
     LazyPanel { id: readFrom; ReadFromDialog {} }
+    // A picked novel source's own filters (Novels.filters, #56).
+    FilterSheet {
+        id: siteSheet
+        onFiltersApplied: (states) => {
+            page.siteFilterStates = states
+            page.run(field.text)
+        }
+    }
+    Connections {
+        target: page.siteFiltersTask
+        function onFinished(list) {
+            page.siteFilterDefaults = list || []
+            if (!page.siteFilterStates.length) page.siteFilterStates = page.siteFilterDefaults
+        }
+    }
 
     SmoothFlickable {
         id: flick
@@ -303,6 +372,36 @@ Item {
                     : page.mode === "picked" ? qsTr("Search your selected sources") : qsTr("Search every source")
                 onSubmitted: (text) => page.run(text)
                 onCleared: if (page.query.length > 0) page.run("")
+                RoundButton {
+                    id: filterButton
+                    visible: page.sitePicked && page.siteFilterDefaults.length > 0
+                    iconName: "sliders-horizontal"
+                    tip: qsTr("Search filters")
+                    count: page.siteFilterCount
+                    onClicked: siteSheet.start(page.siteFilterDefaults, page.siteFilterStates)
+                }
+            }
+            // Active source filter chips (#56).
+            Item {
+                width: parent.width
+                height: visible ? 12 + siteFilterChips.height : 0
+                visible: page.siteFilterCount > 0
+                Row {
+                    id: siteFilterChips
+                    x: Theme.gutter
+                    y: 12
+                    spacing: 6
+                    Chip {
+                        text: page.siteFilterCount === 1 ? qsTr("1 filter on") : qsTr("%1 filters on").arg(page.siteFilterCount)
+                        iconName: "sliders-horizontal"
+                        onClicked: filterButton.clicked()
+                    }
+                    Chip {
+                        text: qsTr("Clear")
+                        iconName: "x"
+                        onClicked: page.clearSiteFilters()
+                    }
+                }
             }
             // The sources picked, each a way to its own page.
             Item {
@@ -395,8 +494,8 @@ Item {
                     width: parent.width
                     within: page.found && page.found.books.length > 0 ? null : flick
                     end: 60
-                    task: page.searchTask
-                    empty: !page.wtrLink && page.searchTask && page.searchTask.ok && !!page.found && page.found.books.length === 0
+                    task: page.browsingSource ? page.browseTask : page.searchTask
+                    empty: !page.wtrLink && (page.browsingSource ? page.browseTask && page.browseTask.ok : page.searchTask && page.searchTask.ok) && !!page.found && page.found.books.length === 0
                     emptyTitle: page.browsingLocal ? qsTr("No books on this device yet") : qsTr("No novels found")
                     emptyText: page.browsingLocal
                         ? ""
@@ -404,7 +503,13 @@ Item {
                     actionText: page.browsingLocal ? qsTr("Choose folders") : ""
                     actionIcon: "folder-open"
                     onActed: Router.openSettings("sources")
-                    onRetry: page.run(page.query)
+                    onRetry: page.browsingSource ? page.moreSource() : page.run(page.query)
+                }
+                ScButton {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    visible: page.browsingSource && page.browseTask && page.browseTask.ok && page.browseHasNext
+                    text: qsTr("Show more")
+                    onClicked: page.moreSource()
                 }
             }
 

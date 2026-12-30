@@ -59,6 +59,54 @@ Rectangle {
     Connections {
         target: MusicQueue
         function onAskFromChanged() { if (MusicQueue.askFrom) page.openFrom() }
+        function onSleepMinutesChanged() {
+            if (MusicQueue.sleepMinutes <= 0) {
+                page.sleepEndsAt = 0
+                page.sleepRemainingSec = 0
+            } else if (page.sleepEndsAt <= 0) {
+                page.sleepEndsAt = Date.now() + MusicQueue.sleepMinutes * 60000
+                page.sleepRemainingSec = MusicQueue.sleepMinutes * 60
+            }
+        }
+    }
+
+    // Sleep timer: reuses MusicQueue's shared timer so playback still pauses
+    // after leaving this page, while keeping a live remaining-time badge here.
+    property double sleepEndsAt: MusicQueue.sleepMinutes > 0 ? Date.now() + MusicQueue.sleepMinutes * 60000 : 0
+    property int sleepRemainingSec: MusicQueue.sleepMinutes > 0 ? MusicQueue.sleepMinutes * 60 : 0
+    readonly property bool sleepActive: MusicQueue.sleepMinutes > 0
+    readonly property var sleepChoices: [0, 15, 30, 45, 60]
+    function setSleep(minutes) {
+        const m = Number(minutes) || 0
+        MusicQueue.sleepAfter(m)
+        if (m > 0) {
+            sleepEndsAt = Date.now() + m * 60000
+            sleepRemainingSec = m * 60
+            Router.toast(qsTr("Sleep timer set for %1 min").arg(m), "info")
+        } else {
+            sleepEndsAt = 0
+            sleepRemainingSec = 0
+            Router.toast(qsTr("Sleep timer off"), "info")
+        }
+    }
+    Timer {
+        id: sleepTick
+        interval: 1000
+        repeat: true
+        running: page.sleepActive && page.visible
+        onTriggered: {
+            if (page.sleepEndsAt <= 0) {
+                page.sleepRemainingSec = 0
+                return
+            }
+            const left = Math.max(0, Math.ceil((page.sleepEndsAt - Date.now()) / 1000))
+            page.sleepRemainingSec = left
+            if (left <= 0 && page.videoPlayer) {
+                page.videoPlayer.paused = true
+                MusicQueue.sleepAfter(0)
+                Router.toast(qsTranslate("WatchPage", "Paused by the sleep timer"), "info")
+            }
+        }
     }
 
     // The same song from another source: each one is asked for its title
@@ -586,6 +634,142 @@ Rectangle {
                             }
                         }
                     }
+                    // Sleep timer pill with extend buttons (+5 / +15 min) and Copy song & artist action.
+                    Flow {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        visible: !!page.song
+                        spacing: 6
+                        AbstractButton {
+                            id: sleepChip
+                            height: 28
+                            width: sleepChipRow.implicitWidth + 24
+                            hoverEnabled: !Theme.touch
+                            Accessible.name: page.sleepActive
+                                ? qsTr("Sleep timer: %1 remaining").arg(page.formatTime(page.sleepRemainingSec))
+                                : qsTr("Sleep timer")
+                            onClicked: sleepMenu.open()
+                            background: Rectangle {
+                                radius: 14
+                                color: page.sleepActive
+                                    ? Qt.rgba(PlayerLook.accent.r, PlayerLook.accent.g, PlayerLook.accent.b, sleepChip.pressed ? 0.34 : 0.22)
+                                    : Qt.rgba(1, 1, 1, sleepChip.pressed ? 0.18 : sleepChip.hovered || sleepMenu.opened ? 0.14 : 0.08)
+                                border.width: 1
+                                border.color: page.sleepActive ? PlayerLook.accent : Qt.rgba(1, 1, 1, 0.12)
+                            }
+                            contentItem: Row {
+                                id: sleepChipRow
+                                anchors.centerIn: parent
+                                spacing: 6
+                                Icon {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    name: "moon"
+                                    size: 13
+                                    color: page.sleepActive ? PlayerLook.accent : Qt.rgba(1, 1, 1, 0.78)
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: page.sleepActive
+                                        ? page.formatTime(page.sleepRemainingSec)
+                                        : qsTr("Sleep")
+                                    color: page.sleepActive ? "#ffffff" : Qt.rgba(1, 1, 1, 0.78)
+                                    font.family: Theme.fontSans
+                                    font.pixelSize: Theme.textXs
+                                    font.weight: page.sleepActive ? Font.DemiBold : Font.Medium
+                                }
+                            }
+                        }
+                        AbstractButton {
+                            id: extendSleep5
+                            visible: page.sleepActive
+                            height: 28
+                            width: extendSleep5Label.implicitWidth + 16
+                            hoverEnabled: !Theme.touch
+                            Accessible.name: qsTr("Extend sleep timer by 5 minutes")
+                            onClicked: page.setSleep(Math.max(1, Math.ceil(page.sleepRemainingSec / 60)) + 5)
+                            background: Rectangle {
+                                radius: 14
+                                color: Qt.rgba(1, 1, 1, extendSleep5.pressed ? 0.22 : extendSleep5.hovered ? 0.16 : 0.10)
+                                border.width: 1
+                                border.color: Qt.rgba(1, 1, 1, 0.18)
+                            }
+                            contentItem: Text {
+                                id: extendSleep5Label
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                                text: qsTr("+5m")
+                                color: "#ffffff"
+                                font.family: Theme.fontSans
+                                font.pixelSize: Theme.textXs
+                                font.weight: Font.Medium
+                            }
+                        }
+                        AbstractButton {
+                            id: extendSleep15
+                            visible: page.sleepActive
+                            height: 28
+                            width: extendSleep15Label.implicitWidth + 16
+                            hoverEnabled: !Theme.touch
+                            Accessible.name: qsTr("Extend sleep timer by 15 minutes")
+                            onClicked: page.setSleep(Math.max(1, Math.ceil(page.sleepRemainingSec / 60)) + 15)
+                            background: Rectangle {
+                                radius: 14
+                                color: Qt.rgba(1, 1, 1, extendSleep15.pressed ? 0.22 : extendSleep15.hovered ? 0.16 : 0.10)
+                                border.width: 1
+                                border.color: Qt.rgba(1, 1, 1, 0.18)
+                            }
+                            contentItem: Text {
+                                id: extendSleep15Label
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                                text: qsTr("+15m")
+                                color: "#ffffff"
+                                font.family: Theme.fontSans
+                                font.pixelSize: Theme.textXs
+                                font.weight: Font.Medium
+                            }
+                        }
+                        AbstractButton {
+                            id: copySongChip
+                            height: 28
+                            width: copySongRow.implicitWidth + 20
+                            hoverEnabled: !Theme.touch
+                            Accessible.name: qsTr("Copy song and artist")
+                            onClicked: {
+                                if (!page.song) return
+                                const title = String(page.song.title || "").trim()
+                                const artists = String(MusicQueue.artistsOf(page.song) || "").trim()
+                                const text = title && artists ? (title + " — " + artists) : (title || artists)
+                                if (!text) return
+                                App.copy(text)
+                                Router.toast(qsTr("Copied song & artist"))
+                            }
+                            background: Rectangle {
+                                radius: 14
+                                color: Qt.rgba(1, 1, 1, copySongChip.pressed ? 0.18 : copySongChip.hovered ? 0.14 : 0.08)
+                                border.width: 1
+                                border.color: Qt.rgba(1, 1, 1, 0.12)
+                            }
+                            contentItem: Row {
+                                id: copySongRow
+                                anchors.centerIn: parent
+                                spacing: 5
+                                Icon {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    name: "copy"
+                                    size: 12
+                                    color: Qt.rgba(1, 1, 1, 0.78)
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: qsTr("Copy")
+                                    color: Qt.rgba(1, 1, 1, 0.78)
+                                    font.family: Theme.fontSans
+                                    font.pixelSize: Theme.textXs
+                                    font.weight: Font.Medium
+                                }
+                            }
+                        }
+                    }
                     // Phones: what the space above shows.
                     UnderlineTabs {
                         visible: !page.wide
@@ -827,6 +1011,80 @@ Rectangle {
                 color: Qt.rgba(1, 1, 1, 0.55)
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm
+            }
+        }
+    }
+
+    Popup {
+        id: sleepMenu
+        x: Math.round((page.width - width) / 2)
+        y: Math.max(page.SafeArea.margins.top + 52, Math.round((page.height - height) / 2))
+        width: Math.min(280, page.width - 32)
+        padding: 8
+        modal: true
+        dim: false
+        focus: true
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.fast } }
+        exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Motion.fast } }
+        background: Rectangle {
+            radius: 20
+            color: Qt.rgba(0.09, 0.09, 0.1, 0.97)
+            border.width: 1
+            border.color: Qt.rgba(1, 1, 1, 0.12)
+        }
+        contentItem: Column {
+            spacing: 2
+            Text {
+                leftPadding: 10
+                topPadding: 4
+                bottomPadding: 6
+                text: qsTr("Sleep timer")
+                color: Qt.rgba(1, 1, 1, 0.55)
+                font.family: Theme.fontSans
+                font.pixelSize: Theme.textXs
+                font.weight: Font.DemiBold
+                font.capitalization: Font.AllUppercase
+                font.letterSpacing: 0.8
+            }
+            Repeater {
+                model: page.sleepChoices
+                AbstractButton {
+                    id: sleepOpt
+                    required property int modelData
+                    readonly property bool chosen: MusicQueue.sleepMinutes === modelData
+                    width: parent.width
+                    height: 44
+                    hoverEnabled: !Theme.touch
+                    onClicked: {
+                        page.setSleep(sleepOpt.modelData)
+                        sleepMenu.close()
+                    }
+                    background: Rectangle {
+                        radius: 12
+                        color: sleepOpt.hovered ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+                    }
+                    contentItem: Item {
+                        Text {
+                            x: 12
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: sleepOpt.modelData === 0 ? qsTr("Off") : qsTr("%1 min").arg(sleepOpt.modelData)
+                            color: "#ffffff"
+                            font.family: Theme.fontSans
+                            font.pixelSize: Theme.textMd
+                            font.weight: sleepOpt.chosen ? Font.DemiBold : Font.Normal
+                        }
+                        Icon {
+                            visible: sleepOpt.chosen
+                            anchors.right: parent.right
+                            anchors.rightMargin: 12
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: "check"
+                            size: 16
+                            color: PlayerLook.accent
+                        }
+                    }
+                }
             }
         }
     }

@@ -29,6 +29,22 @@ QtObject {
     // e-ink, which cannot show it (GlassSurface also falls back to a plain
     // fill where shaders cannot run).
     readonly property bool glass: App.settings.uiMode === "glass" && !eink && App.settings.lighter !== true
+    // Visual personality: "default" (SCANCORE), "yugen" (soft-glass expressive),
+    // "editorial" (Getsu-inspired angular neo-editorial with hairlines).
+    readonly property string visualStyle: {
+        const v = App.settings.visualStyle
+        return v === "yugen" || v === "editorial" ? v : "default"
+    }
+    readonly property bool editorial: visualStyle === "editorial" && !retro && !eink
+    readonly property bool yugen: visualStyle === "yugen" && !retro && !eink
+    // Optional system-palette accent (Material You hook; falls back gracefully).
+    readonly property bool materialYou: App.settings.materialYou === true && !eink && !retro
+    readonly property SystemPalette _sysPalette: SystemPalette { colorGroup: SystemPalette.Active }
+    // User-adjustable Glass parameters (safe defaults match existing GlassCard/SurfacePanel).
+    readonly property real glassBlur: clamp(App.settings.glassBlur, 0.0, 16.0, 6.0)
+    readonly property real glassTint: clamp(App.settings.glassTint, 0.10, 0.90, 0.38)
+    readonly property real glassOpacity: clamp(App.settings.glassOpacity, 0.20, 1.0, 0.85)
+    readonly property real glassRim: clamp(App.settings.glassRim, 0.0, 1.0, 0.50)
 
     // Base colours per theme. Settings draws its theme previews from these.
     readonly property var palettes: ({
@@ -46,8 +62,8 @@ QtObject {
     // Surfaces over a background picture or a see-through window let it show:
     // panels by the theme's panel opacity, the page itself entirely.
     readonly property real windowOpacity: custom && Customize.translucentWindow ? clamp(Number(customTheme.windowOpacity), 0.3, 1, 1) : 1
-    readonly property real panelOpacity: custom ? clamp(Number(customTheme.panelOpacity), 0.2, 1, 0.85) : 1
-    readonly property string backgroundSource: custom && typeof customTheme.background === "string" ? customTheme.background : ""
+    readonly property string backgroundSource: !eink && typeof customTheme.background === "string" ? customTheme.background : ""
+    readonly property real panelOpacity: (custom || backgroundSource.length > 0) ? clamp(Number(customTheme.panelOpacity), 0.2, 1, 0.85) : 1
     readonly property bool layered: backgroundSource.length > 0 || windowOpacity < 0.999
 
     // The window colour, always opaque; `bg` is the page, clear when layered.
@@ -57,9 +73,9 @@ QtObject {
     // colour, see-through (frosted glass, with no effect to run).
     readonly property color bg: layered || glass ? alpha(palette.bg, 0) : palette.bg
     readonly property color sidebar: layered ? alpha(palette.sidebar, panelOpacity) : palette.sidebar
-    readonly property color surface: glass ? alpha(palette.surface, 0.55)
+    readonly property color surface: glass ? alpha(palette.surface, clamp(0.55 * glassOpacity, 0.2, 0.95, 0.55))
         : layered ? alpha(palette.surface, Math.max(0.55, panelOpacity)) : palette.surface
-    readonly property color surface2: glass ? alpha(palette.surface2, 0.6) : palette.surface2
+    readonly property color surface2: glass ? alpha(palette.surface2, clamp(0.6 * glassOpacity, 0.2, 0.95, 0.6)) : palette.surface2
     readonly property color surface3: palette.surface3
     readonly property color border: palette.border
     readonly property color borderStrong: palette.borderStrong
@@ -75,6 +91,13 @@ QtObject {
     readonly property color warning: dark ? "#fbbf24" : "#d97706"
     // Filled rating stars (reviews): amber, black on e-ink.
     readonly property color starColor: eink ? "#000000" : dark ? "#fbbf24" : "#f59e0b"
+    // Yugen-inspired structural tonal & hairline tokens.
+    readonly property color tonalCard: eink ? "#ffffff" : dark ? "#141418" : "#f1f1f4"
+    readonly property color tonalBorder: eink ? "#000000" : dark ? "#2a2a32" : "#dcdce2"
+    readonly property color posterFrame: eink ? "#f2f2f2" : dark ? "#18191e" : "#e8e8ee"
+    readonly property color hairline: eink ? "#000000" : editorial ? alpha(palette.text, 0.13) : alpha(palette.text, 0.07)
+    readonly property color rimGlow: eink ? "#000000" : editorial ? "#668f96a1" : "#8cd0bcff"
+    readonly property color ratingGold: eink ? "#000000" : "#ffc459"
 
     // Accent options; "mono" matches the website.
     readonly property var accents: ({
@@ -106,12 +129,18 @@ QtObject {
         : accents[App.settings.accent] || accents.mono
     // Any colour, from the colour wheel.
     readonly property bool customAccent: App.settings.accent === "custom" && hexOr(App.settings.customAccent, "") !== ""
-    readonly property color accent: eink ? "#000000" : customAccent ? App.settings.customAccent
-        : retro && accentIsMono ? "#fa6800" : dark ? accentSet.dark : accentSet.light
+    readonly property bool _materialYouActive: materialYou && !customAccent && !retroAccent && (App.settings.accent || "mono") === "mono"
+    readonly property color accent: eink ? "#000000"
+        : customAccent ? App.settings.customAccent
+        : _materialYouActive ? _sysPalette.highlight
+        : retro && accentIsMono ? "#fa6800"
+        : dark ? accentSet.dark : accentSet.light
     // Text and icons on the accent colour. (A name starting with "on" would be
     // read as a signal handler and silently never bound.)
-    readonly property color accentInk: eink ? "#ffffff" : customAccent ? (luminance(accent) > 0.36 ? "#0c0c0d" : "#ffffff")
-        : retro && accentIsMono ? "#ffffff" : dark ? accentSet.on.dark : accentSet.on.light
+    readonly property color accentInk: eink ? "#ffffff"
+        : (customAccent || _materialYouActive) ? (luminance(accent) > 0.36 ? "#0c0c0d" : "#ffffff")
+        : retro && accentIsMono ? "#ffffff"
+        : dark ? accentSet.on.dark : accentSet.on.light
     // Retro tiles (and its accent) are a colour, never white or black: the
     // website's "mono" accent gives the phones' orange instead.
     readonly property bool accentIsMono: !customAccent && !retroAccent && (accents[App.settings.accent] || accents.mono) === accents.mono
@@ -154,11 +183,11 @@ QtObject {
         const v = App.settings.roundness
         return scales.hasOwnProperty(v) ? scales[v] : 1
     }
-    readonly property int radiusSm: Math.round(6 * roundness)
-    readonly property int radiusMd: Math.round(10 * roundness)
-    readonly property int radiusCover: Math.round(12 * roundness)
-    readonly property int radiusLg: Math.round(14 * roundness)
-    readonly property int radiusXl: Math.round(20 * roundness)
+    readonly property int radiusSm: editorial ? 2 : yugen ? Math.round(8 * roundness) : Math.round(6 * roundness)
+    readonly property int radiusMd: editorial ? 3 : yugen ? Math.round(12 * roundness) : Math.round(10 * roundness)
+    readonly property int radiusCover: editorial ? 2 : Math.round(12 * roundness)
+    readonly property int radiusLg: editorial ? 4 : yugen ? Math.round(16 * roundness) : Math.round(14 * roundness)
+    readonly property int radiusXl: editorial ? 6 : yugen ? Math.round(24 * roundness) : Math.round(20 * roundness)
 
     // Settings → Interface → Spacing: the gap between a page's sections.
     readonly property real spacingScale: ({ compact: 0.6, spacious: 1.4 })[App.settings.pageSpacing] || 1
@@ -192,8 +221,8 @@ QtObject {
     readonly property bool touch: App.mobile
     readonly property int gutter: compact ? 16 : 32
 
-    // A pill's corner for its height: square in the Retro mode.
-    function pill(h) { return retro ? 0 : h / 2 }
+    // A pill's corner for its height: square in the Retro mode, crisp in Editorial.
+    function pill(h) { return retro ? 0 : editorial ? 4 : h / 2 }
 
     function alpha(c, a) {
         // "#rrggbb" strings have no r, g, b until they are made colours.
@@ -206,7 +235,10 @@ QtObject {
     }
 
     function clamp(v, low, high, fallback) {
-        return isNaN(v) ? fallback : Math.min(high, Math.max(low, v))
+        if (v === null || v === undefined || v === "" || typeof v === "boolean")
+            return fallback
+        const n = Number(v)
+        return isNaN(n) ? fallback : Math.min(high, Math.max(low, n))
     }
 
     function hexOr(value, fallback) {
@@ -221,6 +253,16 @@ QtObject {
     }
 
     function isDark(c) { return luminance(c) < 0.2 }
+
+    // Yugen 0.16 luminance contrast guard: nudges an accent marker toward a
+    // high-contrast neutral when its luminance is too close to the ink/surface.
+    function guardedAccent(accentColor, inkColor) {
+        const a = typeof accentColor === "string" ? Qt.color(accentColor) : accentColor
+        const k = typeof inkColor === "string" ? Qt.color(inkColor) : inkColor
+        if (Math.abs(luminance(a) - luminance(k)) < 0.16)
+            return mix(a, luminance(k) > 0.5 ? Qt.color("#1a1a1f") : Qt.color("#d8dce2"), 0.62)
+        return a
+    }
 
     // A full palette from one window colour: surfaces step away from it in
     // lightness (lighter on dark windows, darker on light ones), borders are

@@ -120,7 +120,7 @@ Rectangle {
         Accessible.name: name + ", " + sum.text + " " + per
         Accessible.checked: chosen
         onClicked: card.plan = value
-        scale: pressed ? 0.98 : 1
+        scale: Motion.pulseScale(pressed, 0.98)
         Behavior on scale { NumberAnimation { duration: Motion.fast } }
         background: Rectangle {
             radius: Math.round(14 * Theme.roundness)

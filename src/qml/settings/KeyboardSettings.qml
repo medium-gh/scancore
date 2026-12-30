@@ -22,6 +22,23 @@ SettingsPane {
         Keymap.set(id, [sequence], profileFor(id))
     }
 
+    function formatCheatSheet(actions, scopes) {
+        const lines = [qsTr("SCANCORE Keyboard Shortcuts") + (pane.profile ? " (" + pane.profile + ")" : "")]
+        const scopeList = Array.isArray(scopes) ? scopes : []
+        const actionList = Array.isArray(actions) ? actions : []
+        for (const s of scopeList) {
+            const items = actionList.filter(a => a.scope === s.scope)
+            if (!items.length) continue
+            lines.push("")
+            lines.push("## " + s.title)
+            for (const a of items) {
+                const keys = Keymap.labels(a.id, pane.profileFor(a.id))
+                lines.push("- " + a.label + ": " + (keys.length ? keys.join(" / ") : qsTr("Unbound")))
+            }
+        }
+        return lines.join("\n")
+    }
+
     SettingsGroup {
         title: qsTr("Shortcuts")
         note: qsTr("Click one, press new keys")
@@ -32,6 +49,15 @@ SettingsPane {
             Row {
                 spacing: 8
                 ScButton { text: qsTr("Show"); onClicked: Router.shell.openShortcuts() }
+                ScButton {
+                    text: qsTr("Copy")
+                    iconName: "copy"
+                    variant: "ghost"
+                    onClicked: {
+                        App.copy(pane.formatCheatSheet(Keymap.actions, Keymap.scopes))
+                        Router.toast(qsTr("Shortcuts cheat-sheet copied"), "success")
+                    }
+                }
                 ScButton {
                     text: qsTr("Reset all")
                     variant: "ghost"
@@ -85,9 +111,11 @@ SettingsPane {
         title: qsTr("Key profiles")
         SettingRow {
             iconName: "layers"
+            wide: Theme.compact
             title: qsTr("Readers' keys below")
             description: pane.profile ? qsTr("Changing the profile “%1”").arg(pane.profile) : qsTr("Changing the everyday keys")
-            Row {
+            Flow {
+                width: Theme.compact ? Math.max(200, pane.width - 64) : implicitWidth
                 spacing: 8
                 Select {
                     Accessible.name: qsTr("Key profile")
@@ -99,22 +127,21 @@ SettingsPane {
                     visible: pane.profile !== ""
                     text: qsTr("Delete")
                     variant: "ghost"
-                    onClicked: {
-                        Keymap.removeProfile(pane.profile)
-                        pane.profile = ""
-                    }
+                    onClicked: confirmDeleteProfile.open()
                 }
             }
         }
         SettingRow {
             iconName: "plus"
+            wide: Theme.compact
             title: qsTr("New profile")
             description: qsTr("Starts as the everyday keys")
-            Row {
+            Flow {
+                width: Theme.compact ? Math.max(200, pane.width - 64) : implicitWidth
                 spacing: 8
                 InlineField {
                     id: profileName
-                    width: 180
+                    width: Theme.compact ? Math.min(220, pane.width - 80) : 180
                     placeholderText: qsTr("Name, e.g. Webtoons")
                     onAccepted: addProfile.clicked()
                 }
@@ -136,4 +163,18 @@ SettingsPane {
         }
     }
     Repeater { model: Keymap.scopes.filter(s => s.scope !== "app"); delegate: scopeGroup }
+
+    ConfirmDialog {
+        id: confirmDeleteProfile
+        heading: qsTr("Delete key profile “%1”?").arg(pane.profile)
+        message: qsTr("Custom reader shortcuts saved in this profile will be removed.")
+        confirmText: qsTr("Delete")
+        destructive: true
+        onConfirmed: {
+            const removed = pane.profile
+            Keymap.removeProfile(removed)
+            pane.profile = ""
+            Router.toast(qsTr("Profile deleted"), "success")
+        }
+    }
 }

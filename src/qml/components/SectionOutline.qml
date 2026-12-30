@@ -8,6 +8,12 @@ Item {
     id: root
     property string section
 
+    Rectangle {
+        anchors.fill: parent
+        visible: !Theme.layered && !Theme.glass && !Customize.translucentWindow
+        color: Theme.base
+    }
+
     readonly property string title: ({ comics: qsTr("Comics"), novels: qsTr("Novels"), anime: qsTranslate("ShowsPage", "Shows"),
         music: qsTr("Music"), library: qsTr("Library"), history: qsTr("History"), activity: qsTr("Activity"),
         feed: qsTr("Feed"), latest: qsTr("Latest"), downloads: qsTr("Downloads"), settings: qsTr("Settings") })[section] || ""
@@ -63,10 +69,21 @@ Item {
         font.weight: Font.DemiBold
         font.letterSpacing: -0.3
     }
+    // Gentle opacity breathing while loading on first visit (off when reduced or motion off).
+    readonly property bool pulsing: root.visible && !Motion.reduced && Motion.motionIntensity !== "off"
+    property real pulseOpacity: 0.55
+    onPulsingChanged: if (!pulsing) pulseOpacity = 0.55
+    SequentialAnimation {
+        running: root.pulsing
+        loops: Animation.Infinite
+        NumberAnimation { target: root; property: "pulseOpacity"; from: 0.42; to: 0.65; duration: 950; easing.type: Easing.InOutSine }
+        NumberAnimation { target: root; property: "pulseOpacity"; from: 0.65; to: 0.42; duration: 950; easing.type: Easing.InOutSine }
+    }
+
     Loader {
         id: body
         active: root.tab
-        opacity: 0.55
+        opacity: root.pulseOpacity
         y: root.section === "anime" ? 0 : root.first + Math.round(48 * root.by) + root.after
         width: parent.width
         sourceComponent: ({ home: homeShapes, comics: comicShapes, novels: novelShapes, anime: showShapes, music: musicShapes, library: shelfShapes })[root.section] || null
@@ -167,7 +184,7 @@ Item {
         x: root.side
         y: head.height + 12
         spacing: 34
-        opacity: 0.55
+        opacity: root.pulseOpacity
         Shape {
             width: Math.min(root.room, 760)
             height: 44

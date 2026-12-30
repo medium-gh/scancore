@@ -9,8 +9,13 @@ Rectangle {
     property bool editing: false
     // Shows "Add section" (pages whose sections can be removed and added).
     property bool canAdd: false
+    // Whether the page currently differs from its default layout.
+    property bool arranged: true
+    // When true, Reset opens a confirmation dialog before resetting.
+    property bool confirmReset: false
     signal done()
     signal add()
+    signal resetConfirmed()
 
     visible: editing
     anchors.horizontalCenter: parent.horizontalCenter
@@ -47,11 +52,15 @@ Rectangle {
             onClicked: bar.add()
         }
         ScButton {
-            text: qsTr("Reset")
+            visible: !bar.confirmReset || bar.arranged
+            text: bar.confirmReset ? qsTr("Reset layout to default") : qsTr("Reset")
             iconName: "rotate-ccw"
             variant: "ghost"
             compact: true
-            onClicked: bar.arrangers.forEach(a => a.reset())
+            onClicked: {
+                if (bar.confirmReset) resetConfirmDialog.open()
+                else bar.arrangers.forEach(a => a.reset())
+            }
         }
         ScButton {
             text: qsTr("Done")
@@ -59,6 +68,18 @@ Rectangle {
             variant: "primary"
             compact: true
             onClicked: bar.done()
+        }
+    }
+
+    ConfirmDialog {
+        id: resetConfirmDialog
+        heading: qsTr("Reset layout to default?")
+        message: qsTr("Restores the default section order, visibility, and look for this page.")
+        confirmText: qsTr("Reset layout")
+        destructive: true
+        onConfirmed: {
+            bar.arrangers.forEach(a => a.reset())
+            bar.resetConfirmed()
         }
     }
 }

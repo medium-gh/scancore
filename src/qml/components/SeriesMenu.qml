@@ -25,6 +25,7 @@ Item {
         series = stored ? Object.assign({}, item, row) : item
         const read = stored && !!Library.lastProgress(row.id).unitKey
         const saved = stored && Library.isSaved(row.id)
+        const category = saved ? Library.category(row.id) : ""
         const anime = series.media === "anime"
         const openTab = anchor.canTab ? anchor.openTab : null
         menu.openAt(anchor, px, py, [
@@ -32,7 +33,7 @@ Item {
             openTab ? { text: qsTr("Open in new tab"), icon: "plus", run: () => openTab(item, true) } : undefined,
             read ? { text: anime ? qsTr("Continue watching") : qsTr("Continue reading"), icon: "play", run: () => Router.resume(root.series) } : undefined,
             stored && !saved ? { text: qsTr("Add to library"), icon: "plus", run: () => root.save() } : undefined,
-            saved ? { text: qsTr("Lists"), icon: "list-checks", run: () => Router.listMenu([row.id], row.media, anchor, px, py) } : undefined,
+            saved ? { text: category ? qsTr("Lists · %1").arg(category) : qsTr("Lists"), icon: "list-checks", run: () => Router.listMenu([row.id], row.media, anchor, px, py) } : undefined,
             Router.recommends && series.title ? Router.recommendEntry(series) : undefined,
             saved ? Router.muteEntry(row.id) : undefined,
             item.setId ? { text: qsTr("Put first"), icon: "arrow-up", run: () => Library.firstInSet(row.id) } : undefined,

@@ -37,7 +37,7 @@ AbstractButton {
         color: control.glassy ? "transparent" : control.fill
         border.width: control.variant === "ghost" && !control.glassy ? 1 : 0
         border.color: Theme.border
-        scale: control.pressed && !control.glassy ? 0.97 : 1
+        scale: !control.glassy ? Motion.pulseScale(control.pressed) : 1
         GlassControl { visible: control.glassy; radius: parent.radius; pressed: control.pressed; hovered: control.hovered }
         Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutQuad } }
         Rectangle {

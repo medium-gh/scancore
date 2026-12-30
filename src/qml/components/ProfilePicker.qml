@@ -68,9 +68,19 @@ Popup {
                         width: 120
                         height: 160
                         radius: Theme.radiusLg
-                        color: hover.hovered ? Theme.surface2 : "transparent"
-                        border.width: modelData.active ? 1 : 0
-                        border.color: Theme.border
+                        activeFocusOnTab: true
+                        Accessible.role: Accessible.Button
+                        Accessible.name: [tile.modelData.name || qsTr("Main"),
+                            tile.modelData.maturity === 2 ? qsTr("Kids") : tile.modelData.maturity === 1 ? qsTr("No 18+") : "",
+                            tile.modelData.locked === true ? qsTr("Locked") : "",
+                            tile.modelData.active ? qsTr("Active") : ""].filter(Boolean).join(", ")
+                        Accessible.onPressAction: picker.pick(tile.modelData)
+                        Keys.onReturnPressed: picker.pick(tile.modelData)
+                        Keys.onEnterPressed: picker.pick(tile.modelData)
+                        Keys.onSpacePressed: picker.pick(tile.modelData)
+                        color: hover.hovered || tile.activeFocus ? Theme.surface2 : "transparent"
+                        border.width: tile.activeFocus ? 2 : modelData.active ? 1 : 0
+                        border.color: tile.activeFocus ? Theme.accent : Theme.border
                         HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: picker.pick(tile.modelData) }
                         Column {
@@ -103,8 +113,8 @@ Popup {
                             }
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                visible: tile.modelData.maturity === 2
-                                text: qsTr("Kids")
+                                visible: tile.modelData.maturity === 1 || tile.modelData.maturity === 2
+                                text: tile.modelData.maturity === 2 ? qsTr("Kids") : qsTr("No 18+")
                                 color: Theme.textMuted
                                 font.family: Theme.fontSans
                                 font.pixelSize: Theme.textXs

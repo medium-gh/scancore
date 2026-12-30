@@ -79,6 +79,14 @@ SheetDialog {
                     anchors.rightMargin: -8
                     anchors.verticalCenter: parent.verticalCenter
                     IconButton {
+                        visible: !!row.modelData.error
+                        diameter: 40
+                        iconName: "refresh-cw"
+                        tip: qsTr("Retry")
+                        enabled: !sheet.owner.checking
+                        onClicked: sheet.owner.check()
+                    }
+                    IconButton {
                         diameter: 40
                         iconName: "copy"
                         tip: qsTr("Copy link")
@@ -105,5 +113,21 @@ SheetDialog {
             onConfirmed: Extensions.removeRepository(repo.url)
         }
     }
-    actions: ScButton { text: qsTr("Add repository"); iconName: "plus"; variant: "primary"; onClicked: { sheet.close(); Router.addRepository("") } }
+    actions: Row {
+        spacing: 8
+        ScButton {
+            visible: sheet.owner.repositories.length > 0
+            text: qsTr("Refresh all")
+            iconName: "refresh-cw"
+            variant: "secondary"
+            loading: sheet.owner.checking
+            onClicked: sheet.owner.check()
+        }
+        ScButton {
+            text: qsTr("Add repository")
+            iconName: "plus"
+            variant: "primary"
+            onClicked: { sheet.close(); Router.addRepository("") }
+        }
+    }
 }

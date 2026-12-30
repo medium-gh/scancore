@@ -7,10 +7,12 @@ const path = require('path');
 const dir = path.join(__dirname, '..', 'src', 'qml', 'settings');
 const cats = {
   'ProfileSettings.qml': 'account', 'AccountSettings.qml': 'sync', 'ProfilesSettings.qml': 'profiles',
-  'ConnectionsSettings.qml': 'connections', 'ThemeSettings.qml': 'theme', 'InterfaceSettings.qml': 'interface',
-  'KeyboardSettings.qml': 'keyboard', 'ReadingSettings.qml': 'reading', 'AnimeSettings.qml': 'anime',
-  'LibrarySettings.qml': 'library', 'PrivacySettings.qml': 'privacy', 'SourcesSettings.qml': 'sources',
-  'StorageSettings.qml': 'storage', 'AboutSettings.qml': 'about'
+  'ConnectionsSettings.qml': 'connections', 'ThemeSettings.qml': 'theme', 'HomeSettings.qml': 'home', 'InterfaceSettings.qml': 'interface',
+  'AccessibilitySettings.qml': 'accessibility', 'KeyboardSettings.qml': 'keyboard',
+  'ReadingSettings.qml': 'reading', 'AnimeSettings.qml': 'anime',
+  'LibrarySettings.qml': 'library', 'NotificationsSettings.qml': 'notifications',
+  'PrivacySettings.qml': 'privacy', 'SourcesSettings.qml': 'sources',
+  'StorageSettings.qml': 'storage', 'AdvancedSettings.qml': 'advanced', 'AboutSettings.qml': 'about'
 };
 const str = (s) => {
   if (!s) return null;
@@ -105,5 +107,17 @@ QtObject {
     readonly property var entries: ${body}
 }
 `;
-fs.writeFileSync(path.join(dir, 'SettingsIndex.qml'), qml);
-console.log(out.length + ' rows, ' + out.filter((e) => e.toggle).length + ' toggles, ' + out.filter((e) => e.seg).length + ' segmented');
+const checkOnly = process.argv.includes('--check');
+const targetPath = path.join(dir, 'SettingsIndex.qml');
+const stats = out.length + ' rows, ' + out.filter((e) => e.toggle).length + ' toggles, ' + out.filter((e) => e.seg).length + ' segmented';
+if (checkOnly) {
+  const existing = fs.existsSync(targetPath) ? fs.readFileSync(targetPath, 'utf8') : null;
+  if (existing !== null && existing.replace(/\r\n/g, '\n') === qml) {
+    console.log('SettingsIndex.qml is in sync (' + stats + ')');
+    process.exit(0);
+  }
+  console.error('SettingsIndex.qml is out of date (' + stats + '). Run: node tools/settings-index.js');
+  process.exit(1);
+}
+fs.writeFileSync(targetPath, qml);
+console.log(stats);

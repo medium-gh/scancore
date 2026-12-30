@@ -14,7 +14,7 @@ SettingsPane {
             Select {
                 model: [{ value: 0, label: qsTr("Never") }, { value: 1, label: qsTr("Every hour") }, { value: 2, label: qsTr("Every 2 hours") },
                         { value: 6, label: qsTr("Every 6 hours") }, { value: 24, label: qsTr("Once a day") }]
-                value: App.settings.libraryCheckHours
+                value: App.settings.libraryCheckHours === undefined ? 2 : Number(App.settings.libraryCheckHours)
                 onPicked: (v) => App.setSetting("libraryCheckHours", v)
             }
         }
@@ -85,8 +85,71 @@ SettingsPane {
         onConfirmed: Library.removeCategory(list.value)
     }
 
+    // Live list counts (#49): load entry IDs and refresh when library/lists change.
+    property var listIds: []
+    property var listEntriesTask: null
+    function refreshListCounts() {
+        const task = Library.entries("", true)
+        listEntriesTask = task
+        task.finished.connect((rows) => {
+            if (listEntriesTask !== task) return
+            const list = Array.isArray(rows) ? rows : []
+            pane.listIds = list.map(r => String(r.id || "")).filter(id => id.length > 0)
+        })
+    }
+    readonly property var liveListCounts: {
+        App.dependOn(Library.revision, Library.listsRevision)
+        if (!pane.listIds.length) return ({})
+        return Library.listCounts(pane.listIds)
+    }
+    Component.onCompleted: refreshListCounts()
+    Connections {
+        target: Library
+        function onChanged() { pane.refreshListCounts() }
+        function onListsChanged() { pane.refreshListCounts() }
+    }
+
     SettingsGroup {
         title: qsTr("Lists")
+        // Live list-count summary chips.
+        Flow {
+            x: 16
+            width: parent.width - 32
+            topPadding: 12
+            bottomPadding: 4
+            spacing: 6
+            visible: pane.allLists.length > 0
+            Repeater {
+                model: pane.allLists
+                Rectangle {
+                    required property var modelData
+                    readonly property int count: Number(pane.liveListCounts[modelData.value] || 0)
+                    width: chipRow.implicitWidth + 16
+                    height: 26
+                    radius: 13
+                    color: count > 0 ? Theme.alpha(Theme.accent, 0.14) : Theme.surface2
+                    Row {
+                        id: chipRow
+                        anchors.centerIn: parent
+                        spacing: 5
+                        Text {
+                            text: modelData.label
+                            color: parent.parent.count > 0 ? Theme.text : Theme.textMuted
+                            font.family: Theme.fontSans
+                            font.pixelSize: Theme.textXs
+                            font.weight: Font.Medium
+                        }
+                        Text {
+                            text: String(parent.parent.count)
+                            color: parent.parent.count > 0 ? Theme.accent : Theme.textFaint
+                            font.family: Theme.fontMono
+                            font.pixelSize: Theme.textXs
+                            font.weight: Font.DemiBold
+                        }
+                    }
+                }
+            }
+        }
         // Mihon's default category.
         SettingRow {
             iconName: "bookmark-plus"

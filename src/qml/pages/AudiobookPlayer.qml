@@ -269,10 +269,10 @@ Rectangle {
                 }
                 JumpButton { id: forth; ahead: true; anchors.verticalCenter: parent.verticalCenter; iconColor: page.ink; iconSize: 32; diameter: 56 }
             }
-            // The chapters, the speed, the timer.
+            // The chapters, the speed, the timer, save place, copy book ID.
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: 8
+                spacing: Theme.compact ? 4 : 8
                 Tool {
                     visible: page.many && !page.listed
                     iconName: "list"
@@ -295,6 +295,26 @@ Rectangle {
                     lit: Audiobooks.sleepMode !== "off"
                     Accessible.name: qsTranslate("NovelReader", "Sleep timer")
                     onClicked: page.askSleep(sleeper)
+                }
+                Tool {
+                    iconName: "bookmark"
+                    visible: Audiobooks.active
+                    implicitWidth: 44
+                    Accessible.name: qsTr("Save place")
+                    onClicked: {
+                        Audiobooks.save()
+                        Router.toast(qsTr("Position saved"), "success")
+                    }
+                }
+                Tool {
+                    iconName: "copy"
+                    visible: Audiobooks.bookId.length > 0
+                    implicitWidth: 44
+                    Accessible.name: qsTr("Copy book ID")
+                    onClicked: {
+                        App.copy(Audiobooks.bookId)
+                        Router.toast(qsTr("Book ID copied"), "success")
+                    }
                 }
             }
         }

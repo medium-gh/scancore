@@ -284,6 +284,66 @@ Item {
     readonly property int greetingSpace: App.settings.homeSpacing === "compact" ? 0 : App.settings.homeSpacing === "spacious" ? 20 : Theme.compact ? 8 : 20
     // (Hidden, or moved down the page: its buttons stand on their own.)
     readonly property bool greets: sectionEnabled("greeting") && PageLayout.order("home", layout.declared)[0] === "greeting"
+    readonly property bool layoutArranged: {
+        App.dependOn(PageLayout.revision)
+        return PageLayout.isArranged("home")
+    }
+    function sectionJumpLabel(key) {
+        if (key === "resume") return qsTr("Resume")
+        if (key === "continue") return qsTr("Continue")
+        if (key === "updates") return qsTr("New")
+        if (key === "today") return qsTr("Today")
+        if (key === "comics") return qsTr("Comics")
+        if (key === "novels") return qsTr("Novels")
+        if (key === "anime") return qsTranslate("ShowsPage", "Shows")
+        if (key === "upcoming") return qsTr("Upcoming")
+        if (key === "story") return qsTr("Story")
+        if (key === "wtr") return "WTR-LAB"
+        if (key === "recentDownloads") return qsTr("Downloads")
+        if (key === "offlineReady") return qsTr("Offline")
+        return key
+    }
+    readonly property var jumpSections: {
+        App.dependOn(PageLayout.revision, layout.stacked)
+        const order = PageLayout.order("home", layout.declared)
+        const all = layout.sections()
+        const out = []
+        for (let i = 0; i < order.length; i++) {
+            const key = order[i]
+            if (key === "greeting") continue
+            let found = null
+            for (let j = 0; j < all.length; j++) {
+                if (all[j].key === key) { found = all[j]; break }
+            }
+            if (!found || !found.available || !found.visible) continue
+            out.push({ key: key, label: found.label || sectionJumpLabel(key) })
+        }
+        return out
+    }
+    function jumpToSection(key) {
+        const all = layout.sections()
+        let target = null
+        for (let i = 0; i < all.length; i++) {
+            if (all[i].key === key) { target = all[i]; break }
+        }
+        if (!target) return
+        const pos = target.mapToItem(column, 0, 0)
+        const maxScroll = Math.max(0, flick.contentHeight - flick.height)
+        const dest = Math.max(0, Math.min(maxScroll, pos.y - 12))
+        if (Motion.reduced) {
+            flick.contentY = dest
+        } else {
+            jumpAnim.to = dest
+            jumpAnim.restart()
+        }
+    }
+    NumberAnimation {
+        id: jumpAnim
+        target: flick
+        property: "contentY"
+        duration: Motion.normal
+        easing.type: Easing.OutCubic
+    }
     PageArranger {
         id: layout
         page: "home"
@@ -407,7 +467,7 @@ Item {
                                 focusPolicy: Qt.TabFocus
                                 Accessible.name: qsTr("Account")
                                 onClicked: Router.openSettings("account")
-                                scale: pressed ? 0.94 : 1
+                                scale: Motion.pulseScale(pressed)
                                 Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutQuad } }
                                 background: Rectangle {
                                     radius: Theme.pill(height)
@@ -428,6 +488,96 @@ Item {
                                         }
                                     }
                                 }
+                            }
+                        }
+                    }
+                    // Optional compact daily-goal / streak glance chip when a goal is set.
+                    AbstractButton {
+                        id: goalGlance
+                        readonly property int goalMin: {
+                            const v = Number(App.settings.activityGoalMin)
+                            return isNaN(v) || v <= 0 ? 0 : Math.min(480, Math.round(v))
+                        }
+                        property var activityTask: null
+                        property int todayMin: 0
+                        property int streakDays: 0
+                        readonly property int activityRev: {
+                            App.dependOn(Activity.revision)
+                            return Activity.revision
+                        }
+                        onActivityRevChanged: if (page.visible && goalMin > 0) refreshGoal()
+                        function refreshGoal() {
+                            if (goalMin <= 0) return
+                            activityTask = Activity.look("week", "")
+                        }
+                        onGoalMinChanged: if (goalMin > 0) refreshGoal()
+                        Component.onCompleted: if (goalMin > 0) refreshGoal()
+                        Connections {
+                            target: page
+                            function onVisibleChanged() { if (page.visible && goalGlance.goalMin > 0) goalGlance.refreshGoal() }
+                        }
+                        Connections {
+                            target: Activity
+                            function onChanged() { if (page.visible && goalGlance.goalMin > 0) goalGlance.refreshGoal() }
+                        }
+                        Connections {
+                            target: goalGlance.activityTask
+                            function onFinished(result) {
+                                if (!result) return
+                                goalGlance.streakDays = result.ever ? Number(result.ever.streak || 0) : 0
+                                let sec = 0
+                                if (result.days) {
+                                    const todayKey = Qt.formatDate(new Date(), "yyyy-MM-dd")
+                                    const arr = Array.from(result.days)
+                                    for (let i = 0; i < arr.length; i++) {
+                                        const d = arr[i]
+                                        if (d && d.key === todayKey) {
+                                            sec += d.comic ? Number(d.comic.seconds || 0) : 0
+                                            sec += d.novel ? Number(d.novel.seconds || 0) : 0
+                                            sec += d.anime ? Number(d.anime.seconds || 0) : 0
+                                            sec += d.music ? Number(d.music.seconds || 0) : 0
+                                            break
+                                        }
+                                    }
+                                }
+                                goalGlance.todayMin = Math.floor(sec / 60)
+                            }
+                        }
+                        visible: goalMin > 0
+                        x: Theme.gutter
+                        height: visible ? 28 : 0
+                        width: goalGlanceRow.implicitWidth + 20
+                        hoverEnabled: !Theme.touch
+                        Accessible.name: goalGlanceText.text
+                        onClicked: Router.go("activity")
+                        scale: Motion.pulseScale(pressed)
+                        Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutQuad } }
+                        background: Rectangle {
+                            radius: 14
+                            color: goalGlance.hovered ? Theme.surface3 : Theme.surface2
+                            border.width: 1
+                            border.color: goalGlance.todayMin >= goalGlance.goalMin ? Theme.alpha(Theme.success, 0.5) : Theme.border
+                        }
+                        contentItem: Row {
+                            id: goalGlanceRow
+                            anchors.centerIn: parent
+                            spacing: 6
+                            Icon {
+                                anchors.verticalCenter: parent.verticalCenter
+                                name: goalGlance.todayMin >= goalGlance.goalMin ? "check" : "activity"
+                                size: 13
+                                color: goalGlance.todayMin >= goalGlance.goalMin ? Theme.success : Theme.accent
+                            }
+                            Text {
+                                id: goalGlanceText
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: goalGlance.streakDays > 0
+                                    ? qsTr("%1 / %2 min · %3d streak").arg(goalGlance.todayMin).arg(goalGlance.goalMin).arg(goalGlance.streakDays)
+                                    : qsTr("%1 / %2 min today").arg(goalGlance.todayMin).arg(goalGlance.goalMin)
+                                color: Theme.textMuted
+                                font.family: Theme.fontSans
+                                font.pixelSize: Theme.textXs
+                                font.weight: Font.Medium
                             }
                         }
                     }
@@ -494,6 +644,115 @@ Item {
                             iconColor: "white"
                             tip: qsTr("Not now")
                             onClicked: App.setSetting("wrappedDismissed", wrappedBanner.year)
+                        }
+                    }
+                    // Quick-jump section chips following the user's Home order.
+                    ChipRow {
+                        id: quickJumpStrip
+                        visible: !page.editing && page.jumpSections.length > 1
+                        width: parent.width
+                        padding: Theme.gutter
+                        Repeater {
+                            model: page.jumpSections
+                            Chip {
+                                required property var modelData
+                                text: modelData.label
+                                onClicked: page.jumpToSection(modelData.key)
+                            }
+                        }
+                    }
+                    // Quick-action cards when the user's library has nothing yet.
+                    Column {
+                        visible: page.ready && page.history.length === 0 && page.fresh.length === 0 && !page.editing
+                        x: Theme.gutter
+                        width: Math.max(120, parent.width - 2 * Theme.gutter)
+                        spacing: 10
+                        topPadding: 6
+                        Text {
+                            text: qsTr("Get started")
+                            color: Theme.textMuted
+                            font.family: Theme.fontSans
+                            font.pixelSize: Theme.textSm
+                            font.weight: Font.DemiBold
+                        }
+                        Flow {
+                            width: parent.width
+                            spacing: 10
+                            Repeater {
+                                model: [
+                                    { key: "comics", label: qsTr("Browse comics"), detail: qsTr("Discover manga & webtoons"), icon: "book-open", action: "comics" },
+                                    { key: "novels", label: qsTr("Browse novels"), detail: qsTr("Explore light & web novels"), icon: "book-text", action: "novels" },
+                                    { key: "anime", label: qsTr("Browse shows"), detail: qsTr("Find trending anime"), icon: "tv", action: "anime" },
+                                    { key: "extensions", label: qsTr("Extensions"), detail: qsTr("Add sources to read"), icon: "puzzle", action: "extensions" },
+                                    { key: "settings", label: qsTr("Settings"), detail: qsTr("Customize your app"), icon: "settings", action: "settings" }
+                                ]
+                                delegate: AbstractButton {
+                                    id: qaCard
+                                    required property var modelData
+                                    visible: modelData.key === "extensions" || modelData.key === "settings" || Router.sectionShown(modelData.key)
+                                    width: page.wide ? Math.min(220, (parent.width - 30) / 4) : Math.max(140, (parent.width - 10) / 2)
+                                    height: 68
+                                    hoverEnabled: !Theme.touch
+                                    focusPolicy: Qt.TabFocus
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: modelData.label
+                                    scale: Motion.pulseScale(pressed)
+                                    Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutQuad } }
+                                    onClicked: {
+                                        if (modelData.action === "extensions") Router.openExtensions()
+                                        else Router.go(modelData.action)
+                                    }
+                                    background: Rectangle {
+                                        radius: Theme.radiusLg
+                                        color: qaCard.hovered ? Theme.surface3 : Theme.surface
+                                        border.width: qaCard.visualFocus ? 2 : 1
+                                        border.color: qaCard.visualFocus ? Theme.accent : qaCard.hovered ? Theme.borderStrong : Theme.border
+                                        Behavior on color { ColorAnimation { duration: Motion.fast } }
+                                    }
+                                    contentItem: Row {
+                                        anchors.left: parent.left
+                                        anchors.right: parent.right
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        anchors.margins: 12
+                                        spacing: 10
+                                        Rectangle {
+                                            width: 34
+                                            height: 34
+                                            radius: 17
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            color: Theme.alpha(Theme.accent, 0.14)
+                                            Icon {
+                                                anchors.centerIn: parent
+                                                name: qaCard.modelData.icon
+                                                size: 16
+                                                color: Theme.accent
+                                            }
+                                        }
+                                        Column {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: Math.max(40, qaCard.width - 68)
+                                            spacing: 1
+                                            Text {
+                                                width: parent.width
+                                                text: qaCard.modelData.label
+                                                color: Theme.text
+                                                font.family: Theme.fontSans
+                                                font.pixelSize: Theme.textSm
+                                                font.weight: Font.DemiBold
+                                                elide: Text.ElideRight
+                                            }
+                                            Text {
+                                                width: parent.width
+                                                text: qaCard.modelData.detail
+                                                color: Theme.textFaint
+                                                font.family: Theme.fontSans
+                                                font.pixelSize: Theme.textXs
+                                                elide: Text.ElideRight
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -785,8 +1044,11 @@ Item {
         editing: page.editing
         arrangers: [layout]
         canAdd: true
+        arranged: page.layoutArranged
+        confirmReset: true
         onDone: page.editing = false
         onAdd: addSection.open()
+        onResetConfirmed: Router.toast(qsTr("Home layout reset to default"), "info")
     }
     LazyPanel { id: addSection; AddSectionSheet { arranger: layout } }
 }

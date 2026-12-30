@@ -10,6 +10,8 @@ Item {
     readonly property Flickable scroller: list
     readonly property var keeps: ["media"]
     property string media: ""
+    property string filterText: ""
+    property bool unreadOnly: false
     property var task: Library.found()
     property var checkTask: null
     readonly property bool checking: !!checkTask && checkTask.loading
@@ -32,8 +34,83 @@ Item {
             if (now !== page.digest || !page.found.length) { page.found = result; page.digest = now }
         }
     }
-    readonly property var days: found.map(d => ({ label: dayLabel(d.day), items: d.series.filter(s => !media || s.media === media).map(s => ({ day: d.day, series: s })) }))
-        .filter(d => d.items.length > 0)
+    function filterDays(found, media, query, unreadOnly, marks) {
+        const q = String(query || "").trim().toLowerCase()
+        const mMap = marks || {}
+        const sourceDays = found || []
+        const out = []
+        for (let i = 0; i < sourceDays.length; i++) {
+            const d = sourceDays[i]
+            if (!d || !d.series) continue
+            const items = []
+            for (let j = 0; j < d.series.length; j++) {
+                const s = d.series[j]
+                if (!s) continue
+                if (media && s.media !== media) continue
+                if (q && String(s.title || "").toLowerCase().indexOf(q) < 0) continue
+                if (unreadOnly) {
+                    const units = s.units || []
+                    let hasUnread = false
+                    for (let k = 0; k < units.length; k++) {
+                        const u = units[k]
+                        const mark = mMap[s.id + "\n" + u.key] || u
+                        if (!mark.read) { hasUnread = true; break }
+                    }
+                    if (!hasUnread) continue
+                }
+                items.push({ day: d.day, series: s })
+            }
+            if (items.length > 0) out.push({ label: d.day, day: d.day, items: items })
+        }
+        return out
+    }
+    readonly property var days: {
+        const raw = filterDays(found, media, filterText, unreadOnly, marks)
+        const out = []
+        for (let i = 0; i < raw.length; i++) {
+            out.push({ label: dayLabel(raw[i].day), items: raw[i].items })
+        }
+        return out
+    }
+    readonly property int visibleUnreadCount: {
+        let count = 0
+        for (let i = 0; i < days.length; i++) {
+            const items = days[i].items
+            for (let j = 0; j < items.length; j++) {
+                const s = items[j].series
+                const units = s.units || []
+                for (let k = 0; k < units.length; k++) {
+                    const u = units[k]
+                    const mark = marks[s.id + "\n" + u.key] || u
+                    if (!mark.read) count++
+                }
+            }
+        }
+        return count
+    }
+    function markAllVisibleRead() {
+        let total = 0
+        for (let i = 0; i < days.length; i++) {
+            const items = days[i].items
+            for (let j = 0; j < items.length; j++) {
+                const s = items[j].series
+                const units = s.units || []
+                const unread = []
+                for (let k = 0; k < units.length; k++) {
+                    const u = units[k]
+                    const mark = marks[s.id + "\n" + u.key] || u
+                    if (!mark.read) unread.push(u)
+                }
+                if (unread.length > 0) {
+                    Router.markUnits(s, unread, true)
+                    total += unread.length
+                }
+            }
+        }
+        if (total > 0) {
+            Router.toast(total === 1 ? qsTr("Marked 1 item as read") : qsTr("Marked %1 items as read").arg(total), "success")
+        }
+    }
     readonly property var medias: ["comic", "novel", "anime"].filter(m => found.some(d => d.series.some(s => s.media === m)))
 
     property bool libraryStale: false
@@ -52,6 +129,38 @@ Item {
     }
 
     property var opened: ({})
+    readonly property var expandableKeys: {
+        const keys = []
+        const listDays = page.days || []
+        for (let i = 0; i < listDays.length; i++) {
+            const items = listDays[i].items || []
+            for (let j = 0; j < items.length; j++) {
+                const entry = items[j]
+                if (entry && entry.series && entry.series.units && entry.series.units.length > 1) {
+                    keys.push((entry.day || "") + entry.series.id)
+                }
+            }
+        }
+        return keys
+    }
+    readonly property bool allExpanded: {
+        const keys = page.expandableKeys
+        if (keys.length === 0) return false
+        for (let i = 0; i < keys.length; i++) {
+            if (page.opened[keys[i]] !== true) return false
+        }
+        return true
+    }
+    function toggleExpandAll() {
+        if (page.allExpanded) {
+            page.opened = ({})
+            return
+        }
+        const next = {}
+        const keys = page.expandableKeys
+        for (let i = 0; i < keys.length; i++) next[keys[i]] = true
+        page.opened = next
+    }
     function toggle(key) {
         const next = Object.assign({}, opened)
         if (next[key]) delete next[key]
@@ -179,13 +288,104 @@ Item {
                 value: page.media
                 onPicked: value => page.media = value
             }
+            Item { width: 1; height: 8; visible: page.found.length > 0 }
+            Flow {
+                visible: page.found.length > 0
+                x: Theme.gutter
+                width: Math.max(120, list.width - 2 * Theme.gutter)
+                spacing: 8
+                TextField {
+                    id: updatesSearch
+                    width: Math.min(260, parent.width)
+                    height: 36
+                    leftPadding: 34
+                    rightPadding: text.length > 0 ? 30 : 12
+                    placeholderText: qsTr("Filter updates…")
+                    placeholderTextColor: Theme.textFaint
+                    color: Theme.text
+                    font.family: Theme.fontSans
+                    font.pixelSize: Theme.textSm
+                    text: page.filterText
+                    onTextChanged: page.filterText = text
+                    background: Rectangle {
+                        radius: Theme.radiusMd
+                        color: Theme.surface2
+                        border.width: 1
+                        border.color: updatesSearch.activeFocus ? Theme.accent : Theme.border
+                    }
+                    Icon {
+                        x: 11
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "search"
+                        size: 14
+                        color: Theme.textFaint
+                    }
+                    IconButton {
+                        visible: updatesSearch.text.length > 0
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        diameter: 28
+                        iconSize: 13
+                        iconName: "x"
+                        tip: qsTr("Clear")
+                        onClicked: updatesSearch.text = ""
+                    }
+                }
+                Chip {
+                    text: qsTr("Unread only")
+                    selected: page.unreadOnly
+                    onClicked: page.unreadOnly = !page.unreadOnly
+                }
+                Chip {
+                    text: page.checking ? qsTr("Checking…") : qsTr("Check now")
+                    iconName: "refresh-cw"
+                    enabled: !page.checking
+                    onClicked: page.checkTask = Library.checkUpdates()
+                }
+                Chip {
+                    visible: page.expandableKeys.length > 0
+                    text: page.allExpanded ? qsTr("Collapse all") : qsTr("Expand all")
+                    iconName: page.allExpanded ? "chevron-up" : "chevron-down"
+                    onClicked: page.toggleExpandAll()
+                }
+                ScButton {
+                    visible: page.visibleUnreadCount > 0
+                    text: qsTr("Mark all read")
+                    iconName: "check-check"
+                    variant: "tonal"
+                    compact: true
+                    onClicked: page.markAllVisibleRead()
+                }
+                ScButton {
+                    visible: Library.unreadUpdates > 0
+                    text: qsTr("Mark all seen")
+                    iconName: "eye"
+                    variant: "ghost"
+                    compact: true
+                    onClicked: {
+                        Library.markAllSeen()
+                        Router.toast(qsTr("All updates marked as seen"), "success")
+                    }
+                }
+                Text {
+                    height: 32
+                    verticalAlignment: Text.AlignVCenter
+                    leftPadding: 4
+                    text: page.visibleUnreadCount > 0
+                        ? qsTr("%1 unread").arg(page.visibleUnreadCount)
+                        : qsTr("All caught up")
+                    color: Theme.textFaint
+                    font.family: Theme.fontSans
+                    font.pixelSize: Theme.textXs
+                }
+            }
             Item { width: 1; height: Theme.compact ? 10 : 12 }
             StateView {
                 width: list.width
                 within: list
                 task: page.found.length === 0 ? page.task : null
                 empty: page.task && page.task.ok && page.days.length === 0
-                emptyTitle: qsTr("Nothing new yet")
+                emptyTitle: page.filterText.trim() || page.unreadOnly || page.media ? qsTr("Nothing matches") : qsTr("Nothing new yet")
                 emptyIcon: "bell"
                 onRetry: page.task = Library.found()
             }

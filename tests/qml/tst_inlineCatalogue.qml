@@ -33,6 +33,16 @@ Item {
             verify(page !== null)
             wait(30)
         }
+        function test_sourceOrigin() {
+            compare(page.builtinPickableCount, 1)
+            compare(page.extensionPickableCount, 2)
+            page.sourceOrigin = "builtin"
+            compare(page.pickable.map(s => s.key), ["alpha"])
+            page.sourceOrigin = "extension"
+            compare(page.pickable.map(s => s.key), ["beta", "search-only"])
+            page.sourceOrigin = "all"
+            compare(page.pickable.length, 3)
+        }
         function descendants(item) {
             let result = []
             for (const child of item.children || []) result = result.concat([child], descendants(child))

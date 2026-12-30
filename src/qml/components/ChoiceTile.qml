@@ -91,6 +91,6 @@ AbstractButton {
         }
     }
 
-    scale: pressed ? 0.98 : 1
+    scale: Motion.pulseScale(pressed)
     Behavior on scale { NumberAnimation { duration: Motion.fast } }
 }

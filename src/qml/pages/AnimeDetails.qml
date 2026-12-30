@@ -103,12 +103,22 @@ Item {
         const h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60)
         return h >= 10 ? qsTr("%1 h").arg(h) : h > 0 ? qsTr("%1 h %2 min").arg(h).arg(m) : qsTr("%1 min").arg(Math.max(1, m))
     }
+    function remainingRuntimeSeconds(epList, progressMap, defaultMinutes, perUnitSeconds) {
+        if (!Array.isArray(epList) || epList.length === 0) return 0
+        const map = progressMap || ({})
+        let left = 0
+        for (let i = 0; i < epList.length; ++i) {
+            const ep = epList[i]
+            if (!ep || !ep.key || !(map[ep.key] && map[ep.key].completed)) left++
+        }
+        const each = Number(perUnitSeconds) > 0 ? Number(perUnitSeconds) : Math.max(0, Number(defaultMinutes) || 0) * 60
+        return left > 0 && each > 0 ? Math.round(each * left) : 0
+    }
     readonly property string timeWatched: timeSpent && timeSpent.seconds >= 60 ? durationText(timeSpent.seconds) : ""
     readonly property string timeLeft: {
         if (film || episodes.length === 0) return ""
-        const left = episodes.filter(ep => !watched(ep)).length
-        const each = timeSpent && timeSpent.perUnit > 0 ? timeSpent.perUnit : minutes * 60
-        return left > 0 && each > 0 ? durationText(each * left) : ""
+        const sec = remainingRuntimeSeconds(episodes, progress, minutes, timeSpent && timeSpent.perUnit > 0 ? timeSpent.perUnit : 0)
+        return sec > 0 ? durationText(sec) : ""
     }
     readonly property bool saved: { App.dependOn(page.libraryRevision); return Library.isSaved(seriesId) }
     readonly property var muteEntry: { App.dependOn(page.libraryRevision); return Router.muteEntry(seriesId) }
@@ -459,6 +469,10 @@ Item {
             Router.recommendEntry(Object.assign({}, series, { media: "anime", title: media.title || "", cover: media.cover || series.cover || "", anilistId: knownId })),
             saved ? muteEntry : { visible: false },
             { visible: knownId > 0, icon: "external-link", text: qsTr("Open on AniList"), run: () => App.openUrl("https://anilist.co/anime/" + knownId) },
+            { visible: !!(media.title || ""), icon: "copy", text: qsTr("Copy title"), run: () => { App.copy(media.title || ""); Router.toast(qsTr("Title copied"), "success") } },
+            { visible: knownId > 0, icon: "copy", text: qsTr("Copy AniList ID"), run: () => { App.copy(String(knownId)); Router.toast(qsTr("AniList ID copied"), "success") } },
+            { visible: knownId > 0 || (fromSource && /^https?:/.test(sourceUrl)), icon: "link", text: qsTr("Copy link"),
+              run: () => { App.copy(knownId > 0 ? "https://anilist.co/anime/" + knownId : sourceUrl); Router.toast(qsTr("Link copied"), "success") } },
             // Retro: a tile for it on the hub.
             { visible: Theme.retro && seriesId.length > 0, icon: Retro.isPinned(seriesId) ? "pin-off" : "pin",
               text: Retro.isPinned(seriesId) ? qsTr("Unpin from the hub") : qsTr("Pin to the hub"),
@@ -644,8 +658,10 @@ Item {
                 here: page.visible
                 facts: page.film ? [page.media.year || "", page.media.sourceLabel || ""]
                     : page.fromSource ? [tall ? "" : page.media.author || (page.media.extra || {}).author || "", page.media.year || "", Router.word(page.media.status),
-                                         page.seasons.length === 1 ? qsTr("1 season") : page.seasons.length ? qsTr("%1 seasons").arg(page.seasons.length) : "", page.media.sourceLabel || ""]
+                                         page.seasons.length === 1 ? qsTr("1 season") : page.seasons.length ? qsTr("%1 seasons").arg(page.seasons.length) : "",
+                                         page.timeLeft ? qsTr("%1 left").arg(page.timeLeft) : "", page.media.sourceLabel || ""]
                     : [tall ? "" : (page.media.studios || []).slice(0, 2).join(", "), page.media.year || "", Router.word(page.media.status), page.media.score ? "★ " + page.media.score + "%" : "",
+                       page.timeLeft ? qsTr("%1 left").arg(page.timeLeft) : "",
                        page.media.nextEpisode ? qsTr("Ep %1 %2").arg(page.media.nextEpisode).arg(Router.ago(page.media.nextAiringAt)) : ""]
                 primaryText: page.resumeInfo.label
                 primaryDetail: page.resumeInfo.detail
@@ -658,6 +674,13 @@ Item {
                 library: ({ id: page.seriesId, media: "anime" })
                 extra: tall ? [] : [
                     { visible: !!page.media.trailer, icon: "circle-play", text: qsTr("Watch trailer"), run: () => App.openUrl(page.media.trailer) },
+                    { visible: !!(page.media.title || page.knownId > 0), icon: "copy", text: page.knownId > 0 ? qsTr("Copy ID") : qsTr("Copy title"),
+                      run: () => {
+                          const t = String(page.media.title || "").trim()
+                          const out = page.knownId > 0 ? (t ? t + " (AniList #" + page.knownId + ")" : "AniList #" + page.knownId) : t
+                          App.copy(out)
+                          Router.toast(page.knownId > 0 ? qsTr("Title & AniList ID copied") : qsTr("Title copied"), "success")
+                      } },
                     { icon: "ellipsis", text: qsTr("More"), run: (anchor) => page.openMore(anchor) }
                 ]
                 scrolled: flick.contentY
@@ -858,6 +881,10 @@ Item {
                         { label: qsTr("Status"), value: Router.word(page.media.status) },
                         { label: qsTr("Type"), value: Router.word(page.media.format) },
                         { label: qsTr("Episodes"), value: page.film ? "" : page.media.episodes ? String(page.media.episodes) : page.media.released ? qsTr("%1 so far").arg(page.media.released) : page.episodes.length ? String(page.episodes.length) : "" },
+                        { label: qsTr("Progress"), value: !page.film && page.episodes.length > 0 ? (() => {
+                            const done = page.episodes.filter(ep => page.watched(ep)).length
+                            return qsTr("%1 / %2 (%3%)").arg(done).arg(page.episodes.length).arg(Math.round(done * 100 / page.episodes.length))
+                        })() : "" },
                         { label: qsTr("Length"), value: page.minutes > 0 ? (page.film ? qsTr("%1 min").arg(page.minutes) : qsTr("%1 min each").arg(page.minutes)) : "" },
                         { label: qsTr("Rating"), value: page.media.score ? "★ " + page.media.score + "%" : "" },
                         { label: qsTr("Next episode"), value: page.media.nextEpisode ? qsTr("Ep %1 %2").arg(page.media.nextEpisode).arg(Router.ago(page.media.nextAiringAt)) : "" },

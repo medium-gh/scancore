@@ -96,6 +96,15 @@ Dialog {
                 elide: Text.ElideRight
             }
             IconButton {
+                visible: !dialog.picking && Trackers.anyConnected
+                iconName: "refresh-cw"
+                tip: qsTr("Sync trackers now")
+                onClicked: {
+                    Trackers.pull()
+                    Router.toast(qsTr("Syncing trackers…"))
+                }
+            }
+            IconButton {
                 id: close
                 iconName: dialog.picking ? "arrow-left" : "x"
                 tip: dialog.picking ? qsTr("Back") : qsTr("Close")

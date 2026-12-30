@@ -477,29 +477,31 @@ ApplicationWindow {
         property real turnAt: 1
         property int turnWay: 0
         property real turnFrom: 0
-        readonly property real leavingX: turnFrom + (-turnWay * content.width - turnFrom) * turnAt
-        readonly property real arrivingX: turnWay === 0 ? 0 : leavingX + turnWay * content.width
+        readonly property string turnStyle: Motion.reduced || Motion.motionIntensity === "off" ? "none" : Motion.transitionStyle
+        readonly property real leavingX: turnStyle === "slide" ? turnFrom + (-turnWay * content.width - turnFrom) * turnAt : 0
+        readonly property real arrivingX: turnStyle === "slide" ? (turnWay === 0 ? 0 : leavingX + turnWay * content.width) : 0
         property NumberAnimation turning: NumberAnimation {
             target: shell
             property: "turnAt"
             from: 0
             to: 1
-            duration: Motion.turn
+            duration: shell.turnStyle === "fade" || shell.turnStyle === "minimal" ? Motion.normal : Motion.turn
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Motion.emphasized
+            easing.bezierCurve: shell.turnStyle === "slide" ? Motion.smoothLiquid : Motion.smoothSettle
         }
         function turnTo(name) {
             const order = sectionRepeater.model
             // Another tab before the last turn ended: on from where it is.
-            const at = turning.running ? arrivingX : 0
+            const at = turning.running && turnStyle === "slide" ? arrivingX : 0
             turning.stop()
-            const slides = Theme.compact && !Motion.reduced && content.width > 0
-            turnWay = slides ? (order.indexOf(name) > order.indexOf(displayedSection) ? 1 : -1) : 0
+            const animates = Theme.compact && turnStyle !== "none" && content.width > 0
+            turnWay = animates && (turnStyle === "slide" || turnStyle === "minimal")
+                ? (order.indexOf(name) > order.indexOf(displayedSection) ? 1 : -1) : 0
             turnFrom = at
             previousSection = displayedSection
             displayedSection = name
-            turnAt = slides ? 0 : 1
-            if (slides) turning.start()
+            turnAt = animates ? 0 : 1
+            if (animates) turning.start()
         }
 
         property string failedSection: ""
@@ -1005,7 +1007,7 @@ ApplicationWindow {
             layer.enabled: Theme.glass
             layer.textureSize: Qt.size(Math.ceil(width * Screen.devicePixelRatio), Math.ceil(height * Screen.devicePixelRatio))
             Component.onCompleted: GlassScene.backdrop = glassStage
-            Rectangle { anchors.fill: parent; visible: Theme.glass; color: Theme.base }
+            Rectangle { anchors.fill: parent; visible: Theme.glass || (!Theme.layered && !Customize.translucentWindow); color: Theme.base }
             GlassWallpaper {
                 id: glassWall
                 anchors.fill: parent
@@ -1106,13 +1108,36 @@ ApplicationWindow {
                         enabled: selected && current && drawn
                         readonly property bool leaving: !current && shell.turnAt < 1 && key === shell.previousSection
                         visible: (current || leaving) && opacity > 0.001 && !shell.failedSection
-                        opacity: drawn ? 1 : current && built ? 0.004 : 0
+                        readonly property real turnOpacity: {
+                            if (!drawn) return current && built ? 0.004 : 0
+                            if (shell.turnAt >= 1 || shell.turnStyle === "slide" || shell.turnStyle === "none") return 1
+                            if (current) return Math.max(0.002, shell.turnAt)
+                            return leaving ? 1 : 0
+                        }
+                        opacity: turnOpacity
                         z: current ? 1 : 0
-                        transform: Translate { x: sectionLoader.current ? shell.arrivingX : sectionLoader.leaving ? shell.leavingX : 0 }
+                        transform: [
+                            Translate {
+                                x: {
+                                    if (shell.turnAt >= 1 || shell.turnStyle === "none") return 0
+                                    if (shell.turnStyle === "slide") return sectionLoader.current ? shell.arrivingX : sectionLoader.leaving ? shell.leavingX : 0
+                                    if (shell.turnStyle === "minimal" && sectionLoader.current) return shell.turnWay * 18 * (1 - shell.turnAt)
+                                    return 0
+                                }
+                            },
+                            Scale {
+                                origin.x: sectionLoader.width / 2
+                                origin.y: sectionLoader.height / 2
+                                xScale: shell.turnAt < 1 && shell.turnStyle === "scale"
+                                    ? (sectionLoader.current ? 0.96 + 0.04 * shell.turnAt : sectionLoader.leaving ? 1 - 0.025 * shell.turnAt : 1)
+                                    : 1
+                                yScale: xScale
+                            }
+                        ]
                         // Only the first time, over its outline.
                         Behavior on opacity {
-                            enabled: sectionLoader.drawn
-                            NumberAnimation { duration: Motion.arrive; easing.type: Easing.OutCubic }
+                            enabled: sectionLoader.drawn && shell.turnAt >= 1
+                            NumberAnimation { duration: Motion.arrive; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.smoothSettle }
                         }
 
                         // Retro: Home is the hub.

@@ -147,7 +147,7 @@ Item {
                         radius: Theme.retro ? 0 : 1
                         width: tab.on ? parent.width : 0
                         color: bar.ink
-                        Behavior on width { NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
+                        Behavior on width { NumberAnimation { duration: Motion.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.smoothSettle } }
                     }
                 }
             }

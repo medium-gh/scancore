@@ -21,6 +21,28 @@ SettingsPane {
     // down on phones (#33), so more come 50 at a time.
     property int waitingShown: 6
     readonly property var waiting: Importer.unmatched
+    property var positionChoices: Sync.positionChoices()
+
+    function reloadConflicts() {
+        pane.positionChoices = Sync.positionChoices()
+    }
+
+    function resolveConflict(token, previous) {
+        const ok = Sync.choosePosition(token, previous)
+        if (!ok) Router.toast(qsTr("Position already changed"), "info")
+        else Router.toast(previous ? qsTr("Restored previous position") : qsTr("Kept synced position"), "success")
+        pane.reloadConflicts()
+    }
+
+    Connections {
+        target: Sync
+        function onChanged() { if (pane.visible) pane.reloadConflicts() }
+    }
+    Connections {
+        target: Library
+        function onChanged() { if (pane.visible) pane.reloadConflicts() }
+    }
+    onVisibleChanged: if (visible) pane.reloadConflicts()
 
     function imported(task, what) {
         pane.importTask = task
@@ -117,6 +139,97 @@ SettingsPane {
             Toggle {
                 checked: App.settings.trackerPull === true
                 onToggled: { App.setSetting("trackerPull", checked); if (checked) Trackers.pull() }
+            }
+        }
+        SettingRow {
+            visible: Trackers.anyConnected
+            iconName: "refresh-cw"
+            title: qsTr("Sync trackers now")
+            description: qsTr("Pulls your latest progress from connected trackers.")
+            ScButton {
+                text: qsTr("Sync now")
+                variant: "tonal"
+                compact: true
+                onClicked: {
+                    Trackers.pull()
+                    Router.toast(qsTr("Syncing trackers…"))
+                }
+            }
+        }
+        SettingRow {
+            visible: Trackers.services.some(s => s.key === "simkl" && s.connected)
+            iconName: "brand-simkl"
+            title: qsTr("Pull Simkl progress")
+            description: qsTr("Fetches watched anime and shows directly from Simkl.")
+            ScButton {
+                text: qsTr("Pull Simkl")
+                variant: "tonal"
+                compact: true
+                onClicked: {
+                    Trackers.pullSimkl()
+                    Router.toast(qsTr("Pulling from Simkl…"))
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------ sync identity
+
+    SettingsGroup {
+        title: qsTr("Sync identity")
+        SettingRow {
+            iconName: "smartphone"
+            title: qsTr("This device")
+            description: Sync.deviceName || qsTr("Unnamed device")
+        }
+        SettingRow {
+            iconName: "user-round"
+            title: qsTr("Sync account")
+            description: Sync.user
+                ? Sync.user + (Sync.kind ? " · " + Sync.kind : "")
+                : (Sync.kind ? Sync.kind : qsTr("Not signed in"))
+        }
+        SettingRow {
+            iconName: "cloud"
+            title: qsTr("Linked devices")
+            description: Sync.devices.length === 1
+                ? qsTr("1 device synced")
+                : qsTr("%1 devices synced").arg(Sync.devices.length)
+        }
+    }
+
+    // ------------------------------------------------------------ sync conflicts
+
+    SettingsGroup {
+        visible: pane.positionChoices.length > 0
+        title: qsTr("Sync conflicts · %1").arg(pane.positionChoices.length)
+        note: qsTr("Choose which reading or watching position to keep.")
+        Repeater {
+            model: pane.positionChoices
+            SettingRow {
+                required property var modelData
+                iconName: "link"
+                title: (modelData.title || qsTr("Series")) + (modelData.unit ? " · " + modelData.unit : "")
+                description: qsTr("Previous %1% · Synced %2%")
+                    .arg(Math.round((modelData.before || 0) * 100))
+                    .arg(Math.round((modelData.after || 0) * 100))
+                wide: Theme.compact
+                Flow {
+                    width: Theme.compact ? parent.controlLimit : implicitWidth
+                    spacing: 6
+                    ScButton {
+                        text: qsTr("Restore %1%").arg(Math.round((modelData.before || 0) * 100))
+                        variant: "tonal"
+                        compact: true
+                        onClicked: pane.resolveConflict(modelData.token, true)
+                    }
+                    ScButton {
+                        text: qsTr("Keep %1%").arg(Math.round((modelData.after || 0) * 100))
+                        variant: "ghost"
+                        compact: true
+                        onClicked: pane.resolveConflict(modelData.token, false)
+                    }
+                }
             }
         }
     }

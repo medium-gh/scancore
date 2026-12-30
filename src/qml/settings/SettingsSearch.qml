@@ -11,7 +11,43 @@ Column {
     property var entries: []
     property var sections: []
     property int limit: 12
+    property var suggestions: [
+        { label: qsTr("Theme"), query: "theme" },
+        { label: qsTr("Reader"), query: "reader" },
+        { label: qsTr("Downloads"), query: "download" },
+        { label: qsTr("Privacy"), query: "privacy" },
+        { label: qsTr("Shortcuts"), query: "shortcut" },
+        { label: qsTr("Sync"), query: "sync" }
+    ]
     signal opened(string cat, string group)
+    signal searchRequested(string text)
+    signal clearRequested()
+
+    readonly property var recentSearches: {
+        App.dependOn(App.settingsRevision)
+        const raw = App.settings.recentSettingsSearches
+        return Array.isArray(raw) ? raw.filter(s => typeof s === "string" && s.trim().length > 0).slice(0, 5) : []
+    }
+
+    function addRecentSearch(list, text) {
+        const q = String(text || "").trim()
+        if (!q) return Array.isArray(list) ? list.slice(0, 5) : []
+        const lower = q.toLowerCase()
+        const base = Array.isArray(list) ? list : []
+        const filtered = base.filter(s => typeof s === "string" && s.trim().length > 0 && s.trim().toLowerCase() !== lower)
+        return [q].concat(filtered).slice(0, 5)
+    }
+
+    function saveRecent(text) {
+        const q = String(text || "").trim()
+        if (q.length < 2) return
+        const next = addRecentSearch(recentSearches, q)
+        App.setSetting("recentSettingsSearches", next)
+    }
+
+    function clearRecent() {
+        App.setSetting("recentSettingsSearches", [])
+    }
 
     function section(key) { return sections.find(s => s.key === key) }
     function shown(e) {
@@ -60,7 +96,47 @@ Column {
             + esc(text.slice(i, i + q.length)) + "</span>" + esc(text.slice(i + q.length))
     }
 
-    spacing: 0
+    spacing: 12
+
+    // Recent searches chips (up to 5, one-tap clear).
+    Column {
+        width: parent.width
+        visible: root.query.trim().length === 0 && root.recentSearches.length > 0
+        spacing: 8
+        Row {
+            width: parent.width
+            spacing: 8
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Recent searches")
+                color: Theme.textMuted
+                font.family: Theme.fontSans
+                font.pixelSize: Theme.textXs + 1
+                font.weight: Font.DemiBold
+            }
+            ScButton {
+                anchors.verticalCenter: parent.verticalCenter
+                compact: true
+                variant: "ghost"
+                text: qsTr("Clear")
+                onClicked: root.clearRecent()
+            }
+        }
+        Flow {
+            width: parent.width
+            spacing: 8
+            Repeater {
+                model: root.recentSearches
+                Chip {
+                    required property string modelData
+                    height: 32
+                    text: modelData
+                    iconName: "clock"
+                    onClicked: root.searchRequested(modelData)
+                }
+            }
+        }
+    }
 
     Rectangle {
         width: parent.width
@@ -104,7 +180,10 @@ Column {
                         anchors.fill: parent
                         hoverEnabled: true
                         Accessible.name: result.modelData.title
-                        onClicked: root.opened(result.e.cat, result.e.group || "")
+                        onClicked: {
+                            root.saveRecent(root.query)
+                            root.opened(result.e.cat, result.e.group || "")
+                        }
                     }
                     Column {
                         id: body
@@ -169,15 +248,42 @@ Column {
         }
     }
 
-    Text {
+    // Empty state with Clear query + suggestion chips.
+    Column {
         visible: root.count === 0 && root.query.trim().length > 0
         width: parent.width
-        topPadding: 28
-        bottomPadding: 28
-        horizontalAlignment: Text.AlignHCenter
-        text: qsTr("Nothing matches")
-        color: Theme.textMuted
-        font.family: Theme.fontSans
-        font.pixelSize: Theme.textMd
+        topPadding: 20
+        bottomPadding: 20
+        spacing: 14
+        Text {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            text: qsTr("No results — try one of these")
+            color: Theme.textMuted
+            font.family: Theme.fontSans
+            font.pixelSize: Theme.textMd
+        }
+        Flow {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Math.min(parent.width, 460)
+            spacing: 8
+            Repeater {
+                model: root.suggestions
+                Chip {
+                    required property var modelData
+                    height: 32
+                    text: modelData.label
+                    onClicked: root.searchRequested(modelData.query)
+                }
+            }
+        }
+        ScButton {
+            anchors.horizontalCenter: parent.horizontalCenter
+            compact: true
+            variant: "ghost"
+            iconName: "x"
+            text: qsTr("Clear query")
+            onClicked: root.clearRequested()
+        }
     }
 }

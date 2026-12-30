@@ -22,6 +22,7 @@ Column {
     // progress}); null outside an arranged page.
     property var look: null
     readonly property bool grid: !!look && look.style === "grid"
+    readonly property bool listMode: !!look && look.style === "list"
     // (Its look can be a chart: PageSection.)
     property bool charts: form.length === 0
     readonly property bool chart: !!look && look.style === "chart"
@@ -35,7 +36,7 @@ Column {
     // It needs no heading in that form.
     property bool formBare: false
     readonly property bool special: form.length > 0 && !!look && look.style === form
-    readonly property bool plain: !grid && !chart && !special
+    readonly property bool plain: !grid && !chart && !special && !listMode
     // Novels: taller rows, with how each begins.
     property bool told: false
     // The lists it takes turns with ({keys, words}), and its own key there.
@@ -58,10 +59,27 @@ Column {
     readonly property real lookScale: !look ? 1 : look.size === "small" ? 0.8 : look.size === "large" ? 1.25 : 1
     readonly property var shownItems: look && look.count > 0 ? items.slice(0, look.count) : items
     readonly property bool hasContent: loading || error.length > 0 || items.length > 0
+    readonly property string effectiveTitle: (look && look.title) ? look.title : title
     property int cardWidth: Math.round((Theme.compact ? 118 : 132) * Theme.coverScale * lookScale)
-    readonly property int gap: Theme.compact ? 12 : 14
-    readonly property real chartHeight: 3 * Math.round((told ? 124 : 92) * Math.max(1, Theme.textScale))
+    readonly property int gap: {
+        const s = look && look.spacing ? look.spacing : "default"
+        if (s === "compact") return Theme.compact ? 8 : 10
+        if (s === "spacious") return Theme.compact ? 18 : 22
+        return Theme.compact ? 12 : 14
+    }
+    readonly property int effectiveGap: gap
     property real coverRatio: 1.5
+    readonly property real effectiveRatio: !look || !look.coverShape || look.coverShape === "portrait" ? coverRatio
+        : look.coverShape === "square" ? 1.0 : 0.5625
+    readonly property int effectiveCardWidth: {
+        if (grid && look && Number(look.columns) >= 2) {
+            const cols = Math.min(6, Math.max(2, Math.round(Number(look.columns))))
+            const avail = Math.max(120, width - 2 * Theme.gutter - (cols - 1) * effectiveGap)
+            return Math.floor(avail / cols)
+        }
+        return cardWidth
+    }
+    readonly property real chartHeight: 3 * Math.round((told ? 124 : 92) * Math.max(1, Theme.textScale))
     property string actionText: ""
     // Said in words at the heading's end instead of an arrow ("Clear").
     property string quietText: ""
@@ -156,7 +174,7 @@ Column {
         id: head
         visible: !(shelf.special && shelf.formBare && !shelf.run)
         refreshTip: shelf.refreshTip
-        title: shelf.title
+        title: shelf.effectiveTitle
         note: shelf.cached ? qsTr("Showing saved results") : shelf.subtitle
         run: shelf.run
         runKey: shelf.runKey
@@ -168,6 +186,57 @@ Column {
         onAction: shelf.action()
         onQuietAction: shelf.quietAction()
         onRefresh: shelf.retry()
+    }
+
+    Loader {
+        active: shelf.refreshable && !shelf.loading && (shelf.cached || shelf.error.length > 0)
+        visible: active
+        x: Theme.gutter
+        width: Math.max(120, shelf.width - 2 * Theme.gutter)
+        sourceComponent: Rectangle {
+            width: parent ? parent.width : 300
+            height: Math.max(38, staleRow.implicitHeight + 12)
+            radius: Theme.radiusMd
+            color: shelf.error.length > 0 ? Theme.alpha(Theme.danger, 0.1) : Theme.surface2
+            border.width: 1
+            border.color: shelf.error.length > 0 ? Theme.alpha(Theme.danger, 0.35) : Theme.border
+            Row {
+                id: staleRow
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.leftMargin: 12
+                anchors.rightMargin: 8
+                spacing: 10
+                Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: shelf.error.length > 0 ? "triangle-alert" : "clock"
+                    size: 14
+                    color: shelf.error.length > 0 ? Theme.danger : Theme.textMuted
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.max(60, staleRow.width - refreshSectionBtn.width - 34)
+                    text: shelf.error.length > 0
+                        ? qsTr("Could not load this section")
+                        : qsTr("Showing saved results — refresh to update")
+                    color: Theme.textMuted
+                    font.family: Theme.fontSans
+                    font.pixelSize: Theme.textXs
+                    elide: Text.ElideRight
+                }
+                ScButton {
+                    id: refreshSectionBtn
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: shelf.refreshing ? qsTr("Refreshing…") : qsTr("Refresh this section")
+                    iconName: "refresh-cw"
+                    variant: "tonal"
+                    compact: true
+                    enabled: !shelf.refreshing
+                    onClicked: shelf.retry()
+                }
+            }
+        }
     }
 
     Column {
@@ -229,18 +298,18 @@ Column {
         x: Theme.gutter
         width: parent.width - 2 * Theme.gutter
         sourceComponent: Flow {
-        spacing: shelf.gap
+        spacing: shelf.effectiveGap
         Repeater {
             model: shelf.shownItems
             delegate: CoverCard {
                 required property var modelData
                 required property int index
-                width: shelf.cardWidth
-                height: shelf.cardWidth * shelf.coverRatio + shelf.captionRoom
+                width: shelf.effectiveCardWidth
+                height: shelf.effectiveCardWidth * shelf.effectiveRatio + shelf.captionRoom
                 item: modelData
                 order: index
                 animateIn: !shelf.settled
-                coverRatio: shelf.coverRatio
+                coverRatio: shelf.effectiveRatio
                 subtitle: shelf.look && !shelf.look.subtitles ? "" : shelf.subtitleFor(modelData)
                 badge: shelf.badgeFor(modelData)
                 showStatus: !shelf.look || !!shelf.look.progress
@@ -265,10 +334,102 @@ Column {
         }
     }
 
+    // List: compact horizontal rows with thumbnail, title, subtitle and optional progress.
+    Loader {
+        active: shelf.listMode
+        visible: active && !shelf.loading && shelf.error.length === 0
+        x: Theme.gutter
+        width: parent.width - 2 * Theme.gutter
+        sourceComponent: Column {
+            spacing: Math.max(4, Math.round(shelf.effectiveGap * 0.6))
+            Repeater {
+                model: shelf.shownItems
+                delegate: Rectangle {
+                    id: listRow
+                    required property var modelData
+                    readonly property string sub: shelf.look && !shelf.look.subtitles ? "" : shelf.subtitleFor(modelData)
+                    readonly property bool showProg: !shelf.look || !!shelf.look.progress
+                    readonly property real prog: showProg ? shelf.progressFor(modelData) : -1
+                    readonly property real thumbW: Math.round(48 * shelf.lookScale)
+                    readonly property real thumbH: Math.round(thumbW * (shelf.look && shelf.look.coverShape === "wide" ? 0.65 : shelf.look && shelf.look.coverShape === "square" ? 1.0 : 1.38))
+                    width: parent ? parent.width : 300
+                    height: Math.max(56, thumbH + 14)
+                    radius: Theme.radiusMd
+                    color: rowArea.containsMouse || listRow.activeFocus ? Theme.surface2 : Theme.surface
+                    border.width: listRow.activeFocus ? 2 : 1
+                    border.color: listRow.activeFocus ? Theme.accent : rowArea.containsMouse ? Theme.borderStrong : Theme.border
+                    activeFocusOnTab: true
+                    Keys.onReturnPressed: shelf.opened(listRow.modelData, rowThumb)
+                    Keys.onEnterPressed: shelf.opened(listRow.modelData, rowThumb)
+                    Keys.onSpacePressed: shelf.opened(listRow.modelData, rowThumb)
+                    Accessible.role: Accessible.Button
+                    Accessible.name: listRow.modelData.title || ""
+                    Behavior on color { ColorAnimation { duration: Motion.fast } }
+
+                    Cover {
+                        id: rowThumb
+                        x: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: listRow.thumbW
+                        height: listRow.thumbH
+                        radius: Theme.radiusSm
+                        source: listRow.modelData.cover || ""
+                        referer: Router.refererOf(listRow.modelData)
+                    }
+                    Column {
+                        x: rowThumb.x + rowThumb.width + 12
+                        width: Math.max(0, listRow.width - x - 14)
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 3
+                        Text {
+                            width: parent.width
+                            text: listRow.modelData.title || ""
+                            color: Theme.text
+                            font.family: Theme.fontSans
+                            font.pixelSize: Theme.textMd
+                            font.weight: Font.DemiBold
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            visible: listRow.sub.length > 0
+                            width: parent.width
+                            text: listRow.sub
+                            color: Theme.textMuted
+                            font.family: Theme.fontSans
+                            font.pixelSize: Theme.textSm
+                            elide: Text.ElideRight
+                        }
+                        Rectangle {
+                            visible: listRow.prog >= 0
+                            width: Math.min(parent.width, 180)
+                            height: 4
+                            radius: 2
+                            color: Theme.surface3
+                            Rectangle {
+                                width: Math.max(0, Math.min(1, listRow.prog)) * parent.width
+                                height: parent.height
+                                radius: 2
+                                color: Theme.accent
+                            }
+                        }
+                    }
+                    MouseArea {
+                        id: rowArea
+                        anchors.fill: parent
+                        hoverEnabled: !Theme.touch
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: shelf.opened(listRow.modelData, rowThumb)
+                    }
+                }
+            }
+        }
+    }
+
     Item {
         width: parent.width
         visible: shelf.plain || shelf.loading || shelf.error.length > 0
-        height: shelf.chart ? shelf.chartHeight : shelf.special && shelf.formHeight > 0 ? shelf.formHeight : shelf.cardWidth * shelf.coverRatio + shelf.captionRoom
+        height: shelf.loading && (shelf.listMode || shelf.grid) && shimmerLoader.item ? shimmerLoader.item.implicitHeight
+            : shelf.chart ? shelf.chartHeight : shelf.special && shelf.formHeight > 0 ? shelf.formHeight : shelf.cardWidth * shelf.effectiveRatio + shelf.captionRoom
 
         ListView {
             id: list
@@ -278,7 +439,7 @@ Column {
             orientation: ListView.Horizontal
             leftMargin: Theme.gutter
             rightMargin: Theme.gutter
-            spacing: shelf.gap
+            spacing: shelf.effectiveGap
             clip: true
             // Effective visibility also changes when a tab fades out. Keep
             // the hot row intact so returning to Home needs no delegate churn.
@@ -385,7 +546,7 @@ Column {
                     id: moreCard
                     x: list.spacing
                     width: shelf.cardWidth
-                    height: shelf.cardWidth * shelf.coverRatio
+                    height: shelf.cardWidth * shelf.effectiveRatio
                     radius: Theme.radiusCover
                     color: moreArea.containsMouse || moreCard.activeFocus ? Theme.surface3 : Theme.surface2
                     border.color: moreArea.containsMouse ? Theme.borderStrong : Theme.border
@@ -435,7 +596,7 @@ Column {
                 item: modelData
                 order: list.scrolled ? 0 : index
                 animateIn: !shelf.settled
-                coverRatio: shelf.coverRatio
+                coverRatio: shelf.effectiveRatio
                 subtitle: shelf.look && !shelf.look.subtitles ? "" : shelf.subtitleFor(modelData)
                 badge: shelf.badgeFor(modelData)
                 showStatus: !shelf.look || !!shelf.look.progress
@@ -450,26 +611,81 @@ Column {
         Loader {
             active: !Theme.touch && list.visible
             anchors.fill: parent
-            sourceComponent: RowArrows { row: list; middle: shelf.cardWidth * shelf.coverRatio / 2; stride: shelf.cardWidth + shelf.gap }
+            sourceComponent: RowArrows { row: list; middle: shelf.cardWidth * shelf.effectiveRatio / 2; stride: shelf.cardWidth + shelf.effectiveGap }
         }
 
         Loader {
+            id: shimmerLoader
             active: shelf.loading
             x: Theme.gutter
+            width: parent.width - 2 * Theme.gutter
             // (In the shape of what comes.)
-            sourceComponent: shelf.chart ? chartWait : rowWait
+            sourceComponent: shelf.chart ? chartWait : shelf.listMode ? listWait : shelf.grid ? gridWait : rowWait
             Component {
                 id: rowWait
                 Row {
-                    spacing: shelf.gap
+                    spacing: shelf.effectiveGap
                     Repeater {
                         model: shelf.visible && shelf.loading && shelf.nearPage
-                            ? Math.min(10, Math.ceil(shelf.width / (shelf.cardWidth + shelf.gap)) + 1) : 0
+                            ? Math.min(10, Math.ceil(shelf.width / (shelf.cardWidth + shelf.effectiveGap)) + 1) : 0
                         Column {
                             spacing: 9
-                            Shimmer { width: shelf.cardWidth; height: shelf.cardWidth * shelf.coverRatio; radius: Theme.radiusCover }
+                            Shimmer { width: shelf.cardWidth; height: shelf.cardWidth * shelf.effectiveRatio; radius: Theme.radiusCover }
                             Shimmer { width: shelf.cardWidth * 0.8; height: 12; radius: 6 }
                             Shimmer { width: shelf.cardWidth * 0.5; height: 10; radius: 5 }
+                        }
+                    }
+                }
+            }
+            Component {
+                id: gridWait
+                Flow {
+                    width: parent ? parent.width : shelf.width - 2 * Theme.gutter
+                    spacing: shelf.effectiveGap
+                    Repeater {
+                        model: shelf.visible && shelf.loading && shelf.nearPage
+                            ? Math.min(12, Math.max(2, Math.floor((shelf.width - 2 * Theme.gutter + shelf.effectiveGap) / (shelf.effectiveCardWidth + shelf.effectiveGap)) * 2))
+                            : 0
+                        Column {
+                            spacing: 9
+                            Shimmer { width: shelf.effectiveCardWidth; height: shelf.effectiveCardWidth * shelf.effectiveRatio; radius: Theme.radiusCover }
+                            Shimmer { width: shelf.effectiveCardWidth * 0.8; height: 12; radius: 6 }
+                            Shimmer { width: shelf.effectiveCardWidth * 0.5; height: 10; radius: 5 }
+                        }
+                    }
+                }
+            }
+            Component {
+                id: listWait
+                Column {
+                    width: parent ? parent.width : shelf.width - 2 * Theme.gutter
+                    spacing: Math.max(4, Math.round(shelf.effectiveGap * 0.6))
+                    Repeater {
+                        model: shelf.visible && shelf.loading && shelf.nearPage ? 4 : 0
+                        Rectangle {
+                            readonly property real thumbW: Math.round(48 * shelf.lookScale)
+                            readonly property real thumbH: Math.round(thumbW * (shelf.look && shelf.look.coverShape === "wide" ? 0.65 : shelf.look && shelf.look.coverShape === "square" ? 1.0 : 1.38))
+                            width: parent ? parent.width : 300
+                            height: Math.max(56, thumbH + 14)
+                            radius: Theme.radiusMd
+                            color: Theme.surface
+                            border.width: 1
+                            border.color: Theme.border
+                            Shimmer {
+                                x: 10
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.thumbW
+                                height: parent.thumbH
+                                radius: Theme.radiusSm
+                            }
+                            Column {
+                                x: parent.thumbW + 22
+                                width: Math.max(60, parent.width - x - 14)
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 7
+                                Shimmer { width: Math.min(parent.width, 190); height: 13; radius: 6 }
+                                Shimmer { width: Math.min(parent.width * 0.6, 110); height: 10; radius: 5 }
+                            }
                         }
                     }
                 }

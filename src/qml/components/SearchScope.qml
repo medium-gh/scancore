@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls.Basic
 import Scancore
 
 // Where a search looks, under the search field: the page's catalogue
@@ -60,12 +61,21 @@ Column {
         Repeater {
             model: root.picked
             Chip {
+                id: sourceChip
                 required property var modelData
                 readonly property var p: root.providers[modelData.key]
+                readonly property bool failed: !!p && !p.pending && !p.ok
                 text: modelData.label + (modelData.language && modelData.language !== "en" && modelData.language !== "*"
                                          ? " · " + modelData.language.toUpperCase() : "")
                 detail: !p ? "" : p.pending ? "…" : p.ok ? String(p.count) : "!"
-                onClicked: root.openSource(modelData.key)
+                Accessible.description: failed ? qsTr("Search failed — tap to open source and retry") : ""
+                onClicked: {
+                    if (failed) Router.toast(qsTr("%1 failed to respond — opening source").arg(modelData.label))
+                    root.openSource(modelData.key)
+                }
+                ToolTip.visible: sourceChip.hovered && sourceChip.failed
+                ToolTip.text: qsTr("Source failed — click to open and retry")
+                ToolTip.delay: 300
             }
         }
         Chip {

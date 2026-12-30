@@ -67,8 +67,10 @@ Rectangle {
     }
     readonly property int prevAt: beyond(-1)
     readonly property int nextAt: beyond(1)
+    readonly property int nextFillerSkipCount: nextAt > index + 1 ? nextAt - index - 1 : 0
     readonly property bool hasPrev: prevAt >= 0
     readonly property bool hasNext: nextAt >= 0
+    readonly property var playerItem: player.item
     // As AniList has it: opened from there, or found to be one of its titles
     // (a source's show, Anime.sourceAnime). Its number is the title's own.
     readonly property int knownId: media.anilistId || episode.anilistId || (media.match || {}).anilistId || 0
@@ -1570,6 +1572,8 @@ Rectangle {
                                                                selected: i === index, pick: () => load(i) })) })
         if (sleep) sections.push(sleep)
         const actions = []
+        if (nativeStream && player.item && Math.abs((player.item.speedNow || 1) - 1) > 0.01 && player.item.pickSpeed)
+            actions.push({ icon: "gauge", label: qsTr("Reset playback rate to 1.0×"), run: () => player.item.pickSpeed(1) })
         if (sections.some(s => s.key === "intro")) {
             const jump = manualIntro || Number(Library.seriesSettings(series.id).introJump) || 90
             if (position + jump < duration)
@@ -2133,8 +2137,68 @@ Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: Math.min(implicitWidth, 300)
                     }
+                    Rectangle {
+                        id: resetRateChip
+                        visible: watch.nativeStream && !!watch.playerItem && Math.abs((watch.playerItem.speedNow || 1) - 1) > 0.01
+                        anchors.verticalCenter: parent.verticalCenter
+                        height: 28
+                        width: resetRateLabel.implicitWidth + 16
+                        radius: 14
+                        color: Theme.alpha(Theme.accent, 0.22)
+                        border.width: 1
+                        border.color: Theme.alpha(Theme.accent, 0.6)
+                        Accessible.role: Accessible.Button
+                        Accessible.name: qsTr("Reset playback rate to 1.0x")
+                        Text {
+                            id: resetRateLabel
+                            anchors.centerIn: parent
+                            text: Math.round(((watch.playerItem ? watch.playerItem.speedNow : 1) || 1) * 100) / 100 + "× → 1×"
+                            color: "white"
+                            font.family: Theme.fontSans
+                            font.pixelSize: Theme.textXs
+                            font.weight: Font.DemiBold
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: if (watch.playerItem && watch.playerItem.pickSpeed) watch.playerItem.pickSpeed(1)
+                        }
+                    }
                     PlayerButton { diameter: 40; iconSize: 18; iconName: "skip-back-filled"; visible: !watch.film; enabled: watch.hasPrev; tip: qsTr("Previous episode") + watch.keyHint("player.prev"); onClicked: watch.load(watch.prevAt) }
-                    PlayerButton { diameter: 40; iconSize: 18; iconName: "skip-forward-filled"; visible: !watch.film; enabled: watch.hasNext; tip: qsTr("Next episode") + watch.keyHint("player.next"); onClicked: watch.goNext() }
+                    Item {
+                        visible: !watch.film
+                        width: 40
+                        height: 40
+                        PlayerButton {
+                            anchors.fill: parent
+                            diameter: 40
+                            iconSize: 18
+                            iconName: "skip-forward-filled"
+                            enabled: watch.hasNext
+                            tip: qsTr("Next episode") + (watch.nextFillerSkipCount > 0 ? qsTr(" (skips %1 filler)").arg(watch.nextFillerSkipCount) : "") + watch.keyHint("player.next")
+                            onClicked: watch.goNext()
+                        }
+                        Rectangle {
+                            visible: watch.nextFillerSkipCount > 0
+                            anchors.top: parent.top
+                            anchors.right: parent.right
+                            anchors.topMargin: 2
+                            anchors.rightMargin: 2
+                            height: 15
+                            width: Math.max(15, deskSkipText.implicitWidth + 6)
+                            radius: 7.5
+                            color: Theme.accent
+                            Text {
+                                id: deskSkipText
+                                anchors.centerIn: parent
+                                text: "+" + watch.nextFillerSkipCount
+                                color: Theme.accentInk
+                                font.family: Theme.fontSans
+                                font.pixelSize: 9
+                                font.weight: Font.Bold
+                            }
+                        }
+                    }
                     PlayerButton { diameter: 40; iconSize: 18; iconName: "list"; visible: !watch.film; active: watch.sideShown; tip: qsTr("Episodes"); onClicked: watch.openEpisodes() }
                     PlayerButton {
                         id: deskMore
@@ -2298,14 +2362,39 @@ Rectangle {
                 text: watch.nextLabel
                 onClicked: watch.nextEpisode()
             }
-            IconButton {
+            Item {
                 visible: !top.overVideo
-                diameter: 44
-                iconName: "skip-forward"
-                iconColor: "white"
-                enabled: watch.hasNext
-                tip: qsTr("Next episode")
-                onClicked: watch.nextEpisode()
+                width: 44
+                height: 44
+                IconButton {
+                    anchors.fill: parent
+                    diameter: 44
+                    iconName: "skip-forward"
+                    iconColor: "white"
+                    enabled: watch.hasNext
+                    tip: qsTr("Next episode") + (watch.nextFillerSkipCount > 0 ? qsTr(" (skips %1 filler)").arg(watch.nextFillerSkipCount) : "")
+                    onClicked: watch.nextEpisode()
+                }
+                Rectangle {
+                    visible: watch.nextFillerSkipCount > 0
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    anchors.topMargin: 2
+                    anchors.rightMargin: 2
+                    height: 16
+                    width: Math.max(16, phoneSkipText.implicitWidth + 6)
+                    radius: 8
+                    color: Theme.accent
+                    Text {
+                        id: phoneSkipText
+                        anchors.centerIn: parent
+                        text: "+" + watch.nextFillerSkipCount
+                        color: Theme.accentInk
+                        font.family: Theme.fontSans
+                        font.pixelSize: 9
+                        font.weight: Font.Bold
+                    }
+                }
             }
             // Over our own player its bar has these.
             IconButton {

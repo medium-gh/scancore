@@ -109,7 +109,6 @@ Rectangle {
     // One picked for this title: strip or pages comes with it. Back to none,
     // it is read as what it is again.
     function usePreset(id) {
-        if (id === preset.id && !seriesPrefs) return
         const next = preset.all.find(p => p.id === id), way = next ? (next.prefs || {}).readerMode : ""
         if (way) keepKind(way === "strip" ? "strip" : next.prefs.readerDirection === "rtl" ? "rtl" : "ltr")
         else if (!next && ReadingTools.comicKind(series)) keepKind(ReadingTools.comicKind(series))
@@ -118,9 +117,9 @@ Rectangle {
     }
     function newPreset(name) {
         const prefs = snapshot()
+        if (!preset.add(name, prefs)) return
         keepKind(mode === "strip" ? "strip" : direction)
         if (seriesPrefs) storeSeriesPrefs(null)
-        preset.add(name, prefs)
     }
 
     // "auto": a webtoon as a strip, a manga as pages. Worked out once for
@@ -568,6 +567,17 @@ Rectangle {
         if (mode === "paged") return pageRef(index, pageView.shown[0], pageView.pageImage)
         return pageUnder(strip, strip.width / 2, strip.height * 0.35) || pageRef(index, currentPanel)
     }
+    function copyChapterInfo() {
+        const parts = []
+        if (series.title) parts.push(String(series.title))
+        if (unit.title) parts.push(Router.unitText(unit.title))
+        const header = parts.join(" — ")
+        const link = unit.url ? String(unit.url) : ""
+        const text = header && link ? (header + "\n" + link) : (header || link)
+        if (!text) return
+        App.copy(text)
+        Router.toast(link ? qsTr("Copied chapter info and link") : qsTr("Copied chapter info"))
+    }
     // Its picture is here to work on, with a pointer or a finger (so not from
     // a TV's remote).
     function pageReady(page) { return !!page.item && page.item.status === PanelImage.Ready && !page.item.hidden && !App.tv }
@@ -575,6 +585,7 @@ Rectangle {
         if (!page) return
         magnifying = false
         const list = [{ text: qsTr("Copy image"), icon: "copy", run: () => pageDo("copy", page) },
+                      { text: qsTr("Copy chapter info"), icon: "link", run: () => reader.copyChapterInfo() },
                       { text: qsTr("Save image…"), icon: "download", run: () => pageDo("save", page) }]
         if (App.platform === "android") list.push({ text: qsTr("Share…"), icon: "share-2", run: () => pageDo("share", page) })
         if (pageReady(page)) {
@@ -2581,6 +2592,11 @@ Rectangle {
         Text {
             text: Router.unitText(reader.unit.title)
                   + (reader.panels.length ? "  ·  " + (reader.currentPanel + 1) + " / " + reader.panels.length : "")
+                  + (reader.panels.length
+                      ? (reader.preloadProfile === "low"
+                          ? qsTr("  ·  Preload low")
+                          : qsTr("  ·  Preload +%1").arg(Math.min(reader.aheadPages, Math.max(0, reader.panels.length - reader.currentPanel - 1))))
+                      : "")
                   + (reader.task && reader.task.ok && reader.task.result.offline ? qsTr("  ·  Downloaded") : "")
                   + (App.settings.incognito === true ? qsTr("  ·  Incognito") : "")
             color: "#cdcdd3"
@@ -2888,6 +2904,7 @@ Rectangle {
                             list.push({ text: qsTr("Reader settings"), icon: "sliders-horizontal", run: () => settingsPopup.open() })
                         if (page) list.push({ text: qsTr("This page…"), icon: "image", run: () => reader.pageMenu(moreActions, moreActions.width, moreActions.height, page) })
                         if (Theme.touch && page && reader.pageReady(page)) list.push({ text: qsTr("Text on this page"), icon: "type", run: () => reader.showText(page) })
+                        list.push({ text: qsTr("Copy chapter info"), icon: "copy", run: () => reader.copyChapterInfo() })
                         if (topActions.crowded) {
                         if (!reader.docked)
                             list.push({ text: reader.mode === "strip" ? qsTr("Switch to pages") : qsTr("Switch to vertical strip"),
@@ -3106,6 +3123,7 @@ Rectangle {
                     ink: "#d4d4d8"
                     onPicked: (id) => reader.usePreset(id)
                     onNamed: (name) => reader.newPreset(name)
+                    onUpdateRequested: (id) => updateFrom(id, reader.snapshot())
                 }
                 Heading { text: qsTr("Layout") }
                 Segmented {

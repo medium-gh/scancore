@@ -231,6 +231,21 @@ AbstractButton {
                 onClicked: row.toggleRead()
             }
             IconButton {
+                visible: row.canDownload && !row.selecting && !row.cell
+                    && !!row.download && row.download.status === "queued" && row.download.id > 0
+                diameter: row.lined ? 36 : 40
+                iconSize: 17
+                iconName: "arrow-up"
+                iconColor: Theme.textMuted
+                tip: qsTr("Download next")
+                Accessible.name: qsTr("Download next")
+                anchors.verticalCenter: parent.verticalCenter
+                onClicked: {
+                    Downloads.downloadNext(row.download.id)
+                    Router.toast(qsTr("Moved to front of queue"))
+                }
+            }
+            IconButton {
                 id: loader
                 objectName: "chapterDownload"
                 readonly property string at: row.download ? row.download.status : ""

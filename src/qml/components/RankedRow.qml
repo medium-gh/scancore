@@ -83,7 +83,7 @@ ListView {
                 title: card.item.title || ""
                 zoom: card.hovered ? 1.04 : 1
                 Behavior on zoom { NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
-                scale: card.pressed ? 0.97 : 1
+                scale: Motion.pulseScale(card.pressed, 0.97)
                 Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutQuad } }
             }
             Text {

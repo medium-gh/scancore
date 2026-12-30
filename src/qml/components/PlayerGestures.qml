@@ -41,6 +41,14 @@ Item {
         touch.gesture = ""
     }
     // Skips that follow each other add up from where the first began.
+    readonly property int seekStep: {
+        const n = Number(App.settings.playerSeekStep)
+        return [5, 10, 15, 30].indexOf(n) >= 0 ? n : 10
+    }
+    readonly property real holdRate: {
+        const n = Number(App.settings.playerHoldRate)
+        return [1.5, 2, 2.5, 3].indexOf(n) >= 0 ? n : 2
+    }
     property int skipSide: 0
     property int skipped: 0
     property real skipFrom: 0
@@ -50,7 +58,7 @@ Item {
             skipped = 0
             skipFrom = player.position
         }
-        skipped += 10
+        skipped += seekStep
         skipping.restart()
         np.manuallySeeking()
         player.seek(Math.max(0, Math.min(player.duration > 0 ? player.duration : Infinity, skipFrom + side * skipped)))
@@ -93,9 +101,11 @@ Item {
                 }
                 touch.gesture = "hold"
                 touch.speedBefore = player.speed
-                touch.rate = touch.rateFrom = touch.rates.indexOf(2)
+                const target = hands.holdRate
+                const idx = touch.rates.indexOf(target)
+                touch.rate = touch.rateFrom = idx >= 0 ? idx : touch.rates.indexOf(2)
                 touch.rateX = touch.mouseX
-                player.speed = 2
+                player.speed = target
                 App.tick()
                 clickDelay.stop()
             }

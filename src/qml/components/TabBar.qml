@@ -583,7 +583,7 @@ Item {
                                     xScale: 0.8 + 0.2 * chipIn.value; yScale: xScale },
                             Translate { y: (1 - chipIn.value) * 22 }
                         ]
-                        scale: pressed ? 0.94 : 1
+                        scale: Motion.pulseScale(pressed, 0.94)
                         Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
                         focusPolicy: Qt.TabFocus
                         Accessible.name: modelData.label
@@ -1159,7 +1159,7 @@ Item {
                             anchors.fill: parent
                             radius: bar.radius
                             color: Theme.accent
-                            scale: go.pressed ? 0.975 : 1
+                            scale: Motion.pulseScale(go.pressed, 0.975)
                             Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutQuad } }
                             // How far along it is: the same shape again, seen
                             // only along its lower edge.
@@ -1566,7 +1566,7 @@ Item {
                         focusPolicy: Qt.TabFocus
                         Accessible.name: qsTr("Close search")
                         onClicked: bar.closeSearch()
-                        scale: pressed ? 0.9 : 1
+                        scale: Motion.pulseScale(pressed, 0.9)
                         Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
                         background: Rectangle { radius: bar.round(46); color: Theme.glass ? "#26ffffff" : Theme.surface2 }
                         contentItem: Item {

@@ -75,12 +75,45 @@ Item {
                 showBack: true
                 note: String(page.members.length)
                 moreFor: () => [{ text: qsTr("Rename"), icon: "pencil", run: () => { naming.value = page.title; naming.open() } },
+                                { text: qsTr("Set first…"), icon: "arrow-up", enabled: page.members.length > 1, run: () => page.openFirstMenu(firstBtn) },
                                 { text: qsTr("Separate"), icon: "layers", run: () => Library.separate(page.members.map(m => m.id)) }]
                 RoundButton {
                     visible: !!page.goesOn && !Seasons.done(page.goesOn)
                     iconName: "play"
                     tip: page.goesOn && page.goesOn.media === "anime" ? qsTr("Continue watching") : qsTr("Continue reading")
                     onClicked: page.goOn()
+                }
+            }
+            Flow {
+                visible: page.members.length > 0
+                x: Theme.gutter
+                width: parent.width - 2 * Theme.gutter
+                spacing: 8
+                ScButton {
+                    compact: true
+                    variant: "tonal"
+                    iconName: "pencil"
+                    text: qsTr("Rename set")
+                    onClicked: { naming.value = page.title; naming.open() }
+                }
+                ScButton {
+                    id: firstBtn
+                    visible: page.members.length > 1
+                    compact: true
+                    variant: "tonal"
+                    iconName: "arrow-up"
+                    text: qsTr("Set first")
+                    onClicked: page.openFirstMenu(firstBtn)
+                }
+                ScButton {
+                    compact: true
+                    variant: "ghost"
+                    iconName: "layers"
+                    text: qsTr("Separate all")
+                    onClicked: {
+                        Library.separate(page.members.map(m => m.id))
+                        Router.toast(qsTr("Set separated"), "info")
+                    }
                 }
             }
             DetailsTabs {
@@ -130,7 +163,20 @@ Item {
             }
         }
     }
+    function openFirstMenu(anchor) {
+        if (!page.members.length) return
+        const items = page.members.map(m => ({
+            text: m.title || m.id,
+            icon: "arrow-up",
+            run: () => {
+                Library.firstInSet(m.id)
+                Router.toast(qsTr("%1 set as first").arg(m.title || ""), "success")
+            }
+        }))
+        firstMenu.openAt(anchor, 0, anchor.height + 6, items)
+    }
     ActionMenu { id: ways; implicitWidth: 190 }
+    ActionMenu { id: firstMenu; roomy: true }
     ConfirmDialog {
         id: naming
         asksText: true

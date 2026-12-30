@@ -49,10 +49,30 @@ Item {
         MusicQueue.shuffle = true
         MusicQueue.playList(songs, Math.floor(Math.random() * songs.length), asPick)
     }
+    function formatTracklist(data) {
+        if (!data || !data.songs || !data.songs.length) return ""
+        const lines = []
+        if (data.title) lines.push(String(data.title))
+        for (let i = 0; i < data.songs.length; ++i) {
+            const s = data.songs[i] || {}
+            const name = String(s.title || qsTr("Untitled"))
+            const artists = Array.isArray(s.artists) ? s.artists.join(", ") : String(s.artist || s.artists || "")
+            const dur = Number(s.seconds || s.duration || 0) > 0 ? " (" + MusicQueue.lengthText(Number(s.seconds || s.duration || 0)) + ")" : ""
+            lines.push((i + 1) + ". " + name + (artists ? " — " + artists : "") + dur)
+        }
+        return lines.join("\n")
+    }
+    function copyTracklist() {
+        const text = formatTracklist(Playlists.get(page.playlistId))
+        if (!text) return
+        App.copy(text)
+        Router.toast(qsTr("Tracklist copied"), "success")
+    }
     function openMenu(from) {
         menu.openAt(from, from.width / 2, from.height, [
             { text: qsTr("Rename"), icon: "pencil", run: () => Router.renamePlaylist(page.info) },
             page.songs.length ? { text: qsTr("Add to queue"), icon: "list", run: () => MusicQueue.addToQueue(page.songs) } : null,
+            page.songs.length ? { text: qsTr("Copy tracklist"), icon: "copy", run: () => page.copyTracklist() } : null,
             page.songs.length ? { text: qsTr("Save as a file"), icon: "download", run: () => { saver.active = true; saver.item.show() } } : null,
             { text: qsTr("Delete"), icon: "trash", danger: true, run: () => page.drop() }
         ].filter(x => x))

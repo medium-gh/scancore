@@ -6,13 +6,17 @@ SettingsPane {
     title: qsTr("About")
     iconName: "info"
 
+    property bool showNotes: false
+    readonly property bool hasUpdate: Updater.state === "available" || Updater.state === "downloading" || Updater.state === "ready"
+    readonly property string updateSizeText: hasUpdate && Updater.size > 0 ? " · " + App.formatBytes(Updater.size) : ""
+
     readonly property string updateLine: Updater.managedByFlatpak ? qsTr("Updates come through Flatpak.")
         : Updater.state === "checking" ? qsTr("Checking for updates…")
         : Updater.state === "current" ? qsTr("You have the latest version.")
-        : Updater.state === "available" ? qsTr("Version ") + Updater.version + qsTr(" is available.")
-        : Updater.state === "downloading" ? qsTr("Downloading ") + Updater.version + " · " + Math.round(Updater.progress * 100) + "%"
+        : Updater.state === "available" ? qsTr("Version ") + Updater.version + qsTr(" is available.") + updateSizeText
+        : Updater.state === "downloading" ? qsTr("Downloading ") + Updater.version + " · " + Math.round(Updater.progress * 100) + "%" + updateSizeText
         : Updater.state === "ready" && Updater.error ? Updater.error
-        : Updater.state === "ready" ? qsTr("Version ") + Updater.version + qsTr(" is ready to install.")
+        : Updater.state === "ready" ? qsTr("Version ") + Updater.version + qsTr(" is ready to install.") + updateSizeText
         : Updater.state === "error" ? Updater.error
         : qsTr("By MEDIUM")
 
@@ -37,106 +41,167 @@ SettingsPane {
 
     Rectangle {
         width: parent.width
-        height: card.height + 40
+        height: cardColumn.height + 40
         radius: Theme.radiusLg
         color: Theme.surface
         border.width: 1
         border.color: Theme.border
 
-        Flow {
-            id: card
-            // The buttons go under the name when beside it would squeeze it.
-            readonly property bool stacked: Theme.compact || width - updateButtons.wanted - 16 < 300
+        Column {
+            id: cardColumn
             x: 20
             y: 20
             width: parent.width - 40
-            spacing: 16
-            Row {
+            spacing: 12
+
+            Flow {
+                id: card
+                // The buttons go under the name when beside it would squeeze it.
+                readonly property bool stacked: Theme.compact || width - updateButtons.wanted - 16 < 300
+                width: parent.width
                 spacing: 16
-                width: card.stacked ? card.width : Math.max(0, card.width - updateButtons.width - 16)
-                Rectangle {
-                    width: 56
-                    height: 56
-                    radius: 16
-                    color: Theme.dark ? "#000000" : "#141416"
-                    border.width: 1
-                    border.color: Theme.borderStrong
-                    // The mark is twice as wide as it is tall.
-                    Icon {
-                        anchors.centerIn: parent
-                        name: "scancore-mark"
-                        size: 32
-                        height: 16
-                        sourceSize: Qt.size(64 * Screen.devicePixelRatio, 32 * Screen.devicePixelRatio)
-                        fillMode: Image.PreserveAspectFit
-                        color: "#ffffff"
-                    }
-                }
-                Column {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - 72
-                    spacing: 4
-                    Row {
-                        spacing: 8
-                        Text {
-                            text: "SCANCORE"
-                            color: Theme.text
-                            font.family: Theme.fontDisplay
-                            font.pixelSize: Theme.textXl
-                            font.weight: Font.Bold
-                            font.letterSpacing: 1.5
+                Row {
+                    spacing: 16
+                    width: card.stacked ? card.width : Math.max(0, card.width - updateButtons.width - 16)
+                    Rectangle {
+                        width: 56
+                        height: 56
+                        radius: 16
+                        color: Theme.dark ? "#000000" : "#141416"
+                        border.width: 1
+                        border.color: Theme.borderStrong
+                        // The mark is twice as wide as it is tall.
+                        Icon {
+                            anchors.centerIn: parent
+                            name: "scancore-mark"
+                            size: 32
+                            height: 16
+                            sourceSize: Qt.size(64 * Screen.devicePixelRatio, 32 * Screen.devicePixelRatio)
+                            fillMode: Image.PreserveAspectFit
+                            color: "#ffffff"
                         }
-                        Rectangle {
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: version.implicitWidth + 14
-                            height: 20
-                            radius: 10
-                            color: Theme.surface2
-                            border.width: 1
-                            border.color: Theme.border
+                    }
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - 72
+                        spacing: 4
+                        Row {
+                            spacing: 8
                             Text {
-                                id: version
-                                anchors.centerIn: parent
-                                text: App.version
-                                color: Theme.textMuted
-                                font.family: Theme.fontSans
-                                font.pixelSize: Theme.textXs
-                                font.weight: Font.DemiBold
+                                text: "SCANCORE"
+                                color: Theme.text
+                                font.family: Theme.fontDisplay
+                                font.pixelSize: Theme.textXl
+                                font.weight: Font.Bold
+                                font.letterSpacing: 1.5
+                            }
+                            Rectangle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: version.implicitWidth + 14
+                                height: 20
+                                radius: 10
+                                color: Theme.surface2
+                                border.width: 1
+                                border.color: Theme.border
+                                Text {
+                                    id: version
+                                    anchors.centerIn: parent
+                                    text: App.version
+                                    color: Theme.textMuted
+                                    font.family: Theme.fontSans
+                                    font.pixelSize: Theme.textXs
+                                    font.weight: Font.DemiBold
+                                }
                             }
                         }
+                        Text {
+                            width: parent.width
+                            text: pane.updateLine
+                            color: Updater.state === "error" ? Theme.danger : Theme.textMuted
+                            font.family: Theme.fontSans
+                            font.pixelSize: Theme.textSm
+                            wrapMode: Text.Wrap
+                        }
                     }
+                }
+                // Wraps under the name on phones and in a narrow pane, so
+                // "Update" and "Check for updates" never run out of the card.
+                Flow {
+                    id: updateButtons
+                    readonly property real wanted: (updateNow.visible ? updateNow.implicitWidth + spacing : 0)
+                        + (dismissNow.visible ? dismissNow.implicitWidth + spacing : 0)
+                        + checkNow.implicitWidth
+                    visible: !Updater.managedByFlatpak
+                    width: card.stacked ? card.width : wanted
+                    spacing: 8
+                    ScButton {
+                        id: updateNow
+                        visible: Updater.state === "available" || Updater.state === "ready"
+                        variant: "primary"
+                        text: Updater.state === "ready" ? (Qt.platform.os === "android" ? qsTr("Install update") : qsTr("Restart to update")) : Updater.canInstall ? qsTr("Update") : qsTr("Download")
+                        onClicked: Updater.canInstall ? (Updater.state === "ready" ? Updater.install() : Updater.download()) : App.openUrl(Updater.pageUrl)
+                    }
+                    ScButton {
+                        id: dismissNow
+                        visible: Updater.state === "available" || Updater.state === "ready"
+                        variant: "ghost"
+                        text: qsTr("Dismiss")
+                        onClicked: {
+                            pane.showNotes = false
+                            Updater.dismiss()
+                        }
+                    }
+                    ScButton {
+                        id: checkNow
+                        text: qsTr("Check for updates")
+                        iconName: "refresh-cw"
+                        loading: Updater.state === "checking"
+                        enabled: Updater.state !== "downloading"
+                        onClicked: Updater.check(false)
+                    }
+                }
+            }
+
+            Column {
+                visible: pane.hasUpdate && Updater.notes.trim().length > 0 && !Updater.managedByFlatpak
+                width: parent.width
+                spacing: 8
+                Rectangle {
+                    width: parent.width
+                    height: 1
+                    color: Theme.border
+                }
+                Row {
+                    width: parent.width
+                    spacing: 8
+                    ScButton {
+                        compact: true
+                        variant: "ghost"
+                        iconName: pane.showNotes ? "chevron-up" : "chevron-down"
+                        text: pane.showNotes ? qsTr("Hide release notes") : qsTr("Release notes")
+                        onClicked: pane.showNotes = !pane.showNotes
+                    }
+                }
+                Rectangle {
+                    visible: pane.showNotes
+                    width: parent.width
+                    height: notesText.implicitHeight + 20
+                    radius: Theme.radiusMd
+                    color: Theme.surface2
+                    border.width: 1
+                    border.color: Theme.border
                     Text {
-                        width: parent.width
-                        text: pane.updateLine
-                        color: Updater.state === "error" ? Theme.danger : Theme.textMuted
+                        id: notesText
+                        x: 12
+                        y: 10
+                        width: parent.width - 24
+                        text: Updater.notes
+                        textFormat: Text.PlainText
+                        color: Theme.textMuted
                         font.family: Theme.fontSans
                         font.pixelSize: Theme.textSm
                         wrapMode: Text.Wrap
                     }
-                }
-            }
-            // Wraps under the name on phones and in a narrow pane, so
-            // "Update" and "Check for updates" never run out of the card.
-            Flow {
-                id: updateButtons
-                readonly property real wanted: (updateNow.visible ? updateNow.implicitWidth + spacing : 0) + checkNow.implicitWidth
-                visible: !Updater.managedByFlatpak
-                width: card.stacked ? card.width : wanted
-                spacing: 8
-                ScButton {
-                    id: updateNow
-                    visible: Updater.state === "available" || Updater.state === "ready"
-                    variant: "primary"
-                    text: Updater.state === "ready" ? (Qt.platform.os === "android" ? qsTr("Install update") : qsTr("Restart to update")) : Updater.canInstall ? qsTr("Update") : qsTr("Download")
-                    onClicked: Updater.canInstall ? (Updater.state === "ready" ? Updater.install() : Updater.download()) : App.openUrl(Updater.pageUrl)
-                }
-                ScButton {
-                    id: checkNow
-                    text: qsTr("Check for updates")
-                    iconName: "refresh-cw"
-                    loading: Updater.state === "checking"
-                    enabled: Updater.state !== "downloading"
-                    onClicked: Updater.check(false)
                 }
             }
         }

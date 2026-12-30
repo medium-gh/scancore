@@ -71,7 +71,7 @@ TitleButton {
         NumberAnimation { target: stage; property: "opacity"; to: 1; duration: Motion.slow; easing.type: Easing.OutCubic }
         NumberAnimation { target: rise; property: "y"; to: 0; duration: Motion.page; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate }
     }
-    scale: pressed && !desk ? 0.985 : 1
+    scale: Motion.pulseScale(pressed && !desk, 0.985)
     Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutQuad } }
 
     background: Rectangle { radius: stage.radius; color: stage.ground }
@@ -213,7 +213,7 @@ TitleButton {
                         height: 52
                         radius: Theme.pill(height)
                         color: stage.ink
-                        scale: stage.pressed ? 0.92 : 1
+                        scale: Motion.pulseScale(stage.pressed, 0.92)
                         Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutBack } }
                         Icon {
                             anchors.centerIn: parent

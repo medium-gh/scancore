@@ -73,8 +73,150 @@ SettingsPane {
         }
     }
 
+    // Reusable reading presets and curated one-tap quick presets.
+    readonly property var comicDefaults: ({
+        readerMode: "auto",
+        readerDirection: "ltr",
+        readerSpread: "single",
+        readerGap: 0,
+        readerCrop: false,
+        readerSplitWide: false,
+        readerTapZones: "sides",
+        readerTapInvert: "none",
+        readerStripTaps: false,
+        readerLongPressZoom: true,
+        readerLongPressZoomAt: "press",
+        readerDoubleTapZoom: true,
+        readerBubbles: true,
+        readerZoomOut: true,
+        readerWidthPercent: 0,
+        readerContinuous: true,
+        readerProgressEdge: "left"
+    })
+    readonly property var novelDefaults: ({
+        novelTheme: "app",
+        novelFont: Theme.fontSerif,
+        novelSize: 19,
+        novelLineHeight: 1.5,
+        novelWidth: 720,
+        novelJustify: false,
+        novelContinuous: true,
+        novelTapPages: false,
+        novelWeight: 400,
+        novelParagraphSpacing: 0.9,
+        novelMargin: 32,
+        novelIndent: false,
+        novelDim: 0
+    })
+    function currentComicPrefs() {
+        return {
+            readerMode: App.settings.readerMode || "auto",
+            readerDirection: App.settings.readerDirection || "ltr",
+            readerSpread: App.settings.readerSpread || "single",
+            readerGap: App.settings.readerGap || 0,
+            readerCrop: App.settings.readerCrop === true,
+            readerSplitWide: App.settings.readerSplitWide === true,
+            readerTapZones: App.settings.readerTapZones || "sides",
+            readerProgressEdge: App.settings.readerProgressEdge || "left"
+        }
+    }
+    function currentNovelPrefs() {
+        return {
+            novelTheme: App.settings.novelTheme || "app",
+            novelFont: App.settings.novelFont || Theme.fontSerif,
+            novelSize: App.settings.novelSize || 19,
+            novelLineHeight: App.settings.novelLineHeight || 1.5,
+            novelWidth: App.settings.novelWidth || 720,
+            novelParagraphSpacing: App.settings.novelParagraphSpacing === undefined ? 0.9 : App.settings.novelParagraphSpacing
+        }
+    }
+    readonly property var comicQuickPresets: [
+        { label: qsTr("Webtoon"), prefs: { readerMode: "strip", readerDirection: "ltr", readerSpread: "single", readerGap: 0, readerCrop: false, readerSplitWide: false, readerTapZones: "off", readerProgressEdge: "right" } },
+        { label: qsTr("Manga RTL"), prefs: { readerMode: "paged", readerDirection: "rtl", readerSpread: "single", readerGap: 0, readerCrop: true, readerSplitWide: true, readerTapZones: "sides", readerProgressEdge: "left" } },
+        { label: qsTr("Wide Spread"), prefs: { readerMode: "paged", readerDirection: "rtl", readerSpread: "double", readerGap: 4, readerCrop: false, readerSplitWide: false, readerTapZones: "sides", readerProgressEdge: "bottom" } }
+    ]
+    readonly property var novelQuickPresets: [
+        { label: qsTr("Paperback"), prefs: { novelTheme: "paper", novelFont: "Literata", novelSize: 18, novelLineHeight: 1.55, novelWidth: 680, novelParagraphSpacing: 0.9 } },
+        { label: qsTr("Night OLED"), prefs: { novelTheme: "black", novelFont: "DM Sans", novelSize: 19, novelLineHeight: 1.6, novelWidth: 700, novelParagraphSpacing: 1.0 } },
+        { label: qsTr("Focused Serif"), prefs: { novelTheme: "sepia", novelFont: "Literata", novelSize: 20, novelLineHeight: 1.65, novelWidth: 620, novelParagraphSpacing: 1.1 } }
+    ]
+    function applyPrefs(prefs) {
+        if (!prefs) return
+        for (const k in prefs)
+            App.setSetting(k, prefs[k])
+    }
+    function matchesPrefs(prefs) {
+        if (!prefs) return false
+        for (const k in prefs) {
+            if (App.settings[k] !== prefs[k]) return false
+        }
+        return true
+    }
+    ReadingPreset {
+        id: comicPreset
+        media: "comic"
+        kind: App.settings.readerMode === "strip" ? "strip" : App.settings.readerMode === "paged" ? "paged" : ""
+    }
+    ReadingPreset {
+        id: novelPreset
+        media: "novel"
+    }
+
     SettingsGroup {
         title: qsTr("Comic reader")
+        note: qsTr("Manga, manhwa and webtoons")
+
+        SettingRow {
+            iconName: "sparkles"
+            title: qsTr("Quick presets")
+            wide: true
+            Flow {
+                width: parent.width
+                spacing: 8
+                Repeater {
+                    model: pane.comicQuickPresets
+                    ScButton {
+                        required property var modelData
+                        compact: true
+                        variant: pane.matchesPrefs(modelData.prefs) ? "primary" : "ghost"
+                        text: modelData.label
+                        onClicked: pane.applyPrefs(modelData.prefs)
+                    }
+                }
+            }
+        }
+        SettingRow {
+            iconName: "bookmark"
+            title: qsTr("Saved comic preset")
+            wide: true
+            PresetPicker {
+                width: Math.min(360, parent.width)
+                preset: comicPreset
+                onPicked: (id) => {
+                    comicPreset.pick(id)
+                    if (comicPreset.prefs) pane.applyPrefs(comicPreset.prefs)
+                }
+                onNamed: (name) => {
+                    if (!name) return
+                    comicPreset.add(name, pane.currentComicPrefs())
+                }
+                onUpdateRequested: (id) => {
+                    if (comicPreset.update(id, pane.currentComicPrefs()))
+                        Router.toast(qsTr("Preset updated"), "success")
+                }
+            }
+        }
+        SettingRow {
+            iconName: "rotate-ccw"
+            title: qsTr("Reset comic defaults")
+            description: qsTr("Restores layout, crop, tap zones and progress edge")
+            ScButton {
+                compact: true
+                variant: "ghost"
+                text: qsTr("Reset")
+                onClicked: resetComicConfirm.open()
+            }
+        }
 
         Flow {
             x: 12
@@ -442,6 +584,59 @@ SettingsPane {
 
     SettingsGroup {
         title: qsTr("Novel reader")
+        note: qsTr("Light novels and text chapters")
+
+        SettingRow {
+            iconName: "sparkles"
+            title: qsTr("Quick presets")
+            wide: true
+            Flow {
+                width: parent.width
+                spacing: 8
+                Repeater {
+                    model: pane.novelQuickPresets
+                    ScButton {
+                        required property var modelData
+                        compact: true
+                        variant: pane.matchesPrefs(modelData.prefs) ? "primary" : "ghost"
+                        text: modelData.label
+                        onClicked: pane.applyPrefs(modelData.prefs)
+                    }
+                }
+            }
+        }
+        SettingRow {
+            iconName: "bookmark"
+            title: qsTr("Saved novel preset")
+            wide: true
+            PresetPicker {
+                width: Math.min(360, parent.width)
+                preset: novelPreset
+                onPicked: (id) => {
+                    novelPreset.pick(id)
+                    if (novelPreset.prefs) pane.applyPrefs(novelPreset.prefs)
+                }
+                onNamed: (name) => {
+                    if (!name) return
+                    novelPreset.add(name, pane.currentNovelPrefs())
+                }
+                onUpdateRequested: (id) => {
+                    if (novelPreset.update(id, pane.currentNovelPrefs()))
+                        Router.toast(qsTr("Preset updated"), "success")
+                }
+            }
+        }
+        SettingRow {
+            iconName: "rotate-ccw"
+            title: qsTr("Reset novel defaults")
+            description: qsTr("Restores theme, font, spacing, margins and dimming")
+            ScButton {
+                compact: true
+                variant: "ghost"
+                text: qsTr("Reset")
+                onClicked: resetNovelConfirm.open()
+            }
+        }
 
         // Live preview in the chosen type and reading theme.
         Item {
@@ -486,15 +681,18 @@ SettingsPane {
                         required property string modelData
                         readonly property var colors: Theme.readingLook(modelData)
                         readonly property bool selected: (App.settings.novelTheme || "app") === modelData
-                        width: Theme.compact ? 44 : 50
-                        height: 50
+                        width: Theme.compact ? 48 : 54
+                        height: 52
                         hoverEnabled: true
+                        Accessible.role: Accessible.RadioButton
+                        Accessible.name: chip.colors.label
+                        Accessible.checked: chip.selected
                         onClicked: App.setSetting("novelTheme", modelData)
                         background: Rectangle {
                             radius: Theme.radiusMd
                             color: chip.colors.bg
-                            border.width: chip.selected ? 2 : 1
-                            border.color: chip.selected ? Theme.accent : chip.hovered ? Theme.borderStrong : Theme.border
+                            border.width: chip.selected || chip.visualFocus ? 2 : 1
+                            border.color: chip.visualFocus ? Theme.accent : chip.selected ? Theme.accent : chip.hovered ? Theme.borderStrong : Theme.border
                         }
                         contentItem: Column {
                             topPadding: 6
@@ -503,14 +701,14 @@ SettingsPane {
                                 text: "Aa"
                                 color: chip.colors.text
                                 font.family: App.bundledFont(Theme.fontSerif)
-                                font.pixelSize: 15
+                                font.pixelSize: Math.round(15 * Theme.textScale)
                             }
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: chip.colors.label
                                 color: chip.colors.muted
                                 font.family: Theme.fontSans
-                                font.pixelSize: 9
+                                font.pixelSize: Math.max(9, Math.round(9 * Theme.textScale))
                             }
                         }
                     }
@@ -881,5 +1079,27 @@ SettingsPane {
         swatches: ["#000000", "#18181b", "#3f3f46", "#71717a", "#8b8b94", "#a1a1aa", "#d4d4d8", "#e4e4e7",
                    "#ffffff", "#7c9cff", "#a78bfa", "#34d399", "#fb923c", "#fb7185"]
         onChanged: (c) => App.setSetting(key, String(c).slice(0, 7))
+    }
+    ConfirmDialog {
+        id: resetComicConfirm
+        heading: qsTr("Reset comic reader defaults?")
+        message: qsTr("This restores comic layout, crop, tap zones, strip width, and progress edge to their default values.")
+        confirmText: qsTr("Reset")
+        destructive: true
+        onConfirmed: {
+            pane.applyPrefs(pane.comicDefaults)
+            Router.toast(qsTr("Comic reader defaults restored"), "success")
+        }
+    }
+    ConfirmDialog {
+        id: resetNovelConfirm
+        heading: qsTr("Reset novel reader defaults?")
+        message: qsTr("This restores novel theme, font, text size, spacing, margins, and dimming to their default values.")
+        confirmText: qsTr("Reset")
+        destructive: true
+        onConfirmed: {
+            pane.applyPrefs(pane.novelDefaults)
+            Router.toast(qsTr("Novel reader defaults restored"), "success")
+        }
     }
 }

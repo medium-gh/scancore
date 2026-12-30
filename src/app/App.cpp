@@ -897,8 +897,9 @@ namespace {
 // Not the ones that suit one screen: e-ink, text size, scrolling, refresh
 // rate, where the sidebar or dock sits.
 const QStringList &lookKeys() {
-    static const QStringList keys{"theme", "accent", "customAccent", "customTheme", "uiMode", "roundness", "barRoundness",
-                                  "coverSize", "detailsLook", "motionSpeed", "reducedMotion", "retroCase", "retroTitle",
+    static const QStringList keys{"theme", "accent", "customAccent", "customTheme", "uiMode", "visualStyle", "materialYou",
+                                  "glassBlur", "glassTint", "glassOpacity", "glassRim", "transitionStyle", "roundness", "barRoundness",
+                                  "coverSize", "detailsLook", "motionSpeed", "motionIntensity", "reducedMotion", "retroCase", "retroTitle",
                                   "retroTitleColor", "retroLiveTiles", "homeGreeting", "homeName", "videoSection", "showsKind"};
     return keys;
 }

@@ -55,7 +55,7 @@ pkgrel=1
 pkgdesc='{DESCRIPTION}'
 arch=('x86_64')
 url='https://github.com/{REPO}'
-license=('MIT')
+license=('GPL-3.0-or-later')
 # Qt WebEngine (Arch's has the H.264 codec) is the anime player.
 depends=('gcc-libs' 'glibc' 'qt6-base' 'qt6-declarative' 'qt6-imageformats' 'qt6-speech' 'qt6-svg' 'qt6-webengine')
 optdepends=(
@@ -97,7 +97,7 @@ def srcinfo(version, source_sha):
 	pkgrel = 1
 	url = https://github.com/{REPO}
 	arch = x86_64
-	license = MIT
+	license = GPL-3.0-or-later
 	makedepends = cmake
 	makedepends = ninja
 	makedepends = qt6-tools
@@ -165,7 +165,7 @@ ManifestVersion: 1.28.0
         "MediumDev.Scancore.locale.en-US.yaml": schema("defaultLocale") + f"""PackageLocale: en-US
 Publisher: Medium Dev
 PackageName: SCANCORE
-License: MIT
+License: GPL-3.0-or-later
 ShortDescription: Read comics and novels and watch anime in a native app
 Description: Read manga, manhwa, webtoons and web novels, and watch anime, in one app on Windows, macOS, Linux, Android and iOS. It comes with no sources; you add extensions yourself. Your library, history and downloads stay on your device.
 PackageUrl: https://github.com/{REPO}
@@ -193,7 +193,7 @@ def scoop(version, zip_sha, arm_sha=None):
         "version": version,
         "description": "Read comics and novels and watch anime in a native app",
         "homepage": f"https://github.com/{REPO}",
-        "license": "MIT",
+        "license": "GPL-3.0-or-later",
         "architecture": {name: {"url": zip_url(version, arch), "hash": sha} for name, (arch, sha) in shas.items()},
         "shortcuts": [["scancore.exe", "SCANCORE"]],
         "checkver": {"github": f"https://github.com/{REPO}"},

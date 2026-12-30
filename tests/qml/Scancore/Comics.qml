@@ -45,6 +45,7 @@ QtObject {
     function catalogFeeds() { const t = task(); t.succeed({shelves:[]}); return t }
     function catalogList(key, page, period) { const t = task(); t.succeed({items:[], hasNext:false}); return t }
     function sources() { return [{key:"alpha",label:"Alpha",enabled:true,canBrowse:true},{key:"beta",label:"Beta",enabled:true,canBrowse:true},{key:"search-only",label:"Search only",enabled:true,canBrowse:false},{key:"local",label:"On this device",enabled:true}] }
+    function builtinSources() { return sources().filter(s => s.key === "alpha" || s.key === "local") }
     function sourceForUrl(url) { return "" }
     function imageReferer(url) { return "" }
     property bool extensions: false

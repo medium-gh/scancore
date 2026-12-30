@@ -317,6 +317,10 @@ Item {
     function togglePause() { player.togglePause(); interacted() }
     // A watch party's host playing or paused.
     function setPlaying(on) { if (player.loaded && !player.ended && on === player.paused) player.togglePause() }
+    readonly property int seekStep: {
+        const n = Number(App.settings.playerSeekStep)
+        return [5, 10, 15, 30].indexOf(n) >= 0 ? n : 10
+    }
     function seekBy(seconds) {
         manuallySeeking()
         if (phone && player.duration > 0)
@@ -770,12 +774,12 @@ Item {
         id: ten
         property bool ahead: false
         iconName: ahead ? "rotate-cw" : "rotate-ccw"
-        tip: (ahead ? qsTr("Forward 10 seconds") : qsTr("Back 10 seconds")) + (root.phone ? "" : root.keyHint(ahead ? "player.forward" : "player.backward"))
-        onClicked: { spin.restart(); root.seekBy(ahead ? 10 : -10) }
+        tip: (ahead ? qsTr("Forward %1 seconds").arg(root.seekStep) : qsTr("Back %1 seconds").arg(root.seekStep)) + (root.phone ? "" : root.keyHint(ahead ? "player.forward" : "player.backward"))
+        onClicked: { spin.restart(); root.seekBy(ahead ? root.seekStep : -root.seekStep) }
         Text {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: ten.iconSize > 24 ? 1 : 0.5
-            text: "10"
+            text: String(root.seekStep)
             color: PlayerLook.text
             font.family: Theme.fontSans
             font.pixelSize: Math.round(ten.iconSize * 0.34)
@@ -820,12 +824,38 @@ Item {
         readonly property int glyph: root.wide ? 22 : 20
         anchors.bottom: parent.bottom
         width: parent.width
-        height: root.small ? 52 : root.wide ? 88 : 84
+        height: root.small ? 52 : root.wide ? Math.max(88, PlayerLook.footHeight + 4) : PlayerLook.footHeight
         visible: root.usable && root.chrome > 0.01
         enabled: root.controlsShown
         opacity: root.chrome
         transform: Translate { y: root.small ? 0 : (1 - root.chrome) * 10 }
         HoverHandler { id: footHover }
+
+        // Optional skin backing (zero cost on classic).
+        Loader {
+            active: !root.small && PlayerLook.skin !== "classic"
+            anchors.fill: parent
+            anchors.leftMargin: PlayerLook.skin === "modern" ? Math.max(6, foot.pad - 8) : 0
+            anchors.rightMargin: PlayerLook.skin === "modern" ? Math.max(6, foot.pad - 8) : 0
+            anchors.bottomMargin: PlayerLook.skin === "modern" ? 6 : 0
+            sourceComponent: Item {
+                Rectangle {
+                    visible: PlayerLook.skin === "modern"
+                    anchors.fill: parent
+                    radius: Math.min(18, PlayerLook.radius)
+                    color: PlayerLook.chromeBg
+                    border.width: 1
+                    border.color: PlayerLook.chromeBorder
+                }
+                Rectangle {
+                    visible: PlayerLook.skin === "minimal"
+                    anchors.top: parent.top
+                    width: parent.width
+                    height: 1
+                    color: PlayerLook.chromeBorder
+                }
+            }
+        }
 
         // As wide as the longest time, so nothing moves as it counts.
         TextMetrics {
@@ -885,8 +915,8 @@ Item {
                 x: seekBar.leftPadding
                 y: seekBar.topPadding + seekBar.availableHeight / 2 - height / 2
                 width: seekBar.availableWidth
-                height: seekBar.big ? 7 : 4
-                radius: root.small ? 0 : height / 2
+                height: seekBar.big ? PlayerLook.seekHoverHeight : PlayerLook.seekHeight
+                radius: root.small ? 0 : (seekBar.big ? height / 2 : PlayerLook.seekRadius)
                 color: Qt.rgba(1, 1, 1, 0.22)
                 Behavior on height { NumberAnimation { duration: Motion.fast } }
                 Rectangle {
@@ -927,7 +957,9 @@ Item {
             handle: Rectangle {
                 x: seekBar.leftPadding + seekBar.visualPosition * (seekBar.availableWidth - width)
                 y: seekBar.topPadding + seekBar.availableHeight / 2 - height / 2
-                width: seekBar.pressed ? (root.phone ? 20 : 16) : root.phone ? 13 : seekBar.hovered ? 14 : 0
+                width: seekBar.pressed ? (root.phone ? PlayerLook.handleSize + 6 : PlayerLook.handleSize + 2)
+                    : root.phone ? Math.max(11, PlayerLook.handleSize - 1)
+                    : seekBar.hovered ? PlayerLook.handleSize : 0
                 height: width
                 radius: width / 2
                 color: PlayerLook.accent
@@ -952,7 +984,9 @@ Item {
                 width: Math.max(still.visible ? 168 : 0, Math.min(220, Math.max(hoverTime.implicitWidth, hoverPart.implicitWidth) + 14))
                 height: (still.visible ? 116 : 22) + (hoverPart.visible ? 16 : 0)
                 radius: Math.min(10, PlayerLook.radius)
-                color: PlayerLook.ink
+                color: PlayerLook.skin === "modern" ? PlayerLook.chromeBg : PlayerLook.ink
+                border.width: PlayerLook.skin === "modern" ? 1 : 0
+                border.color: PlayerLook.chromeBorder
                 Image {
                     id: still
                     x: (parent.width - width) / 2
@@ -1292,8 +1326,8 @@ Item {
     Shortcut { sequences: Keymap.sequences("player.pause"); enabled: !root.controlsLocked && root.visible && player.available; onActivated: root.togglePause() }
     // A TV: the D-pad is WatchPage's (seeking, or moving to the controls),
     // and the remote has its own volume.
-    Shortcut { sequences: Keymap.sequences("player.forward"); enabled: !root.controlsLocked && root.visible && player.available && !App.tv; onActivated: root.seekBy(10) }
-    Shortcut { sequences: Keymap.sequences("player.backward"); enabled: !root.controlsLocked && root.visible && player.available && !App.tv; onActivated: root.seekBy(-10) }
+    Shortcut { sequences: Keymap.sequences("player.forward"); enabled: !root.controlsLocked && root.visible && player.available && !App.tv; onActivated: root.seekBy(root.seekStep) }
+    Shortcut { sequences: Keymap.sequences("player.backward"); enabled: !root.controlsLocked && root.visible && player.available && !App.tv; onActivated: root.seekBy(-root.seekStep) }
     Shortcut { sequences: Keymap.sequences("player.volumeUp"); enabled: !root.controlsLocked && root.visible && player.available && !App.tv; onActivated: root.changeVolume(5) }
     Shortcut { sequences: Keymap.sequences("player.volumeDown"); enabled: !root.controlsLocked && root.visible && player.available && !App.tv; onActivated: root.changeVolume(-5) }
     Shortcut { sequences: Keymap.sequences("player.mute"); enabled: !root.controlsLocked && root.visible && player.available; onActivated: { const off = !player.muted; player.muted = off; hands.say(off ? qsTr("Muted") : qsTr("Sound on")) } }

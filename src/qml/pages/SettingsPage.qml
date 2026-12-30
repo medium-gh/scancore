@@ -22,8 +22,12 @@ Item {
           keywords: "anilist myanimelist mal comick tracking tracker list discord rich presence status import tachibk proto.gz zip backup export xml bring library" },
         { key: "theme", file: "ThemeSettings.qml", title: qsTr("Theme"), icon: "palette", tint: "violet",
           keywords: "dark light black system custom colour color accent wheel background picture image gif wallpaper transparency transparent opacity panels export import sct share" },
+        { key: "home", file: "HomeSettings.qml", title: qsTr("Home"), icon: "house", tint: "indigo",
+          keywords: "home layout sections order hide show greeting title columns spacing cover shape background list grid row reset" },
         { key: "interface", file: "InterfaceSettings.qml", title: qsTr("Interface"), icon: "layout-grid", tint: "indigo",
           keywords: "language translation idioma langue bahasa idioma sidebar dock rail floating navigation left right top bottom text size font cover animation motion speed reduce start page" },
+        { key: "accessibility", file: "AccessibilitySettings.qml", title: qsTr("Accessibility"), icon: "hand", tint: "emerald",
+          keywords: "accessibility text size font reduced motion speed eink e-ink refresh rate keep awake volume keys highlight read aloud tts" },
         { key: "keyboard", file: "KeyboardSettings.qml", title: qsTr("Keyboard"), icon: "keyboard", tint: "mono",
           keywords: "keys shortcuts keybinds hotkeys bindings key profiles per series", desktop: true },
         { key: "reading", file: "ReadingSettings.qml", title: qsTr("Reading"), icon: "book-open", tint: "ember",
@@ -32,12 +36,16 @@ Item {
           keywords: "player next episode autoplay countdown skip intro ending recap" },
         { key: "library", file: "LibrarySettings.qml", title: qsTr("Library"), icon: "library", tint: "green",
           keywords: "updates new chapters check notifications tray background" },
+        { key: "notifications", file: "NotificationsSettings.qml", title: qsTr("Notifications"), icon: "bell", tint: "amber",
+          keywords: "notifications alerts digest announcements update checks wifi unmetered charging android permission" },
         { key: "privacy", file: "PrivacySettings.qml", title: qsTr("Privacy"), icon: "lock", tint: "rose",
           keywords: "anonymous comments replies reviews local-only cloud sync library incognito private history lock pin password fingerprint face biometric security" },
         { key: "sources", file: "SourcesSettings.qml", title: qsTr("Sources"), icon: "globe", tint: "amber",
           keywords: "sites nsfw manifest novel pack extensions search global selected selective catalogue comick anilist pinned" },
         { key: "storage", file: "StorageSettings.qml", title: qsTr("Storage"), icon: "hard-drive", tint: "mono",
           keywords: "cache downloads folder backup restore export data" },
+        { key: "advanced", file: "AdvancedSettings.qml", title: qsTr("Advanced"), icon: "settings", tint: "mono",
+          keywords: "advanced cache clear preload hwdec video decoding sharpen anime4k stream wait tray data folder downloads version reset layouts visual style" },
         { key: "about", file: "AboutSettings.qml", title: qsTr("About"), icon: "info", tint: "mono",
           keywords: "version updates help licence discord welcome" }
     ]
@@ -45,9 +53,9 @@ Item {
     // The rail's groups.
     readonly property var railGroups: [
         { title: qsTr("You"), keys: ["account", "sync", "profiles", "privacy"] },
-        { title: qsTr("Look and feel"), keys: ["theme", "interface", "keyboard"] },
-        { title: qsTr("Reading and watching"), keys: ["reading", "anime", "library"] },
-        { title: qsTr("Sources and data"), keys: ["connections", "sources", "storage", "about"] }
+        { title: qsTr("Look and feel"), keys: ["theme", "home", "interface", "accessibility", "keyboard"] },
+        { title: qsTr("Reading and watching"), keys: ["reading", "anime", "library", "notifications"] },
+        { title: qsTr("Sources and data"), keys: ["connections", "sources", "storage", "advanced", "about"] }
     ]
 
     function sectionFor(key) {
@@ -71,8 +79,11 @@ Item {
         switch (key) {
         case "theme": {
             const theme = { system: qsTr("System"), light: qsTr("Light"), dark: qsTr("Dark"), black: qsTr("Black"), custom: qsTr("Custom") }[App.settings.theme] || qsTr("Dark")
-            return theme + " · " + Router.shade(App.settings.accent)
+            const style = Theme.visualStyle === "yugen" ? qsTr("Yugen") : Theme.visualStyle === "editorial" ? qsTr("Editorial") : ""
+            return [theme, Router.shade(App.settings.accent), style].filter(Boolean).join(" · ")
         }
+        case "home":
+            return PageLayout.isArranged("home") ? qsTr("Custom section layout") : qsTr("Sections, greeting and card styles")
         case "interface": {
             const motion = App.settings.reducedMotion === true ? qsTr("Reduced motion") : { relaxed: qsTr("Relaxed motion"), snappy: qsTr("Snappy motion") }[App.settings.motionSpeed] || qsTr("Default motion")
             if (Theme.retro) return qsTr("Retro") + " · " + motion
@@ -80,6 +91,10 @@ Item {
             if (Theme.compact) return motion
             return ({ sidebar: qsTr("Sidebar"), floating: qsTr("Floating sidebar"), rail: qsTr("Icon rail"), dock: qsTr("Dock") }[App.settings.navStyle] || qsTr("Sidebar")) + " · " + motion
         }
+        case "accessibility":
+            return [App.settings.reducedMotion === true ? qsTr("Reduced motion") : "",
+                    App.settings.eink === true ? qsTr("E-ink") : "",
+                    Math.round(Theme.textScale * 100) + "%"].filter(Boolean).join(" · ")
         case "keyboard": {
             const changed = Object.keys(Keymap.changed).length
             return changed === 1 ? qsTr("1 shortcut changed") : changed ? qsTr("%1 shortcuts changed").arg(changed) : qsTr("Default shortcuts")
@@ -87,8 +102,10 @@ Item {
         case "reading":
             return (App.settings.readerMode === "paged" ? qsTr("Pages") : qsTr("Vertical strip")) + " · "
                 + ({ "Literata": qsTr("Serif"), "DM Sans": qsTr("Sans"), "Space Grotesk": qsTr("Grotesk") }[App.settings.novelFont] || qsTr("Serif"))
-        case "anime":
-            return [App.settings.autoNext !== false ? qsTr("Auto-next") : "", App.settings.autoSkip === true || App.settings.autoSkipEndings === true ? qsTr("Auto-skip") : ""].filter(Boolean).join(" · ") || qsTr("Playback")
+        case "anime": {
+            const skin = PlayerLook.skin === "modern" ? qsTr("Modern") : PlayerLook.skin === "minimal" ? qsTr("Minimal") : ""
+            return [App.settings.autoNext !== false ? qsTr("Auto-next") : "", App.settings.autoSkip === true || App.settings.autoSkipEndings === true ? qsTr("Auto-skip") : "", skin].filter(Boolean).join(" · ") || qsTr("Playback")
+        }
         case "privacy":
             App.dependOn(Lock.enabled)
             return [App.settings.incognito === true ? qsTr("Incognito on") : qsTr("Incognito off"),
@@ -97,12 +114,16 @@ Item {
             const hours = App.settings.libraryCheckHours
             return hours > 0 ? qsTr("Checks every %1 h").arg(hours) : qsTr("Update checks off")
         }
+        case "notifications":
+            return App.settings.notifyUpdates === false ? qsTr("Update alerts off")
+                : App.settings.notifyDigest === true ? qsTr("Digest alerts on") : qsTr("Update alerts on")
         case "connections": {
             const on = connected()
             return on.length ? on.map(s => s.label).join(" · ") : qsTr("Tracking and imports")
         }
         case "sources": return qsTr("Source list version ") + App.manifestVersion
         case "storage": return qsTr("Cache, downloads and backup")
+        case "advanced": return qsTr("Cache, decoding and resets")
         case "about": return qsTr("Version ") + App.version
         }
         return ""
@@ -434,13 +455,37 @@ Item {
                     y: 22
                     width: rail.width - 36
                     spacing: 14
-                    Text {
-                        text: qsTr("Settings")
-                        color: Theme.text
-                        font.family: Theme.fontDisplay
-                        font.pixelSize: Theme.text2xl + 2
-                        font.weight: Font.DemiBold
-                        font.letterSpacing: -0.5
+                    Row {
+                        width: parent.width
+                        spacing: 8
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: qsTr("Settings")
+                            color: Theme.text
+                            font.family: Theme.fontDisplay
+                            font.pixelSize: Theme.text2xl + 2
+                            font.weight: Font.DemiBold
+                            font.letterSpacing: -0.5
+                        }
+                        Rectangle {
+                            visible: journal.log.length > 0
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Math.max(22, railBadgeText.implicitWidth + 12)
+                            height: 22
+                            radius: 11
+                            color: Theme.alpha(Theme.accent, 0.16)
+                            Accessible.role: Accessible.StaticText
+                            Accessible.name: qsTr("%1 recent changes").arg(journal.log.length)
+                            Text {
+                                id: railBadgeText
+                                anchors.centerIn: parent
+                                text: String(journal.log.length)
+                                color: Theme.accent
+                                font.family: Theme.fontSans
+                                font.pixelSize: Theme.textXs
+                                font.weight: Font.DemiBold
+                            }
+                        }
                     }
                     SearchField {
                         id: searchField
@@ -448,6 +493,7 @@ Item {
                         placeholderText: qsTr("Find any setting")
                         onTextChanged: wide.query = text
                         onSubmitted: if (results.results.length > 0) {
+                            results.saveRecent(wide.query)
                             const r = results.results[0]
                             wide.show(r.e.cat, r.e.group ? qsTranslate(r.e.groupCtx, r.e.group) : "")
                         }
@@ -543,12 +589,13 @@ Item {
 
                 Column {
                     id: found
-                    visible: wide.searching
+                    visible: wide.searching || (searchField.activeFocus && results.recentSearches.length > 0)
                     x: 8
                     y: 40
                     width: Math.min(flick.width - 16, 660)
                     spacing: 18
                     Text {
+                        visible: wide.searching
                         width: parent.width
                         text: results.count ? qsTr("%1 settings match “%2”").arg(results.count).arg(wide.query.trim()) : qsTr("Nothing matches “%1”").arg(wide.query.trim())
                         color: Theme.text
@@ -564,12 +611,14 @@ Item {
                         entries: index.entries
                         sections: page.searchSections
                         onOpened: (cat, group) => wide.show(cat, group ? qsTranslate(results.entries.find(e => e.cat === cat && e.group === group)?.groupCtx || "", group) : "")
+                        onSearchRequested: (text) => { searchField.text = text; searchField.forceActiveFocus() }
+                        onClearRequested: { searchField.text = ""; searchField.forceActiveFocus() }
                     }
                 }
 
                 Item {
                     id: browse
-                    visible: !wide.searching
+                    visible: !wide.searching && !(searchField.activeFocus && results.recentSearches.length > 0)
                     width: flick.width
                     height: pane.y + pane.height
 
@@ -703,13 +752,51 @@ Item {
                     border.width: Theme.glass ? 0 : 1
                     border.color: Theme.border
                     GlassCard { radius: logCard.radius; tint: 0.6 }
-                    Heading {
+                    Item {
                         id: logHead
-                        x: 18
-                        topPadding: 16
-                        bottomPadding: 6
-                        leftPadding: 0
-                        text: qsTr("Recently changed")
+                        x: 16
+                        width: parent.width - 32
+                        height: 44
+                        Row {
+                            anchors.left: parent.left
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 8
+                            Heading {
+                                topPadding: 0
+                                bottomPadding: 0
+                                leftPadding: 2
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: qsTr("Recently changed")
+                            }
+                            Rectangle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: Math.max(20, logBadgeText.implicitWidth + 10)
+                                height: 20
+                                radius: 10
+                                color: Theme.alpha(Theme.accent, 0.16)
+                                Text {
+                                    id: logBadgeText
+                                    anchors.centerIn: parent
+                                    text: String(journal.log.length)
+                                    color: Theme.accent
+                                    font.family: Theme.fontSans
+                                    font.pixelSize: Theme.textXs
+                                    font.weight: Font.DemiBold
+                                }
+                            }
+                        }
+                        ScButton {
+                            visible: journal.log.length > 1
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            compact: true
+                            variant: "ghost"
+                            text: qsTr("Undo all")
+                            onClicked: {
+                                journal.undoAll()
+                                Router.toast(qsTr("All session changes undone"), "info")
+                            }
+                        }
                     }
                     SmoothFlickable {
                         x: 16
@@ -752,12 +839,48 @@ Item {
                         title: qsTr("Settings")
                     }
 
+                    Row {
+                        visible: journal.log.length > 0 && !phone.searching
+                        width: parent.width
+                        bottomPadding: 10
+                        spacing: 8
+                        Rectangle {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: phoneLogBadge.implicitWidth + 18
+                            height: 26
+                            radius: 13
+                            color: Theme.alpha(Theme.accent, 0.14)
+                            Accessible.role: Accessible.StaticText
+                            Accessible.name: qsTr("%1 recent changes").arg(journal.log.length)
+                            Text {
+                                id: phoneLogBadge
+                                anchors.centerIn: parent
+                                text: journal.log.length === 1 ? qsTr("1 recent change") : qsTr("%1 recent changes").arg(journal.log.length)
+                                color: Theme.accent
+                                font.family: Theme.fontSans
+                                font.pixelSize: Theme.textXs + 1
+                                font.weight: Font.DemiBold
+                            }
+                        }
+                        ScButton {
+                            anchors.verticalCenter: parent.verticalCenter
+                            compact: true
+                            variant: "ghost"
+                            text: qsTr("Undo all")
+                            onClicked: {
+                                journal.undoAll()
+                                Router.toast(qsTr("All session changes undone"), "info")
+                            }
+                        }
+                    }
+
                     SearchField {
                         id: field
                         width: parent.width
                         large: true
                         placeholderText: qsTr("Find any setting")
                         onTextChanged: phone.query = text
+                        onSubmitted: if (results.results.length > 0) results.saveRecent(phone.query)
                     }
 
                     // Ideas while the field is empty.
@@ -782,13 +905,14 @@ Item {
                         }
                     }
 
-                    // What search found.
+                    // What search found (or recent searches while focused and empty).
                     Column {
-                        visible: phone.searching
+                        visible: phone.searching || (field.activeFocus && results.recentSearches.length > 0)
                         width: parent.width
                         topPadding: 18
                         spacing: 10
                         Heading {
+                            visible: phone.searching
                             topPadding: 0
                             bottomPadding: 0
                             text: results.count === 1 ? qsTr("1 setting") : qsTr("%1 settings").arg(results.count)
@@ -804,6 +928,8 @@ Item {
                                 const e = results.entries.find(e => e.cat === cat && e.group === group)
                                 if (s) page.open(s, group && e ? qsTranslate(e.groupCtx, group) : "")
                             }
+                            onSearchRequested: (text) => { field.text = text; field.forceActiveFocus() }
+                            onClearRequested: { field.text = ""; field.forceActiveFocus() }
                         }
                     }
 
@@ -1415,6 +1541,59 @@ Item {
                                 name: "chevron-right"
                                 size: 18
                                 color: Theme.textFaint
+                            }
+                        }
+
+                        Heading { text: qsTr("More settings") }
+                        Grid {
+                            width: parent.width
+                            columns: 2
+                            columnSpacing: phone.gap
+                            rowSpacing: phone.gap
+                            Repeater {
+                                model: [
+                                    { key: "home", title: qsTr("Home"), icon: "house", hue: "indigo" },
+                                    { key: "accessibility", title: qsTr("Accessibility"), icon: "hand", hue: "emerald" },
+                                    { key: "notifications", title: qsTr("Notifications"), icon: "bell", hue: "amber" },
+                                    { key: "advanced", title: qsTr("Advanced"), icon: "settings", hue: "mono" }
+                                ]
+                                Tile {
+                                    id: moreTile
+                                    required property var modelData
+                                    width: phone.half
+                                    height: 82
+                                    actionName: modelData.title
+                                    onOpened: page.open(page.sectionFor(modelData.key), "", moreTile)
+                                    Rectangle {
+                                        x: 14
+                                        y: 12
+                                        width: 28
+                                        height: 28
+                                        radius: 9
+                                        color: Theme.alpha(page.tint(moreTile.modelData.hue), 0.14)
+                                        Icon {
+                                            anchors.centerIn: parent
+                                            name: moreTile.modelData.icon
+                                            size: 15
+                                            color: page.tint(moreTile.modelData.hue)
+                                        }
+                                    }
+                                    TileTitle {
+                                        x: 14
+                                        y: 44
+                                        width: parent.width - 28
+                                        elide: Text.ElideRight
+                                        text: moreTile.modelData.title
+                                    }
+                                    TileNote {
+                                        x: 14
+                                        y: 62
+                                        width: parent.width - 28
+                                        maximumLineCount: 1
+                                        elide: Text.ElideRight
+                                        text: page.summary(moreTile.modelData.key)
+                                    }
+                                }
                             }
                         }
 

@@ -13,6 +13,13 @@ Column {
     property color ink: Theme.text
     signal picked(string id)
     signal named(string name)
+    signal updateRequested(string id)
+    function updateFrom(id, settings) {
+        if (preset.update(id, settings))
+            Router.toast(qsTr("Preset updated"), "success")
+        else
+            Router.toast(qsTr("Could not update preset"), "error")
+    }
     spacing: 12
 
     Row {
@@ -24,12 +31,19 @@ Column {
             width: parent.width - (more.visible ? more.width + parent.spacing : 0)
             anchors.verticalCenter: parent.verticalCenter
             Accessible.name: qsTr("Preset")
-            model: [{ value: "", label: qsTranslate("NativePlayer", "None") }].concat(picker.preset.all.map(p => ({ value: p.id, label: p.name })), [{ value: "+", label: qsTr("New preset…") }])
+            model: [{ value: "", label: qsTranslate("NativePlayer", "None") }]
+                .concat(picker.preset.all.map(p => ({ value: p.id, label: p.name })),
+                        [{ value: "+", label: qsTr("New preset…") },
+                         { value: "import", label: qsTr("Import JSON…") }])
             value: picker.overruled ? "" : picker.preset.id
             onPicked: (v) => {
                 if (v === "+") {
                     currentIndex = Math.max(0, indexOfValue(value))
                     naming.ask("", "")
+                } else if (v === "import") {
+                    currentIndex = Math.max(0, indexOfValue(value))
+                    importDialog.value = ""
+                    importDialog.open()
                 } else picker.picked(v)
             }
         }
@@ -42,7 +56,19 @@ Column {
             iconColor: picker.ink
             tip: qsTranslate("AnimeDetails", "More")
             onClicked: menu.openAt(more, 0, more.height, [
+                { text: qsTr("Update from current"), icon: "refresh-cw", run: () => picker.updateRequested(picker.preset.id) },
+                { text: qsTr("Duplicate"), icon: "copy", run: () => {
+                    const id = picker.preset.duplicate(picker.preset.id)
+                    if (id) Router.toast(qsTr("Preset duplicated"), "success")
+                } },
                 { text: qsTranslate("LibraryPage", "Rename"), icon: "pencil", run: () => naming.ask(picker.preset.id, picker.preset.current.name) },
+                null,
+                { text: qsTr("Copy JSON"), icon: "copy", run: () => {
+                    const json = picker.preset.exportJson(picker.preset.id)
+                    if (json) { App.copy(json); Router.toast(qsTr("Preset JSON copied"), "success") }
+                } },
+                { text: qsTr("Import JSON…"), icon: "download", run: () => { importDialog.value = ""; importDialog.open() } },
+                null,
                 { text: qsTranslate("LibraryPage", "Remove"), icon: "trash", danger: true, run: () => picker.remove() }])
         }
     }
@@ -80,7 +106,26 @@ Column {
         heading: presetId ? qsTranslate("LibraryPage", "Rename") : qsTr("New preset")
         placeholder: qsTranslate("LibraryPage", "Name")
         confirmText: presetId ? qsTranslate("LibraryPage", "Rename") : qsTranslate("LibraryPage", "Save")
-        onConfirmed: if (presetId) picker.preset.change(presetId, { name: value.trim() }); else picker.named(value.trim())
+        onConfirmed: if (presetId) { const fallback = picker.preset && picker.preset.current ? picker.preset.current.name : ""; const nextName = picker.preset.cleanText(value, 60) || fallback; if (nextName) picker.preset.change(presetId, { name: nextName }) } else picker.named(picker.preset.cleanText(value, 60))
         function ask(id, name) { presetId = id; value = name; open() }
+    }
+    ConfirmDialog {
+        id: importDialog
+        objectName: "readerPresetImport"
+        asksText: true
+        // Let the parser reject oversize input instead of importing a truncated prefix.
+        textLimit: picker.preset.maxJsonBytes + 1
+        heading: qsTr("Import preset JSON")
+        placeholder: qsTr("Paste exported preset JSON here")
+        confirmText: qsTr("Import")
+        onConfirmed: {
+            const res = picker.preset.importJson(value)
+            if (res.ok) {
+                picker.picked(res.id)
+                Router.toast(qsTr("Imported %1").arg(res.name), "success")
+            } else {
+                Router.toast(res.error || qsTr("Could not import preset."), "error")
+            }
+        }
     }
 }

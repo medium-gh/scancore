@@ -12,7 +12,7 @@ TitleButton {
     implicitHeight: Math.round(64 * Math.max(1, Theme.textScale))
     radius: Math.round(16 * Theme.roundness)
     picture: cover
-    scale: pressed ? 0.98 : 1
+    scale: Motion.pulseScale(pressed, 0.98)
     Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutQuad } }
     background: Rectangle {
         radius: tile.radius

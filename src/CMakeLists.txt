@@ -217,6 +217,11 @@ else()
 endif()
 set_source_files_properties(qml/theme/Theme.qml qml/theme/Motion.qml qml/glass/GlassScene.qml qml/retro/Retro.qml qml/Router.qml qml/ReadingTools.qml qml/Keymap.qml qml/PageLayout.qml qml/VideoPrefs.qml qml/Seasons.qml qml/PlayerLook.qml qml/Keyboard.qml qml/PlayerPage.qml qml/MusicQueue.qml qml/Social.qml qml/tv/Tv.qml
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+# Qt 6.12.1 qmlcachegen AOT compiler crashes (SIGSEGV) in
+# QQmlJSLookupSignaturesRecorder::cantDesync on ThemePresetsPanel.qml
+# (CI run 52449429826). Keep cachegen enabled for all other QML files.
+set_source_files_properties(qml/settings/ThemePresetsPanel.qml
+    PROPERTIES QT_QML_SKIP_CACHEGEN TRUE)
 
 if(NOT SCANCORE_QML_CACHE)
     set(SCANCORE_QML_FLAGS NO_CACHEGEN)

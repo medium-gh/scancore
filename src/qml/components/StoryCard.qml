@@ -26,7 +26,7 @@ TitleButton {
     radius: Math.round(18 * Theme.roundness)
     picture: cover
     onOpened: open(entry)
-    scale: pressed ? 0.985 : 1
+    scale: Motion.pulseScale(pressed, 0.985)
     Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutQuad } }
     background: Rectangle {
         radius: card.radius

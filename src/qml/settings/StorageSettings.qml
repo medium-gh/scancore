@@ -155,6 +155,86 @@ SettingsPane {
             }
         }
         SettingRow {
+            iconName: "music"
+            title: qsTr("Offline music")
+            description: {
+                App.dependOn(KeptSongs.revision)
+                return KeptSongs.bytes > 0
+                    ? App.formatBytes(KeptSongs.bytes) + qsTr(" kept for offline playback")
+                    : qsTr("No offline songs stored")
+            }
+            ScButton {
+                visible: {
+                    App.dependOn(KeptSongs.revision)
+                    return KeptSongs.bytes > 0
+                }
+                text: qsTr("Clear")
+                variant: "ghost"
+                onClicked: confirmDropSongs.open()
+            }
+        }
+        SettingRow {
+            iconName: "info"
+            title: qsTr("Media capabilities")
+            wide: Theme.compact
+            Flow {
+                width: Theme.compact ? parent.controlLimit : implicitWidth
+                spacing: 6
+                readonly property bool hasFfmpeg: Downloads.hasFfmpeg()
+                readonly property bool canPreload: Downloads.canPreload()
+                readonly property int linked: {
+                    App.dependOn(Downloads.revision)
+                    return Downloads.linkedCount()
+                }
+                Rectangle {
+                    width: ffmpegLabel.implicitWidth + 16
+                    height: 24
+                    radius: 12
+                    color: Theme.alpha(parent.hasFfmpeg ? Theme.success : Theme.warning, 0.16)
+                    Text {
+                        id: ffmpegLabel
+                        anchors.centerIn: parent
+                        text: parent.parent.hasFfmpeg ? qsTr("FFmpeg ready") : qsTr("FFmpeg missing")
+                        color: parent.parent.hasFfmpeg ? Theme.success : Theme.warning
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textXs
+                        font.weight: Font.DemiBold
+                    }
+                }
+                Rectangle {
+                    width: preloadLabel.implicitWidth + 16
+                    height: 24
+                    radius: 12
+                    color: Theme.alpha(parent.canPreload ? Theme.accent : Theme.textMuted, 0.14)
+                    Text {
+                        id: preloadLabel
+                        anchors.centerIn: parent
+                        text: parent.parent.canPreload ? qsTr("Preload ready") : qsTr("Preload paused")
+                        color: parent.parent.canPreload ? Theme.accent : Theme.textMuted
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textXs
+                        font.weight: Font.DemiBold
+                    }
+                }
+                Rectangle {
+                    visible: parent.linked > 0
+                    width: linkedLabel.implicitWidth + 16
+                    height: 24
+                    radius: 12
+                    color: Theme.alpha(Theme.accent, 0.14)
+                    Text {
+                        id: linkedLabel
+                        anchors.centerIn: parent
+                        text: parent.parent.linked === 1 ? qsTr("1 linked download") : qsTr("%1 linked downloads").arg(parent.parent.linked)
+                        color: Theme.accent
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textXs
+                        font.weight: Font.DemiBold
+                    }
+                }
+            }
+        }
+        SettingRow {
             visible: !App.mobile
             iconName: "hard-drive"
             title: qsTr("App data")
@@ -163,6 +243,17 @@ SettingsPane {
         }
     }
     Timer { id: refreshCache; interval: 800; onTriggered: pane.cacheTask = App.cacheSize() }
+    ConfirmDialog {
+        id: confirmDropSongs
+        heading: qsTr("Remove offline music?")
+        message: qsTr("All songs kept for offline playback will be deleted from this device. Your library and playlists stay intact.")
+        confirmText: qsTr("Remove all")
+        destructive: true
+        onConfirmed: {
+            KeptSongs.dropAll()
+            Router.toast(qsTr("Offline music cleared"), "success")
+        }
+    }
 
     property var recoveryTask: null
     property var copies: App.recoveryFiles()
@@ -273,27 +364,166 @@ SettingsPane {
         onAccepted: pane.preview(selectedFile, pane.mergeMode)
     }
     property bool mergeMode: false
-    function preview(file, merging = false) {
-            const task = App.importBackup(file, true)
-            task.finished.connect(info => {
-                restore.file = file
-                merging = merging || !!info.synced
-                restore.merging = merging
-                restore.message = info.synced ? qsTr("%1 library entries and %2 progress records. Newer changes here stay.").arg(info.entries).arg(info.progress)
-                    : merging ? qsTr("Merge library entries, progress, bookmarks and notes? Newer changes and removals win. Local books and sign-ins stay on this device.")
-                    : qsTr("This backup contains %1 library entries and %2 progress records. Restoring replaces all data in this profile, including settings and sign-ins, at the next start.")
-                    .arg(info.entries).arg(info.progress)
-                restore.open()
-            })
-            task.failed.connect(error => Router.toast(error, "error"))
+    function fileNameOf(u) {
+        const raw = String(u || "")
+        let s = raw
+        try { s = decodeURIComponent(raw) } catch (e) { s = raw }
+        const idx = Math.max(s.lastIndexOf("/"), s.lastIndexOf("\\"))
+        return idx >= 0 ? s.slice(idx + 1) : s
     }
-    ConfirmDialog {
+    function preview(file, merging = false) {
+        const task = App.importBackup(file, true)
+        task.finished.connect(info => {
+            restore.file = file
+            restore.fileName = fileNameOf(file)
+            restore.entryCount = Number((info && info.entries) || 0)
+            restore.progressCount = Number((info && info.progress) || 0)
+            restore.isSynced = !!(info && info.synced)
+            restore.merging = merging || restore.isSynced
+            restore.open()
+        })
+        task.failed.connect(error => Router.toast(error, "error"))
+    }
+    SheetDialog {
         id: restore
         property url file
+        property string fileName: ""
+        property int entryCount: 0
+        property int progressCount: 0
+        property bool isSynced: false
         property bool merging: false
-        heading: merging ? qsTr("Merge reading data?") : qsTr("Restore this library?")
-        confirmText: merging ? qsTr("Merge") : qsTr("Restore")
-        destructive: !merging
-        onConfirmed: pane.report(App.importBackup(file, false, merging), r => r)
+        heading: merging ? qsTr("Merge backup preview") : qsTr("Restore backup preview")
+        panelWidth: 460
+        gap: 12
+
+        Row {
+            width: parent.width
+            spacing: 8
+            Icon { name: "file"; size: 16; color: Theme.textMuted; anchors.verticalCenter: parent.verticalCenter }
+            Text {
+                width: parent.width - (syncedBadge.visible ? syncedBadge.width + 32 : 24)
+                anchors.verticalCenter: parent.verticalCenter
+                text: restore.fileName || qsTr("Selected backup")
+                textFormat: Text.PlainText
+                color: Theme.text
+                font.family: Theme.fontSans
+                font.pixelSize: Theme.textSm
+                font.weight: Font.Medium
+                elide: Text.ElideMiddle
+            }
+            Rectangle {
+                id: syncedBadge
+                visible: restore.isSynced
+                height: 22
+                width: syncedText.implicitWidth + 14
+                radius: 11
+                color: Theme.alpha(Theme.accent, 0.16)
+                anchors.verticalCenter: parent.verticalCenter
+                Text {
+                    id: syncedText
+                    anchors.centerIn: parent
+                    text: qsTr("Synced")
+                    color: Theme.accent
+                    font.family: Theme.fontSans
+                    font.pixelSize: Theme.textXs
+                    font.weight: Font.DemiBold
+                }
+            }
+        }
+
+        Row {
+            width: parent.width
+            spacing: 10
+            Rectangle {
+                width: (parent.width - 10) / 2
+                height: 70
+                radius: Theme.radiusLg
+                color: Theme.surface2
+                Column {
+                    anchors.centerIn: parent
+                    spacing: 2
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: String(restore.entryCount)
+                        color: Theme.text
+                        font.family: Theme.fontDisplay
+                        font.pixelSize: Theme.text2xl
+                        font.weight: Font.DemiBold
+                    }
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: qsTr("Library entries")
+                        color: Theme.textMuted
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textXs
+                    }
+                }
+            }
+            Rectangle {
+                width: (parent.width - 10) / 2
+                height: 70
+                radius: Theme.radiusLg
+                color: Theme.surface2
+                Column {
+                    anchors.centerIn: parent
+                    spacing: 2
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: String(restore.progressCount)
+                        color: Theme.text
+                        font.family: Theme.fontDisplay
+                        font.pixelSize: Theme.text2xl
+                        font.weight: Font.DemiBold
+                    }
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: qsTr("Progress records")
+                        color: Theme.textMuted
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textXs
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            width: parent.width
+            height: warnText.implicitHeight + 20
+            radius: Theme.radiusMd
+            color: restore.merging ? Theme.alpha(Theme.accent, 0.1) : Theme.alpha(Theme.danger, 0.12)
+            Text {
+                id: warnText
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.margins: 12
+                text: restore.isSynced
+                    ? qsTr("This synced export will be merged with your library. Newer changes here stay.")
+                    : restore.merging
+                        ? qsTr("Merge mode keeps newer changes, local books, and sign-ins on this device.")
+                        : qsTr("Replace mode overwrites all data in this profile, including settings and sign-ins, on the next restart.")
+                color: restore.merging ? Theme.text : Theme.danger
+                font.family: Theme.fontSans
+                font.pixelSize: Theme.textSm
+                wrapMode: Text.Wrap
+            }
+        }
+
+        actions: Row {
+            spacing: 8
+            ScButton {
+                text: qsTr("Cancel")
+                variant: "ghost"
+                onClicked: restore.close()
+            }
+            ScButton {
+                text: restore.merging ? qsTr("Merge") : qsTr("Restore")
+                variant: restore.merging ? "primary" : "danger"
+                onClicked: {
+                    restore.close()
+                    pane.report(App.importBackup(restore.file, false, restore.merging), r => r)
+                }
+            }
+        }
     }
 }

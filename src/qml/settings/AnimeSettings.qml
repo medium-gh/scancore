@@ -3,8 +3,34 @@ import QtQuick.Dialogs
 import Scancore
 
 SettingsPane {
+    id: animePane
     title: qsTranslate("ShowsPage", "Shows")
     iconName: "tv"
+
+    readonly property int seekStep: {
+        const n = Number(App.settings.playerSeekStep)
+        return [5, 10, 15, 30].indexOf(n) >= 0 ? n : 10
+    }
+    readonly property real holdRate: {
+        const n = Number(App.settings.playerHoldRate)
+        return [1.5, 2, 2.5, 3].indexOf(n) >= 0 ? n : 2
+    }
+    readonly property var playerQuickPresets: [
+        { label: qsTr("Anime Classic"), prefs: { playerSkin: "classic", playerFit: "fit", subtitleScale: 1, subtitleBox: false, autoSkip: false, autoSkipEndings: false } },
+        { label: qsTr("Cinema Modern"), prefs: { playerSkin: "modern", playerFit: "crop", subtitleScale: 1.25, subtitleBox: true, autoSkip: true, autoSkipEndings: false } },
+        { label: qsTr("Minimal Subs"), prefs: { playerSkin: "minimal", playerFit: "fit", subtitleScale: 0.8, subtitleBox: false, autoSkip: true, autoSkipEndings: true } }
+    ]
+    function applyPlayerPrefs(prefs) {
+        if (!prefs) return
+        for (const k in prefs) App.setSetting(k, prefs[k])
+    }
+    function matchesPlayerPrefs(prefs) {
+        if (!prefs) return false
+        for (const k in prefs) {
+            if (App.settings[k] !== prefs[k]) return false
+        }
+        return true
+    }
 
     SettingsGroup {
         title: qsTr("Show covers")
@@ -69,6 +95,36 @@ SettingsPane {
     SettingsGroup {
         title: qsTr("Player")
         SettingRow {
+            iconName: "sparkles"
+            title: qsTr("Quick presets")
+            wide: true
+            Flow {
+                width: parent.width
+                spacing: 8
+                Repeater {
+                    model: animePane.playerQuickPresets
+                    ScButton {
+                        required property var modelData
+                        compact: true
+                        variant: animePane.matchesPlayerPrefs(modelData.prefs) ? "primary" : "ghost"
+                        text: modelData.label
+                        onClicked: animePane.applyPlayerPrefs(modelData.prefs)
+                    }
+                }
+            }
+        }
+        SettingRow {
+            visible: Anime.nativePlayerAvailable
+            iconName: "rotate-ccw"
+            title: qsTr("Seek step")
+            description: qsTr("Skip buttons, keyboard arrows, and double-tap seek")
+            Segmented {
+                options: [{ value: 5, label: "5 s" }, { value: 10, label: "10 s" }, { value: 15, label: "15 s" }, { value: 30, label: "30 s" }]
+                value: animePane.seekStep
+                onPicked: (v) => App.setSetting("playerSeekStep", v)
+            }
+        }
+        SettingRow {
             iconName: "skip-forward"
             title: qsTr("Play the next episode automatically")
             Toggle { checked: App.settings.autoNext !== false; onToggled: App.setSetting("autoNext", checked) }
@@ -103,6 +159,101 @@ SettingsPane {
             iconName: "star"
             title: qsTr("Ask for a score at the end")
             Toggle { checked: App.settings.playerAskScore !== false; onToggled: App.setSetting("playerAskScore", checked) }
+        }
+        SettingRow {
+            visible: Anime.nativePlayerAvailable
+            iconName: "palette"
+            title: qsTr("Player skin")
+            description: qsTr("Controls chrome and seekbar appearance")
+            Segmented {
+                options: [{ value: "classic", label: qsTr("Classic") },
+                          { value: "modern", label: qsTr("Modern") },
+                          { value: "minimal", label: qsTr("Minimal") }]
+                value: PlayerLook.skin
+                onPicked: (v) => App.setSetting("playerSkin", v)
+            }
+        }
+        Item {
+            visible: Anime.nativePlayerAvailable
+            width: parent.width
+            height: skinPreviewBar.height + 16
+            Rectangle {
+                id: skinPreviewBar
+                x: 16
+                y: 4
+                width: parent.width - 32
+                height: 54
+                radius: PlayerLook.skin === "minimal" ? 2 : Theme.radiusMd
+                color: "#111114"
+                border.width: 1
+                border.color: Qt.rgba(1, 1, 1, 0.08)
+                clip: true
+
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 6
+                    radius: PlayerLook.skin === "modern" ? Theme.radiusSm : PlayerLook.skin === "minimal" ? 0 : 6
+                    color: PlayerLook.chromeBg
+                    border.width: PlayerLook.skin === "classic" ? 0 : 1
+                    border.color: PlayerLook.chromeBorder
+                    Behavior on color { ColorAnimation { duration: Motion.reduced ? 0 : Motion.normal } }
+                    Behavior on border.color { ColorAnimation { duration: Motion.reduced ? 0 : Motion.normal } }
+                    Behavior on radius { NumberAnimation { duration: Motion.reduced ? 0 : Motion.normal } }
+
+                    Item {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: 14
+                        anchors.rightMargin: 14
+                        anchors.verticalCenter: parent.verticalCenter
+                        height: Math.max(PlayerLook.handleSize, PlayerLook.seekHeight)
+
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            height: PlayerLook.seekHeight
+                            radius: PlayerLook.seekRadius
+                            color: Qt.rgba(1, 1, 1, 0.22)
+                            Behavior on height { NumberAnimation { duration: Motion.reduced ? 0 : Motion.normal } }
+                            Behavior on radius { NumberAnimation { duration: Motion.reduced ? 0 : Motion.normal } }
+
+                            Rectangle {
+                                width: Math.round(parent.width * 0.42)
+                                height: parent.height
+                                radius: parent.radius
+                                color: PlayerLook.accent
+                            }
+                        }
+
+                        Rectangle {
+                            x: Math.round((parent.width - width) * 0.42)
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: PlayerLook.handleSize
+                            height: PlayerLook.handleSize
+                            radius: PlayerLook.skin === "minimal" ? 2 : width / 2
+                            color: PlayerLook.accent
+                            border.width: PlayerLook.skin === "modern" ? 2 : 0
+                            border.color: "#111114"
+                            Behavior on width { NumberAnimation { duration: Motion.reduced ? 0 : Motion.normal } }
+                            Behavior on height { NumberAnimation { duration: Motion.reduced ? 0 : Motion.normal } }
+                            Behavior on radius { NumberAnimation { duration: Motion.reduced ? 0 : Motion.normal } }
+                        }
+                    }
+
+                    Text {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 2
+                        text: PlayerLook.skin === "modern" ? qsTr("Modern") : PlayerLook.skin === "minimal" ? qsTr("Minimal") : qsTr("Classic")
+                        color: Qt.rgba(1, 1, 1, 0.55)
+                        font.family: Theme.fontSans
+                        font.pixelSize: Math.round(10 * Theme.textScale)
+                        font.weight: Font.Medium
+                    }
+                }
+            }
         }
         SettingRow {
             visible: Anime.nativePlayerAvailable
@@ -254,6 +405,53 @@ SettingsPane {
     SettingsGroup {
         visible: Anime.nativePlayerAvailable
         title: qsTr("Subtitles")
+        Item {
+            width: parent.width
+            height: subPreviewFrame.height + 24
+            Rectangle {
+                id: subPreviewFrame
+                x: 12
+                y: 12
+                width: parent.width - 24
+                height: Math.max(88, Math.min(136, Math.round((parent.width - 24) * 0.24)))
+                radius: Theme.radiusMd
+                clip: true
+                border.width: 1
+                border.color: Theme.border
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "#1d2230" }
+                    GradientStop { position: 0.65; color: "#11141c" }
+                    GradientStop { position: 1.0; color: "#090a0e" }
+                }
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 12
+                    width: Math.min(parent.width - 24, subPreviewText.implicitWidth + (App.settings.subtitleBox === true ? 20 : 8))
+                    height: subPreviewText.implicitHeight + (App.settings.subtitleBox === true ? 10 : 4)
+                    radius: 4
+                    color: App.settings.subtitleBox === true ? Qt.rgba(0, 0, 0, 0.72) : "transparent"
+                    Text {
+                        id: subPreviewText
+                        anchors.centerIn: parent
+                        width: Math.min(implicitWidth, subPreviewFrame.width - 40)
+                        text: qsTr("The train leaves at dawn — don’t be late.")
+                        color: App.settings.subtitleColor || "#ffffff"
+                        font.family: Theme.fontSans
+                        font.pixelSize: Math.round(16 * (Number(App.settings.subtitleScale) || 1))
+                        font.weight: Font.Medium
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.Wrap
+                        style: App.settings.subtitleBox === true ? Text.Normal : Text.Outline
+                        styleColor: Qt.rgba(0, 0, 0, Math.min(0.95, 0.45 + (function(v) {
+                            if (v === undefined || v === null || v === "") return 3
+                            const n = Number(v)
+                            return isFinite(n) ? Math.max(0, n) : 3
+                        })(App.settings.subtitleOutline) * 0.1))
+                    }
+                }
+            }
+        }
         SettingRow {
             iconName: "zoom-in"
             title: qsTr("Size")
@@ -266,10 +464,24 @@ SettingsPane {
         SettingRow {
             iconName: "palette"
             title: qsTr("Colour")
-            Segmented {
-                options: [{ value: "#ffffff", label: qsTr("White") }, { value: "#ffe14d", label: qsTr("Yellow") }, { value: "#b8f5ff", label: qsTr("Light blue") }]
-                value: App.settings.subtitleColor || "#ffffff"
-                onPicked: (v) => App.setSetting("subtitleColor", v)
+            wide: Theme.compact
+            Flow {
+                width: Math.min(subColorSeg.implicitWidth + 8 + customSubColorBtn.implicitWidth, Math.max(0, parent.controlLimit))
+                spacing: 8
+                Segmented {
+                    id: subColorSeg
+                    options: [{ value: "#ffffff", label: qsTr("White") }, { value: "#ffe14d", label: qsTr("Yellow") }, { value: "#b8f5ff", label: qsTr("Light blue") }]
+                    value: App.settings.subtitleColor || "#ffffff"
+                    onPicked: (v) => App.setSetting("subtitleColor", v)
+                }
+                ScButton {
+                    id: customSubColorBtn
+                    compact: true
+                    variant: ["#ffffff", "#ffe14d", "#b8f5ff"].indexOf(String(App.settings.subtitleColor || "#ffffff").toLowerCase()) < 0 ? "primary" : "ghost"
+                    text: qsTr("Custom")
+                    Accessible.name: qsTr("Custom subtitle colour")
+                    onClicked: subColorPicker.edit(App.settings.subtitleColor || "#ffffff")
+                }
             }
         }
         SettingRow {
@@ -405,13 +617,29 @@ SettingsPane {
         }
         SettingRow {
             iconName: "rotate-ccw"
-            title: qsTr("Double tap the sides to skip 10 seconds")
+            title: qsTr("Double tap the sides to skip %1 seconds").arg(animePane.seekStep)
             Toggle { checked: App.settings.playerDoubleTapSeek !== false; onToggled: App.setSetting("playerDoubleTapSeek", checked) }
         }
         SettingRow {
             iconName: "gauge"
-            title: qsTr("Hold for 2× speed")
+            title: qsTr("Hold for %1× speed").arg(animePane.holdRate)
             Toggle { checked: App.settings.playerHoldSpeed !== false; onToggled: App.setSetting("playerHoldSpeed", checked) }
         }
+        SettingRow {
+            visible: App.settings.playerHoldSpeed !== false
+            iconName: "skip-forward"
+            title: qsTr("Hold-to-speed rate")
+            Segmented {
+                options: [{ value: 1.5, label: "1.5×" }, { value: 2, label: "2×" }, { value: 2.5, label: "2.5×" }, { value: 3, label: "3×" }]
+                value: animePane.holdRate
+                onPicked: (v) => App.setSetting("playerHoldRate", v)
+            }
+        }
+    }
+    ColorPicker {
+        id: subColorPicker
+        title: qsTr("Subtitle colour")
+        swatches: ["#ffffff", "#ffe14d", "#b8f5ff", "#a7f3d0", "#fecdd3", "#fde68a", "#e9d5ff", "#d4d4d8"]
+        onChanged: (c) => App.setSetting("subtitleColor", String(c).slice(0, 7))
     }
 }

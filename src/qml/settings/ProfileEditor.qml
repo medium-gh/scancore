@@ -258,6 +258,73 @@ Dialog {
                     }
                 }
             }
+            // Device profile avatar preset picker (#55).
+            Column {
+                id: avatarPresetSection
+                width: parent.width
+                spacing: 8
+                readonly property var activeProfile: {
+                    const list = Profiles.list || []
+                    for (const p of list) {
+                        if (p && p.active) return p
+                    }
+                    return null
+                }
+                readonly property string currentAvatar: activeProfile ? String(activeProfile.avatar || "") : ""
+                readonly property string activeId: activeProfile ? String(activeProfile.id || "") : Profiles.active
+                readonly property var presets: [
+                    { id: "", icon: "user-round", label: qsTr("Initial") },
+                    { id: "book-open", icon: "book-open", label: qsTr("Reader") },
+                    { id: "tv", icon: "tv", label: qsTr("Shows") },
+                    { id: "music", icon: "music", label: qsTr("Music") },
+                    { id: "star", icon: "star", label: qsTr("Star") },
+                    { id: "flame", icon: "flame", label: qsTr("Flame") },
+                    { id: "sparkles", icon: "sparkles", label: qsTr("Spark") },
+                    { id: "moon", icon: "moon", label: qsTr("Moon") }
+                ]
+                Text {
+                    text: qsTr("Device profile avatar icon")
+                    font.family: Theme.fontSans
+                    font.pixelSize: Theme.textSm
+                    color: Theme.textMuted
+                }
+                Flow {
+                    id: presetFlow
+                    width: parent.width
+                    spacing: 8
+                    Repeater {
+                        model: avatarPresetSection.presets
+                        AbstractButton {
+                            id: avatarPreset
+                            required property var modelData
+                            readonly property bool selected: avatarPresetSection.currentAvatar === modelData.id
+                            width: 40
+                            height: 40
+                            hoverEnabled: true
+                            Accessible.name: modelData.label
+                            Accessible.checkable: true
+                            Accessible.checked: selected
+                            onClicked: {
+                                if (!avatarPresetSection.activeId) return
+                                Profiles.setLook(avatarPresetSection.activeId, avatarPreset.modelData.id)
+                                Router.toast(qsTr("Avatar preset updated"), "success")
+                            }
+                            background: Rectangle {
+                                radius: 20
+                                color: avatarPreset.selected ? Theme.alpha(Theme.accent, 0.2) : Theme.surface2
+                                border.width: avatarPreset.selected || avatarPreset.visualFocus ? 2 : 1
+                                border.color: avatarPreset.selected || avatarPreset.visualFocus ? Theme.accent : Theme.border
+                            }
+                            contentItem: Icon {
+                                anchors.centerIn: parent
+                                name: avatarPreset.modelData.icon
+                                size: 18
+                                color: avatarPreset.selected ? Theme.accent : Theme.textMuted
+                            }
+                        }
+                    }
+                }
+            }
             FormField { id: display; width: parent.width; label: qsTr("Display name") + "  " + text.length + "/40"; text: editor.user.displayName || editor.user.username || ""; onAccepted: editor.save() }
             FormField {
                 id: username

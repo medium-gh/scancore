@@ -25,7 +25,17 @@ Item {
         autoWatch = false
         if (task.ok) watch(movie ? 0 : season)
     }
-    Connections { target: page.task; function onFinished() { page.watchNow() } }
+    Connections {
+        target: page.task
+        function onFinished() {
+            if (page.manualRefresh) {
+                page.manualRefresh = false
+                Router.toast(page.task && page.task.ok ? qsTr("Details refreshed") : qsTr("Could not refresh details"),
+                             page.task && page.task.ok ? "success" : "error")
+            }
+            page.watchNow()
+        }
+    }
     Component.onCompleted: { if (aboutShown) aboutSeen = true; loadSeason(); Qt.callLater(watchNow) }
     readonly property bool overTop: true
     readonly property bool topDark: head.tall && bar.ground < 0.5
@@ -98,13 +108,16 @@ Item {
         }
     }
 
+    property bool manualRefresh: false
     function moreItems() {
         return [
             { visible: watchFrom.usual(movie ? "movie" : "series") !== "", icon: "server", text: qsTr("Watch from"), run: () => watch(movie ? 0 : season, 0, true) },
             { visible: !!show.trailer, icon: "circle-play", text: qsTr("Trailer"), run: () => App.openUrl(show.trailer) },
             Router.recommendEntry({ media: "anime", title: show.title || "", cover: show.cover || "", source: "", sourceUrl: Shows.pageUrl(kind, tmdbId) }),
+            { visible: !!(show.title || ""), icon: "copy", text: qsTr("Copy title"), run: () => { App.copy(show.title || ""); Router.toast(qsTr("Title copied"), "success") } },
+            { visible: tmdbId > 0, icon: "link", text: qsTr("Copy link"), run: () => { App.copy(Shows.pageUrl(kind, tmdbId)); Router.toast(qsTr("Link copied"), "success") } },
             { icon: "external-link", text: qsTr("Open on TMDB"), run: () => App.openUrl(Shows.pageUrl(kind, tmdbId)) },
-            { icon: "refresh-cw", text: qsTr("Refresh"), run: () => task = Shows.details(kind, tmdbId) }
+            { icon: "refresh-cw", text: qsTr("Refresh"), run: () => { page.manualRefresh = true; task = Shows.details(kind, tmdbId) } }
         ]
     }
     function openMore(anchor) { moreMenu.openAt(anchor, moreItems()) }

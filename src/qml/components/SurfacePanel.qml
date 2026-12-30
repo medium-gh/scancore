@@ -67,10 +67,12 @@ Rectangle {
                 // next one up, and only another item is asked for it again.)
                 backdrop: panel.inPage ? GlassScene.backdropFor(panel) : !panel.frosting ? null : GlassScene.frosted || GlassScene.backdrop
                 // (A reader's page may be black under a light panel.)
-                tint: GlassScene.over && !panel.inPage ? 0.78 : 0.5
+                tint: GlassScene.over && !panel.inPage ? Math.min(0.92, Math.max(0.72, Theme.glassTint + 0.25)) : Math.min(0.90, Theme.glassTint + 0.12)
                 tintColor: Theme.alpha(panel.fill, 1)
-                blurPx: 3
+                blurPx: Math.min(16, Math.max(0, Theme.glassBlur * 0.5))
                 wave: 3
+                rimWidth: 16 * (0.35 + 0.65 * Theme.glassRim)
+                opacity: Theme.glassOpacity
                 readonly property real p: pour.value
                 // The capsule it starts as, about the origin.
                 readonly property real sw: Math.min(panel.width, 140)

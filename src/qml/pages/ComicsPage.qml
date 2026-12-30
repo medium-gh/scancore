@@ -355,6 +355,20 @@ Item {
         return map
     }
     readonly property var sources: { App.dependOn(Extensions.revision); return Comics.sources().filter(s => s.enabled && (!s.nsfw || page.mature)) }
+    // Built-in vs extension source filter (#67).
+    property string sourceOrigin: "all"
+    readonly property var builtinSourceKeys: {
+        App.dependOn(Extensions.revision)
+        const map = {}
+        const list = Comics.builtinSources()
+        for (let i = 0; i < list.length; ++i) {
+            if (list[i] && list[i].key) map[list[i].key] = true
+        }
+        return map
+    }
+    readonly property var allPickable: sources.filter(s => s.key !== "local")
+    readonly property int builtinPickableCount: allPickable.filter(s => !!builtinSourceKeys[s.key]).length
+    readonly property int extensionPickableCount: allPickable.length - builtinPickableCount
     // Each site has filters and lists of its own: a new choice starts fresh.
     function freshSite() {
         page.siteFilterDefaults = []
@@ -369,7 +383,11 @@ Item {
         if (m === "picked" && page.picks.length === 0) pickSheet.start(page.pickable, [])
         Qt.callLater(() => page.run(field.text))
     }
-    readonly property var pickable: sources.filter(s => s.key !== "local")
+    readonly property var pickable: sourceOrigin === "builtin"
+        ? allPickable.filter(s => !!builtinSourceKeys[s.key])
+        : sourceOrigin === "extension"
+        ? allPickable.filter(s => !builtinSourceKeys[s.key])
+        : allPickable
     SourcePickSheet {
         id: pickSheet
         onChosen: (keys) => {
@@ -482,6 +500,34 @@ Item {
                     providers: page.providerMap
                     onEditPicks: pickSheet.start(page.pickable, page.picks)
                     onOpenSource: (key) => page.openSource(key)
+                }
+            }
+            // Built-in vs extension source filter chips (#67).
+            Item {
+                width: parent.width
+                height: visible ? 10 + originChips.height : 0
+                visible: (page.mode === "picked" || page.mode === "global") && page.extensionPickableCount > 0
+                Flow {
+                    id: originChips
+                    x: Theme.gutter
+                    y: 10
+                    width: parent.width - 2 * Theme.gutter
+                    spacing: 6
+                    Chip {
+                        text: qsTr("All (%1)").arg(page.allPickable.length)
+                        selected: page.sourceOrigin === "all"
+                        onClicked: page.sourceOrigin = "all"
+                    }
+                    Chip {
+                        text: qsTr("Built-in (%1)").arg(page.builtinPickableCount)
+                        selected: page.sourceOrigin === "builtin"
+                        onClicked: page.sourceOrigin = "builtin"
+                    }
+                    Chip {
+                        text: qsTr("Extensions (%1)").arg(page.extensionPickableCount)
+                        selected: page.sourceOrigin === "extension"
+                        onClicked: page.sourceOrigin = "extension"
+                    }
                 }
             }
             Item { width: 1; height: page.searching ? 16 : Theme.compact ? 12 : 18 }

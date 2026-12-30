@@ -17,10 +17,16 @@ Item {
     // known stays while it is measured again.
     property var space: null
     property var spaceTask: Downloads.space()
+    property string diskSizeText: ""
+    property var sizeOnDiskTask: Downloads.sizeOnDisk()
     Connections {
         target: page.spaceTask
         function onFinished(result) { page.space = result; page.measured = true }
         function onFailed() { page.measured = true }
+    }
+    Connections {
+        target: page.sizeOnDiskTask
+        function onFinished(result) { page.diskSizeText = String(result || "") }
     }
     // The list goes by size: it waits for that a moment, not longer.
     property bool measured: false
@@ -63,8 +69,27 @@ Item {
     onSavedCountChanged: if (measured) again.restart()
     readonly property int songCount: songs.length
     onSongCountChanged: if (measured) again.restart()
-    Timer { id: again; interval: 1500; onTriggered: page.spaceTask = Downloads.space() }
+    Timer { id: again; interval: 1500; onTriggered: { page.spaceTask = Downloads.space(); page.sizeOnDiskTask = Downloads.sizeOnDisk() } }
     readonly property int failedCount: items.filter(i => i.status === "failed").length
+    readonly property int queueRemainingCount: items.filter(i => i.status !== "done" && i.status !== "failed").length
+    readonly property int linkedDownloadsCount: {
+        App.dependOn(Downloads.revision)
+        return Downloads.linkedCount()
+    }
+    property string searchFilter: ""
+    property string sortBy: "size" // "size" | "title" | "chapters" | "recent"
+    property var epubTask: null
+
+    function exportNovel(g) {
+        const task = Downloads.exportEpub(g.seriesId)
+        epubTask = task
+        task.finished.connect(r => {
+            if (r && r.shared) Router.toast(qsTr("EPUB ready to share"), "success")
+            else if (r && r.path) Router.toast(qsTr("EPUB exported to %1").arg(r.path), "success")
+            else Router.toast(qsTr("EPUB exported"), "success")
+        })
+        task.failed.connect(e => Router.toast(e, "error"))
+    }
 
     // One per series. (Those of Mihon's folder are one row each already.)
     function grouped(list) {
@@ -84,7 +109,28 @@ Item {
     readonly property bool any: items.length > 0 || songs.length > 0 || KeptSongs.pending > 0
     readonly property string shown: medias.indexOf(media) >= 0 ? media : medias[0] || ""
     function sizeOf(g) { return space && !g.first.linked ? Number(space.series[g.seriesId] || 0) : 0 }
-    readonly property var series: kept.filter(g => (g.first.media || "comic") === shown).map(g => ({ g: g, size: sizeOf(g) })).sort((a, b) => b.size - a.size)
+    function newestOf(g) {
+        let max = 0
+        for (const it of g.items) {
+            const t = it.createdAt ? new Date(it.createdAt).getTime() : 0
+            if (!isNaN(t) && t > max) max = t
+        }
+        return max
+    }
+    readonly property var series: {
+        const q = searchFilter.trim().toLowerCase()
+        const rows = kept
+            .filter(g => (g.first.media || "comic") === shown)
+            .filter(g => !q || String(g.first.seriesTitle || "").toLowerCase().includes(q) || String(g.first.source || "").toLowerCase().includes(q))
+            .map(g => ({ g: g, size: sizeOf(g), count: g.first.linked || g.items.length, recent: newestOf(g) }))
+        rows.sort(function(a, b) {
+            if (sortBy === "title") return String(a.g.first.seriesTitle || "").localeCompare(String(b.g.first.seriesTitle || ""))
+            if (sortBy === "chapters") return (b.count - a.count) || (b.size - a.size)
+            if (sortBy === "recent") return (b.recent - a.recent) || (b.size - a.size)
+            return b.size - a.size
+        })
+        return rows
+    }
 
     property var expanded: ({})
     // The one opened last: what is in it comes in softly.
@@ -196,11 +242,11 @@ Item {
         readonly property var tints: [0, 0.34, 0.54, 0.7, 0.82].map(t => Theme.mix(Theme.accent, Theme.base, t))
         spacing: 10
         Row {
-            visible: page.series.length > 0 || Number(page.space?.total) > 0
+            visible: page.series.length > 0 || Number(page.space?.total) > 0 || page.diskSizeText.length > 0
             spacing: 10
             Text {
                 id: sum
-                text: page.space ? App.formatBytes(page.space.total) : " "
+                text: page.space ? App.formatBytes(page.space.total) : (page.diskSizeText || " ")
                 color: Theme.text
                 font.family: Theme.fontDisplay
                 font.pixelSize: Math.round(40 * Theme.textScale)
@@ -253,6 +299,59 @@ Item {
                 }
             }
         }
+        Column {
+            id: diskGuard
+            visible: !!page.space && Number(page.space.free ?? -1) >= 0
+            width: parent.width
+            spacing: 5
+            readonly property real usedBytes: Number(page.space?.total || 0)
+            readonly property real freeBytes: Number(page.space?.free || 0)
+            readonly property real ratio: Math.max(0, Math.min(1, usedBytes / Math.max(1, usedBytes + freeBytes)))
+            readonly property bool lowSpace: freeBytes < 512 * 1024 * 1024
+            readonly property bool criticalSpace: freeBytes < 128 * 1024 * 1024
+            readonly property color guardColor: criticalSpace ? Theme.danger : lowSpace ? Theme.warning : Theme.accent
+            Rectangle {
+                width: parent.width
+                height: 6
+                radius: 3
+                color: Theme.alpha(Theme.text, 0.08)
+                Rectangle {
+                    width: Math.max(diskGuard.usedBytes > 0 ? 6 : 0, parent.width * diskGuard.ratio)
+                    height: parent.height
+                    radius: 3
+                    color: diskGuard.guardColor
+                }
+            }
+            Text {
+                width: parent.width
+                wrapMode: Text.Wrap
+                text: diskGuard.criticalSpace ? qsTr("Very low free space · %1 free").arg(App.formatBytes(diskGuard.freeBytes))
+                    : diskGuard.lowSpace ? qsTr("Low free space · %1 free").arg(App.formatBytes(diskGuard.freeBytes))
+                    : qsTr("%1 on disk · %2 free").arg(page.diskSizeText || App.formatBytes(diskGuard.usedBytes)).arg(App.formatBytes(diskGuard.freeBytes))
+                color: diskGuard.lowSpace ? diskGuard.guardColor : Theme.textFaint
+                font.family: Theme.fontSans
+                font.pixelSize: Theme.textXs
+                font.features: { "tnum": 1 }
+            }
+        }
+        Rectangle {
+            visible: page.linkedDownloadsCount > 0
+            height: 26
+            width: linkedLabel.implicitWidth + 20
+            radius: 13
+            color: Theme.surface2
+            border.width: 1
+            border.color: Theme.border
+            Text {
+                id: linkedLabel
+                anchors.centerIn: parent
+                text: page.linkedDownloadsCount === 1 ? qsTr("1 linked from Mihon") : qsTr("%1 linked from Mihon").arg(page.linkedDownloadsCount)
+                color: Theme.textMuted
+                font.family: Theme.fontSans
+                font.pixelSize: Theme.textXs
+                font.features: { "tnum": 1 }
+            }
+        }
     }
     // ------------------------------------------------ what is on its way
     component Coming: Column {
@@ -260,13 +359,41 @@ Item {
         property bool all: false
         readonly property int most: page.wide ? 3 : 4
         spacing: 8
-        Text {
+        Rectangle {
             visible: Downloads.waiting && !Downloads.paused && page.coming.length > 0
-            bottomPadding: 2
-            text: Downloads.forCharger ? qsTr("Waiting for the charger") : Downloads.unmetered ? qsTr("Waiting for unmetered Wi-Fi or Ethernet") : qsTr("Waiting for network")
-            color: Theme.textMuted
-            font.family: Theme.fontSans
-            font.pixelSize: Theme.textMd
+            width: parent.width
+            height: visible ? netWaitRow.implicitHeight + 16 : 0
+            radius: Theme.radiusLg
+            color: Theme.alpha(Theme.warning, 0.12)
+            border.width: 1
+            border.color: Theme.alpha(Theme.warning, 0.35)
+            Flow {
+                id: netWaitRow
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.margins: 10
+                spacing: 8
+                Icon {
+                    name: Downloads.unmetered ? "wifi" : "wifi-off"
+                    size: 16
+                    color: Theme.warning
+                }
+                Text {
+                    text: Downloads.forCharger ? qsTr("Waiting for the charger") : Downloads.unmetered ? qsTr("Waiting for unmetered Wi-Fi or Ethernet") : qsTr("Waiting for network")
+                    color: Theme.warning
+                    font.family: Theme.fontSans
+                    font.pixelSize: Theme.textSm
+                    font.weight: Font.DemiBold
+                }
+                ScButton {
+                    visible: !Downloads.forCharger
+                    compact: true
+                    variant: "ghost"
+                    text: Downloads.unmetered ? qsTr("Use any network") : qsTr("Wi-Fi only")
+                    onClicked: page.turnUnmetered()
+                }
+            }
         }
         Repeater {
             model: queue.all ? page.coming : page.coming.slice(0, queue.most)
@@ -553,6 +680,60 @@ Item {
                 RoundButton { visible: page.wide && !App.mobile; iconName: "folder-open"; tip: qsTr("Open folder"); onClicked: App.openFolder(Downloads.folder()) }
             }
             Item { width: 1; height: page.any ? 12 : 0 }
+            Rectangle {
+                visible: page.failedCount > 0
+                x: Theme.gutter
+                width: parent.width - 2 * Theme.gutter
+                height: visible ? failedRow.implicitHeight + 18 : 0
+                radius: Theme.radiusLg
+                color: Theme.alpha(Theme.danger, 0.12)
+                border.width: 1
+                border.color: Theme.alpha(Theme.danger, 0.35)
+                Flow {
+                    id: failedRow
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.margins: 12
+                    spacing: 10
+                    Text {
+                        text: page.failedCount === 1 ? qsTr("1 download failed") : qsTr("%1 downloads failed").arg(page.failedCount)
+                        color: Theme.danger
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textSm
+                        font.weight: Font.DemiBold
+                        height: 30
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    ScButton {
+                        text: qsTr("Retry all")
+                        iconName: "refresh-cw"
+                        variant: "primary"
+                        compact: true
+                        onClicked: {
+                            Downloads.retryFailed()
+                            Router.toast(qsTr("Retrying failed downloads"), "info")
+                        }
+                    }
+                    ScButton {
+                        text: qsTr("Clear failed")
+                        iconName: "x"
+                        variant: "ghost"
+                        compact: true
+                        onClicked: Downloads.clearFinished()
+                    }
+                }
+            }
+            Item { width: 1; height: page.failedCount > 0 ? 10 : 0 }
+            Text {
+                visible: page.queueRemainingCount > 0
+                x: Theme.gutter
+                text: page.queueRemainingCount === 1 ? qsTr("1 item remaining in queue") : qsTr("%1 items remaining in queue").arg(page.queueRemainingCount)
+                color: Theme.textMuted
+                font.family: Theme.fontSans
+                font.pixelSize: Theme.textXs
+                bottomPadding: 6
+            }
             Item {
                 visible: page.any
                 x: Theme.gutter
@@ -575,6 +756,51 @@ Item {
                     .filter(o => page.medias.indexOf(o.value) >= 0)
                 value: page.shown
                 onPicked: value => page.media = value
+            }
+            Row {
+                visible: page.medias.length > 0 && page.measured && page.shown !== "music"
+                x: Theme.gutter
+                width: parent.width - 2 * Theme.gutter
+                topPadding: 8
+                bottomPadding: 4
+                spacing: 10
+                InlineField {
+                    width: Math.max(120, parent.width - sortSelect.width - 10)
+                    placeholderText: qsTr("Filter downloaded series…")
+                    text: page.searchFilter
+                    onTextChanged: page.searchFilter = text
+                }
+                Select {
+                    id: sortSelect
+                    width: Theme.compact ? 128 : 150
+                    model: [
+                        { value: "size", label: qsTr("Size") },
+                        { value: "title", label: qsTr("Title") },
+                        { value: "chapters", label: qsTr("Chapters") },
+                        { value: "recent", label: qsTr("Recent") }
+                    ]
+                    value: page.sortBy
+                    onPicked: (v) => page.sortBy = String(v)
+                }
+            }
+            Flow {
+                visible: page.medias.length > 0 && page.measured && page.shown !== "music"
+                    && (page.searchFilter.trim().length > 0 || page.sortBy !== "size")
+                x: Theme.gutter
+                width: parent.width - 2 * Theme.gutter
+                topPadding: 4
+                bottomPadding: 4
+                spacing: 8
+                Chip {
+                    selected: true
+                    roomy: true
+                    text: qsTr("Clear search & reset sort")
+                    trailingIcon: "x"
+                    onClicked: {
+                        page.searchFilter = ""
+                        page.sortBy = "size"
+                    }
+                }
             }
             Item { width: 1; height: 4 }
             StateView {
@@ -628,10 +854,14 @@ Item {
                             lit: page.columns > 1 && page.expanded[g.key] === true
                             detail: page.countText(g) + (g.first.linked ? " · " + qsTr("Linked folder") : "")
                             tail: offers || !modelData.size ? "" : App.formatBytes(modelData.size)
-                            menuFor: (item, anchor, x, y) => menu.openAt(anchor, x, y, [{ text: qsTr("Open series"), icon: "book-open", run: () => page.openSeries(g, row.coverItem) }, null,
-                                g.first.linked ? { text: qsTr("Unlink downloads and keep the files"), icon: "x", run: () => page.drop(g) } : { text: qsTr("Delete all"), icon: "trash", danger: true, run: () => page.drop(g) }])
+                            menuFor: (item, anchor, x, y) => menu.openAt(anchor, x, y, [
+                                { text: qsTr("Open series"), icon: "book-open", run: () => page.openSeries(g, row.coverItem) },
+                                (g.first.media === "novel" ? { text: qsTr("Export EPUB"), icon: "download", run: () => page.exportNovel(g) } : undefined),
+                                null,
+                                g.first.linked ? { text: qsTr("Unlink downloads and keep the files"), icon: "x", run: () => page.drop(g) } : { text: qsTr("Delete all"), icon: "trash", danger: true, run: () => page.drop(g) }].filter(x => x !== undefined))
                             onOpened: page.toggle(g.key)
                             IconButton { visible: row.offers; iconName: "book-open"; tip: qsTr("Open series"); onClicked: page.openSeries(row.g, row.coverItem) }
+                            IconButton { visible: row.offers && row.g.first.media === "novel"; iconName: "download"; tip: qsTr("Export EPUB"); onClicked: page.exportNovel(row.g) }
                             IconButton { visible: row.offers; iconName: row.g.first.linked ? "x" : "trash"; tip: row.g.first.linked ? qsTr("Unlink downloads and keep the files") : qsTr("Delete all"); onClicked: page.drop(row.g) }
                         }
                     }
@@ -645,6 +875,7 @@ Item {
                     bottomPadding: 6
                     spacing: 8
                     ScButton { compact: true; iconName: "book-open"; text: qsTr("Open series"); onClicked: page.openSeries(line.modelData.g, null) }
+                    ScButton { visible: line.modelData.g.first.media === "novel"; compact: true; variant: "tonal"; iconName: "download"; text: qsTr("Export EPUB"); onClicked: page.exportNovel(line.modelData.g) }
                     ScButton { compact: true; variant: "ghost"; text: line.modelData.g.first.linked ? qsTr("Unlink") : qsTr("Delete all"); onClicked: page.drop(line.modelData.g) }
                 }
             }
