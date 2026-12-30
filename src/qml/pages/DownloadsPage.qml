@@ -345,7 +345,7 @@ Item {
             Text {
                 id: linkedLabel
                 anchors.centerIn: parent
-                text: page.linkedDownloadsCount === 1 ? qsTr("1 linked from Mihon") : qsTr("%1 linked from Mihon").arg(page.linkedDownloadsCount)
+                text: page.linkedDownloadsCount === 1 ? qsTr("1 linked download") : qsTr("%1 linked downloads").arg(page.linkedDownloadsCount)
                 color: Theme.textMuted
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textXs

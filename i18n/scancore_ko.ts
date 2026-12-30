@@ -11264,12 +11264,12 @@
             <translation>동기화 %1</translation>
         </message>
         <message>
-            <source>GIF picture</source>
-            <translation>GIF 프로필 사진</translation>
+            <source>Animated avatar</source>
+            <translation>움직이는 아바타</translation>
         </message>
         <message>
-            <source>Picture banner</source>
-            <translation>이미지 배너</translation>
+            <source>Animated banner</source>
+            <translation>움직이는 배너</translation>
         </message>
         <message>
             <source>Plus badge</source>
@@ -11288,8 +11288,12 @@
             <translation>월</translation>
         </message>
         <message>
-            <source>Get Plus</source>
-            <translation>Plus 구독</translation>
+            <source>Plus is an optional subscription that helps cover development and server costs.</source>
+            <translation>Plus는 개발비와 서버 운영비를 지원하는 선택형 구독 서비스입니다.</translation>
+        </message>
+        <message>
+            <source>Support SCANCORE</source>
+            <translation>SCANCORE 후원하기</translation>
         </message>
         <message>
             <source>Renews until you cancel</source>

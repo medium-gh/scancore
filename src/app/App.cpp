@@ -1932,8 +1932,8 @@ Task *App::exportBackup(const QUrl &file) {
     });
 }
 
-Task *App::importBackup(const QUrl &file, bool previewOnly, bool merge) {
-    return Task::run([file, previewOnly, merge]() -> QVariant {
+Task *App::importBackup(const QUrl &file, bool previewOnly, bool merge, bool missingOnly) {
+    return Task::run([file, previewOnly, merge, missingOnly]() -> QVariant {
         const auto path = file.scheme() == "content" ? file.toString() : file.toLocalFile();
         QFile in(path);
         const auto head = in.open(QIODevice::ReadOnly) ? in.read(16) : QByteArray();
@@ -1967,10 +1967,12 @@ Task *App::importBackup(const QUrl &file, bool previewOnly, bool merge) {
             }
             if (QFile::exists(pending)) throw Error(tr("Restart to finish the pending restore first."));
             int changes = 0;
-            syncexport::each(file, [&](const QJsonObject &device) { changes += Sync::merge(device, true); });
+            syncexport::each(file, [&](const QJsonObject &device) { changes += Sync::merge(device, true, missingOnly); });
             QMetaObject::invokeMethod(Library::instance(), [] { Library::instance()->notifyChanged(); }, Qt::QueuedConnection);
             return tr("Library merged. %1 changes.").arg(changes);
         }
+        if (missingOnly)
+            throw Error(tr("Choose a synced export to recover missing titles."));
         const auto info = validateBackup(snapshot);
         if (previewOnly)
             return info;

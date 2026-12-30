@@ -254,6 +254,8 @@ Item {
               run: () => readFrom.get().start(migrate.get().itemFor(item()), true) },
             Object.assign({}, Router.recommendEntry(item()), local ? { visible: false } : {}),
             { visible: !local, icon: "arrow-right-left", text: qsTr("Move to another source"), run: () => migrate.get().start([item()]) },
+            { visible: !local && !novel && !onlineOnly && !!seriesId && chapters.length > 0,
+              icon: "folder-open", text: qsTr("Re-index downloads"), run: () => reindex.get().start(page.seriesId) },
             // The book for e-readers, from the chapters downloaded, or after
             // downloading the rest.
             { visible: !onlineOnly && novel && chapters.length > 0, icon: "file-text", text: epubPending ? qsTr("Downloading for the EPUB…") : qsTr("Save as EPUB"),
@@ -629,6 +631,7 @@ Item {
         }
     }
 
+    LazyPanel { id: reindex; ComicReindexDialog {} }
     LazyPanel { id: removal; RemoveDownloadsDialog { onRemoved: if (page.selecting) page.endSelection() } }
     ActionMenu { id: chapterMenu }
     ActionMenu { id: kindMenu }

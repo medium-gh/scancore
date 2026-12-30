@@ -548,14 +548,14 @@ bool Sync::choosePosition(const QString &token, bool previous) {
     return applied;
 }
 
-int Sync::merge(const QJsonObject &s, bool own) {
+int Sync::merge(const QJsonObject &s, bool own, bool missingOnly) {
     if (s.value("format").toString() != QLatin1String("scancore-sync"))
         throw Error(QStringLiteral("That is not a SCANCORE sync file."));
     const auto device = s.value("device").toObject().value("id").toString();
     if (device.isEmpty() || (device == Activity::deviceId() && !own))
         return 0;
     // Series moved to another source there: their old progress goes here too.
-    const int moved = migration::applyMoves(s.value("moved").toObject().toVariantMap());
+    const int moved = missingOnly ? 0 : migration::applyMoves(s.value("moved").toObject().toVariantMap());
     const auto series = s.value("series").toObject();
     const auto library = s.value("library").toObject();
     const auto removed = s.value("removed").toObject();
@@ -604,8 +604,15 @@ int Sync::merge(const QJsonObject &s, bool own) {
             ids.insert(id);
         for (const auto &id : std::as_const(ids)) {
             const auto entry = library.value(id).toArray();
-            const qint64 savedAt = entry.isEmpty() ? -1 : entry.at(2).toInteger();
+            qint64 savedAt = entry.isEmpty() ? -1 : entry.at(2).toInteger();
             const qint64 removedAt = removed.contains(id) ? removed.value(id).toInteger() : -1;
+            if (missingOnly) {
+                // This is an explicit re-add. A normal sync would apply the
+                // newer local removal again at the next exchange.
+                if (localSaved.contains(id) || entry.size() < 3 || savedAt < 0 || savedAt < removedAt)
+                    continue;
+                savedAt = QDateTime::currentMSecsSinceEpoch();
+            }
             const qint64 remoteAt = std::max(savedAt, removedAt);
             const qint64 localAt = std::max(localSaved.value(id, -1), localRemoved.value(id, -1));
             if (remoteAt < localAt || remoteAt < 0)
@@ -644,6 +651,8 @@ int Sync::merge(const QJsonObject &s, bool own) {
             }
             ++changes;
         }
+
+        if (missingOnly) return;
 
         // History taken out there, then progress: the latest save of each
         // chapter or episode wins, unless its history was taken out since.
@@ -767,6 +776,7 @@ int Sync::merge(const QJsonObject &s, bool own) {
             ++changes;
         }
     });
+    if (missingOnly) return changes;
     if (!own)
         Extensions::noteSetupElsewhere(device, s.value("device").toObject().value("name").toString(), s.value("extensions").toObject());
     Activity::mergeRows(device, s.value("activity").toArray(), own);

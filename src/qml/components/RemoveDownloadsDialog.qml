@@ -17,7 +17,7 @@ ConfirmDialog {
         for (const unit of units) {
             const job = states[unit.key]
             if (job?.status === "done")
-                batch.push({ id: job.id, key: unit.key, title: unit.title || "" })
+                batch.push({ id: job.id, key: unit.key, title: unit.title || "", linked: !!job.linked })
         }
         if (!batch.length) return
         seriesId = id
@@ -25,12 +25,15 @@ ConfirmDialog {
         open()
     }
 
-    heading: jobs.length > 1 ? qsTr("Remove %1 downloads?").arg(jobs.length) : qsTr("Remove download?")
-    message: jobs.length > 1 ? qsTr("This removes the offline copies from this device. Your progress stays saved.")
+    readonly property bool linksOnly: jobs.length > 0 && jobs.every(job => job.linked)
+    heading: linksOnly ? qsTr("Unlink downloads?") : jobs.length > 1 ? qsTr("Remove %1 downloads?").arg(jobs.length) : qsTr("Remove download?")
+    message: linksOnly ? qsTr("Original files and reading progress stay on this device.")
+        : jobs.some(job => job.linked) ? qsTr("Downloaded copies will be deleted. Linked files and reading progress will stay.")
+        : jobs.length > 1 ? qsTr("This removes the offline copies from this device. Your progress stays saved.")
         : (jobs.length === 1 && jobs[0].title ? jobs[0].title.slice(0, 100) + "\n\n" : "")
         + qsTr("This removes the offline copy from this device. Your progress stays saved.")
-    confirmText: jobs.length > 1 ? qsTr("Remove downloads") : qsTr("Remove download")
-    destructive: true
+    confirmText: linksOnly ? qsTr("Unlink") : jobs.length > 1 ? qsTr("Remove downloads") : qsTr("Remove download")
+    destructive: !linksOnly
     onConfirmed: {
         const states = service.states(seriesId)
         for (const job of jobs) {

@@ -845,13 +845,21 @@ void Account::refuse(const Response &response, const QJsonObject &json) {
     }
 }
 
-Task *Account::saveSynced(const QUrl &file) {
-    return Task::run([file]() -> QVariant {
+Task *Account::saveSynced(const QUrl &file, const QString &version) {
+    return Task::run([file, version]() -> QVariant {
         const auto path = file.scheme() == "content" ? file.toString() : file.toLocalFile();
         if (path.isEmpty())
             throw Error(tr("Choose a file to save to."));
         Request request;
-        request.url = QUrl(siteUrl() + QStringLiteral("/api/app/devices/export"));
+        if (version.isEmpty()) {
+            request.url = QUrl(siteUrl() + QStringLiteral("/api/app/devices/export"));
+        } else {
+            const QUuid id(version);
+            if (id.isNull())
+                throw Error(tr("Invalid library version."));
+            request.url = QUrl(siteUrl() + QStringLiteral("/api/app/devices/history?id=")
+                               + id.toString(QUuid::WithoutBraces) + QStringLiteral("&download=1"));
+        }
         request.headers = {{"Accept", "application/json"}};
         request.timeoutMs = 120000;
         request.maxBytes = 256 * 1024 * 1024;

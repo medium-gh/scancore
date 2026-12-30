@@ -345,7 +345,7 @@ public:
     Q_INVOKABLE void pickRecoveryOutside();
     Q_INVOKABLE void dropRecoveryOutside();
     Q_INVOKABLE sc::Task *exportBackup(const QUrl &file);
-    Q_INVOKABLE sc::Task *importBackup(const QUrl &file, bool previewOnly = false, bool merge = false);
+    Q_INVOKABLE sc::Task *importBackup(const QUrl &file, bool previewOnly = false, bool merge = false, bool missingOnly = false);
 
     void startBackgroundWork();
     // Something big was just put away: once nothing moves, its memory goes

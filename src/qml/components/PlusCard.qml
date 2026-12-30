@@ -20,6 +20,7 @@ Rectangle {
     readonly property bool plus: !!status?.plus
     readonly property var sub: status?.subscription ?? null
     readonly property bool sells: !!status && !plus && !status.running && !!plans?.open
+    readonly property bool sitePlans: !!status && !plus && !status.running && !!plans && plans.open === undefined
     readonly property var month: plans?.month ?? null
     readonly property var year: plans?.year ?? null
     readonly property int saved: month && year && month.currency === year.currency ? Math.floor((1 - year.amount / (month.amount * 12)) * 100) : 0
@@ -99,7 +100,7 @@ Rectangle {
             color: Theme.text
             font.family: Theme.fontSans
             font.pixelSize: Theme.textMd
-            elide: Text.ElideRight
+            wrapMode: Text.Wrap
         }
     }
 
@@ -209,6 +210,17 @@ Rectangle {
             }
         }
 
+        Text {
+            visible: card.sells || card.sitePlans
+            width: parent.width
+            wrapMode: Text.Wrap
+            text: qsTr("Plus is an optional subscription that helps cover development and server costs.")
+            color: Theme.textMuted
+            font.family: Theme.fontSans
+            font.pixelSize: Theme.textMd
+            lineHeight: 1.2
+        }
+
         Grid {
             id: perks
             visible: card.sells
@@ -217,9 +229,11 @@ Rectangle {
             rowSpacing: 12
             columnSpacing: 12
             readonly property real cell: (width - (columns - 1) * columnSpacing) / columns
-            Perk { width: perks.cell; icon: "cloud"; text: qsTr("%1 of sync").arg(App.formatBytes(card.plans?.sync?.plusBytes || 104857600)) }
-            Perk { width: perks.cell; icon: "user-round"; text: qsTr("GIF picture") }
-            Perk { width: perks.cell; icon: "image"; text: qsTr("Picture banner") }
+            Perk { width: perks.cell; icon: "cloud"; text: card.plans?.sync?.historyBytes
+                ? qsTr("Library History (%1)").arg(App.formatBytes(card.plans.sync.historyBytes))
+                : qsTr("%1 of sync").arg(App.formatBytes(card.plans?.sync?.plusBytes || 104857600)) }
+            Perk { width: perks.cell; icon: "user-round"; text: qsTr("Animated avatar") }
+            Perk { width: perks.cell; icon: "image"; text: qsTr("Animated banner") }
             Perk { width: perks.cell; icon: "sparkles"; text: qsTr("Plus badge") }
         }
 
@@ -255,7 +269,7 @@ Rectangle {
                 width: parent.width
                 height: 46
                 variant: "primary"
-                text: qsTr("Get Plus")
+                text: qsTr("Support SCANCORE")
                 iconName: "external-link"
                 iconAfter: true
                 loading: card.busy
@@ -310,8 +324,8 @@ Rectangle {
             }
             // A site that sells it but does not say its prices here.
             ScButton {
-                visible: !!card.status && !card.plus && !card.status.running && !!card.plans && card.plans.open === undefined
-                text: qsTr("Get Plus")
+                visible: card.sitePlans
+                text: qsTr("Support SCANCORE")
                 variant: "primary"
                 onClicked: App.openUrl(Account.site + "/plus")
             }

@@ -28,7 +28,7 @@ Item {
         property real melt: 0
         readonly property string address: path.startsWith("/") ? Account.site + path : path
         readonly property bool ready: still.ready
-        readonly property bool playAnimation: ready && visible && !Motion.reduced
+        readonly property bool playAnimation: !!header.user.plus && ready && visible && !Motion.reduced
         property var animationTask: playAnimation ? App.cachedAnimation(address) : null
 
         // The first frame uses the same disk cache as the homepage avatar.
@@ -82,7 +82,7 @@ Item {
         Loader {
             id: art
             anchors.fill: parent
-            active: !!header.user.plus && !!(header.user.banner || header.user.bannerUrl)
+            active: !!(header.user.banner || header.user.bannerUrl)
             sourceComponent: ProfileImage {
                 path: header.user.banner || header.user.bannerUrl || ""
                 radius: header.full ? 0 : Theme.radiusLg

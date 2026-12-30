@@ -380,6 +380,7 @@ SettingsPane {
             restore.progressCount = Number((info && info.progress) || 0)
             restore.isSynced = !!(info && info.synced)
             restore.merging = merging || restore.isSynced
+            recoverMissing.checked = false
             restore.open()
         })
         task.failed.connect(error => Router.toast(error, "error"))
@@ -486,6 +487,12 @@ SettingsPane {
             }
         }
 
+        SettingRow {
+            visible: restore.isSynced
+            title: qsTr("Recover missing titles only")
+            Toggle { id: recoverMissing }
+        }
+
         Rectangle {
             width: parent.width
             height: warnText.implicitHeight + 20
@@ -497,7 +504,9 @@ SettingsPane {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.margins: 12
-                text: restore.isSynced
+                text: recoverMissing.checked
+                    ? qsTr("Add titles missing from this library, including ones you removed. Keep current titles, progress and settings unchanged.")
+                    : restore.isSynced
                     ? qsTr("This synced export will be merged with your library. Newer changes here stay.")
                     : restore.merging
                         ? qsTr("Merge mode keeps newer changes, local books, and sign-ins on this device.")
@@ -517,11 +526,11 @@ SettingsPane {
                 onClicked: restore.close()
             }
             ScButton {
-                text: restore.merging ? qsTr("Merge") : qsTr("Restore")
+                text: recoverMissing.checked ? qsTr("Recover") : restore.merging ? qsTr("Merge") : qsTr("Restore")
                 variant: restore.merging ? "primary" : "danger"
                 onClicked: {
                     restore.close()
-                    pane.report(App.importBackup(restore.file, false, restore.merging), r => r)
+                    pane.report(App.importBackup(restore.file, false, restore.merging, recoverMissing.checked), r => r)
                 }
             }
         }

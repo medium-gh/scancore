@@ -11265,12 +11265,12 @@
             <translation>%1 ng sync</translation>
         </message>
         <message>
-            <source>GIF picture</source>
-            <translation>Larawang GIF</translation>
+            <source>Animated avatar</source>
+            <translation>Gumagalaw na avatar</translation>
         </message>
         <message>
-            <source>Picture banner</source>
-            <translation>Banner na larawan</translation>
+            <source>Animated banner</source>
+            <translation>Gumagalaw na banner</translation>
         </message>
         <message>
             <source>Plus badge</source>
@@ -11289,8 +11289,12 @@
             <translation>kada buwan</translation>
         </message>
         <message>
-            <source>Get Plus</source>
-            <translation>Kunin ang Plus</translation>
+            <source>Plus is an optional subscription that helps cover development and server costs.</source>
+            <translation>Ang Plus ay opsyonal na subscription na tumutulong sa gastusin sa pagbuo ng app at pagpapatakbo ng mga server.</translation>
+        </message>
+        <message>
+            <source>Support SCANCORE</source>
+            <translation>Suportahan ang SCANCORE</translation>
         </message>
         <message>
             <source>Renews until you cancel</source>

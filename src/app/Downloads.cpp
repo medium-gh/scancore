@@ -1230,7 +1230,7 @@ void Downloads::unlinkSeries(const QString &seriesId) {
     Database::transaction([&] {
         for (const auto &value : rows) {
             const auto row = value.toMap();
-            if (const auto path = row.value(QStringLiteral("path")).toString(); !unlinked.contains(path))
+            if (const auto path = row.value(QStringLiteral("path")).toString(); !path.startsWith(QLatin1String("reindex:")) && !unlinked.contains(path))
                 unlinked.append(path);
             Database::query(QStringLiteral("DELETE FROM downloads WHERE id = ?"), {row.value(QStringLiteral("id"))});
         }
@@ -1242,10 +1242,11 @@ void Downloads::unlinkSeries(const QString &seriesId) {
 QVariantMap Downloads::states(const QString &seriesId) const {
     QVariantMap out;
     for (const auto &value : Database::query(
-             QStringLiteral("SELECT id, unit_key, status, done, total FROM downloads WHERE series_id = ?"), {seriesId})) {
+             QStringLiteral("SELECT id, unit_key, status, done, total, path FROM downloads WHERE series_id = ?"), {seriesId})) {
         const auto row = value.toMap();
         out.insert(row.value(QStringLiteral("unit_key")).toString(),
                    QVariantMap{{"id", row.value(QStringLiteral("id"))}, {"status", row.value(QStringLiteral("status"))},
+                               {"linked", isExternal(row.value("path").toString())},
                                {"done", row.value(QStringLiteral("done"))},
                                {"total", row.value(QStringLiteral("total"))}});
     }
@@ -1271,7 +1272,7 @@ void Downloads::remove(int id) {
     // chapter is remembered as unlinked so the next scan leaves it alone.
     if (const auto path = row.value(QStringLiteral("path")).toString(); isExternal(path)) {
         auto unlinked = Database::pref(QStringLiteral("mihon.unlinked")).toStringList();
-        if (!unlinked.contains(path))
+        if (!path.startsWith(QLatin1String("reindex:")) && !unlinked.contains(path))
             unlinked.append(path);
         Database::setPref(QStringLiteral("mihon.unlinked"), unlinked);
         Database::exec(QStringLiteral("DELETE FROM downloads WHERE id = ?"), {id});
@@ -1740,8 +1741,9 @@ QVariantMap Downloads::linkMihonNow() {
                                 INSERT INTO downloads(series_id, unit_key, unit_title, unit_url, status, done, total, path, created_at)
                                 VALUES(?, ?, ?, ?, 'done', 1, 1, ?, ?)
                                 ON CONFLICT(series_id, unit_key) DO UPDATE SET path = excluded.path, status = 'done', error = NULL
-                                    WHERE downloads.status != 'done' OR downloads.path IS NULL OR downloads.path = '' OR downloads.path = excluded.path
-                                        OR downloads.path NOT LIKE ? ESCAPE '\'
+                                    WHERE (downloads.path IS NULL OR downloads.path NOT LIKE 'reindex:%')
+                                      AND (downloads.status != 'done' OR downloads.path IS NULL OR downloads.path = '' OR downloads.path = excluded.path
+                                        OR downloads.path NOT LIKE ? ESCAPE '\')
                             )"),
                                             {chosen, unit.value(QStringLiteral("key")).toString(), unit.value(QStringLiteral("title")).toString(),
                                              unit.value(QStringLiteral("url")).toString(), found[i].path, Database::now(), ownPattern()});
@@ -1762,7 +1764,8 @@ QVariantMap Downloads::linkMihonNow() {
     for (const auto &value : Database::query(QStringLiteral("SELECT id, path FROM downloads WHERE status = 'done' AND path NOT LIKE ? ESCAPE '\\'"),
                                              {ownPattern()})) {
         const auto row = value.toMap();
-        if (!linkedPaths.contains(row.value(QStringLiteral("path")).toString()))
+        if (!row.value("path").toString().startsWith(QLatin1String("reindex:")) &&
+            !linkedPaths.contains(row.value(QStringLiteral("path")).toString()))
             stale.append(row.value(QStringLiteral("id")));
     }
     if (!stale.isEmpty())
@@ -1785,6 +1788,8 @@ QVariantMap Downloads::linkMihonNow() {
 QVariantList Downloads::localPanels(const QString &seriesId, const QString &unitKey) {
     const auto path = Database::scalar(QStringLiteral("SELECT path FROM downloads WHERE series_id = ? AND unit_key = ? AND status = 'done'"),
                                        {seriesId, unitKey}).toString();
+    if (path.startsWith(QLatin1String("reindex:")))
+        return reindexedPanels(path);
     if (isExternal(path))
         return externalPanels(path);
     const auto folder = unitFolder(seriesId, unitKey);

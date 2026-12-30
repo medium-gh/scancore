@@ -77,6 +77,8 @@ public:
     // check while it is closed); false when nothing could be kept.
     static bool queue(const QVariantMap &series, const QVariantList &units);
     Q_INVOKABLE sc::Task *items();
+    Q_INVOKABLE sc::Task *reindexComics(const QString &seriesId, const QString &folder,
+                                       const QVariantList &choices, bool apply);
     Q_INVOKABLE sc::Task *savedSeries(bool recentlyDownloaded);
     // Fetches the pictures of a show's downloaded episodes that have none
     // here yet: how many came.
@@ -146,6 +148,7 @@ private:
     // work on different objects.
     explicit Downloads(QObject *parent = nullptr);
 
+    static QVariantList reindexedPanels(const QString &path);
     void updatePolicy();
     bool m_paused = false;
     bool m_unmetered = false;

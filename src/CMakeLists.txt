@@ -246,7 +246,7 @@ qt_add_qml_module(scancore
         app/Comics.cpp app/Comics.h
         app/Customize.cpp app/Customize.h
         app/Profiles.cpp app/Profiles.h
-        app/Downloads.cpp app/Downloads.h
+        app/Downloads.cpp app/Downloads.h app/ComicReindex.cpp
         app/Extensions.cpp app/Extensions.h
         app/Images.cpp app/Images.h
         app/PageFilter.cpp app/PageFilter.h

@@ -158,7 +158,11 @@ SettingsPane {
     // What the account keeps of its devices, where the site tells.
     property var storage: null
     readonly property string storageOf: Account.signedIn && !Account.localOnly && Sync.kind === "" ? pane.host + pane.name : ""
-    onStorageOfChanged: askStorage()
+    onStorageOfChanged: {
+        if (history) history.close()
+        if (history) history.versions = []
+        askStorage()
+    }
     Component.onCompleted: askStorage()
     function askStorage() {
         const of = storageOf
@@ -176,6 +180,14 @@ SettingsPane {
                 StorageMeter { id: meter; x: 16; y: 17; width: parent.width - 32; used: pane.storage?.usedBytes ?? 0; total: pane.storage?.quotaBytes ?? 1 }
             }
             SettingRow {
+                visible: !!pane.storage?.historyBytes && (pane.storage?.usedBytes ?? 0) > 0
+                title: qsTr("Library History")
+                description: qsTr("Preview and download earlier copies")
+                iconName: "history"
+                clickable: true
+                onClicked: history.open()
+            }
+            SettingRow {
                 visible: (pane.storage?.usedBytes ?? 0) > 0
                 title: qsTr("Download data")
                 iconName: "download"
@@ -185,6 +197,76 @@ SettingsPane {
         }
     }
     SyncedDownload { id: saver }
+    SyncedDownload { id: versionSaver }
+    SheetDialog {
+        id: history
+        heading: qsTr("Library History")
+        property var versions: []
+        property string message
+        property int limit: 5
+        readonly property string endpoint: "/api/app/devices/history"
+        onOpened: {
+            versions = []
+            limit = 5
+            message = qsTr("Loading…")
+            const owner = pane.storageOf
+            const task = Account.request("GET", endpoint)
+            task.finished.connect(result => {
+                if (owner !== pane.storageOf) return
+                history.versions = result.versions || []
+                history.message = history.versions.length
+                    ? qsTr("Versions last up to 30 days. Download one, then choose Storage → Merge reading data to review it before merging.")
+                    : qsTr("No saved versions. Plus keeps the previous copy when a device syncs changes, up to once a day.")
+            })
+            task.failed.connect(error => { if (owner === pane.storageOf) history.message = error })
+        }
+        Text {
+            width: parent.width
+            wrapMode: Text.Wrap
+            text: history.message
+            textFormat: Text.PlainText
+            color: Theme.textMuted
+            font.family: Theme.fontSans
+            font.pixelSize: Theme.textSm
+        }
+        Repeater {
+            model: history.versions.slice(0, history.limit)
+            delegate: SettingRow {
+                id: versionRow
+                required property var modelData
+                property string preview: ""
+                title: modelData.device.name
+                description: new Date(modelData.savedAt).toLocaleString(Qt.locale(), Locale.ShortFormat)
+                             + " · " + App.formatBytes(modelData.bytes) + (preview ? "\n" + preview : "")
+                ScButton {
+                    text: versionRow.preview ? qsTr("Download") : qsTr("Preview")
+                    enabled: !versionSaver.saving && !loading
+                    onClicked: {
+                        const item = versionRow.modelData
+                        if (versionRow.preview) {
+                            versionSaver.version = item.id
+                            versionSaver.selectedFile = "scancore-history-" + item.savedAt.slice(0, 10) + ".json"
+                            versionSaver.open()
+                            return
+                        }
+                        loading = true
+                        const task = Account.request("GET", history.endpoint + "?id=" + encodeURIComponent(item.id))
+                        task.finished.connect(result => {
+                            loading = false
+                            versionRow.preview = qsTr("%1 library entries · %2 progress records").arg(result.library).arg(result.units)
+                        })
+                        task.failed.connect(error => { loading = false; Router.toast(error, "error") })
+                    }
+                }
+            }
+        }
+        ScButton {
+            visible: history.limit < history.versions.length
+            text: qsTr("Show older versions")
+            variant: "ghost"
+            onClicked: history.limit += 10
+        }
+    }
 
     // Your own website: its address first.
     Rectangle {

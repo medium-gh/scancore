@@ -93,6 +93,25 @@ def check(app, folder, size, version):
             assert db.execute("SELECT percent FROM progress WHERE series_id='1'").fetchone() == (.7,)
             assert db.execute("SELECT percent FROM progress WHERE series_id='2'").fetchone() == (.9,)
             assert "Latest" in db.execute("SELECT value FROM series_settings WHERE series_id='1'").fetchone()[0]
+        # A normal merge respects newer deletions. Explicit recovery may
+        # re-add a title without replaying other changes from that device.
+        history = folder / "history.json"
+        history.write_text(json.dumps({
+            "format": "scancore-sync-export",
+            "devices": [{
+                "format": "scancore-sync", "device": {"id": "old-phone"},
+                "library": {"0": ["reading", 1, 100], "1": ["other", 1, 9999999999999]},
+                "removed": {"2": 9999999999999},
+                "look": [{"theme": "old"}, 9999999999999],
+            }],
+        }), encoding="utf-8")
+        before = contents(result)
+        run(app, profile, "recover", history)
+        run(app, profile, "export", result)
+        assert [row for row in contents(result) if row[0] != "0"] == before
+        with closing(sqlite3.connect(result)) as db:
+            assert db.execute("SELECT changed_at FROM library WHERE series_id='0'").fetchone()[0] > 200
+            assert not db.execute("SELECT 1 FROM library_removed WHERE series_id='0'").fetchone()
     print(f"{size:,} entries, two restores and exports in {time.monotonic() - started:.2f}s", flush=True)
 
 

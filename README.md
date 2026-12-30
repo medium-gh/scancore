@@ -20,7 +20,7 @@ No ads, no account needed, and it works offline.
 
 **Android** 9+ · **Android TV** · **Windows** 10/11 · **macOS** 13+ · **Linux** · **iPhone and iPad**
 
-[Choose your download](https://scancore.onl/desktop#download) · [Setup guide](https://scancore.onl/docs) · [Bring your library over](https://scancore.onl/docs#import) · [What's new](CHANGELOG.md)
+[Official SCANCORE website](https://scancore.onl/) · [Downloads](https://scancore.onl/desktop#download) · [Setup guide](https://scancore.onl/docs) · [Bring your library over](https://scancore.onl/docs/import) · [What's new](CHANGELOG.md)
 
 <br>
 

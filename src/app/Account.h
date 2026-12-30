@@ -95,7 +95,7 @@ public:
     Q_INVOKABLE sc::Task *request(const QString &method, const QString &path, const QVariantMap &body = {});
     // Everything this account's devices synced, saved as one file (Settings →
     // Backups takes it back in).
-    Q_INVOKABLE sc::Task *saveSynced(const QUrl &file);
+    Q_INVOKABLE sc::Task *saveSynced(const QUrl &file, const QString &version = QString());
     // The same, blocking (on a worker thread); throws Error.
     static QVariantMap call(const QByteArray &method, const QString &path, const QVariantMap &body = {});
     static void refuse(const Response &response, const QJsonObject &json);

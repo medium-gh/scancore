@@ -11264,12 +11264,12 @@
             <translation>%1 同步空間</translation>
         </message>
         <message>
-            <source>GIF picture</source>
-            <translation>GIF 頭像</translation>
+            <source>Animated avatar</source>
+            <translation>動態頭像</translation>
         </message>
         <message>
-            <source>Picture banner</source>
-            <translation>圖片橫幅</translation>
+            <source>Animated banner</source>
+            <translation>動態橫幅</translation>
         </message>
         <message>
             <source>Plus badge</source>
@@ -11288,8 +11288,12 @@
             <translation>每月</translation>
         </message>
         <message>
-            <source>Get Plus</source>
-            <translation>開通 Plus</translation>
+            <source>Plus is an optional subscription that helps cover development and server costs.</source>
+            <translation>Plus 是一項自願訂閱服務，協助支付開發和伺服器費用。</translation>
+        </message>
+        <message>
+            <source>Support SCANCORE</source>
+            <translation>支持 SCANCORE</translation>
         </message>
         <message>
             <source>Renews until you cancel</source>

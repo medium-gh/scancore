@@ -152,7 +152,9 @@ jobs:
 
       - name: Restore historical libraries using the app
         if: runner.os == 'Linux'
-        run: python3 tests/backup_roundtrip.py build/bin/scancore
+        run: |
+          python3 tests/backup_roundtrip.py build/bin/scancore
+          python3 tests/comic_reindex.py build/bin/scancore
 
       - name: What a year keeps, across devices
         if: runner.os == 'Linux'

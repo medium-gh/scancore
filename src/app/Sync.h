@@ -89,7 +89,7 @@ public:
     static int mergeBackup(const QString &path);
     // `own`: this device's own copy, read back after its library was taken
     // off it (signed out); otherwise skipped.
-    static int merge(const QJsonObject &snapshot, bool own = false);
+    static int merge(const QJsonObject &snapshot, bool own = false, bool missingOnly = false);
     // One chapter's or episode's progress with its series, as live sync
     // sends it ({seriesId, series, unitKey, unit} in the snapshot's shapes),
     // or empty when there is none; and one such merged here when newer.
